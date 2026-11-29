@@ -54,7 +54,7 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
 /**
  * Loads the locale's UI strings, once per request.
  *
- * Degrades to the committed English snapshot in two cases, both of which
+ * Degrades to the declared English in two cases, both of which
  * would otherwise render every string as its own key path:
  *
  * - the read fails, and

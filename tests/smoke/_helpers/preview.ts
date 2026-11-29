@@ -64,13 +64,13 @@ export async function fetchPage(
  * Error-page and error-boundary titles that ErrorFallback and the _error
  * route render. A real content page must contain none of these.
  *
- * Read from the committed English snapshot rather than copied, so an editor
- * who rewords "Content Not Found" in SahajCloud cannot leave these markers
- * matching nothing — a smoke suite that silently stops detecting error
- * pages would pass on a completely broken preview.
+ * Read from the declared English rather than copied, so a rewording in
+ * `lib/i18n/schema.json` cannot leave these markers matching nothing — a smoke
+ * suite that silently stops detecting error pages would pass on a completely
+ * broken preview.
  *
- * The preview is served in English, so the English snapshot is the right
- * source here.
+ * The preview is served in English, so the declared English is the right source
+ * here.
  */
 export const ERROR_MARKERS = [
   enT(errorTitleKey(ErrorType.SERVER)),

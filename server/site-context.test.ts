@@ -59,7 +59,7 @@ describe('loadTranslations', () => {
     expect(getWebTranslations).toHaveBeenCalledTimes(2)
   })
 
-  it('degrades to the English snapshot when the global is empty', async () => {
+  it('degrades to the declared English when the global is empty', async () => {
     // What an unseeded SahajCloud returns. Rendering it would print every key path.
     vi.mocked(getWebTranslations).mockResolvedValue({} as SahajCloudWebTranslations)
 
@@ -68,7 +68,7 @@ describe('loadTranslations', () => {
     )
   })
 
-  it('degrades to the English snapshot when the read fails', async () => {
+  it('degrades to the declared English when the read fails', async () => {
     vi.mocked(getWebTranslations).mockRejectedValue(new Error('SahajCloud down'))
 
     expect(await loadTranslations((await hookViews({ locale: 'en' })).inData)).toStrictEqual(

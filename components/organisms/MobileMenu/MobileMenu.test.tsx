@@ -20,7 +20,7 @@ const render = () => renderToStaticMarkup(<MobileMenu navItems={navItems} />)
 
 describe('MobileMenu', () => {
   it('names its trigger from the content system, in the closed state', () => {
-    // `common.a11y.menu` in lib/i18n/translations.en.json. The same name is read in
+    // `common.a11y.menu` in lib/i18n/a11y/en.json. The same name is read in
     // both states, so `aria-expanded` is what carries the state.
     const trigger = openTag(render(), 'button')
 

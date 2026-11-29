@@ -256,7 +256,7 @@ describe('<Link> scheme gate', () => {
 
 describe('<Link> new-tab announcement', () => {
   // The string comes from SahajCloud. These render with no `pageContext`, so
-  // `useT` falls back to `lib/i18n/translations.en.json`, the committed mirror.
+  // `useT` falls back to the English declared in `lib/i18n/schema.json`.
   it('names the new tab in screen-reader-only text after the link words', () => {
     const html = renderToStaticMarkup(
       <Link external href="https://example.com">
