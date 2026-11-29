@@ -36,7 +36,6 @@ describe('Prettier', () => {
 
   it.each([
     'types/payload/payload-types.ts',
-    'lib/i18n/translations.en.json',
     'pnpm-lock.yaml',
     '.mcp.json',
     'AGENTS.md',
@@ -47,6 +46,10 @@ describe('Prettier', () => {
 
   it('formats the app', async () => {
     expect(await ignored('lib/urls/urls.ts')).toBe(false)
+  })
+
+  it('formats the translation declaration, which a person writes', async () => {
+    expect(await ignored('lib/i18n/schema.json')).toBe(false)
   })
 })
 
