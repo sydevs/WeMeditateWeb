@@ -116,7 +116,11 @@ export function createT(translations: WebTranslations, locale: Locale): TFunctio
   })
 
   const lookup = (key: TranslationKey, params: TranslationParams = {}): string =>
-    instance.t(String(key), params)
+    instance.t(String(key), {
+      // Under `replace`, a placeholder named like an i18next option (`ns`, `lng`, `context`) is text.
+      replace: params,
+      ...(typeof params.count === 'number' && { count: params.count }),
+    })
 
   const t = lookup as TFunction
 

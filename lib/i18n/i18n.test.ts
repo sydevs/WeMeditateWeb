@@ -66,6 +66,12 @@ describe('createT', () => {
     )
   })
 
+  it('fills a placeholder named like an i18next option instead of obeying it', () => {
+    const t = createT(fixture({ footer: { copyright: '%{ns} %{lng} %{context}' } }), 'en')
+
+    expect(t('footer.copyright', { ns: 'a', lng: 'b', context: 'c' })).toBe('a b c')
+  })
+
   it('resolves a plural family from its base key', () => {
     const t = createT(meditatingYears, 'en')
 
