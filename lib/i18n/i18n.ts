@@ -147,11 +147,10 @@ export interface TFunction {
  */
 function resolve(
   translations: WebTranslations,
-  key: TranslationKey,
+  path: readonly string[],
   locale: string,
   params?: TranslationParams,
 ): string | undefined {
-  const path = String(key).split('.')
   const direct = readPath(translations, path)
 
   if (typeof direct === 'string' && direct.length > 0) {
@@ -194,11 +193,12 @@ function resolve(
  */
 export function createT(translations: WebTranslations, locale: Locale): TFunction {
   const lookup = (key: TranslationKey, params?: TranslationParams): string => {
-    const live = resolve(translations, key, locale, params)
+    const path = String(key).split('.')
+    const live = resolve(translations, path, locale, params)
 
     if (live !== undefined) return live
 
-    const declared = resolve(EN_TRANSLATIONS, key, DEFAULT_LOCALE, params)
+    const declared = resolve(EN_TRANSLATIONS, path, DEFAULT_LOCALE, params)
 
     if (declared !== undefined) return declared
 

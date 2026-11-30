@@ -70,7 +70,10 @@ export async function fetchPage(
  * broken preview.
  *
  * The preview is served in English, so the declared English is the right source
- * here.
+ * here. ⚠ It is the floor, not a mirror of the live global: an editor who
+ * rewords an error title in SahajCloud's admin reddens the 404 spec on a
+ * healthy preview. Reword the `default` to match, which is the same one-line
+ * fix the deleted English mirror needed.
  */
 export const ERROR_MARKERS = [
   enT(errorTitleKey(ErrorType.SERVER)),

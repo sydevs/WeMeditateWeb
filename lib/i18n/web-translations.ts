@@ -6,9 +6,12 @@
  * format: every key the site reads, its English, its translator note, and its
  * limits. A bot copies it to SahajCloud's `wm-web-translations` global on
  * merge (sydevs/claude-workflow#335), so the declaration leads and the backend
- * follows. Nothing here reads the generated `WmWebTranslation`: a key added
- * below must reach a call site in the same commit, not wait for SahajCloud's
- * types to come back round.
+ * follows. No *key* waits for the generated `WmWebTranslation` any more: a key
+ * added below reaches a call site in the same commit.
+ *
+ * A *tab* is different, and still checked against the generated types below. A
+ * tab is a column upstream, so it cannot be read until SahajCloud's copy
+ * deploys.
  *
  * A key's live wording is an editor's, in SahajCloud's admin. The `default`
  * here is the floor `createT` renders when the live locale has no value for
@@ -16,14 +19,10 @@
  */
 
 import schema from './schema.json'
+import type { WmWebTranslationsSelect } from '@/types/payload/payload-types'
 import type { A11yStrings } from './a11y/a11y'
 
-/** The declaration, for the guards that check it against the call sites. */
-export const WEB_TRANSLATIONS_SCHEMA = schema
-
-type Declaration = typeof schema
-
-type Properties = Declaration['properties']
+type Properties = (typeof schema)['properties']
 
 /**
  * CLDR plural categories, in the order SahajCloud stores them.
@@ -41,11 +40,9 @@ export type PluralSuffix = (typeof PLURAL_SUFFIXES)[number]
  * SahajCloud stores a `plural: true` key expanded into its whole CLDR family,
  * so `meditating_years` arrives as `meditating_years_one` and its siblings.
  */
-type StorageKeys<Key extends string, Node> = Node extends { properties: unknown }
-  ? Key
-  : Node extends { plural: boolean }
-    ? `${Key}_${PluralSuffix}`
-    : Key
+type StorageKeys<Key extends string, Node> = Node extends { plural: boolean }
+  ? `${Key}_${PluralSuffix}`
+  : Key
 
 /**
  * One declared group, as a SahajCloud read returns it.
@@ -67,19 +64,33 @@ type GroupValue<Props> = {
 /** What the `wm-web-translations` read returns. */
 export type SahajCloudWebTranslations = GroupValue<Properties>
 
-/** Every tab the declaration carries. */
-export type TranslationTab = keyof Properties
+type TranslationTab = keyof Properties
 
 /**
  * The groups the `wm-web-translations` read names.
  *
  * The client gate 400s a global read carrying no `select`, so the query names
- * every declared tab — from the declaration itself, so the query and the type
- * cannot disagree.
+ * every declared tab. Both type checks are load-bearing: `Record<TranslationTab,
+ * true>` fails on a tab the declaration gained or lost, and the generated
+ * `WmWebTranslationsSelect` fails on one SahajCloud's global does not have yet
+ * — which would otherwise read as an empty global and degrade the whole site to
+ * English.
  */
-export const WEB_TRANSLATIONS_SELECT = Object.fromEntries(
-  Object.keys(schema.properties).map((tab) => [tab, true]),
-) as Record<TranslationTab, true>
+export const WEB_TRANSLATIONS_SELECT: Record<TranslationTab, true> = {
+  common: true,
+  navigation: true,
+  footer: true,
+  errors: true,
+  discover: true,
+  article: true,
+  meditation: true,
+  lecture: true,
+  map: true,
+  forms: true,
+  media: true,
+  location: true,
+  blocks: true,
+} satisfies WmWebTranslationsSelect<true>
 
 /**
  * Every string the site renders: the declared tabs, each with its `a11y` group
@@ -120,52 +131,80 @@ type A11yKey = {
  */
 export type TranslationKey = DeclaredKey<Properties, ''> | A11yKey
 
-// --- The declared English ---
+// --- The declared leaves ---
 
-/** A leaf as the declaration spells it. */
-interface DeclaredLeaf {
+/** A node of the declaration: a group where it has `properties`, else a leaf. */
+interface DeclaredNode {
+  properties?: Record<string, DeclaredNode>
   plural?: boolean
-  /** A plain key's English, or a plural key's family of forms. */
   default?: string | Record<string, string>
+  description?: string
 }
 
-/** A node that nests, as the declaration spells it. */
-interface DeclaredGroup {
-  properties?: Record<string, DeclaredGroup & DeclaredLeaf>
+export interface DeclaredLeaf {
+  /** The declared key's segments, leaf name last. */
+  path: readonly string[]
+  node: DeclaredNode
 }
+
+function collectLeaves(
+  properties: Record<string, DeclaredNode>,
+  path: readonly string[],
+): DeclaredLeaf[] {
+  return Object.entries(properties).flatMap(([name, node]) =>
+    node.properties
+      ? collectLeaves(node.properties, [...path, name])
+      : [{ path: [...path, name], node }],
+  )
+}
+
+/**
+ * Every declared leaf, flattened.
+ *
+ * One definition of what a leaf is, read by the English build below and by
+ * `tests/guards/translation-keys.test.ts`. A second walk in the guard that
+ * checks this file is a guard that can stop covering a node shape without
+ * failing.
+ */
+export const DECLARED_LEAVES: readonly DeclaredLeaf[] = collectLeaves(
+  schema.properties as Record<string, DeclaredNode>,
+  [],
+)
 
 /**
  * The declared English, in the shape a SahajCloud read returns it.
  *
- * Walking the declaration rather than committing a second copy of the English
- * is what keeps the two from drifting: there is no mirror file to re-sync, and
- * a reworded `default` reaches the tests and Ladle in the same commit.
+ * Deriving it rather than committing a second copy of the English is what
+ * keeps the two from drifting: there is no mirror file to re-sync, and a
+ * reworded `default` reaches the tests and Ladle in the same commit.
  */
-function englishFrom(properties: Record<string, DeclaredGroup & DeclaredLeaf>): object {
+function englishFromDeclaration(): SahajCloudWebTranslations {
   const out: Record<string, unknown> = {}
 
-  for (const [key, node] of Object.entries(properties)) {
-    if (node.properties) {
-      out[key] = englishFrom(node.properties)
-      continue
+  for (const { path, node } of DECLARED_LEAVES) {
+    let group = out
+
+    for (const segment of path.slice(0, -1)) {
+      group[segment] ??= {}
+      group = group[segment] as Record<string, unknown>
     }
 
+    const name = path[path.length - 1]
+
     if (node.plural === true) {
-      if (node.default !== null && typeof node.default === 'object') {
+      if (typeof node.default === 'object') {
         for (const [category, form] of Object.entries(node.default)) {
-          out[`${key}_${category}`] = form
+          group[`${name}_${category}`] = form
         }
       }
       continue
     }
 
-    if (typeof node.default === 'string') out[key] = node.default
+    if (typeof node.default === 'string') group[name] = node.default
   }
 
-  return out
+  return out as SahajCloudWebTranslations
 }
 
 /** The declared English, used as the fallback for every locale. */
-export const EN_WEB_TRANSLATIONS = englishFrom(
-  schema.properties as Record<string, DeclaredGroup & DeclaredLeaf>,
-) as SahajCloudWebTranslations
+export const EN_WEB_TRANSLATIONS = englishFromDeclaration()

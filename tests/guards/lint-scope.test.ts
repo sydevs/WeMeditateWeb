@@ -44,11 +44,8 @@ describe('Prettier', () => {
     expect(await ignored(path)).toBe(true)
   })
 
-  it('formats the app', async () => {
+  it('formats the app, and the translation declaration a person writes', async () => {
     expect(await ignored('lib/urls/urls.ts')).toBe(false)
-  })
-
-  it('formats the translation declaration, which a person writes', async () => {
     expect(await ignored('lib/i18n/schema.json')).toBe(false)
   })
 })

@@ -54,20 +54,18 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
 /**
  * Loads the locale's UI strings, once per request.
  *
- * Degrades to the declared English in two cases, both of which
- * would otherwise render every string as its own key path:
+ * Degrades to the declared English in two cases:
  *
  * - the read fails, and
  * - the read succeeds but the global is empty, which is what an unseeded
  *   SahajCloud returns. A global with nothing in it is not usable at all.
  *
- * ⚠ A partly published locale passes both tests. SahajCloud's English fill
- * reaches only inside a group the document already carries (SahajCloud
- * #705), so a locale holding one group of fourteen renders the other
- * thirteen as key paths. A locale is published with every group present,
- * even blank.
- *
- * Both paths log a Sentry warning, so the gap stays visible.
+ * ⚠ A partly published locale passes both tests, and `createT`'s English floor
+ * then renders the declared English for every key the document lacks —
+ * silently, because SahajCloud's own English fill reaches only inside a group
+ * the document already carries (SahajCloud #705). So the Sentry warnings below
+ * are the only signal for a whole missing group, and they do not fire for one.
+ * Publish a locale with every group present, even blank.
  *
  * Whichever strings result, the locale's screen-reader strings are mounted on
  * them last, so even the English fallback speaks the visitor's language there.
@@ -87,9 +85,9 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
         if (!isEmpty(translations)) return translations
 
         console.warn(
-          `[loadTranslations] "${locale}" returned no strings; using the English snapshot`,
+          `[loadTranslations] "${locale}" returned no strings; using the declared English`,
         )
-        Sentry.captureMessage('Translations global is empty; rendering the English snapshot', {
+        Sentry.captureMessage('Translations global is empty; rendering the declared English', {
           level: 'warning',
           tags: { source: 'loadTranslations' },
           extra: { locale },
@@ -99,7 +97,7 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
       })
       .catch((error: unknown) => {
         console.warn(`[loadTranslations] read failed for "${locale}":`, error)
-        Sentry.captureMessage('Translations read failed; rendering the English snapshot', {
+        Sentry.captureMessage('Translations read failed; rendering the declared English', {
           level: 'warning',
           tags: { source: 'loadTranslations' },
           extra: { locale },

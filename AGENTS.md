@@ -96,6 +96,10 @@ These rules apply whether or not the matching rule file or skill is loaded.
       declared but never read.
     - **A rename that must keep its translations carries `"renamedFrom": "<old.key>"`** on the
       leaf, which SahajCloud's boot reconcile reads.
+    - ⚠ **The sweep, the restore, `renamedFrom` and a plural key's object `default` are
+      sydevs/SahajCloud#1317's**, which merges straight after the declaration lands. Until it
+      has, a removed key still occupies its column upstream and a plural `default` seeds nothing
+      there — the floor here renders it either way.
     - **Live wording is an editor's, in SahajCloud's admin.** The `default` here is the floor
       `createT` renders for a locale that has no value for the key — so reword it here only to
       change the floor, never to change what the site shows today.

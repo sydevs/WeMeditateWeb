@@ -45,10 +45,10 @@ export interface OrnateTextBoxProps extends Omit<ComponentProps<'div'>, 'title'>
    * Decorative vertical label along the outer edge (desktop only). Purely
    * ornamental, and absent it draws nothing.
    *
-   * It used to default to `blocks.general.wisdom_sidetext`. That key is
-   * declared in SahajCloud's schema but holds no English yet
-   * (sydevs/SahajCloud#1218), so every wisdom-style block painted the key
-   * path down its own edge. Restore the default once the key answers.
+   * It used to default to `blocks.general.wisdom_sidetext`, which painted the
+   * key path down every wisdom-style block's edge because the key held no
+   * English. `lib/i18n/schema.json` no longer declares it, since nothing reads
+   * it — declare it there with its English to bring the default back.
    */
   sidetext?: string
 

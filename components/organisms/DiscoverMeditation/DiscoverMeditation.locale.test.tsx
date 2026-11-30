@@ -77,7 +77,7 @@ describe('DiscoverMeditation in a non-English locale', () => {
 
     expect(rendered).toContain(FRENCH.discover.general.title)
     expect(rendered).toContain(FRENCH.discover.general.subtitle)
-    // The snapshot, not a copy of it: a reworded key upstream would otherwise
+    // The declaration, not a copy of it: a reworded `default` would otherwise
     // leave this asserting against English the component no longer holds.
     for (const english of Object.values(EN_TRANSLATIONS.discover.general)) {
       expect(rendered).not.toContain(english)
