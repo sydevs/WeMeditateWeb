@@ -157,13 +157,14 @@ export const DECLARED_LEAVES: readonly DeclaredLeaf[] = collectLeaves(
 )
 
 /**
- * The declared English, in the shape a SahajCloud read returns it.
+ * The declared English, in the shape a SahajCloud read returns it, and the
+ * fallback for every locale.
  *
- * Deriving it rather than committing a second copy of the English is what
+ * Derived rather than committed as a second copy of the English, which is what
  * keeps the two from drifting: there is no mirror file to re-sync, and a
  * reworded `default` reaches the tests and Ladle in the same commit.
  */
-function englishFromDeclaration(): SahajCloudWebTranslations {
+export const EN_WEB_TRANSLATIONS: SahajCloudWebTranslations = (() => {
   const out: Record<string, unknown> = {}
 
   for (const { path, node } of DECLARED_LEAVES) {
@@ -189,7 +190,4 @@ function englishFromDeclaration(): SahajCloudWebTranslations {
   }
 
   return out as SahajCloudWebTranslations
-}
-
-/** The declared English, used as the fallback for every locale. */
-export const EN_WEB_TRANSLATIONS = englishFromDeclaration()
+})()
