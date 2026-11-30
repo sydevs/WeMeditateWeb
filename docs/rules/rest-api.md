@@ -82,20 +82,15 @@ takes `populate` only when it has relationships to resolve (`WEB_TRANSLATIONS_SE
 `WEB_TRANSLATIONS_SELECT`, the `WebTranslations` type and the declared English all derive from
 [lib/i18n/schema.json](../../lib/i18n/schema.json) in
 [lib/i18n/web-translations.ts](../../lib/i18n/web-translations.ts). Declaring a group there fetches
-it, types it and gives it its English at once, so the query and the type cannot disagree. The
-client gate 400s a global read carrying no `select`, so a group outside the declaration would be
-bytes no `useT()` call could address.
+it, types it and gives it its English at once.
 
-## A visible string is declared here and copied to SahajCloud
+## What a read of the translations global carries
 
-Every string a visitor sees is declared in `lib/i18n/schema.json` and read through `useT()`; a
-string only a screen reader speaks comes from `lib/i18n/a11y/`, which `withA11y` mounts at
-`<tab>.a11y` on every read of the global. Its live wording is an editor's, in SahajCloud's admin,
-and arrives from `wm-web-translations`.
+Beside the declared groups, a read carries the screen-reader strings: `withA11y` mounts
+`lib/i18n/a11y/` at `<tab>.a11y` on every one.
 
 See the "Never write a user-visible literal" rule in [AGENTS.md](../../AGENTS.md) for what a new
-key owes. There is no snapshot to re-sync: a bot copies the declaration to SahajCloud on merge,
-and the declared English is what tests, Ladle and a half-translated locale render.
+key owes.
 
 ## Update PayloadCMS types
 
