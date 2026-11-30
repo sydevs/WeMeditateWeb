@@ -6,26 +6,25 @@
  * detecting error pages fails before CI reaches a deployed preview.
  */
 import { describe, it, expect } from 'vitest'
+import { ErrorType } from '@/lib/errors/error-type'
 import { ERROR_MARKERS, jsonLdTypes, linkAttrs, metaContent, renderedHtml } from './preview'
 
 /** A healthy page: real content, plus the translations payload Vike embeds. */
 const payloadPage = `<!DOCTYPE html><html><head><title>Home Page</title></head><body>
 <h1>Meditate for Better Mental Health</h1>
-<script id="vike_pageContext" type="application/json">{"translations":{"errors":{"general":{"server_title":"${ERROR_MARKERS[0]}","not_found_title":"${ERROR_MARKERS[1]}"}}}}</script>
+<script id="vike_pageContext" type="application/json">{"translations":{"errors":{"general":{"server_title":"Something Went Wrong"}}}}</script>
 </body></html>`
 
 describe('renderedHtml', () => {
-  it('drops the embedded pageContext payload that carries every error title', () => {
+  it('drops the embedded pageContext payload', () => {
     const rendered = renderedHtml(payloadPage)
 
-    for (const marker of ERROR_MARKERS) {
-      expect(rendered, `"${marker}" is payload text here, not rendered text`).not.toContain(marker)
-    }
+    expect(rendered, 'payload text is not rendered text').not.toContain('Something Went Wrong')
     expect(rendered, 'real page content survives').toContain('Meditate for Better Mental Health')
   })
 
-  it('keeps an error title the document actually renders', () => {
-    const errorPage = `<html><body><h1>${ERROR_MARKERS[1]}</h1><script>var x = 1</script></body></html>`
+  it('keeps a marker the document actually renders', () => {
+    const errorPage = `<html><body><div ${ERROR_MARKERS[1]}>Nope</div><script>var x = 1</script></body></html>`
 
     expect(renderedHtml(errorPage)).toContain(ERROR_MARKERS[1])
   })
@@ -38,14 +37,17 @@ describe('renderedHtml', () => {
 })
 
 describe('ERROR_MARKERS', () => {
-  it('is a non-empty set of non-empty strings', () => {
-    // A marker list that resolved to key paths or empty strings would make
-    // every "no error page" assertion pass on a completely broken preview.
-    expect(ERROR_MARKERS.length).toBeGreaterThan(0)
+  it('covers every error category', () => {
+    // A short list would make a "no error page" assertion pass on a preview
+    // rendering the category it left out.
+    expect(ERROR_MARKERS.length).toBe(Object.values(ErrorType).length)
+  })
 
+  it('is the attribute ErrorFallback renders, not copy', () => {
+    // ErrorFallback.test.tsx holds the other half: that the component really
+    // renders this attribute.
     for (const marker of ERROR_MARKERS) {
-      expect(marker.length, 'a marker must be real copy').toBeGreaterThan(0)
-      expect(marker, 'a marker must not be an unresolved key path').not.toMatch(/^errors\./)
+      expect(marker).toMatch(/^data-error="[A-Z]+"$/)
     }
   })
 })

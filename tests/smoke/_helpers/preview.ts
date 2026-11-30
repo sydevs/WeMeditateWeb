@@ -11,8 +11,6 @@ import { JSDOM } from 'jsdom'
 import { type Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { ErrorType } from '@/lib/errors/error-type'
-import { errorTitleKey } from '@/lib/errors/error-keys'
-import { enT } from '@/lib/i18n/i18n'
 
 /** Resolved base URL of the preview (or fallback) to smoke-test against. */
 export function getBaseUrl(): string {
@@ -60,42 +58,40 @@ export async function fetchPage(
   }
 }
 
+/** The `data-error` attribute ErrorFallback renders for one category. */
+function errorMarker(type: ErrorType): string {
+  return `data-error="${type}"`
+}
+
 /**
- * Error-page and error-boundary titles that ErrorFallback and the _error
- * route render. A real content page must contain none of these.
+ * The markers ErrorFallback renders, one per error category. A real content
+ * page must carry none of them.
  *
- * Read from the declared English rather than copied, so a rewording in
- * `lib/i18n/schema.json` cannot leave these markers matching nothing — a smoke
- * suite that silently stops detecting error pages would pass on a completely
- * broken preview.
- *
- * The preview is served in English, so the declared English is the right source
- * here. ⚠ It is the floor, not a mirror of the live global: an editor who
- * rewords an error title in SahajCloud's admin reddens the 404 spec on a
- * healthy preview. Reword the `default` to match, which is the same one-line
- * fix the deleted English mirror needed.
+ * Structural, not copy. Matching the rendered title made the suite depend on
+ * wording an editor owns in SahajCloud's admin: a reword there reddened the
+ * 404 spec on a healthy preview, and a reword here could leave every marker
+ * matching nothing, which passes on a completely broken one.
+ * `ErrorFallback.test.tsx` holds the attribute these are built from.
  */
 export const ERROR_MARKERS = [
-  enT(errorTitleKey(ErrorType.SERVER)),
-  enT(errorTitleKey(ErrorType.CLIENT)),
-  enT(errorTitleKey(ErrorType.NETWORK)),
-  enT(errorTitleKey(ErrorType.UNKNOWN)),
+  errorMarker(ErrorType.SERVER),
+  errorMarker(ErrorType.CLIENT),
+  errorMarker(ErrorType.NETWORK),
+  errorMarker(ErrorType.UNKNOWN),
 ] as const
 
-/** The 404 page's heading, for a suite asserting that page specifically. */
-export const NOT_FOUND_MARKER = enT(errorTitleKey(ErrorType.CLIENT))
+/** The 404 page's marker, for a suite asserting that page specifically. */
+export const NOT_FOUND_MARKER = errorMarker(ErrorType.CLIENT)
 
 /**
  * The document with every <script> block dropped, that is, the markup the
  * reader actually sees.
  *
- * Every page now serializes the whole translations object into
- * `<script id="vike_pageContext" type="application/json">`, and that object
- * carries `errors.general.server_title` and its three siblings — the exact
- * strings ERROR_MARKERS is built from. Matching a marker against the raw
- * body therefore reports "rendered the error page" on every healthy page,
- * and makes the 404 spec's positive assertion pass on any page at all.
- * Match the rendered markup instead, so a marker means a rendered title.
+ * Every page serializes the whole translations object into
+ * `<script id="vike_pageContext" type="application/json">`. An assertion over
+ * the raw body reads that payload as rendered text — which is how the
+ * title-matching ERROR_MARKERS reported "rendered the error page" on every
+ * healthy page. Match the rendered markup, so a marker means a rendered page.
  */
 export function renderedHtml(html: string): string {
   return html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
@@ -103,7 +99,7 @@ export function renderedHtml(html: string): string {
 
 /**
  * Assert the response is a real rendered HTML page: 200, text/html, has a
- * non-empty <title>, and shows none of the error-boundary titles.
+ * non-empty <title>, and carries no error marker.
  */
 export function expectRenders(page: PageResult, path: string): void {
   expect(page.status, `${path} should return 200, got ${page.status}`).toBe(200)
