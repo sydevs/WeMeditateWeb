@@ -86,14 +86,12 @@ These rules apply whether or not the matching rule file or skill is loaded.
   - **A string a visitor sees is declared in [lib/i18n/schema.json](lib/i18n/schema.json), in the
     same PR as the `t()` that reads it.** This repo owns that list: the key, its English
     `default`, and a `description` saying where the words appear, which is the only note a
-    translator gets. `pnpm types:cms` does not reach it — `TranslationKey`, the fetched groups
-    and the English every test and Ladle render all derive from the declaration, so a new key
-    works the moment it is declared. A bot copies the file to SahajCloud's `wm-web-translations`
-    global on merge (sydevs/claude-workflow#335); never hand-edit the copy there.
+    translator gets. `pnpm types:cms` does not reach it, so a new key works the moment it is
+    declared. A bot copies the file to SahajCloud's `wm-web-translations` global on merge
+    (sydevs/claude-workflow#335); never hand-edit the copy there.
     - **A key nothing reads is removed from the declaration**, and SahajCloud sweeps it at the
       next sync. It keeps the swept translations, so re-declaring the key brings them back.
-      `tests/guards/translation-keys.test.ts` fails on a key read but not declared, and on a key
-      declared but never read.
+      `tests/guards/translation-keys.test.ts` holds both directions.
     - **A rename that must keep its translations carries `"renamedFrom": "<old.key>"`** on the
       leaf, which SahajCloud's boot reconcile reads.
     - ⚠ **The sweep, the restore, `renamedFrom` and a plural key's object `default` are
