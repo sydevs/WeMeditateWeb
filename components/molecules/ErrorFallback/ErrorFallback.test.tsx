@@ -11,6 +11,7 @@ import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { anchorFor } from '@/tests/_helpers/markup'
 import { ErrorType } from '@/lib/errors/error-type'
+import { ERROR_MARKERS } from '@/tests/smoke/_helpers/preview'
 import { ErrorFallback } from './ErrorFallback'
 
 const STATUS_URL = 'https://status.example.com'
@@ -46,5 +47,23 @@ describe('<ErrorFallback> status-page link', () => {
     expect(html).toContain('Service Temporarily Unavailable')
     expect(html).not.toContain('javascript:')
     expect(html).not.toContain('status page')
+  })
+})
+
+describe('<ErrorFallback> error marker', () => {
+  // The preview smoke suite tells an error page from a healthy one by this
+  // attribute alone. Dropped or renamed, that suite would pass on a
+  // completely broken preview, and no smoke run would say so.
+  it('renders the marker the smoke suite matches, for every category', () => {
+    for (const type of Object.values(ErrorType)) {
+      const html = renderToStaticMarkup(
+        <ErrorFallback error={new Error('upstream exploded')} errorType={type} />,
+      )
+
+      expect(
+        ERROR_MARKERS.some((marker) => html.includes(marker)),
+        type,
+      ).toBe(true)
+    }
   })
 })

@@ -6,9 +6,8 @@
  * mounted at `<tab>.a11y`. Both arrive together in `pageContext.translations`,
  * and this module turns that object into `t('tab.sub.key', params)`.
  *
- * English is not special here. It is the SahajCloud `en` locale, mirrored into
- * `lib/i18n/translations.en.json` by `pnpm sync:translations` for tests, Ladle,
- * and the SahajCloud-unreachable last resort, plus the English screen-reader file.
+ * English is not special here. It is the English declared in
+ * `lib/i18n/schema.json` beside each key, plus the English screen-reader file.
  *
  * `interpolate` and `pluralize` mirror SahajCloud's
  * `src/lib/translations/emailStrings.ts:91-125`, so a string renders the
@@ -18,21 +17,23 @@
 import type { ReactNode } from 'react'
 import { type Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from './locales'
-import { type WebTranslations } from './web-translations'
+import {
+  EN_WEB_TRANSLATIONS,
+  PLURAL_SUFFIXES,
+  type PluralSuffix,
+  type TranslationKey,
+  type WebTranslations,
+} from './web-translations'
 import { EN_A11Y, withA11y } from './a11y/a11y'
-import snapshot from './translations.en.json'
+
+export type { TranslationKey }
 
 /**
- * The committed English snapshot with the English screen-reader strings, used when
- * the SahajCloud read fails and as the fixture for tests and Ladle. The snapshot is
- * generated — see `scripts/sync-translations.mjs`.
+ * The declared English with the English screen-reader strings: the floor every
+ * locale falls back to, the fixture for tests and Ladle, and what a failed
+ * SahajCloud read degrades to.
  */
-export const EN_TRANSLATIONS = withA11y<WebTranslations>(snapshot, EN_A11Y)
-
-/** CLDR plural categories, in the order SahajCloud stores them. */
-const PLURAL_SUFFIXES = ['one', 'few', 'many', 'other'] as const
-
-type PluralSuffix = (typeof PLURAL_SUFFIXES)[number]
+export const EN_TRANSLATIONS = withA11y<WebTranslations>(EN_WEB_TRANSLATIONS, EN_A11Y)
 
 /** Values substituted into a string's `%{name}` placeholders. */
 export type TranslationParams = Record<string, string | number>
@@ -105,33 +106,6 @@ export function pluralize(
   return undefined
 }
 
-// --- Key paths ---
-
-/**
- * Every addressable key path, derived from the SahajCloud shape.
- *
- * A nested tab contributes `tab.sub.key`, a flat tab (`navigation`,
- * `footer`) contributes `tab.key`. A plural family collapses to its base:
- * `media.general.duration_minutes`, never `…_one`. A key removed upstream
- * becomes a compile error at every call site after `pnpm types:cms`.
- */
-export type TranslationKey = {
-  [Tab in keyof WebTranslations]: WebTranslations[Tab] extends Record<string, unknown>
-    ? {
-        [Sub in keyof WebTranslations[Tab]]: WebTranslations[Tab][Sub] extends string | undefined
-          ? `${Tab & string}.${StripPlural<Sub & string>}`
-          : {
-              [
-                Key in keyof WebTranslations[Tab][Sub]
-              ]: `${Tab & string}.${Sub & string}.${StripPlural<Key & string>}`
-            }[keyof WebTranslations[Tab][Sub]]
-      }[keyof WebTranslations[Tab]]
-    : never
-}[keyof WebTranslations]
-
-/** `show_more_items_one` → `show_more_items`; a non-plural key is unchanged. */
-type StripPlural<K extends string> = K extends `${infer Base}_${PluralSuffix}` ? Base : K
-
 /** Reads a dotted path out of the translations object. */
 function readPath(source: unknown, path: readonly string[]): unknown {
   let node: unknown = source
@@ -164,42 +138,69 @@ export interface TFunction {
 }
 
 /**
+ * Resolves one key against one translations object, interpolated.
+ *
+ * `undefined` means that object carries no copy for the key, which is what
+ * sends `createT` on to the next source. `locale` picks the plural form, so
+ * the English floor must be asked with English rather than with the page's
+ * locale: French selects `one` for 2, and would render "year" for two years.
+ */
+function resolve(
+  translations: WebTranslations,
+  path: readonly string[],
+  locale: string,
+  params?: TranslationParams,
+): string | undefined {
+  const direct = readPath(translations, path)
+
+  if (typeof direct === 'string' && direct.length > 0) {
+    return interpolate(direct, params)
+  }
+
+  // A plural key is stored expanded. Resolve the family from its parent
+  // group when `count` is supplied.
+  if (params && typeof params.count === 'number') {
+    const parent = readPath(translations, path.slice(0, -1))
+    const base = path[path.length - 1]
+
+    if (parent !== null && typeof parent === 'object') {
+      const group = parent as Record<string, unknown>
+      const forms: Partial<Record<PluralSuffix, string | undefined>> = {}
+
+      for (const suffix of PLURAL_SUFFIXES) {
+        const form = group[`${base}_${suffix}`]
+
+        if (typeof form === 'string') forms[suffix] = form
+      }
+
+      const picked = pluralize(forms, params.count, locale)
+
+      if (picked) return interpolate(picked, params)
+    }
+  }
+
+  return undefined
+}
+
+/**
  * Builds the accessor for one locale's translations.
  *
- * A missing key resolves to its own key path, so a gap is visible in the
- * page instead of rendering as a blank. In development it also warns once
- * per lookup.
+ * A key the locale has no copy for renders the English declared beside it in
+ * `lib/i18n/schema.json`, so a key can reach a call site before SahajCloud has
+ * it and a half-translated locale shows words rather than a key path. Only a
+ * key nothing declares resolves to its own path, which is a gap visible in the
+ * page; in development that case also warns once per lookup.
  */
 export function createT(translations: WebTranslations, locale: Locale): TFunction {
   const lookup = (key: TranslationKey, params?: TranslationParams): string => {
     const path = String(key).split('.')
-    const direct = readPath(translations, path)
+    const live = resolve(translations, path, locale, params)
 
-    if (typeof direct === 'string' && direct.length > 0) {
-      return interpolate(direct, params)
-    }
+    if (live !== undefined) return live
 
-    // A plural key is stored expanded. Resolve the family from its parent
-    // group when `count` is supplied.
-    if (params && typeof params.count === 'number') {
-      const parent = readPath(translations, path.slice(0, -1))
-      const base = path[path.length - 1]
+    const declared = resolve(EN_TRANSLATIONS, path, DEFAULT_LOCALE, params)
 
-      if (parent !== null && typeof parent === 'object') {
-        const group = parent as Record<string, unknown>
-        const forms: Partial<Record<PluralSuffix, string | undefined>> = {}
-
-        for (const suffix of PLURAL_SUFFIXES) {
-          const form = group[`${base}_${suffix}`]
-
-          if (typeof form === 'string') forms[suffix] = form
-        }
-
-        const picked = pluralize(forms, params.count, locale)
-
-        if (picked) return interpolate(picked, params)
-      }
-    }
+    if (declared !== undefined) return declared
 
     if (import.meta.env?.DEV) {
       console.warn(`[i18n] missing translation "${key}" for locale "${locale}"`)
@@ -251,7 +252,7 @@ export function getT(translations: WebTranslations, locale: Locale): TFunction {
   return t
 }
 
-/** The accessor bound to the committed English snapshot. */
+/** The accessor bound to the declared English. */
 export const enT = getT(EN_TRANSLATIONS, 'en')
 
 /**

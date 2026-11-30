@@ -84,23 +84,16 @@ jobs:
 
       # A PR that changes a copied contract must leave it exactly as its sync command writes
       # it: the generated SahajCloud types (`contractSync` in sydevs/claude-workflow's
-      # loop-config.json), and the English mirror of production's translations. A PR that
-      # leaves them alone passes, however far SahajCloud has moved: the contract sync fixes
-      # drift on main, never every open PR (#269 hand-typed a key here that nothing caught).
+      # loop-config.json). A PR that leaves them alone passes, however far SahajCloud has
+      # moved: the contract sync fixes drift on main, never every open PR (#269 hand-typed a
+      # key here that nothing caught).
+      #
+      # `lib/i18n/schema.json` is not checked here. This repo authors it, and the bot copies
+      # it to SahajCloud, so SahajCloud's CI is the side with a copy to hold still.
       # why: sydevs/claude-workflow/docs/why.md#a-contract-check-checks-what-a-pr-changes
       - name: Contract check (SahajCloud types)
         if: ${{ steps.change.outputs.full == 'true' }}
         uses: sydevs/claude-workflow/.github/actions/contract-check@main
-      # A fork gets no secrets. The merge queue, which has them, still checks its change.
-      - name: Contract check (English mirror)
-        if: ${{ steps.change.outputs.full == 'true' && (github.event_name == 'merge_group' || github.event.pull_request.head.repo.full_name == github.repository) }}
-        uses: sydevs/claude-workflow/.github/actions/contract-check@main
-        with:
-          paths: lib/i18n/translations.en.json
-          command: pnpm sync:translations
-        env:
-          PUBLIC__SAHAJCLOUD_URL: https://cloud.sydevelopers.com
-          SAHAJCLOUD_API_KEY: ${{ secrets.SAHAJCLOUD_API_KEY }}
       - if: ${{ steps.change.outputs.full == 'true' }}
         run: pnpm lint
       - if: ${{ steps.change.outputs.full == 'true' }}
