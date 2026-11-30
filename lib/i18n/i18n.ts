@@ -10,10 +10,12 @@
  * `lib/i18n/translations.en.json` by `pnpm sync:translations` for tests, Ladle,
  * and the SahajCloud-unreachable last resort, plus the English screen-reader file.
  *
- * Lookup, `%{name}` interpolation and plural selection are i18next's, set up
- * as SahajAtlasWeb's `src/config/i18n-options.ts` and SahajCloud's
- * `src/lib/translations/translator.ts` set it up, so a string renders the
- * same in an email, in the atlas and on the site.
+ * Lookup, `%{name}` interpolation and plural selection are i18next's, with
+ * the `%{`/`}` delimiters and `_one`/`_few`/`_many`/`_other` keys that
+ * SahajAtlasWeb's `src/config/i18n-options.ts` and SahajCloud's
+ * `src/lib/translations/translator.ts` also use, so a string renders the same
+ * in an email, in the atlas and on the site. The fallback options differ from
+ * the atlas's on purpose: here a gap shows its key path, never English.
  */
 
 import i18next from 'i18next'
@@ -133,11 +135,10 @@ export function createT(translations: WebTranslations, locale: Locale): TFunctio
 /**
  * One accessor per (translations, locale) pair.
  *
- * `useT()` is called by more than forty components, and `ContentCard`
- * renders once per card in a grid, so building an accessor per component
- * instance allocated a closure pair per card. The translations object is
- * stable for a request, so the whole tree shares one accessor. The outer
- * map is weak, so a request's entry goes when its translations do.
+ * Each accessor is an i18next instance, and `useT()` is called by more than
+ * forty components, once per card in a grid. The translations object is
+ * stable for a request, so the whole tree shares one accessor. The outer map
+ * is weak, so a request's entry goes when its translations do.
  */
 const ACCESSORS = new WeakMap<WebTranslations, Map<Locale, TFunction>>()
 

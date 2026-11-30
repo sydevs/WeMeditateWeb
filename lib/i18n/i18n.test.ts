@@ -13,6 +13,17 @@ import { createT, EN_TRANSLATIONS } from './i18n'
 /** A partial translations object, shaped like a SahajCloud read. */
 const fixture = (groups: Record<string, unknown>) => groups as unknown as WebTranslations
 
+/** An English plural family: `_one` and `_other` only. */
+const meditatingYears = fixture({
+  article: {
+    general: {
+      meditating_years_one: 'Meditating for %{count} year',
+      meditating_years_other: 'Meditating for %{count} years',
+    },
+    a11y: {},
+  },
+})
+
 describe('createT', () => {
   it('reads a nested and a flat key', () => {
     const t = createT(EN_TRANSLATIONS, 'en')
@@ -56,18 +67,7 @@ describe('createT', () => {
   })
 
   it('resolves a plural family from its base key', () => {
-    const t = createT(
-      fixture({
-        article: {
-          general: {
-            meditating_years_one: 'Meditating for %{count} year',
-            meditating_years_other: 'Meditating for %{count} years',
-          },
-          a11y: {},
-        },
-      }),
-      'en',
-    )
+    const t = createT(meditatingYears, 'en')
 
     expect(t('article.general.meditating_years', { count: 1 })).toBe('Meditating for 1 year')
     expect(t('article.general.meditating_years', { count: 9 })).toBe('Meditating for 9 years')
@@ -96,20 +96,9 @@ describe('createT', () => {
   it('falls back to the `_other` form when the selected one is missing', () => {
     // English fills `_one` and `_other` only, so a locale selecting `few`
     // must still render something.
-    const t = createT(
-      fixture({
-        article: {
-          general: {
-            meditating_years_one: '%{count} year',
-            meditating_years_other: '%{count} years',
-          },
-          a11y: {},
-        },
-      }),
-      'ru',
-    )
+    const t = createT(meditatingYears, 'ru')
 
-    expect(t('article.general.meditating_years', { count: 3 })).toBe('3 years')
+    expect(t('article.general.meditating_years', { count: 3 })).toBe('Meditating for 3 years')
   })
 
   it('falls back to the key path when a key is missing', () => {
