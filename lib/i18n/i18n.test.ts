@@ -1,14 +1,14 @@
 /**
  * The accessor itself: interpolation, plurals, missing keys, and rich nodes.
  *
- * Every other suite in the repo renders with the English snapshot, so these
+ * Every other suite in the repo renders with the declared English, so these
  * are the cases that prove a non-English locale actually changes what
  * renders — not just that English still works.
  */
 
 import { describe, it, expect } from 'vitest'
 import type { WebTranslations } from './web-translations'
-import { createT, EN_TRANSLATIONS, interpolate, pluralize } from './i18n'
+import { createT, EN_TRANSLATIONS, interpolate, pluralize, type TranslationKey } from './i18n'
 
 /** A partial translations object, shaped like a SahajCloud read. */
 const fixture = (groups: Record<string, unknown>) => groups as unknown as WebTranslations
@@ -120,17 +120,34 @@ describe('createT', () => {
     expect(t('map.general.classes_shown', { shown: 2, count: 7 })).toBe('2 из 7 классов подряд')
   })
 
-  it('falls back to the key path when a key is missing', () => {
+  it('renders the declared English when the locale has no copy of the key', () => {
+    // The English floor: a key may reach a call site before SahajCloud has it,
+    // and a half-translated locale must still show words.
+    const t = createT(fixture({ common: { general: {}, a11y: {} } }), 'fr')
+
+    expect(t('common.general.loading')).toBe('Loading...')
+  })
+
+  it('renders the declared English when the key is present but blank', () => {
+    const t = createT(fixture({ common: { general: { loading: '' }, a11y: {} } }), 'fr')
+
+    expect(t('common.general.loading')).toBe('Loading...')
+  })
+
+  it("picks the declared English plural form by English's rules, not the locale's", () => {
+    // Russian selects `one` for 21, where English selects `other`. Asking the
+    // floor with the page's locale would render "Meditating for 21 year".
+    const t = createT(fixture({ article: { general: {}, a11y: {} } }), 'ru')
+
+    expect(t('article.general.meditating_years', { count: 21 })).toBe('Meditating for 21 years')
+    expect(t('article.general.meditating_years', { count: 1 })).toBe('Meditating for 1 year')
+  })
+
+  it('falls back to the key path only for a key nothing declares', () => {
     // A gap must be visible on the page, not render as a blank element.
     const t = createT(fixture({ common: { general: {}, a11y: {} } }), 'en')
 
-    expect(t('common.general.loading')).toBe('common.general.loading')
-  })
-
-  it('falls back to the key path when a key is present but blank', () => {
-    const t = createT(fixture({ common: { general: { loading: '' }, a11y: {} } }), 'en')
-
-    expect(t('common.general.loading')).toBe('common.general.loading')
+    expect(t('common.general.no_such_key' as TranslationKey)).toBe('common.general.no_such_key')
   })
 
   describe('rich', () => {

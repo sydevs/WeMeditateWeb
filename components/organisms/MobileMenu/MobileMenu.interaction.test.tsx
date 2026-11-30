@@ -111,7 +111,7 @@ describe('MobileMenu · opening and closing', () => {
       ],
     })
 
-    // `footer.languages` in lib/i18n/translations.en.json.
+    // `footer.languages`'s declared English in lib/i18n/schema.json.
     fireEvent.click(screen.getByRole('button', { name: 'Languages' }))
 
     const spanish = screen.getByRole('link', { name: 'Español' })

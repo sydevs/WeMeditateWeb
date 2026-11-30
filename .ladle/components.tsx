@@ -16,7 +16,7 @@ import './story-overrides.css'
 // This code supplies a minimal client-side pageContext and a Suspense
 // boundary, to mirror what Vike provides at runtime.
 // `translations` is what `useT()` reads. Ladle has no SahajCloud, so stories render
-// the committed English snapshot — the same fixture the unit suite uses.
+// the declared English — the same fixture the unit suite uses.
 const ladlePageContext = {
   isClientSide: true,
   locale: 'en',

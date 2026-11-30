@@ -6,9 +6,6 @@
 # `pnpm types:cms`.
 types/payload/payload-types.ts
 
-# `pnpm sync:translations`.
-lib/i18n/translations.en.json
-
 pnpm-lock.yaml
 
 # `pnpm redirects:generate` and its snapshot commands (#276), named before they reach main so that

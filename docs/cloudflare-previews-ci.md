@@ -11,6 +11,10 @@ alwaysApply: false
 
 CI runs on every PR through [.github/workflows/ci.yml](../.github/workflows/ci.yml):
 
+- **A change nothing builds or tests reads takes a light lane**, and reports green having run
+  no check. Both jobs classify the change with sydevs/claude-workflow's `change-scope` action;
+  `LIGHT_PATHS` in `ci.yml` is what decides, and says what it covers. (why: sydevs/claude-workflow
+  [docs/why.md](https://github.com/sydevs/claude-workflow/blob/main/docs/why.md#a-docs-only-change-takes-the-light-lane))
 - **`gate`** — runs `pnpm lint` (ESLint, then `prettier --check .`), `pnpm typecheck`, and
   `pnpm test:run` (unit tests only — `vitest.config.ts` excludes the smoke specs), then writes the
   accessibility results to the job summary, then `pnpm ladle:build` and `pnpm check:wrangler`.
@@ -208,5 +212,5 @@ Each fact below matches the deployed Worker's real behavior.
 - `/index` is the router's own spelling of the home page, never a URL. A request for it
   redirects (301) to `/`, and `/<locale>/index` to `/<locale>`.
 - An unknown path returns 404 and renders the ErrorFallback title "Content Not Found" — not "Page
-  Not Found". The spec reads that title from `lib/i18n/translations.en.json` rather than duplicating it,
-  so rewording it in SahajCloud cannot leave the markers matching nothing.
+  Not Found". The spec reads that title from `lib/i18n/schema.json` rather than duplicating it,
+  so rewording it there cannot leave the markers matching nothing.
