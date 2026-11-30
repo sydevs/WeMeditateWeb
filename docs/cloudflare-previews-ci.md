@@ -212,5 +212,5 @@ Each fact below matches the deployed Worker's real behavior.
 - `/index` is the router's own spelling of the home page, never a URL. A request for it
   redirects (301) to `/`, and `/<locale>/index` to `/<locale>`.
 - An unknown path returns 404 and renders the ErrorFallback title "Content Not Found" — not "Page
-  Not Found". The spec reads that title from `lib/i18n/translations.en.json` rather than duplicating it,
-  so rewording it in SahajCloud cannot leave the markers matching nothing.
+  Not Found". The spec reads that title from `lib/i18n/schema.json` rather than duplicating it,
+  so rewording it there cannot leave the markers matching nothing.

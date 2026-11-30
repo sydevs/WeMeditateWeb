@@ -6,65 +6,36 @@
  * mounted at `<tab>.a11y`. Both arrive together in `pageContext.translations`,
  * and this module turns that object into `t('tab.sub.key', params)`.
  *
- * English is not special here. It is the SahajCloud `en` locale, mirrored into
- * `lib/i18n/translations.en.json` by `pnpm sync:translations` for tests, Ladle,
- * and the SahajCloud-unreachable last resort, plus the English screen-reader file.
+ * English is not special here. It is the English declared in
+ * `lib/i18n/schema.json` beside each key, plus the English screen-reader file.
  *
  * Lookup, `%{name}` interpolation and plural selection are i18next's, with
  * the `%{`/`}` delimiters and `_one`/`_few`/`_many`/`_other` keys that
  * SahajAtlasWeb's `src/config/i18n-options.ts` and SahajCloud's
  * `src/lib/translations/translator.ts` also use, so a string renders the same
- * in an email, in the atlas and on the site. The fallback options differ from
- * the atlas's on purpose: here a gap shows its key path, never English.
+ * in an email, in the atlas and on the site. The fallback differs from the
+ * atlas's on purpose: a key the locale has no copy for falls to the declared
+ * English, and only a key nothing declares shows its path.
  */
 
-import i18next from 'i18next'
+import i18next, { type i18n } from 'i18next'
 import type { ReactNode } from 'react'
 import { type Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from './locales'
-import { type WebTranslations } from './web-translations'
+import { EN_WEB_TRANSLATIONS, type TranslationKey, type WebTranslations } from './web-translations'
 import { EN_A11Y, withA11y } from './a11y/a11y'
-import snapshot from './translations.en.json'
+
+export type { TranslationKey }
 
 /**
- * The committed English snapshot with the English screen-reader strings, used when
- * the SahajCloud read fails and as the fixture for tests and Ladle. The snapshot is
- * generated — see `scripts/sync-translations.mjs`.
+ * The declared English with the English screen-reader strings: the floor every
+ * locale falls back to, the fixture for tests and Ladle, and what a failed
+ * SahajCloud read degrades to.
  */
-export const EN_TRANSLATIONS = withA11y<WebTranslations>(snapshot, EN_A11Y)
-
-/** CLDR plural categories SahajCloud stores a plural key under. */
-type PluralSuffix = 'one' | 'few' | 'many' | 'other'
+export const EN_TRANSLATIONS = withA11y<WebTranslations>(EN_WEB_TRANSLATIONS, EN_A11Y)
 
 /** Values substituted into a string's `%{name}` placeholders. */
 export type TranslationParams = Record<string, string | number>
-
-// --- Key paths ---
-
-/**
- * Every addressable key path, derived from the SahajCloud shape.
- *
- * A nested tab contributes `tab.sub.key`, a flat tab (`navigation`,
- * `footer`) contributes `tab.key`. A plural family collapses to its base:
- * `media.general.duration_minutes`, never `…_one`. A key removed upstream
- * becomes a compile error at every call site after `pnpm types:cms`.
- */
-export type TranslationKey = {
-  [Tab in keyof WebTranslations]: WebTranslations[Tab] extends Record<string, unknown>
-    ? {
-        [Sub in keyof WebTranslations[Tab]]: WebTranslations[Tab][Sub] extends string | undefined
-          ? `${Tab & string}.${StripPlural<Sub & string>}`
-          : {
-              [
-                Key in keyof WebTranslations[Tab][Sub]
-              ]: `${Tab & string}.${Sub & string}.${StripPlural<Key & string>}`
-            }[keyof WebTranslations[Tab][Sub]]
-      }[keyof WebTranslations[Tab]]
-    : never
-}[keyof WebTranslations]
-
-/** `show_more_items_one` → `show_more_items`; a non-plural key is unchanged. */
-type StripPlural<K extends string> = K extends `${infer Base}_${PluralSuffix}` ? Base : K
 
 // --- createT ---
 
@@ -86,21 +57,21 @@ export interface TFunction {
 }
 
 /**
- * Builds the accessor for one locale's translations.
+ * One instance over one translations object, in one language.
  *
- * A plural family is read by its base key with a `count`: i18next picks
- * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
- * A missing or blank key resolves to its own key path, so a gap is visible in
- * the page instead of rendering as a blank. In development it also warns.
+ * The language is the instance's own, so each stage of the lookup below picks
+ * its plural form by that language's rules rather than the page's.
  */
-export function createT(translations: WebTranslations, locale: Locale): TFunction {
+function buildInstance(translations: WebTranslations, language: string): i18n {
   const instance = i18next.createInstance()
 
   void instance.init({
-    lng: locale,
+    lng: language,
+    // The English floor is a second instance, not i18next's own language
+    // fallback, which would select the floor's plural form by `lng`.
     fallbackLng: false,
     initAsync: false,
-    resources: { [locale]: { translation: translations } },
+    resources: { [language]: { translation: translations } },
     returnEmptyString: false,
     interpolation: {
       // React escapes what it renders.
@@ -108,19 +79,76 @@ export function createT(translations: WebTranslations, locale: Locale): TFunctio
       prefix: '%{',
       suffix: '}',
     },
-    saveMissing: Boolean(import.meta.env?.DEV),
-    saveMissingPlurals: false,
-    missingKeyHandler: (_languages, _namespace, key) => {
-      console.warn(`[i18n] missing translation "${key}" for locale "${locale}"`)
-    },
   })
 
-  const lookup = (key: TranslationKey, params: TranslationParams = {}): string =>
-    instance.t(String(key), {
-      // Under `replace`, a placeholder named like an i18next option (`ns`, `lng`, `context`) is text.
-      replace: params,
-      ...(typeof params.count === 'number' && { count: params.count }),
-    })
+  return instance
+}
+
+/**
+ * What `read` asks for in place of `exists`, which answers `true` for a blank
+ * value and for a group key alike.
+ */
+const NO_COPY = '\u0000no-copy'
+
+/**
+ * Resolves one key against one instance, interpolated.
+ *
+ * `undefined` means that instance carries no copy for the key — absent, blank,
+ * or a plural family with no populated form — which is what sends `createT` on
+ * to the next source.
+ */
+function read(instance: i18n, key: string, params: TranslationParams): string | undefined {
+  const value = instance.t(key, {
+    defaultValue: NO_COPY,
+    // Under `replace`, a placeholder named like an i18next option (`ns`, `lng`, `context`) is text.
+    replace: params,
+    ...(typeof params.count === 'number' && { count: params.count }),
+  })
+
+  return value === NO_COPY ? undefined : value
+}
+
+/**
+ * The declared English, as one instance shared by every accessor.
+ *
+ * It is the same (translations, language) pair for all of them, and English is
+ * what makes the floor pick English's plural form: French selects `one` for 2,
+ * and would otherwise render "year" for two years.
+ */
+const FLOOR = buildInstance(EN_TRANSLATIONS, DEFAULT_LOCALE)
+
+/**
+ * Builds the accessor for one locale's translations.
+ *
+ * A key the locale has no copy for renders the English declared beside it in
+ * `lib/i18n/schema.json`, so a key can reach a call site before SahajCloud has
+ * it and a half-translated locale shows words rather than a key path. Only a
+ * key nothing declares resolves to its own path, which is a gap visible in the
+ * page; in development that case also warns once per lookup.
+ *
+ * A plural family is read by its base key with a `count`: i18next picks
+ * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
+ */
+export function createT(translations: WebTranslations, locale: Locale): TFunction {
+  const instance = buildInstance(translations, locale)
+
+  const lookup = (key: TranslationKey, params: TranslationParams = {}): string => {
+    const live = read(instance, String(key), params)
+
+    if (live !== undefined) return live
+
+    const declared = read(FLOOR, String(key), params)
+
+    if (declared !== undefined) return declared
+
+    // i18next's own `saveMissing` would fire on every key the floor covers, so
+    // the warning belongs to the lookup rather than to the instance.
+    if (import.meta.env?.DEV) {
+      console.warn(`[i18n] missing translation "${key}" for locale "${locale}"`)
+    }
+
+    return String(key)
+  }
 
   const t = lookup as TFunction
 
@@ -164,7 +192,7 @@ export function getT(translations: WebTranslations, locale: Locale): TFunction {
   return t
 }
 
-/** The accessor bound to the committed English snapshot. */
+/** The accessor bound to the declared English. */
 export const enT = getT(EN_TRANSLATIONS, 'en')
 
 /**

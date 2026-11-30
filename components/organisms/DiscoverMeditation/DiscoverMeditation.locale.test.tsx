@@ -6,6 +6,9 @@
  * so an English render cannot tell a wired-up string from the old literal.
  * A non-English `pageContext` is the one assertion that can.
  *
+ * The six per-action keys the pages replaced are gone from `lib/i18n/schema.json`,
+ * so the guard that every declared key is read is what now holds them out.
+ *
  * It lives in its own file because the `pageContext` mock is module-wide.
  */
 
@@ -74,7 +77,7 @@ describe('DiscoverMeditation in a non-English locale', () => {
 
     expect(rendered).toContain(FRENCH.discover.general.title)
     expect(rendered).toContain(FRENCH.discover.general.subtitle)
-    // The snapshot, not a copy of it: a reworded key upstream would otherwise
+    // The declaration, not a copy of it: a reworded `default` would otherwise
     // leave this asserting against English the component no longer holds.
     for (const english of Object.values(EN_TRANSLATIONS.discover.general)) {
       expect(rendered).not.toContain(english)
@@ -90,16 +93,5 @@ describe('DiscoverMeditation in a non-English locale', () => {
     expect(rendered).toContain('Méditations en direct')
     expect(rendered).toContain('Méditez en ligne avec un instructeur')
     expect(rendered).toContain('Cours près de chez vous')
-  })
-
-  it('reads no per-action key, which the pages replaced', () => {
-    const rendered = text(renderToStaticMarkup(<DiscoverMeditation pages={PAGES} />))
-    const perAction = Object.entries(FRENCH.discover.general).filter(
-      ([key]) => key !== 'title' && key !== 'subtitle',
-    )
-
-    for (const [, french] of perAction) {
-      expect(rendered).not.toContain(french)
-    }
   })
 })

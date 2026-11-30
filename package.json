@@ -18,8 +18,7 @@
     "ladle:build": "SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=${WORKERS_CI:+1} ladle build",
     "check:wrangler": "wrangler deploy --dry-run --config wrangler.design.jsonc",
     "env:setup": "cp .env.example .env.local && echo 'Created .env.local! Edit it with your actual values.'",
-    "types:cms": "curl -fsSL -o types/payload/payload-types.ts https://raw.githubusercontent.com/sydevs/SahajCloud/refs/heads/main/src/payload-types.ts && node scripts/strip-payload-augmentation.mjs",
-    "sync:translations": "tsx scripts/sync-translations.mjs"
+    "types:cms": "curl -fsSL -o types/payload/payload-types.ts https://raw.githubusercontent.com/sydevs/SahajCloud/refs/heads/main/src/payload-types.ts && node scripts/strip-payload-augmentation.mjs"
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
@@ -80,7 +79,6 @@
     "jsdom": "^29.1.1",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",
     "vite": "^8.3.8",

@@ -1,7 +1,7 @@
 /**
  * Proves the SahajCloud strings actually reach the markup.
  *
- * Every other component suite renders with the English snapshot, so they
+ * Every other component suite renders with the declared English, so they
  * would all still pass if `useT()` silently returned English regardless of
  * the page's locale. This one puts a non-English `pageContext` in front of a
  * component and checks the French comes out — the one assertion that
@@ -48,7 +48,7 @@ const items = [
 ]
 
 describe('ContentIndex in a non-English locale', () => {
-  it('renders the SahajCloud French, not the English snapshot', () => {
+  it('renders the SahajCloud French, not the declared English', () => {
     const html = renderToStaticMarkup(<ContentIndex items={items} sizes={CARD_SIZES} />)
 
     expect(html).toContain('Tout')
