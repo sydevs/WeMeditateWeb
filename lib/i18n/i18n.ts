@@ -10,11 +10,13 @@
  * `lib/i18n/translations.en.json` by `pnpm sync:translations` for tests, Ladle,
  * and the SahajCloud-unreachable last resort, plus the English screen-reader file.
  *
- * `interpolate` and `pluralize` mirror SahajCloud's
- * `src/lib/translations/emailStrings.ts:91-125`, so a string renders the
- * same in an email and on the site.
+ * Lookup, `%{name}` interpolation and plural selection are i18next's, set up
+ * as SahajAtlasWeb's `src/config/i18n-options.ts` and SahajCloud's
+ * `src/lib/translations/translator.ts` set it up, so a string renders the
+ * same in an email, in the atlas and on the site.
  */
 
+import i18next from 'i18next'
 import type { ReactNode } from 'react'
 import { type Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from './locales'
@@ -29,81 +31,11 @@ import snapshot from './translations.en.json'
  */
 export const EN_TRANSLATIONS = withA11y<WebTranslations>(snapshot, EN_A11Y)
 
-/** CLDR plural categories, in the order SahajCloud stores them. */
-const PLURAL_SUFFIXES = ['one', 'few', 'many', 'other'] as const
-
-type PluralSuffix = (typeof PLURAL_SUFFIXES)[number]
+/** CLDR plural categories SahajCloud stores a plural key under. */
+type PluralSuffix = 'one' | 'few' | 'many' | 'other'
 
 /** Values substituted into a string's `%{name}` placeholders. */
 export type TranslationParams = Record<string, string | number>
-
-/**
- * `Intl.PluralRules` per locale.
- *
- * An `Intl` constructor is among the most expensive calls in a Worker
- * isolate, and a plural key can render once per card in a grid. The rules
- * depend only on the locale, so one instance serves the whole request.
- */
-const PLURAL_RULES = new Map<string, Intl.PluralRules>()
-
-function pluralRules(locale: string): Intl.PluralRules {
-  const existing = PLURAL_RULES.get(locale)
-
-  if (existing) return existing
-
-  const rules = new Intl.PluralRules(locale)
-
-  PLURAL_RULES.set(locale, rules)
-
-  return rules
-}
-
-/**
- * Replaces every `%{name}` placeholder with its parameter.
- *
- * An unmatched placeholder is left in place rather than blanked, so a
- * missing parameter is visible instead of silently producing a sentence
- * with a hole in it.
- */
-export function interpolate(template: string, params?: TranslationParams): string {
-  if (!params) return template
-
-  return template.replace(/%\{(\w+)\}/g, (match, key: string) =>
-    key in params ? String(params[key]) : match,
-  )
-}
-
-/**
- * Picks the plural form for `count`, by the locale's own CLDR rules.
- *
- * SahajCloud stores a plural key expanded into its `_one`/`_few`/`_many`/
- * `_other` family. English populates `_one` and `_other` only, so a locale
- * whose rules select `few` falls back to `other`, then to any populated
- * form, before giving up.
- */
-export function pluralize(
-  forms: Partial<Record<PluralSuffix, string | undefined>>,
-  count: number,
-  locale: string,
-): string | undefined {
-  let category = 'other'
-
-  try {
-    category = pluralRules(locale).select(count)
-  } catch {
-    // An unknown locale tag falls back to the `other` form.
-  }
-
-  // The selected category first, then `other`, then anything populated. A
-  // category SahajCloud does not store simply misses and falls through.
-  for (const suffix of [category as PluralSuffix, 'other' as const, ...PLURAL_SUFFIXES]) {
-    const form = forms[suffix]
-
-    if (typeof form === 'string' && form.length > 0) return form
-  }
-
-  return undefined
-}
 
 // --- Key paths ---
 
@@ -132,18 +64,6 @@ export type TranslationKey = {
 /** `show_more_items_one` → `show_more_items`; a non-plural key is unchanged. */
 type StripPlural<K extends string> = K extends `${infer Base}_${PluralSuffix}` ? Base : K
 
-/** Reads a dotted path out of the translations object. */
-function readPath(source: unknown, path: readonly string[]): unknown {
-  let node: unknown = source
-
-  for (const segment of path) {
-    if (node === null || typeof node !== 'object') return undefined
-    node = (node as Record<string, unknown>)[segment]
-  }
-
-  return node
-}
-
 // --- createT ---
 
 /**
@@ -166,47 +86,35 @@ export interface TFunction {
 /**
  * Builds the accessor for one locale's translations.
  *
- * A missing key resolves to its own key path, so a gap is visible in the
- * page instead of rendering as a blank. In development it also warns once
- * per lookup.
+ * A plural family is read by its base key with a `count`: i18next picks
+ * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
+ * A missing or blank key resolves to its own key path, so a gap is visible in
+ * the page instead of rendering as a blank. In development it also warns.
  */
 export function createT(translations: WebTranslations, locale: Locale): TFunction {
-  const lookup = (key: TranslationKey, params?: TranslationParams): string => {
-    const path = String(key).split('.')
-    const direct = readPath(translations, path)
+  const instance = i18next.createInstance()
 
-    if (typeof direct === 'string' && direct.length > 0) {
-      return interpolate(direct, params)
-    }
-
-    // A plural key is stored expanded. Resolve the family from its parent
-    // group when `count` is supplied.
-    if (params && typeof params.count === 'number') {
-      const parent = readPath(translations, path.slice(0, -1))
-      const base = path[path.length - 1]
-
-      if (parent !== null && typeof parent === 'object') {
-        const group = parent as Record<string, unknown>
-        const forms: Partial<Record<PluralSuffix, string | undefined>> = {}
-
-        for (const suffix of PLURAL_SUFFIXES) {
-          const form = group[`${base}_${suffix}`]
-
-          if (typeof form === 'string') forms[suffix] = form
-        }
-
-        const picked = pluralize(forms, params.count, locale)
-
-        if (picked) return interpolate(picked, params)
-      }
-    }
-
-    if (import.meta.env?.DEV) {
+  void instance.init({
+    lng: locale,
+    fallbackLng: false,
+    initAsync: false,
+    resources: { [locale]: { translation: translations } },
+    returnEmptyString: false,
+    interpolation: {
+      // React escapes what it renders.
+      escapeValue: false,
+      prefix: '%{',
+      suffix: '}',
+    },
+    saveMissing: Boolean(import.meta.env?.DEV),
+    saveMissingPlurals: false,
+    missingKeyHandler: (_languages, _namespace, key) => {
       console.warn(`[i18n] missing translation "${key}" for locale "${locale}"`)
-    }
+    },
+  })
 
-    return String(key)
-  }
+  const lookup = (key: TranslationKey, params: TranslationParams = {}): string =>
+    instance.t(String(key), params)
 
   const t = lookup as TFunction
 
