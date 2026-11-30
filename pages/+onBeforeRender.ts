@@ -36,7 +36,7 @@ export async function onBeforeRender(pageContext: PageContextServer) {
     // whatever this returns into the page, and the session carries the token.
     return { pageContext: { translations, livePreview: toClientState(livePreview) } }
   } catch {
-    // `loadTranslations` already degrades to the snapshot, so this only
+    // `loadTranslations` already degrades to the declared English, so this only
     // catches something unforeseen. An error page that cannot render its
     // own error message is a blank screen.
     return {
