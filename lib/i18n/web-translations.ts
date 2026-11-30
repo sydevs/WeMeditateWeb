@@ -64,33 +64,26 @@ type GroupValue<Props> = {
 /** What the `wm-web-translations` read returns. */
 export type SahajCloudWebTranslations = GroupValue<Properties>
 
-type TranslationTab = keyof Properties
+/**
+ * A declared tab, constrained to one the generated select already carries.
+ *
+ * Load-bearing: a tab declared before SahajCloud's global has it would read as
+ * an empty global and degrade the whole site to English.
+ */
+type AssertUpstream<Tab extends keyof WmWebTranslationsSelect<true>> = Tab
+
+type TranslationTab = AssertUpstream<keyof Properties>
 
 /**
  * The groups the `wm-web-translations` read names.
  *
  * The client gate 400s a global read carrying no `select`, so the query names
- * every declared tab. Both type checks are load-bearing: `Record<TranslationTab,
- * true>` fails on a tab the declaration gained or lost, and the generated
- * `WmWebTranslationsSelect` fails on one SahajCloud's global does not have yet
- * — which would otherwise read as an empty global and degrade the whole site to
- * English.
+ * every declared tab — derived from the declaration, so it cannot fall behind
+ * one.
  */
-export const WEB_TRANSLATIONS_SELECT: Record<TranslationTab, true> = {
-  common: true,
-  navigation: true,
-  footer: true,
-  errors: true,
-  discover: true,
-  article: true,
-  meditation: true,
-  lecture: true,
-  map: true,
-  forms: true,
-  media: true,
-  location: true,
-  blocks: true,
-} satisfies WmWebTranslationsSelect<true>
+export const WEB_TRANSLATIONS_SELECT = Object.fromEntries(
+  Object.keys(schema.properties).map((tab) => [tab, true] as const),
+) as Record<TranslationTab, true>
 
 /**
  * Every string the site renders: the declared tabs, each with its `a11y` group
