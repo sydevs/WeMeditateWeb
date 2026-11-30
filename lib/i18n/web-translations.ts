@@ -35,30 +35,22 @@ export const PLURAL_SUFFIXES = ['one', 'few', 'many', 'other'] as const
 export type PluralSuffix = (typeof PLURAL_SUFFIXES)[number]
 
 /**
- * The storage keys one declared leaf occupies.
- *
- * SahajCloud stores a `plural: true` key expanded into its whole CLDR family,
- * so `meditating_years` arrives as `meditating_years_one` and its siblings.
- */
-type StorageKeys<Key extends string, Node> = Node extends { plural: boolean }
-  ? `${Key}_${PluralSuffix}`
-  : Key
-
-/**
  * One declared group, as a SahajCloud read returns it.
  *
  * A nested group is required, because Payload's own locale fallback gives each
  * non-English locale `fallbackLocale: 'en'` and so returns every group. An
  * individual key stays `string | undefined`: a key declared here but not yet
  * translated anywhere is absent from the read, and `createT` falls back to the
- * `default` beside it.
+ * `default` beside it. A `plural: true` key is stored expanded into its whole
+ * CLDR family, so `meditating_years` arrives as `meditating_years_one` and its
+ * siblings.
  */
 type GroupValue<Props> = {
-  [Key in keyof Props as StorageKeys<Key & string, Props[Key]>]: Props[Key] extends {
-    properties: infer Nested
-  }
-    ? GroupValue<Nested>
-    : string | undefined
+  [
+    Key in keyof Props as Props[Key] extends { plural: boolean }
+      ? `${Key & string}_${PluralSuffix}`
+      : Key
+  ]: Props[Key] extends { properties: infer Nested } ? GroupValue<Nested> : string | undefined
 }
 
 /** What the `wm-web-translations` read returns. */
