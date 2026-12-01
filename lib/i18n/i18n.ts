@@ -18,7 +18,7 @@
  * English, and only a key nothing declares shows its path.
  */
 
-import i18next, { type i18n } from 'i18next'
+import i18next from 'i18next'
 import type { ReactNode } from 'react'
 import { type Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from './locales'
@@ -69,21 +69,29 @@ export interface TFunction {
 const FLOOR_LANGUAGE = 'en-x-declared'
 
 /**
- * One instance over one translations object, in one language.
+ * Builds the accessor for one locale's translations.
  *
- * The declared English is the chain's second language rather than a second
+ * A key the locale has no copy for renders the English declared beside it in
+ * `lib/i18n/schema.json`, so a key can reach a call site before SahajCloud has
+ * it and a half-translated locale shows words rather than a key path. The
+ * declared English is the chain's second language rather than a second
  * instance, because i18next picks a plural form by the language it resolved
- * the key in, not by `lng`.
+ * the key in, not by `lng`. Only a key nothing declares resolves to its own
+ * path, which is a gap visible in the page; in development that case also
+ * warns.
+ *
+ * A plural family is read by its base key with a `count`: i18next picks
+ * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
  */
-function buildInstance(translations: WebTranslations, language: string): i18n {
+export function createT(translations: WebTranslations, locale: Locale): TFunction {
   const instance = i18next.createInstance()
 
   void instance.init({
-    lng: language,
+    lng: locale,
     fallbackLng: FLOOR_LANGUAGE,
     initAsync: false,
     resources: {
-      [language]: { translation: translations },
+      [locale]: { translation: translations },
       [FLOOR_LANGUAGE]: { translation: EN_TRANSLATIONS },
     },
     returnEmptyString: false,
@@ -92,7 +100,7 @@ function buildInstance(translations: WebTranslations, language: string): i18n {
     // candidate suffix, never as the base key.
     saveMissing: import.meta.env?.DEV === true,
     missingKeyHandler: (_languages, _namespace, key) => {
-      console.warn(`[i18n] missing translation "${key}" for locale "${language}"`)
+      console.warn(`[i18n] missing translation "${key}" for locale "${locale}"`)
     },
     interpolation: {
       // React escapes what it renders.
@@ -101,24 +109,6 @@ function buildInstance(translations: WebTranslations, language: string): i18n {
       suffix: '}',
     },
   })
-
-  return instance
-}
-
-/**
- * Builds the accessor for one locale's translations.
- *
- * A key the locale has no copy for renders the English declared beside it in
- * `lib/i18n/schema.json`, so a key can reach a call site before SahajCloud has
- * it and a half-translated locale shows words rather than a key path. Only a
- * key nothing declares resolves to its own path, which is a gap visible in the
- * page; in development that case also warns.
- *
- * A plural family is read by its base key with a `count`: i18next picks
- * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
- */
-export function createT(translations: WebTranslations, locale: Locale): TFunction {
-  const instance = buildInstance(translations, locale)
 
   const lookup = (key: TranslationKey, params: TranslationParams = {}): string =>
     instance.t(String(key), {
