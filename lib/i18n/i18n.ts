@@ -57,22 +57,43 @@ export interface TFunction {
 }
 
 /**
+ * The language tag the declared English is resourced under.
+ *
+ * A private-use subtag, so an English page's live copy and the floor stay two
+ * separate languages in one fallback chain: `fallbackLng: 'en'` would resource
+ * both under `en` and leave an English page with no floor at all. `Intl` reads
+ * the subtag as English regardless, which is what makes the floor pick
+ * English's plural form — French selects `one` for 2, and would otherwise
+ * render "year" for two years.
+ */
+const FLOOR_LANGUAGE = 'en-x-declared'
+
+/**
  * One instance over one translations object, in one language.
  *
- * The language is the instance's own, so each stage of the lookup below picks
- * its plural form by that language's rules rather than the page's.
+ * The declared English is the chain's second language rather than a second
+ * instance, because i18next picks a plural form by the language it resolved
+ * the key in, not by `lng`.
  */
 function buildInstance(translations: WebTranslations, language: string): i18n {
   const instance = i18next.createInstance()
 
   void instance.init({
     lng: language,
-    // The English floor is a second instance, not i18next's own language
-    // fallback, which would select the floor's plural form by `lng`.
-    fallbackLng: false,
+    fallbackLng: FLOOR_LANGUAGE,
     initAsync: false,
-    resources: { [language]: { translation: translations } },
+    resources: {
+      [language]: { translation: translations },
+      [FLOOR_LANGUAGE]: { translation: EN_TRANSLATIONS },
+    },
     returnEmptyString: false,
+    // Only a key no language in the chain carries reaches the handler, so the
+    // floor's own coverage stays silent. A plural family arrives one call per
+    // candidate suffix, never as the base key.
+    saveMissing: import.meta.env?.DEV === true,
+    missingKeyHandler: (_languages, _namespace, key) => {
+      console.warn(`[i18n] missing translation "${key}" for locale "${language}"`)
+    },
     interpolation: {
       // React escapes what it renders.
       escapeValue: false,
@@ -85,46 +106,13 @@ function buildInstance(translations: WebTranslations, language: string): i18n {
 }
 
 /**
- * What `read` asks for in place of `exists`, which answers `true` for a blank
- * value and for a group key alike.
- */
-const NO_COPY = '\u0000no-copy'
-
-/**
- * Resolves one key against one instance, interpolated.
- *
- * `undefined` means that instance carries no copy for the key — absent, blank,
- * or a plural family with no populated form — which is what sends `createT` on
- * to the next source.
- */
-function read(instance: i18n, key: string, params: TranslationParams): string | undefined {
-  const value = instance.t(key, {
-    defaultValue: NO_COPY,
-    // Under `replace`, a placeholder named like an i18next option (`ns`, `lng`, `context`) is text.
-    replace: params,
-    ...(typeof params.count === 'number' && { count: params.count }),
-  })
-
-  return value === NO_COPY ? undefined : value
-}
-
-/**
- * The declared English, as one instance shared by every accessor.
- *
- * It is the same (translations, language) pair for all of them, and English is
- * what makes the floor pick English's plural form: French selects `one` for 2,
- * and would otherwise render "year" for two years.
- */
-const FLOOR = buildInstance(EN_TRANSLATIONS, DEFAULT_LOCALE)
-
-/**
  * Builds the accessor for one locale's translations.
  *
  * A key the locale has no copy for renders the English declared beside it in
  * `lib/i18n/schema.json`, so a key can reach a call site before SahajCloud has
  * it and a half-translated locale shows words rather than a key path. Only a
  * key nothing declares resolves to its own path, which is a gap visible in the
- * page; in development that case also warns once per lookup.
+ * page; in development that case also warns.
  *
  * A plural family is read by its base key with a `count`: i18next picks
  * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
@@ -132,23 +120,12 @@ const FLOOR = buildInstance(EN_TRANSLATIONS, DEFAULT_LOCALE)
 export function createT(translations: WebTranslations, locale: Locale): TFunction {
   const instance = buildInstance(translations, locale)
 
-  const lookup = (key: TranslationKey, params: TranslationParams = {}): string => {
-    const live = read(instance, String(key), params)
-
-    if (live !== undefined) return live
-
-    const declared = read(FLOOR, String(key), params)
-
-    if (declared !== undefined) return declared
-
-    // i18next's own `saveMissing` would fire on every key the floor covers, so
-    // the warning belongs to the lookup rather than to the instance.
-    if (import.meta.env?.DEV) {
-      console.warn(`[i18n] missing translation "${key}" for locale "${locale}"`)
-    }
-
-    return String(key)
-  }
+  const lookup = (key: TranslationKey, params: TranslationParams = {}): string =>
+    instance.t(String(key), {
+      // Under `replace`, a placeholder named like an i18next option (`ns`, `lng`, `context`) is text.
+      replace: params,
+      ...(typeof params.count === 'number' && { count: params.count }),
+    })
 
   const t = lookup as TFunction
 
