@@ -25,14 +25,12 @@ import type { A11yStrings } from './a11y/a11y'
 type Properties = (typeof schema)['properties']
 
 /**
- * CLDR plural categories, in the order SahajCloud stores them.
+ * CLDR plural categories SahajCloud expands a plural key into.
  *
- * It lives here, with the storage shape, because two owners read it: the key
- * expansion below and `pluralize` in `i18n.ts`.
+ * It lives here, with the storage shape, because the key expansion below is
+ * what reads it; i18next selects the form at render time.
  */
-export const PLURAL_SUFFIXES = ['one', 'few', 'many', 'other'] as const
-
-export type PluralSuffix = (typeof PLURAL_SUFFIXES)[number]
+type PluralSuffix = 'one' | 'few' | 'many' | 'other'
 
 /**
  * One declared group, as a SahajCloud read returns it.

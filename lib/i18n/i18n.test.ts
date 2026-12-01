@@ -8,51 +8,20 @@
 
 import { describe, it, expect } from 'vitest'
 import type { WebTranslations } from './web-translations'
-import { createT, EN_TRANSLATIONS, interpolate, pluralize, type TranslationKey } from './i18n'
+import { createT, EN_TRANSLATIONS, type TranslationKey } from './i18n'
 
 /** A partial translations object, shaped like a SahajCloud read. */
 const fixture = (groups: Record<string, unknown>) => groups as unknown as WebTranslations
 
-describe('interpolate', () => {
-  it('substitutes every named placeholder', () => {
-    expect(interpolate('Written by %{name}', { name: 'Gabriel' })).toBe('Written by Gabriel')
-    expect(interpolate('%{a} and %{b}', { a: '1', b: '2' })).toBe('1 and 2')
-  })
-
-  it('leaves an unmatched placeholder in place, rather than blanking it', () => {
-    // A hole in the sentence is invisible; the literal placeholder is not.
-    expect(interpolate('Written by %{name}', {})).toBe('Written by %{name}')
-  })
-
-  it('coerces a number parameter', () => {
-    expect(interpolate('%{count} min', { count: 7 })).toBe('7 min')
-  })
-})
-
-describe('pluralize', () => {
-  it("picks English's one/other forms", () => {
-    const forms = { one: '%{count} year', other: '%{count} years' }
-
-    expect(pluralize(forms, 1, 'en')).toBe('%{count} year')
-    expect(pluralize(forms, 3, 'en')).toBe('%{count} years')
-    expect(pluralize(forms, 0, 'en')).toBe('%{count} years')
-  })
-
-  it("uses the locale's own rules, not English's", () => {
-    // Russian selects `few` for 3, where English would select `other`.
-    const forms = { one: 'год', few: 'года', many: 'лет', other: 'года' }
-
-    expect(pluralize(forms, 1, 'ru')).toBe('год')
-    expect(pluralize(forms, 3, 'ru')).toBe('года')
-    expect(pluralize(forms, 5, 'ru')).toBe('лет')
-  })
-
-  it('falls back to a populated form when the selected one is blank', () => {
-    // English fills `_one` and `_other` only, so a locale selecting `few`
-    // must still render something.
-    expect(pluralize({ one: 'item', other: 'items' }, 3, 'ru')).toBe('items')
-    expect(pluralize({}, 1, 'en')).toBeUndefined()
-  })
+/** An English plural family: `_one` and `_other` only. */
+const meditatingYears = fixture({
+  article: {
+    general: {
+      meditating_years_one: 'Meditating for %{count} year',
+      meditating_years_other: 'Meditating for %{count} years',
+    },
+    a11y: {},
+  },
 })
 
 describe('createT', () => {
@@ -82,19 +51,29 @@ describe('createT', () => {
     expect(t('footer.copyright', { year: 2026 })).toBe('© WeMeditate, 2026')
   })
 
-  it('resolves a plural family from its base key', () => {
-    const t = createT(
-      fixture({
-        article: {
-          general: {
-            meditating_years_one: 'Meditating for %{count} year',
-            meditating_years_other: 'Meditating for %{count} years',
-          },
-          a11y: {},
-        },
-      }),
-      'en',
+  it('leaves an unmatched placeholder in place, rather than blanking it', () => {
+    // A hole in the sentence is invisible; the literal placeholder is not.
+    const t = createT(fixture({ footer: { copyright: '© WeMeditate, %{year}' } }), 'en')
+
+    expect(t('footer.copyright', {})).toBe('© WeMeditate, %{year}')
+  })
+
+  it('never expands a placeholder inside a parameter', () => {
+    const t = createT(fixture({ footer: { copyright: '© %{year}' } }), 'en')
+
+    expect(t('footer.copyright', { year: '%{year} $t(footer.info)' })).toBe(
+      '© %{year} $t(footer.info)',
     )
+  })
+
+  it('fills a placeholder named like an i18next option instead of obeying it', () => {
+    const t = createT(fixture({ footer: { copyright: '%{ns} %{lng} %{context}' } }), 'en')
+
+    expect(t('footer.copyright', { ns: 'a', lng: 'b', context: 'c' })).toBe('a b c')
+  })
+
+  it('resolves a plural family from its base key', () => {
+    const t = createT(meditatingYears, 'en')
 
     expect(t('article.general.meditating_years', { count: 1 })).toBe('Meditating for 1 year')
     expect(t('article.general.meditating_years', { count: 9 })).toBe('Meditating for 9 years')
@@ -118,6 +97,14 @@ describe('createT', () => {
 
     expect(t('map.general.classes_shown', { shown: 2, count: 3 })).toBe('2 из 3 классов')
     expect(t('map.general.classes_shown', { shown: 2, count: 7 })).toBe('2 из 7 классов подряд')
+  })
+
+  it('falls back to the `_other` form when the selected one is missing', () => {
+    // English fills `_one` and `_other` only, so a locale selecting `few`
+    // must still render something.
+    const t = createT(meditatingYears, 'ru')
+
+    expect(t('article.general.meditating_years', { count: 3 })).toBe('Meditating for 3 years')
   })
 
   it('renders the declared English when the locale has no copy of the key', () => {

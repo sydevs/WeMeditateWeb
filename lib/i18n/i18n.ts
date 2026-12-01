@@ -9,21 +9,21 @@
  * English is not special here. It is the English declared in
  * `lib/i18n/schema.json` beside each key, plus the English screen-reader file.
  *
- * `interpolate` and `pluralize` mirror SahajCloud's
- * `src/lib/translations/emailStrings.ts:91-125`, so a string renders the
- * same in an email and on the site.
+ * Lookup, `%{name}` interpolation and plural selection are i18next's, with
+ * the `%{`/`}` delimiters and `_one`/`_few`/`_many`/`_other` keys that
+ * SahajAtlasWeb's `src/config/i18n-options.ts` also uses, so a string renders
+ * the same in the atlas and on the site. SahajCloud's emails do not share them
+ * yet — they still render through `emailStrings.ts`, and join these delimiters
+ * in sydevs/SahajCloud#1320. The fallback differs from the atlas's on purpose:
+ * a key the locale has no copy for falls to the declared English, and only a
+ * key nothing declares shows its path.
  */
 
+import i18next from 'i18next'
 import type { ReactNode } from 'react'
 import { type Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from './locales'
-import {
-  EN_WEB_TRANSLATIONS,
-  PLURAL_SUFFIXES,
-  type PluralSuffix,
-  type TranslationKey,
-  type WebTranslations,
-} from './web-translations'
+import { EN_WEB_TRANSLATIONS, type TranslationKey, type WebTranslations } from './web-translations'
 import { EN_A11Y, withA11y } from './a11y/a11y'
 
 export type { TranslationKey }
@@ -37,86 +37,6 @@ export const EN_TRANSLATIONS = withA11y<WebTranslations>(EN_WEB_TRANSLATIONS, EN
 
 /** Values substituted into a string's `%{name}` placeholders. */
 export type TranslationParams = Record<string, string | number>
-
-/**
- * `Intl.PluralRules` per locale.
- *
- * An `Intl` constructor is among the most expensive calls in a Worker
- * isolate, and a plural key can render once per card in a grid. The rules
- * depend only on the locale, so one instance serves the whole request.
- */
-const PLURAL_RULES = new Map<string, Intl.PluralRules>()
-
-function pluralRules(locale: string): Intl.PluralRules {
-  const existing = PLURAL_RULES.get(locale)
-
-  if (existing) return existing
-
-  const rules = new Intl.PluralRules(locale)
-
-  PLURAL_RULES.set(locale, rules)
-
-  return rules
-}
-
-/**
- * Replaces every `%{name}` placeholder with its parameter.
- *
- * An unmatched placeholder is left in place rather than blanked, so a
- * missing parameter is visible instead of silently producing a sentence
- * with a hole in it.
- */
-export function interpolate(template: string, params?: TranslationParams): string {
-  if (!params) return template
-
-  return template.replace(/%\{(\w+)\}/g, (match, key: string) =>
-    key in params ? String(params[key]) : match,
-  )
-}
-
-/**
- * Picks the plural form for `count`, by the locale's own CLDR rules.
- *
- * SahajCloud stores a plural key expanded into its `_one`/`_few`/`_many`/
- * `_other` family. English populates `_one` and `_other` only, so a locale
- * whose rules select `few` falls back to `other`, then to any populated
- * form, before giving up.
- */
-export function pluralize(
-  forms: Partial<Record<PluralSuffix, string | undefined>>,
-  count: number,
-  locale: string,
-): string | undefined {
-  let category = 'other'
-
-  try {
-    category = pluralRules(locale).select(count)
-  } catch {
-    // An unknown locale tag falls back to the `other` form.
-  }
-
-  // The selected category first, then `other`, then anything populated. A
-  // category SahajCloud does not store simply misses and falls through.
-  for (const suffix of [category as PluralSuffix, 'other' as const, ...PLURAL_SUFFIXES]) {
-    const form = forms[suffix]
-
-    if (typeof form === 'string' && form.length > 0) return form
-  }
-
-  return undefined
-}
-
-/** Reads a dotted path out of the translations object. */
-function readPath(source: unknown, path: readonly string[]): unknown {
-  let node: unknown = source
-
-  for (const segment of path) {
-    if (node === null || typeof node !== 'object') return undefined
-    node = (node as Record<string, unknown>)[segment]
-  }
-
-  return node
-}
 
 // --- createT ---
 
@@ -138,76 +58,65 @@ export interface TFunction {
 }
 
 /**
- * Resolves one key against one translations object, interpolated.
+ * The language tag the declared English is resourced under.
  *
- * `undefined` means that object carries no copy for the key, which is what
- * sends `createT` on to the next source. `locale` picks the plural form, so
- * the English floor must be asked with English rather than with the page's
- * locale: French selects `one` for 2, and would render "year" for two years.
+ * A private-use subtag, so an English page's live copy and the floor stay two
+ * separate languages in one fallback chain: `fallbackLng: 'en'` would resource
+ * both under `en` and leave an English page with no floor at all. `Intl` reads
+ * the subtag as English regardless, which is what makes the floor pick
+ * English's plural form — French selects `one` for 2, and would otherwise
+ * render "year" for two years.
  */
-function resolve(
-  translations: WebTranslations,
-  path: readonly string[],
-  locale: string,
-  params?: TranslationParams,
-): string | undefined {
-  const direct = readPath(translations, path)
-
-  if (typeof direct === 'string' && direct.length > 0) {
-    return interpolate(direct, params)
-  }
-
-  // A plural key is stored expanded. Resolve the family from its parent
-  // group when `count` is supplied.
-  if (params && typeof params.count === 'number') {
-    const parent = readPath(translations, path.slice(0, -1))
-    const base = path[path.length - 1]
-
-    if (parent !== null && typeof parent === 'object') {
-      const group = parent as Record<string, unknown>
-      const forms: Partial<Record<PluralSuffix, string | undefined>> = {}
-
-      for (const suffix of PLURAL_SUFFIXES) {
-        const form = group[`${base}_${suffix}`]
-
-        if (typeof form === 'string') forms[suffix] = form
-      }
-
-      const picked = pluralize(forms, params.count, locale)
-
-      if (picked) return interpolate(picked, params)
-    }
-  }
-
-  return undefined
-}
+const FLOOR_LANGUAGE = 'en-x-declared'
 
 /**
  * Builds the accessor for one locale's translations.
  *
  * A key the locale has no copy for renders the English declared beside it in
  * `lib/i18n/schema.json`, so a key can reach a call site before SahajCloud has
- * it and a half-translated locale shows words rather than a key path. Only a
- * key nothing declares resolves to its own path, which is a gap visible in the
- * page; in development that case also warns once per lookup.
+ * it and a half-translated locale shows words rather than a key path. The
+ * declared English is the chain's second language rather than a second
+ * instance, because i18next picks a plural form by the language it resolved
+ * the key in, not by `lng`. Only a key nothing declares resolves to its own
+ * path, which is a gap visible in the page; in development that case also
+ * warns.
+ *
+ * A plural family is read by its base key with a `count`: i18next picks
+ * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
  */
 export function createT(translations: WebTranslations, locale: Locale): TFunction {
-  const lookup = (key: TranslationKey, params?: TranslationParams): string => {
-    const path = String(key).split('.')
-    const live = resolve(translations, path, locale, params)
+  const instance = i18next.createInstance()
 
-    if (live !== undefined) return live
-
-    const declared = resolve(EN_TRANSLATIONS, path, DEFAULT_LOCALE, params)
-
-    if (declared !== undefined) return declared
-
-    if (import.meta.env?.DEV) {
+  void instance.init({
+    lng: locale,
+    fallbackLng: FLOOR_LANGUAGE,
+    initAsync: false,
+    resources: {
+      [locale]: { translation: translations },
+      [FLOOR_LANGUAGE]: { translation: EN_TRANSLATIONS },
+    },
+    returnEmptyString: false,
+    // Only a key no language in the chain carries reaches the handler, so the
+    // floor's own coverage stays silent. A plural family arrives one call per
+    // candidate suffix, never as the base key.
+    saveMissing: import.meta.env?.DEV === true,
+    missingKeyHandler: (_languages, _namespace, key) => {
       console.warn(`[i18n] missing translation "${key}" for locale "${locale}"`)
-    }
+    },
+    interpolation: {
+      // React escapes what it renders.
+      escapeValue: false,
+      prefix: '%{',
+      suffix: '}',
+    },
+  })
 
-    return String(key)
-  }
+  const lookup = (key: TranslationKey, params: TranslationParams = {}): string =>
+    instance.t(String(key), {
+      // Under `replace`, a placeholder named like an i18next option (`ns`, `lng`, `context`) is text.
+      replace: params,
+      ...(typeof params.count === 'number' && { count: params.count }),
+    })
 
   const t = lookup as TFunction
 
@@ -226,11 +135,10 @@ export function createT(translations: WebTranslations, locale: Locale): TFunctio
 /**
  * One accessor per (translations, locale) pair.
  *
- * `useT()` is called by more than forty components, and `ContentCard`
- * renders once per card in a grid, so building an accessor per component
- * instance allocated a closure pair per card. The translations object is
- * stable for a request, so the whole tree shares one accessor. The outer
- * map is weak, so a request's entry goes when its translations do.
+ * Each accessor is an i18next instance, and `useT()` is called by more than
+ * forty components, once per card in a grid. The translations object is
+ * stable for a request, so the whole tree shares one accessor. The outer map
+ * is weak, so a request's entry goes when its translations do.
  */
 const ACCESSORS = new WeakMap<WebTranslations, Map<Locale, TFunction>>()
 
