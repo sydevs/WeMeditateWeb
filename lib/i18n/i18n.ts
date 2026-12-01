@@ -11,11 +11,12 @@
  *
  * Lookup, `%{name}` interpolation and plural selection are i18next's, with
  * the `%{`/`}` delimiters and `_one`/`_few`/`_many`/`_other` keys that
- * SahajAtlasWeb's `src/config/i18n-options.ts` and SahajCloud's
- * `src/lib/translations/translator.ts` also use, so a string renders the same
- * in an email, in the atlas and on the site. The fallback differs from the
- * atlas's on purpose: a key the locale has no copy for falls to the declared
- * English, and only a key nothing declares shows its path.
+ * SahajAtlasWeb's `src/config/i18n-options.ts` also uses, so a string renders
+ * the same in the atlas and on the site. SahajCloud's emails do not share them
+ * yet — they still render through `emailStrings.ts`, and join these delimiters
+ * in sydevs/SahajCloud#1320. The fallback differs from the atlas's on purpose:
+ * a key the locale has no copy for falls to the declared English, and only a
+ * key nothing declares shows its path.
  */
 
 import i18next from 'i18next'
