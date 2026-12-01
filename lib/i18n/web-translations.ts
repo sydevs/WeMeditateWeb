@@ -30,9 +30,7 @@ type Properties = (typeof schema)['properties']
  * It lives here, with the storage shape, because the key expansion below is
  * what reads it; i18next selects the form at render time.
  */
-export const PLURAL_SUFFIXES = ['one', 'few', 'many', 'other'] as const
-
-export type PluralSuffix = (typeof PLURAL_SUFFIXES)[number]
+type PluralSuffix = 'one' | 'few' | 'many' | 'other'
 
 /**
  * One declared group, as a SahajCloud read returns it.
