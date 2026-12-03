@@ -23,14 +23,8 @@ import { warnOnce } from './error-utils'
 import { loadLivePreview, previewArgs } from './live-preview'
 import { perRequest } from './request-memo'
 import type { Locale, WebConfig } from '@/types/sahajcloud'
-import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import type { SahajCloudWebTranslations, WebTranslations } from '@/lib/i18n/web-translations'
-import {
-  EN_TRANSLATIONS,
-  getT,
-  setMissingTranslationReporter,
-  type TFunction,
-} from '@/lib/i18n/i18n'
+import { EN_TRANSLATIONS, getT, type TFunction } from '@/lib/i18n/i18n'
 import { withA11y } from '@/lib/i18n/a11y/a11y'
 import { a11yStringsFor } from '@/lib/i18n/a11y/catalog'
 
@@ -44,32 +38,6 @@ export interface SiteContext {
 
 const translationsCache = new WeakMap<object, Promise<WebTranslations>>()
 const contextCache = new WeakMap<object, Promise<SiteContext>>()
-
-// Installed on import: every route's `+onBeforeRender` imports this module,
-// so it is in place before the first lookup. `lib/i18n` cannot report for
-// itself — ESLint refuses it an `@/server/*` import, and `error-utils` reaches
-// Sentry through `@sentry/cloudflare`, which no browser bundle can take.
-//
-// Only a gap nobody can translate away is reported. A non-English locale
-// rendering English for one key is SahajCloud #705's designed outcome across
-// most of the 19 locales, so an event for it would bill the expected path.
-// What is left is a fault: English itself missing the key, or no source
-// holding it at all, which renders nothing.
-//
-// shortcut: the oembed and manifest routes build an accessor without importing
-// this module, so a miss there reports nothing; move the install once either
-// renders more than a name.
-setMissingTranslationReporter(({ key, locale, inMirror }) => {
-  if (inMirror && locale !== DEFAULT_LOCALE) return
-
-  warnOnce(key, 'Translation key missing from SahajCloud', {
-    source: 'i18n',
-    tags: { fallback: inMirror ? 'mirror' : 'none' },
-    // The locale of the render that first missed it in this isolate, not the
-    // only one affected.
-    extra: { key, locale },
-  })
-})
 
 /** True when the global carries no strings at all, at any depth. */
 function isEmpty(translations: SahajCloudWebTranslations): boolean {
@@ -86,21 +54,22 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
 /**
  * Loads the locale's UI strings, once per request.
  *
- * Degrades to the committed English snapshot in two cases:
+ * Degrades to the declared English in two cases:
  *
  * - the read fails, and
  * - the read succeeds but the global is empty, which is what an unseeded
- *   SahajCloud returns, and what a locale nobody has translated reads as.
+ *   SahajCloud returns. A global with nothing in it is not usable at all.
  *
- * ⚠ A partly published locale passes both tests. SahajCloud's English fill
- * reaches only inside a group the document already carries (SahajCloud
- * #705), so a locale holding one group of fourteen renders the other
- * thirteen from this repo's English mirror, which trails the live English.
- * A locale is published with every group present, even blank.
+ * ⚠ A partly published locale passes both tests, and `createT`'s English floor
+ * then renders the declared English for every key the document lacks —
+ * silently, because SahajCloud's own English fill reaches only inside a group
+ * the document already carries (SahajCloud #705). So the Sentry warnings below
+ * are the only signal for a whole missing group, and they do not fire for one.
+ * Publish a locale with every group present, even blank.
  *
- * Either degrade logs on every request, and reaches Sentry through
- * `warnOnce` — once per locale and reason per isolate, from whichever render
- * discovers it.
+ * Either degrade is met on every render, so each reaches Sentry through
+ * `warnOnce` — one event per locale and reason per isolate. `console.warn`
+ * still records every occurrence.
  *
  * Whichever strings result, the locale's screen-reader strings are mounted on
  * them last, so even the English fallback speaks the visitor's language there.
@@ -120,9 +89,9 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
         if (!isEmpty(translations)) return translations
 
         console.warn(
-          `[loadTranslations] "${locale}" returned no strings; using the English snapshot`,
+          `[loadTranslations] "${locale}" returned no strings; using the declared English`,
         )
-        warnOnce(locale, 'Translations global is empty; rendering the English snapshot', {
+        warnOnce(locale, 'Translations global is empty; rendering the declared English', {
           source: 'loadTranslations',
           extra: { locale },
         })
@@ -131,7 +100,7 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
       })
       .catch((error: unknown) => {
         console.warn(`[loadTranslations] read failed for "${locale}":`, error)
-        warnOnce(locale, 'Translations read failed; rendering the English snapshot', {
+        warnOnce(locale, 'Translations read failed; rendering the declared English', {
           source: 'loadTranslations',
           extra: { locale },
         })

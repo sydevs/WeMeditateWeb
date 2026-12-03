@@ -7,8 +7,8 @@ import { loadSiteContext, loadTranslations } from './site-context'
 import { getWebConfig, getWebTranslations } from './sahajcloud'
 import { forgetReportedWarnings } from './error-utils'
 import type { Locale, WebConfig } from '@/types/sahajcloud'
-import type { SahajCloudWebTranslations, WebTranslations } from '@/lib/i18n/web-translations'
-import { createT, EN_TRANSLATIONS, type TranslationKey } from '@/lib/i18n/i18n'
+import type { SahajCloudWebTranslations } from '@/lib/i18n/web-translations'
+import { EN_TRANSLATIONS } from '@/lib/i18n/i18n'
 import { a11yStringsFor } from '@/lib/i18n/a11y/catalog'
 
 vi.mock('@sentry/cloudflare', () => ({ captureMessage: vi.fn() }))
@@ -61,8 +61,8 @@ describe('loadTranslations', () => {
     expect(getWebTranslations).toHaveBeenCalledTimes(2)
   })
 
-  it('degrades to the English snapshot when the global is empty', async () => {
-    // What an unseeded SahajCloud returns. Rendering it would report every key as missing.
+  it('degrades to the declared English when the global is empty', async () => {
+    // What an unseeded SahajCloud returns. Rendering it would print every key path.
     vi.mocked(getWebTranslations).mockResolvedValue({} as SahajCloudWebTranslations)
 
     expect(await loadTranslations((await hookViews({ locale: 'en' })).inData)).toStrictEqual(
@@ -70,7 +70,7 @@ describe('loadTranslations', () => {
     )
   })
 
-  it('degrades to the English snapshot when the read fails', async () => {
+  it('degrades to the declared English when the read fails', async () => {
     vi.mocked(getWebTranslations).mockRejectedValue(new Error('SahajCloud down'))
 
     expect(await loadTranslations((await hookViews({ locale: 'en' })).inData)).toStrictEqual(
@@ -157,7 +157,7 @@ describe('translations degrade reporting', () => {
 
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
     expect(Sentry.captureMessage).toHaveBeenCalledWith(
-      'Translations global is empty; rendering the English snapshot',
+      'Translations global is empty; rendering the declared English',
       expect.objectContaining({ extra: { locale: 'de' } }),
     )
     // The request log keeps the full record.
@@ -198,57 +198,8 @@ describe('translations degrade reporting', () => {
     await loadTranslations((await hookViews({ locale: 'ru' })).inOnBeforeRender)
 
     expect(Sentry.captureMessage).toHaveBeenCalledWith(
-      'Translations read failed; rendering the English snapshot',
+      'Translations read failed; rendering the declared English',
       expect.objectContaining({ extra: { locale: 'ru' } }),
     )
-  })
-})
-
-describe('a translation key SahajCloud lacks', () => {
-  // Importing this module is what installs the reporter: `lib/` cannot.
-  const partial = (locale: Locale) =>
-    createT({ blocks: { general: { learn_more: 'Mehr' } } } as unknown as WebTranslations, locale)
-
-  beforeEach(() => {
-    forgetReportedWarnings()
-    vi.mocked(Sentry.captureMessage).mockClear()
-  })
-
-  it('says nothing when the mirror filled it for a locale other than English', () => {
-    // SahajCloud #705 fills only inside a group the locale carries, so most
-    // of the 19 locales render English for some keys by design.
-    partial('de')('blocks.general.minutes')
-    partial('fr')('blocks.general.minutes')
-
-    expect(Sentry.captureMessage).not.toHaveBeenCalled()
-  })
-
-  it('reports a key English itself lacks', () => {
-    partial('en')('blocks.general.minutes')
-
-    expect(Sentry.captureMessage).toHaveBeenCalledWith(
-      'Translation key missing from SahajCloud',
-      expect.objectContaining({
-        tags: { source: 'i18n', fallback: 'mirror' },
-        extra: { key: 'blocks.general.minutes', locale: 'en' },
-      }),
-    )
-  })
-
-  it('reports a key no source holds, whatever the locale', () => {
-    partial('de')('blocks.general.no_such_key' as TranslationKey)
-
-    expect(Sentry.captureMessage).toHaveBeenCalledWith(
-      'Translation key missing from SahajCloud',
-      expect.objectContaining({ tags: { source: 'i18n', fallback: 'none' } }),
-    )
-  })
-
-  it('reaches Sentry once per key per isolate, from every render that misses it', () => {
-    partial('en')('blocks.general.minutes')
-    partial('en')('blocks.general.minutes')
-    partial('en')('blocks.general.minutes')
-
-    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
   })
 })

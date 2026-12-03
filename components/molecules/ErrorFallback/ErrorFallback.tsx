@@ -59,7 +59,14 @@ export function ErrorFallback({
     resolvedType === ErrorType.SERVER && !!statusPageUrl && isSafeHttpUrl(statusPageUrl)
 
   return (
-    <div className="flex flex-col items-center justify-center p-8 text-center min-h-[400px]">
+    // `data-error` is how the preview smoke suite tells an error page from a
+    // healthy one. A structural marker, so an editor rewording a title in
+    // SahajCloud's admin can neither redden a healthy preview nor quietly stop
+    // the suite detecting a broken one (tests/smoke/_helpers/preview.ts).
+    <div
+      className="flex flex-col items-center justify-center p-8 text-center min-h-[400px]"
+      data-error={resolvedType}
+    >
       <Icon
         aria-label={t('errors.a11y.error_icon')}
         className="mb-6"
