@@ -107,6 +107,10 @@ These rules apply whether or not the matching rule file or skill is loaded.
     translate it into every other locale's file in the same PR; `a11y.test.ts` holds what a file
     must carry. SahajCloud declares no `a11y` key, and translators never see these. A string that
     is both seen and spoken stays in SahajCloud.
+    - **A key nothing reads is deleted from `en.json`, `context.json` and every locale file**,
+      because no sweep upstream covers these. `tests/guards/translation-keys.test.ts` holds that
+      direction too, and its `HELD` list is the one exception: a key a branch in flight already
+      reads, named with the work that will land it.
 - **A string composed in English is still an English string.** `` `Mute ${label.toLowerCase()}` ``
   and `` `Loading ${title.toLowerCase()}` `` build a sentence only English builds that way. Take
   the finished label as a prop or a key, never assemble one from a visible label.

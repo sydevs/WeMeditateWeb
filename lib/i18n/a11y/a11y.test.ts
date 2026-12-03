@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { EN_A11Y, overEnglish, withA11y, type A11yFile } from './a11y'
+import { EN_A11Y, withA11y, type A11yFile } from './a11y'
 import { A11Y_FILES, a11yStringsFor } from './catalog'
 import context from './context.json'
 import { EN_WEB_TRANSLATIONS } from '@/lib/i18n/web-translations'
@@ -123,17 +123,7 @@ describe('a11yStringsFor', () => {
   })
 
   it("reads a locale's own words", () => {
-    expect(a11yStringsFor('de').media.play).not.toBe(EN_A11Y.media.play)
-  })
-})
-
-describe('overEnglish', () => {
-  it('reads English for a key the file lacks', () => {
-    const strings = overEnglish({ media: { play: 'Lire' } })
-
-    expect(strings.media.play).toBe('Lire')
-    expect(strings.media.pause).toBe(EN_A11Y.media.pause)
-    expect(strings.common).toEqual(EN_A11Y.common)
+    expect(a11yStringsFor('de').media?.play).not.toBe(EN_A11Y.media.play)
   })
 })
 

@@ -8,7 +8,7 @@
  */
 
 import type { Locale } from '@/types/sahajcloud'
-import { type A11yFile, type A11yStrings, EN_A11Y, overEnglish } from './a11y'
+import { type A11yFile, EN_A11Y } from './a11y'
 import bg from './bg.json'
 import cs from './cs.json'
 import de from './de.json'
@@ -51,9 +51,7 @@ export const A11Y_FILES: Partial<Record<Locale, A11yFile>> = {
   uk,
 }
 
-/** One locale's screen-reader strings, complete: any key its file lacks reads English. */
-export function a11yStringsFor(locale: Locale): A11yStrings {
-  const file = A11Y_FILES[locale]
-
-  return file ? overEnglish(file) : EN_A11Y
+/** One locale's screen-reader strings. `createT` renders English for any key the file lacks. */
+export function a11yStringsFor(locale: Locale): A11yFile {
+  return A11Y_FILES[locale] ?? EN_A11Y
 }
