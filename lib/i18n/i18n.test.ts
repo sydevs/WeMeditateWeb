@@ -116,8 +116,9 @@ describe('createT', () => {
   })
 
   it("renders the English screen-reader string when the locale's file lacks the key", () => {
-    // `lib/i18n/a11y/<locale>.json` is mounted as it is, so this floor is the
-    // only thing standing between a missing key and a spoken key path.
+    // Pins the floor at the `<tab>.a11y` mount point: a locale's file is
+    // mounted as it is, so nothing else stands between a key it lacks and a
+    // spoken key path.
     const t = createT(fixture({ media: { a11y: {} } }), 'fr')
 
     expect(t('media.a11y.play')).toBe('Play')

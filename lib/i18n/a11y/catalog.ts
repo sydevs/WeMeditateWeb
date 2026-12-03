@@ -51,7 +51,11 @@ export const A11Y_FILES: Partial<Record<Locale, A11yFile>> = {
   uk,
 }
 
-/** One locale's screen-reader strings. `createT` renders English for any key the file lacks. */
+/**
+ * One locale's own file, as it is. An English variant has none, and English is
+ * its own words rather than a fallback. `createT`'s floor is the only fallback:
+ * it renders English for any key a file lacks.
+ */
 export function a11yStringsFor(locale: Locale): A11yFile {
   return A11Y_FILES[locale] ?? EN_A11Y
 }

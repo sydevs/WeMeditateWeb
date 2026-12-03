@@ -8,9 +8,12 @@
  * carries that nothing reads any more is not: it stays in SahajCloud, and a
  * translator keeps paying for a string no page renders.
  *
- * `lib/i18n/a11y/en.json` drifts the same two ways and costs more per key,
- * because every live one is hand-translated into 17 locale files. So both
- * families are checked here, against the one scan of the call sites.
+ * `lib/i18n/a11y/en.json` drifts the same two ways, and nothing upstream
+ * sweeps it, so both families are checked here against one scan of the call
+ * sites. That one scan serves two directions with opposite tolerances: a key
+ * it misses asks for a deletion, and a string it wrongly takes for a key asks
+ * for a declaration. It is scoped to a `t()` call's first argument for the
+ * second reason, and searches the whole of it for the first.
  *
  * This guard also checks that each declared leaf carries the two things a
  * translator needs — English to work from, and a note saying where the words
@@ -26,7 +29,7 @@ import { relative } from 'node:path'
 import { lineAt, parse, readSource, repoRoot, sourceFiles, walk } from './_source-scan'
 import { enT, type TranslationKey } from '@/lib/i18n/i18n'
 import { DECLARED_LEAVES } from '@/lib/i18n/web-translations'
-import { EN_A11Y } from '@/lib/i18n/a11y/a11y'
+import a11yContext from '@/lib/i18n/a11y/context.json'
 import { ErrorType } from '@/lib/errors/error-type'
 import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'
 import { PAGE_TAG_KEYS } from '@/lib/content/blocks'
@@ -113,30 +116,26 @@ const DECLARED = DECLARED_LEAVES.map(({ path, node }) => ({ key: path.join('.'),
 /**
  * Every screen-reader key, spelled the way a call site passes it.
  *
- * The suffix strip is `StripPlural`'s from `web-translations.ts`, which is what
- * makes `TranslationKey` accept a plural family by its base alone. Strip a
- * different set here and the guard asks for a key `t()` would refuse.
+ * Taken from `context.json` rather than flattened out of `en.json`, because a
+ * translator note is written per key and a plural family gets one note, so this
+ * file already holds the family by its base — the spelling `t()` takes with a
+ * `count`. `a11y.test.ts` pins it to English's own keys, so one collapse serves
+ * both, and no second plural strip can drift from `StripPlural`'s.
  */
-const A11Y_PLURAL = /_(one|few|many|other)$/
-
-const DECLARED_A11Y = [
-  ...new Set(
-    Object.entries(EN_A11Y).flatMap(([tab, group]) =>
-      Object.keys(group).map((key) => `${tab}.a11y.${key.replace(A11Y_PLURAL, '')}`),
-    ),
-  ),
-]
+const DECLARED_A11Y = Object.entries(a11yContext).flatMap(([tab, group]) =>
+  Object.keys(group).map((key) => `${tab}.a11y.${key}`),
+)
 
 /** Every key the app reaches, by literal or by table. */
 const READ = new Set<string>([...QUOTED.map(({ key }) => key), ...TABLED])
 
 /**
- * Keys nothing on `main` reads yet, each against the work that will.
+ * Screen-reader keys a branch in flight reads, which no scan of `main` can see.
  *
- * A screen-reader key is deleted outright rather than swept, so dropping one a
- * branch already reads throws away 17 hand-translations and buys them again on
- * merge. An entry leaves when its work lands, and the second test below is what
- * makes that happen: it fails on an entry the app has started reading.
+ * `TABLED` above names what the scan cannot follow; this names what it cannot
+ * reach. Deleting one of these would take 17 locale files with it and break the
+ * branch that reads it, so each is held against the work that lands it. The
+ * second test below is the expiry: an entry fails once the app reads its key.
  */
 const HELD: Record<string, string> = {
   'common.a11y.show_more_items': 'MasonryGrid reads it on #317',
@@ -179,25 +178,28 @@ describe('translation keys', () => {
 
   it('every declared and screen-reader key is read somewhere', () => {
     // The other direction: a key no call site and no table reaches is dead
-    // copy. Drop a declared key from `schema.json`, and SahajCloud sweeps it at
-    // the next sync — it keeps the swept translations, so re-declaring the key
-    // brings them back. A screen-reader key is deleted outright instead, from
-    // `en.json`, `context.json` and every locale file.
-    const declared = [...DECLARED.map(({ key }) => key), ...DECLARED_A11Y]
+    // copy. Leave a declared key out of `schema.json` and SahajCloud sweeps it,
+    // keeping the translations against the day it is declared again. Nothing
+    // does that for a screen-reader key, which is why only those take `HELD`.
+    const unread = [
+      ...DECLARED.map(({ key }) => key).filter((key) => !READ.has(key)),
+      ...DECLARED_A11Y.filter((key) => !READ.has(key) && !(key in HELD)),
+    ]
 
-    expect(declared.filter((key) => !READ.has(key) && !(key in HELD))).toEqual([])
+    expect(unread).toEqual([])
   })
 
-  it('holds no exception for a key the app reads', () => {
-    expect(Object.keys(HELD).filter((key) => READ.has(key))).toEqual([])
+  it('holds no exception the app reads or no longer declares', () => {
+    const stale = Object.keys(HELD).filter((key) => READ.has(key) || !DECLARED_A11Y.includes(key))
+
+    expect(stale).toEqual([])
   })
 
   it('names a screen-reader plural family by its base key', () => {
-    // A call site passes `common.a11y.show_more_items` with a `count`, never a
-    // `_one`. An uncollapsed family would be a key nothing can read, so the
-    // test above would ask for the deletion of copy the site renders.
+    // `t()` takes `common.a11y.show_more_items` with a `count`, never a `_one`.
+    // A family listed by its forms would be keys nothing can read, and the test
+    // above would ask for the deletion of copy the site renders.
     expect(DECLARED_A11Y).toContain('common.a11y.show_more_items')
-    expect(DECLARED_A11Y.filter((key) => A11Y_PLURAL.test(key))).toEqual([])
   })
 
   it('declares English on every key', () => {

@@ -123,7 +123,10 @@ describe('a11yStringsFor', () => {
   })
 
   it("reads a locale's own words", () => {
-    expect(a11yStringsFor('de').media?.play).not.toBe(EN_A11Y.media.play)
+    const play = a11yStringsFor('de').media?.play
+
+    expect(play).toBeTruthy()
+    expect(play).not.toBe(EN_A11Y.media.play)
   })
 })
 
