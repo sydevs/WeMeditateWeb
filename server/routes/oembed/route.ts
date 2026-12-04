@@ -11,9 +11,7 @@ import { resolveLecture } from '@/lib/content/lecture-shape'
 import { populatedImageUrl } from '@/lib/content/payload-relationships'
 import { absoluteHref } from '@/lib/urls/urls'
 import { getT } from '@/lib/i18n/i18n'
-import { withA11y } from '@/lib/i18n/a11y/a11y'
-import { a11yStringsFor } from '@/lib/i18n/a11y/catalog'
-import type { WebTranslations } from '@/lib/i18n/web-translations'
+import { withA11yFor } from '@/lib/i18n/a11y/catalog'
 import { JSON_CACHE_CONTROL } from '@/server/cache-headers'
 import {
   buildOEmbedResponse,
@@ -69,10 +67,7 @@ export function registerOEmbed(app: Hono<SahajCloudEnv>): void {
 
     c.header('Cache-Control', JSON_CACHE_CONTROL)
 
-    const t = getT(
-      withA11y<WebTranslations>(translations, a11yStringsFor(target.locale)),
-      target.locale,
-    )
+    const t = getT(withA11yFor(translations, target.locale), target.locale)
 
     return c.json(
       buildOEmbedResponse({

@@ -8,19 +8,28 @@
  * carries that nothing reads any more is not: it stays in SahajCloud, and a
  * translator keeps paying for a string no page renders.
  *
- * So this guard checks both, and it checks that each declared leaf carries the
- * two things a translator needs — English to work from, and a note saying
- * where the words appear.
+ * `lib/i18n/a11y/en.json` drifts the same two ways, and nothing upstream
+ * sweeps it, so both families are checked here against one scan of the call
+ * sites. That one scan serves two directions with opposite tolerances: a key
+ * it misses asks for a deletion, and a string it wrongly takes for a key asks
+ * for a declaration. It is scoped to a `t()` call's first argument for the
+ * second reason, and searches the whole of it for the first.
+ *
+ * This guard also checks that each declared leaf carries the two things a
+ * translator needs — English to work from, and a note saying where the words
+ * appear.
  *
  * It reads the source rather than importing it, so it covers every call site
  * without rendering anything.
  */
 
 import { describe, it, expect } from 'vitest'
+import ts from 'typescript'
 import { relative } from 'node:path'
-import { lineAt, readSource, repoRoot, sourceFiles } from './_source-scan'
+import { lineAt, parse, readSource, repoRoot, sourceFiles, walk } from './_source-scan'
 import { enT, type TranslationKey } from '@/lib/i18n/i18n'
 import { DECLARED_LEAVES } from '@/lib/i18n/web-translations'
+import a11yContext from '@/lib/i18n/a11y/context.json'
 import { ErrorType } from '@/lib/errors/error-type'
 import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'
 import { PAGE_TAG_KEYS } from '@/lib/content/blocks'
@@ -35,8 +44,20 @@ const SOURCE_GLOBS = [
   'hooks/**/*.{ts,tsx}',
 ]
 
-/** `t('a.b.c')` and `t.rich('a.b.c')`, single or double quoted. */
-const CALL_PATTERN = /\bt(?:\.rich)?\(\s*(['"])([a-z0-9_]+(?:\.[a-z0-9_]+)+)\1/gi
+/** The shape of a key path, to tell one from any other string in a `t()` call. */
+const KEY_PATH = /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/i
+
+/** `t(…)` or `t.rich(…)`, whatever the argument turns out to be. */
+function isTranslator(expression: ts.LeftHandSideExpression): boolean {
+  if (ts.isIdentifier(expression)) return expression.text === 't'
+
+  return (
+    ts.isPropertyAccessExpression(expression) &&
+    ts.isIdentifier(expression.expression) &&
+    expression.expression.text === 't' &&
+    expression.name.text === 'rich'
+  )
+}
 
 /**
  * Every key reached through a lookup table rather than a literal.
@@ -58,22 +79,69 @@ interface CallSite {
   line: number
 }
 
-/** Every `t('…')` literal in the app. One scan: it globs and reads 300-odd files. */
+/**
+ * Every key literal a `t()` call names. One scan: it globs and reads 300-odd
+ * files.
+ *
+ * Read from the syntax tree rather than matched off the text, because the key
+ * is not always the next token after `t(` — `ColumnCarousel` picks between two
+ * by a ternary. A key the scan cannot see is a key the unread direction below
+ * asks to delete, so the whole argument is searched.
+ */
 const QUOTED: CallSite[] = sourceFiles(SOURCE_GLOBS).flatMap((path) => {
   const file = relative(repoRoot, path)
   const source = readSource(path)
   const sites: CallSite[] = []
 
-  CALL_PATTERN.lastIndex = 0
-  for (let match = CALL_PATTERN.exec(source); match; match = CALL_PATTERN.exec(source)) {
-    sites.push({ key: match[2], file, line: lineAt(source, match.index) })
-  }
+  walk(parse(source), (node) => {
+    if (!ts.isCallExpression(node) || !isTranslator(node.expression)) return
+
+    const [key] = node.arguments
+
+    if (key) {
+      walk(key, (inner) => {
+        if (ts.isStringLiteral(inner) && KEY_PATH.test(inner.text)) {
+          sites.push({ key: inner.text, file, line: lineAt(source, inner.getStart()) })
+        }
+      })
+    }
+  })
 
   return sites
 })
 
 /** Every declared key, dotted, beside the leaf it came from. */
 const DECLARED = DECLARED_LEAVES.map(({ path, node }) => ({ key: path.join('.'), node }))
+
+/**
+ * Every screen-reader key, spelled the way a call site passes it.
+ *
+ * Taken from `context.json` rather than flattened out of `en.json`, because a
+ * translator note is written per key and a plural family gets one note, so this
+ * file already holds the family by its base — the spelling `t()` takes with a
+ * `count`. `a11y.test.ts` pins it to English's own keys, so one collapse serves
+ * both, and no second plural strip can drift from `StripPlural`'s.
+ */
+const DECLARED_A11Y = Object.entries(a11yContext).flatMap(([tab, group]) =>
+  Object.keys(group).map((key) => `${tab}.a11y.${key}`),
+)
+
+/** Every key the app reaches, by literal or by table. */
+const READ = new Set<string>([...QUOTED.map(({ key }) => key), ...TABLED])
+
+/**
+ * Screen-reader keys a branch in flight reads, which no scan of `main` can see.
+ *
+ * `TABLED` above names what the scan cannot follow; this names what it cannot
+ * reach. Deleting one of these would take 17 locale files with it and break the
+ * branch that reads it, so each is held against the work that lands it. The
+ * second test below is the expiry: an entry fails once the app reads its key.
+ */
+const HELD: Record<string, string> = {
+  'common.a11y.show_more_items': 'MasonryGrid reads it on #317',
+  'meditation.a11y.finder_region': 'MeditationLibrary reads it on #293',
+  'blocks.a11y.next_session': 'LiveSession reads it on #309',
+}
 
 /**
  * True when the key resolves to real copy.
@@ -107,14 +175,30 @@ describe('translation keys', () => {
     expect(TABLED.filter((key) => !resolves(key))).toEqual([])
   })
 
-  it('every declared key is read somewhere', () => {
+  it('every declared and screen-reader key is read somewhere', () => {
     // The other direction: a key no call site and no table reaches is dead
-    // copy. Leave it out of the declaration, and SahajCloud sweeps it at the
-    // next sync — it keeps the swept translations, so re-declaring the key
-    // brings them back.
-    const read = new Set<string>([...QUOTED.map(({ key }) => key), ...TABLED])
+    // copy. Leave a declared key out of `schema.json` and SahajCloud sweeps it,
+    // keeping the translations against the day it is declared again. Nothing
+    // does that for a screen-reader key, which is why only those take `HELD`.
+    const unread = [
+      ...DECLARED.map(({ key }) => key).filter((key) => !READ.has(key)),
+      ...DECLARED_A11Y.filter((key) => !READ.has(key) && !(key in HELD)),
+    ]
 
-    expect(DECLARED.map(({ key }) => key).filter((key) => !read.has(key))).toEqual([])
+    expect(unread).toEqual([])
+  })
+
+  it('holds no exception the app reads or no longer declares', () => {
+    const stale = Object.keys(HELD).filter((key) => READ.has(key) || !DECLARED_A11Y.includes(key))
+
+    expect(stale).toEqual([])
+  })
+
+  it('names a screen-reader plural family by its base key', () => {
+    // `t()` takes `common.a11y.show_more_items` with a `count`, never a `_one`.
+    // A family listed by its forms would be keys nothing can read, and the test
+    // above would ask for the deletion of copy the site renders.
+    expect(DECLARED_A11Y).toContain('common.a11y.show_more_items')
   })
 
   it('declares English on every key', () => {
@@ -141,5 +225,7 @@ describe('translation keys', () => {
     // createT's fallback could make the guard pass on everything.
     expect(resolves('common.general.loading')).toBe(true)
     expect(resolves('common.general.no_such_key')).toBe(false)
+    expect(resolves('media.a11y.play')).toBe(true)
+    expect(resolves('media.a11y.no_such_key')).toBe(false)
   })
 })

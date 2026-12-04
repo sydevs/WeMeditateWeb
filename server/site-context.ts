@@ -25,8 +25,7 @@ import { perRequest } from './request-memo'
 import type { Locale, WebConfig } from '@/types/sahajcloud'
 import type { SahajCloudWebTranslations, WebTranslations } from '@/lib/i18n/web-translations'
 import { EN_TRANSLATIONS, getT, type TFunction } from '@/lib/i18n/i18n'
-import { withA11y } from '@/lib/i18n/a11y/a11y'
-import { a11yStringsFor } from '@/lib/i18n/a11y/catalog'
+import { withA11yFor } from '@/lib/i18n/a11y/catalog'
 
 export interface SiteContext {
   settings: WebConfig
@@ -105,7 +104,7 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
 
         return EN_TRANSLATIONS
       })
-      .then((translations) => withA11y<WebTranslations>(translations, a11yStringsFor(locale))),
+      .then((translations) => withA11yFor(translations, locale)),
   )
 }
 

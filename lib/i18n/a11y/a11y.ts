@@ -24,30 +24,14 @@ export type A11yStrings = typeof en
 /** A locale's file: the English shape, with a plural family free to hold its own categories. */
 export type A11yFile = { [Tab in keyof A11yStrings]?: Record<string, string> }
 
-/** The English strings, and the fallback for any key a locale's file lacks. */
+/** The English strings, and the floor `createT` renders for a key a locale's file lacks. */
 export const EN_A11Y: A11yStrings = en
-
-/**
- * Lays a locale's file over English, key by key.
- *
- * `a11y.test.ts` holds every file complete, so this matters only for a key added
- * without its translations: it is read in English rather than as its own key path.
- */
-export function overEnglish(file: A11yFile): A11yStrings {
-  const merged: Record<string, Record<string, string>> = {}
-
-  for (const tab of Object.keys(EN_A11Y) as (keyof A11yStrings)[]) {
-    merged[tab] = { ...EN_A11Y[tab], ...file[tab] }
-  }
-
-  return merged as A11yStrings
-}
 
 /**
  * Mounts one locale's strings at `<tab>.a11y` on a translations object. A tab
  * the base lacks gains just its `a11y` group.
  */
-export function withA11y<Result>(base: object, strings: A11yStrings): Result {
+export function withA11y<Result>(base: object, strings: A11yFile): Result {
   const result: Record<string, unknown> = { ...(base as Record<string, unknown>) }
 
   for (const [tab, group] of Object.entries(strings)) {

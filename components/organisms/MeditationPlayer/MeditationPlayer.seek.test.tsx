@@ -45,7 +45,7 @@ const track: Track = {
 const slider = () => {
   render(<MeditationPlayer frames={[]} track={track} />)
 
-  return screen.getByRole('slider', { name: 'Meditation' })
+  return screen.getByRole('slider', { name: 'Playback position' })
 }
 
 beforeEach(() => {
