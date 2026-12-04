@@ -109,7 +109,9 @@ These rules apply whether or not the matching rule file or skill is loaded.
     is both seen and spoken stays in SahajCloud.
     - **A key nothing reads is deleted from `en.json`, `context.json` and every locale file**,
       because no sweep upstream covers these. `tests/guards/translation-keys.test.ts` holds that
-      direction too, reading the key list off `context.json`.
+      direction too, reading the key list off `context.json`. A key read only on a branch in
+      flight takes a `HELD` entry in that guard instead, naming the work that lands it — and the
+      guard fails the entry once that work merges.
 - **A string composed in English is still an English string.** `` `Mute ${label.toLowerCase()}` ``
   and `` `Loading ${title.toLowerCase()}` `` build a sentence only English builds that way. Take
   the finished label as a prop or a key, never assemble one from a visible label.
