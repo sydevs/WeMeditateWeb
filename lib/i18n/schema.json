@@ -330,6 +330,44 @@
               "type": "string",
               "default": "free app",
               "description": "The clickable words inside `upsell_app`, naming the mobile app and that it costs nothing. Translate as a noun phrase, not a sentence. `upsell_app` ends in a possessive, so inflect this phrase to follow it."
+            },
+            "finder_question": {
+              "type": "string",
+              "default": "How are you feeling?",
+              "description": "Heading above the row of moods a visitor picks from to find a meditation. Asks about their mood right now."
+            },
+            "length_question": {
+              "type": "string",
+              "default": "How much time do you have?",
+              "description": "Heading above the row of lengths a visitor picks from to find a meditation. Asks how long they can spare."
+            },
+            "all_meditations": {
+              "type": "string",
+              "default": "All meditations",
+              "description": "Heading above the full list of meditations, shown when the visitor has picked neither a mood nor a length."
+            },
+            "finder_unavailable": {
+              "type": "string",
+              "default": "We can't load the meditations just now. Please try again shortly.",
+              "description": "Shown in place of the meditation list when the list could not be loaded. Tells the visitor to try again rather than naming a cause."
+            },
+            "mood_meditation_label": {
+              "type": "string",
+              "plural": true,
+              "default": {
+                "one": "%{mood} \u00b7 %{count} min",
+                "other": "%{mood} \u00b7 %{count} min"
+              },
+              "description": "Names a meditation on a card by the mood it suits and its length. `%{mood}` = the mood's own name, `%{count}` = number of minutes and selects the plural form. Abbreviate the minutes \u2014 the slot is tiny."
+            },
+            "length_meditation_label": {
+              "type": "string",
+              "plural": true,
+              "default": {
+                "one": "%{count} min",
+                "other": "%{count} min"
+              },
+              "description": "Names a meditation on a card by its length alone, where no mood applies. `%{count}` = number of minutes, and selects the plural form. Abbreviate \u2014 the slot is tiny."
             }
           },
           "additionalProperties": false

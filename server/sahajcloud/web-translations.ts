@@ -56,7 +56,11 @@ export async function getWebTranslations(options: {
         select: WEB_TRANSLATIONS_SELECT,
       })
 
-      return translations as SahajCloudWebTranslations
+      // Through `unknown`: `schema.json` may declare a key SahajCloud has not
+      // deployed yet, which is the point of declaring it here. A *tab* may not
+      // run ahead, and `AssertUpstream` in `lib/i18n/web-translations.ts` holds
+      // that line.
+      return translations as unknown as SahajCloudWebTranslations
     },
     { preview: isPreview },
   )
