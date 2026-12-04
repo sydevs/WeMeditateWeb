@@ -8,7 +8,8 @@
  */
 
 import type { Locale } from '@/types/sahajcloud'
-import { type A11yFile, EN_A11Y } from './a11y'
+import type { WebTranslations } from '@/lib/i18n/web-translations'
+import { type A11yFile, EN_A11Y, withA11y } from './a11y'
 import bg from './bg.json'
 import cs from './cs.json'
 import de from './de.json'
@@ -58,4 +59,14 @@ export const A11Y_FILES: Partial<Record<Locale, A11yFile>> = {
  */
 export function a11yStringsFor(locale: Locale): A11yFile {
   return A11Y_FILES[locale] ?? EN_A11Y
+}
+
+/**
+ * A locale's SahajCloud strings with its own screen-reader strings mounted.
+ *
+ * `i18n.ts` calls `withA11y` with `EN_A11Y` instead of reaching for this: it is
+ * browser-reachable, and this module pulls in every locale's file.
+ */
+export function withA11yFor(base: object, locale: Locale): WebTranslations {
+  return withA11y(base, a11yStringsFor(locale))
 }
