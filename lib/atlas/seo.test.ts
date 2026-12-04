@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { atlasSeo, type AtlasRoute } from './seo'
+import { atlasSeo, type AtlasSeoRoute } from './seo'
 import { renderSeoHead } from '@/lib/seo/head-html'
 import type { AtlasSeoResponse } from '@/types/atlas'
 import type { Locale } from '@/types/sahajcloud'
@@ -38,10 +38,10 @@ function regionSeo(overrides: Partial<AtlasSeoResponse> = {}): AtlasSeoResponse 
   } as AtlasSeoResponse
 }
 
-const doc = (seo: AtlasSeoResponse, route: Partial<AtlasRoute> = {}) =>
+const doc = (seo: AtlasSeoResponse, route: Partial<AtlasSeoRoute> = {}) =>
   atlasSeo(seo, { origin: ORIGIN, locale: 'en', locales: OFFERED, ...route })
 
-const render = (seo: AtlasSeoResponse, route: Partial<AtlasRoute> = {}) =>
+const render = (seo: AtlasSeoResponse, route: Partial<AtlasSeoRoute> = {}) =>
   renderSeoHead(doc(seo, route), ORIGIN)
 
 describe('atlasSeo', () => {

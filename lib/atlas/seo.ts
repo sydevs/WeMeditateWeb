@@ -28,7 +28,7 @@ import { encodeUrl, isSafeHttpUrl, localeUrl, sitePathFromUrl } from '@/lib/urls
 const OG_EMITTED_ELSEWHERE: ReadonlySet<string> = new Set(['og:title', 'og:description', 'og:url'])
 
 /** Where an atlas URL is published, and the language it is published in. */
-export interface AtlasRoute {
+export interface AtlasSeoRoute {
   /** Null outside a Vike app, where a guessed origin would be worse than none. */
   origin: string | null
   locale: Locale
@@ -40,7 +40,7 @@ export interface AtlasRoute {
 }
 
 /** The atlas answer as the document the generator renders. */
-export function atlasSeo(seo: AtlasSeoResponse, route: AtlasRoute): SeoDocument {
+export function atlasSeo(seo: AtlasSeoResponse, route: AtlasSeoRoute): SeoDocument {
   const { origin, locale, locales } = route
   // Gated, not repaired: this is an upstream-configured absolute URL reaching
   // a `<link rel="canonical">`, and `sitePathFromUrl` refuses a foreign scheme
