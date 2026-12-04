@@ -42,12 +42,8 @@ export interface AtlasSeoRoute {
 /** The atlas answer as the document the generator renders. */
 export function atlasSeo(seo: AtlasSeoResponse, route: AtlasSeoRoute): SeoDocument {
   const { origin, locale, locales } = route
-  // Gated, not repaired: this is an upstream-configured absolute URL reaching
-  // a `<link rel="canonical">`, and `sitePathFromUrl` refuses a foreign scheme
-  // by answering `null`, which is the pass-through branch below.
-  //
-  // `encodeUrl` is idempotent, so it only guarantees a raw Unicode slug
-  // (`webPath`'s spelling) never reaches the HTML where `webUrl` arrives raw.
+  // Gated, not repaired: a foreign scheme publishes no canonical at all.
+  // Encoded because `webUrl` can arrive carrying a raw Unicode slug.
   const upstream = seo.canonical && isSafeHttpUrl(seo.canonical) ? encodeUrl(seo.canonical) : null
   const path = upstream ? sitePathFromUrl(upstream, origin) : null
   // No path means a region another client owns, whose canonical goes out
