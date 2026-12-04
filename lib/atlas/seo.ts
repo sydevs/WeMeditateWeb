@@ -8,8 +8,7 @@
  * ⚠ **The canonical's path comes from the endpoint, never recomputed.** The
  * ownership walk that produces it lives upstream, and a second implementation
  * would be free to disagree. Only the locale prefix is this site's own: a
- * language is a path prefix here and `?locale=` upstream, so no one but this
- * host can spell the URL a language of ours is served at.
+ * language is a path prefix here and `?locale=` upstream.
  *
  * This only adapts that answer to the {@link SeoDocument} every other route
  * builds, so one generator renders every head (`lib/seo/head-html.ts`).
@@ -19,14 +18,18 @@ import type { AtlasSeoResponse } from '@/types/atlas'
 import type { Locale } from '@/types/sahajcloud'
 import type { SeoDocument } from '@/lib/seo/head'
 import { buildAlternates } from '@/lib/seo/hreflang'
-import { encodeUrl, localeUrl, sitePathFromUrl } from '@/lib/urls/urls'
+import { encodeUrl, isSafeHttpUrl, localeUrl, sitePathFromUrl } from '@/lib/urls/urls'
 
-/** vike-react emits these from the `title` and `description` settings. */
-const OG_EMITTED_BY_CONFIG: ReadonlySet<string> = new Set(['og:title', 'og:description'])
+/**
+ * Open Graph this document publishes from somewhere other than upstream's row:
+ * `og:title` and `og:description` from the two vike-react settings, `og:url`
+ * from the canonical below, which upstream spells without our locale prefix.
+ */
+const OG_EMITTED_ELSEWHERE: ReadonlySet<string> = new Set(['og:title', 'og:description', 'og:url'])
 
 /** Where an atlas URL is published, and the language it is published in. */
 export interface AtlasRoute {
-  /** The request origin, or null outside a Vike app. */
+  /** Null outside a Vike app, where a guessed origin would be worse than none. */
   origin: string | null
   locale: Locale
   /**
@@ -38,32 +41,36 @@ export interface AtlasRoute {
 
 /** The atlas answer as the document the generator renders. */
 export function atlasSeo(seo: AtlasSeoResponse, route: AtlasRoute): SeoDocument {
-  const { origin, locale } = route
-  // Upstream's `webUrl` is already percent-encoded. The encoding is
-  // idempotent, so this only guarantees a raw Unicode slug (`webPath`'s
-  // spelling) never reaches the HTML.
-  const upstream = seo.canonical ? encodeUrl(seo.canonical) : null
+  const { origin, locale, locales } = route
+  // Gated, not repaired: this is an upstream-configured absolute URL reaching
+  // a `<link rel="canonical">`, and `sitePathFromUrl` refuses a foreign scheme
+  // by answering `null`, which is the pass-through branch below.
+  //
+  // `encodeUrl` is idempotent, so it only guarantees a raw Unicode slug
+  // (`webPath`'s spelling) never reaches the HTML where `webUrl` arrives raw.
+  const upstream = seo.canonical && isSafeHttpUrl(seo.canonical) ? encodeUrl(seo.canonical) : null
   const path = upstream ? sitePathFromUrl(upstream, origin) : null
-  // Null for a region another client owns. Its canonical goes out untouched
-  // and alone: a page canonicalising off this origin is in no cluster of ours.
-  const ours = path && origin ? { origin, path } : null
-  const canonical = ours ? localeUrl(ours.origin, locale, ours.path) : upstream
+  // No path means a region another client owns, whose canonical goes out
+  // untouched and alone: a page canonicalising off this origin is in no
+  // cluster of ours.
+  const canonical = origin && path ? localeUrl(origin, locale, path) : upstream
 
   return {
     title: seo.title,
     description: seo.description,
     canonical,
-    alternates: ours ? buildAlternates({ ...ours, locales: route.locales }) : [],
+    alternates: origin && path ? buildAlternates({ origin, path, locales }) : [],
     meta: Object.entries(seo.openGraph)
-      .filter(([property]) => !OG_EMITTED_BY_CONFIG.has(property))
-      .map(([property, content]) => ({
-        property,
-        // Upstream writes its own canonical here, which this site has just
-        // respelled. The two naming different URLs is what splits the page.
-        content: property === 'og:url' && canonical ? canonical : content,
-      })),
-    // A card promising a large image and carrying none renders as an empty box.
-    seoMeta: seo.openGraph['og:image'] ? { twitterCard: 'summary_large_image' } : {},
+      .filter(([property]) => !OG_EMITTED_ELSEWHERE.has(property))
+      .map(([property, content]) => ({ property, content })),
+    seoMeta: {
+      ogUrl: canonical ?? undefined,
+      // A card promising a large image and carrying none renders as an empty box.
+      ...(seo.openGraph['og:image'] ? { twitterCard: 'summary_large_image' as const } : {}),
+    },
+    // shortcut: the graph's own `url` stays locale-free, because upstream
+    // serializes it and the host contract is to emit that string verbatim.
+    // Lift it when upstream takes the host's locale prefix (sydevs/SahajCloud#1343).
     jsonLd: seo.jsonLd,
   }
 }

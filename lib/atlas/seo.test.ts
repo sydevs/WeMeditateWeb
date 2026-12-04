@@ -6,8 +6,8 @@ import type { Locale } from '@/types/sahajcloud'
 
 const ORIGIN = 'https://wemeditate.com'
 
-/** The locales the site offers, which is the cluster every atlas URL carries. */
-const OFFERED: Locale[] = ['en', 'fr']
+/** The locales the site offers. */
+const OFFERED: Locale[] = ['en', 'fr', 'bg']
 
 /** A region answer with every head-bearing field populated. */
 function regionSeo(overrides: Partial<AtlasSeoResponse> = {}): AtlasSeoResponse {
@@ -19,8 +19,7 @@ function regionSeo(overrides: Partial<AtlasSeoResponse> = {}): AtlasSeoResponse 
     title: 'London, United Kingdom',
     description: null,
     canonical: `${ORIGIN}/map/gb/london`,
-    // Upstream's own cluster, which varies `?locale=`. This host serves a
-    // language at a path prefix, so none of these rows may be published.
+    // Upstream's own cluster, which this host serves none of.
     alternates: [
       { hreflang: 'en', href: `${ORIGIN}/map/gb/london?locale=en` },
       { hreflang: 'fr', href: `${ORIGIN}/map/gb/london?locale=fr` },
@@ -46,21 +45,16 @@ const render = (seo: AtlasSeoResponse, route: Partial<AtlasRoute> = {}) =>
   renderSeoHead(doc(seo, route), ORIGIN)
 
 describe('atlasSeo', () => {
-  it('publishes the endpoint path at the default locale, unprefixed', () => {
-    // English is served bare, so the document a crawler reaches and the URL it
-    // is told to index are the same one.
-    const html = render(regionSeo())
+  // #381: every non-default locale named the English page its canonical, so
+  // the French page asked Google to index the English one in its place.
+  it.each([
+    ['en', `${ORIGIN}/map/gb/london`],
+    ['fr', `${ORIGIN}/fr/map/gb/london`],
+  ])('canonicalises the %s page to the URL that locale is served at', (locale, expected) => {
+    const html = render(regionSeo(), { locale: locale as Locale })
 
-    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/map/gb/london">`)
-  })
-
-  it('canonicalises a localized page to its own locale-prefixed URL', () => {
-    // #381: every non-default locale named the English page its canonical, so
-    // the French page asked Google to index the English one in its place.
-    const html = render(regionSeo(), { locale: 'fr' })
-
-    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/fr/map/gb/london">`)
-    expect(html).toContain(`<meta property="og:url" content="${ORIGIN}/fr/map/gb/london">`)
+    expect(html).toContain(`<link rel="canonical" href="${expected}">`)
+    expect(html).toContain(`<meta property="og:url" content="${expected}">`)
   })
 
   it('advertises the locale-prefixed cluster a content page publishes', () => {
@@ -68,14 +62,16 @@ describe('atlasSeo', () => {
 
     expect(html).toContain(`<link rel="alternate" hreflang="en" href="${ORIGIN}/map/gb/london">`)
     expect(html).toContain(`<link rel="alternate" hreflang="fr" href="${ORIGIN}/fr/map/gb/london">`)
+    expect(html).toContain(`<link rel="alternate" hreflang="bg" href="${ORIGIN}/bg/map/gb/london">`)
     expect(html).toContain(
       `<link rel="alternate" hreflang="x-default" href="${ORIGIN}/map/gb/london">`,
     )
   })
 
   it('publishes no `?locale=` URL of upstream’s', () => {
-    // The atlas endpoint varies its own cluster by query. This site does not
-    // serve those URLs, so advertising them names pages that do not exist.
+    // This site does not serve those URLs, so advertising them names pages
+    // that do not exist. Asserted over the whole head: upstream sends the
+    // query on its alternates and on `og:url`.
     expect(render(regionSeo(), { locale: 'fr' })).not.toContain('?locale=')
   })
 
@@ -86,8 +82,18 @@ describe('atlasSeo', () => {
     const html = render(regionSeo({ canonical: elsewhere }), { locale: 'fr' })
 
     expect(html).toContain(`<link rel="canonical" href="${elsewhere}">`)
-    expect(html).not.toContain('rel="alternate"')
     expect(html).toContain(`<meta property="og:url" content="${elsewhere}">`)
+    expect(html).not.toContain('rel="alternate"')
+  })
+
+  it('refuses a canonical whose scheme is not http(s)', () => {
+    // A foreign scheme fails `sitePathFromUrl`, which would otherwise hand it
+    // to the pass-through branch above and print it as this page's canonical.
+    const html = render(regionSeo({ canonical: 'javascript:alert(1)' }))
+
+    expect(html).not.toContain('rel="canonical"')
+    expect(html).not.toContain('javascript:')
+    expect(html).not.toContain('og:url')
   })
 
   it('publishes no canonical when no owner can publish one', () => {
@@ -172,8 +178,7 @@ describe('atlasSeo', () => {
   it('describes the atlas root rather than letting it fall back to the site', () => {
     // #64: `/map` inherited the global site title and emitted no canonical, so
     // the front door of the atlas read to a crawler as a copy of the homepage.
-    // French on purpose: the root is the one atlas answer upstream localizes,
-    // and the URL it is served at is this site's to spell.
+    // French on purpose: the root is the one atlas answer upstream localizes.
     const root = regionSeo({
       type: 'root',
       id: null,
@@ -182,11 +187,10 @@ describe('atlasSeo', () => {
       title: 'Trouvez un cours de méditation',
       description: 'Des cours gratuits, partout dans le monde.',
       canonical: `${ORIGIN}/map`,
-      alternates: [{ hreflang: 'x-default', href: `${ORIGIN}/map` }],
       content: { paragraphs: ['Des bénévoles animent chaque cours.'] },
     } as Partial<AtlasSeoResponse>)
     const seo = doc(root, { locale: 'fr' })
-    const html = render(root, { locale: 'fr' })
+    const html = renderSeoHead(seo, ORIGIN)
 
     expect(seo.title).toBe('Trouvez un cours de méditation')
     expect(seo.description).toBe('Des cours gratuits, partout dans le monde.')
@@ -208,7 +212,8 @@ describe('atlasSeo with a native-letter region', () => {
       const html = render(regionSeo({ canonical: url }), { locale: 'bg' })
 
       expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/bg${PATH}">`)
-      expect(html).toContain(`<link rel="alternate" hreflang="fr" href="${ORIGIN}/fr${PATH}">`)
+      expect(html).toContain(`<link rel="alternate" hreflang="bg" href="${ORIGIN}/bg${PATH}">`)
+      expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${ORIGIN}${PATH}">`)
       expect(html).not.toContain('софия')
       expect(html).not.toContain('%25')
     },

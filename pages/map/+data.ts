@@ -51,8 +51,6 @@ export async function data(pageContext: PageContextServer): Promise<MapPageData>
       ? atlasSeo(atlas, {
           origin: pageContext.urlParsed.origin,
           locale: pageContext.locale,
-          // No atlas document is translated, so every locale the site offers
-          // serves this route, and the cluster is the site's whole set.
           locales: site.settings.availableLocales,
         })
       : null,
