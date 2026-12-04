@@ -119,7 +119,9 @@ These rules apply whether or not the matching rule file or skill is loaded.
   content templates are shared with the `embed` routes and the live preview. A URL advertises only
   the locales its own document is published in, and [lib/seo/hreflang.ts](lib/seo/hreflang.ts) owns that
   derivation wherever a URL is published. The site's `availableLocales` is a filter on that set,
-  never the set itself.
+  never the set itself — **except where no document is translated at all.** An atlas page is one
+  document in every language, so `availableLocales` *is* its set
+  ([lib/atlas/seo.ts](lib/atlas/seo.ts)).
 - **A site-wide document is a route, because `public/` is shipped by both builds** (see below):
   [server/routes/sitemap.xml/route.ts](server/routes/sitemap.xml/route.ts).
 - **One geometry for the embedded player.** [lib/media/embed-player.ts](lib/media/embed-player.ts) owns the

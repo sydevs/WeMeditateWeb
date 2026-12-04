@@ -152,11 +152,17 @@ interface AtlasSeoBase {
    *
    * Locale-free by design. Nothing in the atlas is translated, so every
    * locale shares one canonical, and {@link alternates} differ only by the
-   * widget's UI language. Never rebuild this logic: a second implementation
-   * of the ownership walk is free to disagree with the first.
+   * widget's UI language. Never rebuild the ownership walk behind it: a
+   * second implementation is free to disagree with the first. A host that
+   * serves a language at a path prefix respells that prefix alone
+   * (`lib/atlas/seo.ts`).
    */
   canonical: string | null
-  /** hreflang rows: the enabled atlas locales plus `x-default`. Empty if no canonical. */
+  /**
+   * hreflang rows: the enabled atlas locales plus `x-default`. Empty if no
+   * canonical. These vary `?locale=`, so a host addressing a language by path
+   * prefix builds its own cluster instead (`lib/atlas/seo.ts`).
+   */
   alternates: AtlasSeoAlternate[]
   openGraph: AtlasSeoOpenGraph
   /**
@@ -189,8 +195,11 @@ export interface AtlasSitemapUrl {
   /**
    * The canonical URL to publish, byte-identical to the `canonical` that
    * `GET /api/atlas/seo?route=…` returns for the `route` beside it. Both are
-   * the document's own `webUrl`, read upstream rather than recomposed, so a
-   * sitemap entry and that page's `<link rel="canonical">` cannot disagree.
+   * the document's own `webUrl`, read upstream rather than recomposed.
+   *
+   * ⚠ A locale-prefixing host publishes this URL's default locale only. Its
+   * other locales are a page-head `hreflang` claim and are not listed here
+   * (`lib/atlas/seo.ts`).
    */
   loc: string
   /** ISO 8601 instant the document was last edited — `<lastmod>`. */

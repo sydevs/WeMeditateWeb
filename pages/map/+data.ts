@@ -47,7 +47,13 @@ export async function data(pageContext: PageContextServer): Promise<MapPageData>
   return {
     atlasRoute,
     atlas,
-    seo: atlas ? atlasSeo(atlas) : null,
+    seo: atlas
+      ? atlasSeo(atlas, {
+          origin: pageContext.urlParsed.origin,
+          locale: pageContext.locale,
+          locales: site.settings.availableLocales,
+        })
+      : null,
     settings: site.settings,
   }
 }

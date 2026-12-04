@@ -35,7 +35,7 @@ function render(data: Partial<MapPageData>) {
   pageData.current = {
     atlasRoute: '/gb/london',
     atlas,
-    seo: atlas ? atlasSeo(atlas) : null,
+    seo: atlasSeo(atlas, { origin: 'https://wemeditate.com', locale: 'en', locales: ['en'] }),
     settings: {} as MapPageData['settings'],
     ...data,
   }
