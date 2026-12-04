@@ -141,7 +141,6 @@ const HELD: Record<string, string> = {
   'common.a11y.show_more_items': 'MasonryGrid reads it on #317',
   'meditation.a11y.finder_region': 'MeditationLibrary reads it on #293',
   'blocks.a11y.next_session': 'LiveSession reads it on #309',
-  'media.a11y.progress': "MeditationPlayer's seek handle takes it on sydevs/SahajCloud#1222",
 }
 
 /**
