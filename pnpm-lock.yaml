@@ -28,9 +28,6 @@ importers:
       '@mapbox/search-js-react':
         specifier: ^1.6.0
         version: 1.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@mapbox/search-js-web':
-        specifier: ^1.6.0
-        version: 1.6.0
       '@marsidev/react-turnstile':
         specifier: ^1.6.3
         version: 1.6.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
