@@ -19,7 +19,7 @@
  * key nothing declares shows its path.
  */
 
-import i18next from 'i18next'
+import i18next, { type PostProcessorModule } from 'i18next'
 import type { ReactNode } from 'react'
 import { type Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from './locales'
@@ -84,10 +84,23 @@ const FLOOR_LANGUAGE = 'en-x-declared'
  * A plural family is read by its base key with a `count`: i18next picks
  * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
  */
-export function createT(translations: WebTranslations, locale: Locale): TFunction {
+export function createT(
+  translations: WebTranslations,
+  locale: Locale,
+  options: {
+    /** Runs on every resolved string, given the key it resolved from (`postProcessPassResolved`). */
+    postProcess?: PostProcessorModule
+  } = {},
+): TFunction {
   const instance = i18next.createInstance()
 
+  if (options.postProcess) instance.use(options.postProcess)
+
   void instance.init({
+    ...(options.postProcess && {
+      postProcess: [options.postProcess.name],
+      postProcessPassResolved: true,
+    }),
     lng: locale,
     fallbackLng: FLOOR_LANGUAGE,
     initAsync: false,
