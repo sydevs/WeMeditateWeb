@@ -177,7 +177,10 @@ These rules apply whether or not the matching rule file or skill is loaded.
   when SahajCloud moves, in the same bump as `@payloadcms/live-preview`,
   `@payloadcms/richtext-lexical` and `@payloadcms/sdk`. `live-preview-react@<v>` depends on
   exactly `live-preview@<v>`, so both take one version or `pnpm-lock.yaml` carries two copies.
-  SahajAtlasWeb's `docs/rules/data-layer.md` states the same rule for the other consumer.
+  `tests/guards/payload-pins.test.ts` holds the exact pin and the single version, never which
+  version. **A bump moves `.node-version` too where the new `engines` floor demands it**, as
+  3.94.2 did. SahajAtlasWeb's `docs/rules/data-layer.md` states the same rule for the other
+  consumer.
 - **`public/` is shipped by both builds, so nothing site-wide goes in it.** The Vike app's build
   and the Ladle build each copy it, so a `robots.txt`, `_headers` or `_redirects` there applies to
   the app and the playground alike. The playground's crawler refusal lives in `.ladle/static/`
