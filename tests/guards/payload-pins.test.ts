@@ -1,5 +1,5 @@
 /**
- * The four `@payloadcms/*` pins take SahajCloud's own `payload` version, exact and in one bump
+ * Every `@payloadcms/*` dependency takes SahajCloud's own `payload` version, exact and in one bump
  * (`AGENTS.md`). A caret carried the live-preview transport ahead of the CMS that mints its
  * `postMessage` (#222 did; #248 restored the pin), and a split bump does the same, because
  * `live-preview-react@<v>` depends on exactly `live-preview@<v>`.
@@ -11,20 +11,21 @@ import { readFileSync } from 'node:fs'
 
 import { describe, it, expect } from 'vitest'
 
-const PINNED = [
-  '@payloadcms/live-preview',
-  '@payloadcms/live-preview-react',
-  '@payloadcms/richtext-lexical',
-  '@payloadcms/sdk',
-] as const
-
 const { dependencies } = JSON.parse(
   readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
 ) as { dependencies: Record<string, string> }
 
 const lockfile = readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url), 'utf8')
 
+const PINNED = Object.keys(dependencies).filter((name) => name.startsWith('@payloadcms/'))
+
 describe('the @payloadcms pins', () => {
+  // The floor is what keeps the per-package check from passing on an empty set: `it.each([])`
+  // registers no test and reports green.
+  it('finds the whole family in the dependencies', () => {
+    expect(PINNED.length).toBeGreaterThanOrEqual(4)
+  })
+
   it.each(PINNED)('pins %s at the version the others take', (name) => {
     expect(dependencies[name]).toBe(dependencies[PINNED[0]])
   })
