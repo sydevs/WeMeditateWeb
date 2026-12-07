@@ -1,15 +1,11 @@
 /**
- * The four `@payloadcms/*` packages are pinned to SahajCloud's own `payload` version rather than
- * the newest published one, and move together in a single bump (`AGENTS.md`).
+ * The four `@payloadcms/*` pins take SahajCloud's own `payload` version, exact and in one bump
+ * (`AGENTS.md`). A caret carried the live-preview transport ahead of the CMS that mints its
+ * `postMessage` (#222 did; #248 restored the pin), and a split bump does the same, because
+ * `live-preview-react@<v>` depends on exactly `live-preview@<v>`.
  *
- * A caret on any of them is the #222 breakage: a fresh resolve carried the live-preview transport
- * ahead of the CMS that mints its `postMessage`, and #223 restored the exact pin. Splitting the
- * four across versions is the other half, because `live-preview-react@<v>` depends on exactly
- * `live-preview@<v>` — so `pnpm-lock.yaml` then carries two copies of the transport and the hook
- * merges against the wrong one.
- *
- * Only the shape is asserted. Which version is correct is SahajCloud's answer, read from its
- * `package.json` on `main`, so naming one here would just rot at the next bump.
+ * No version is named here on purpose: which one is correct is SahajCloud's answer, not this
+ * repo's.
  */
 import { readFileSync } from 'node:fs'
 
@@ -29,21 +25,21 @@ const { dependencies } = JSON.parse(
 const lockfile = readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url), 'utf8')
 
 describe('the @payloadcms pins', () => {
-  it.each(PINNED)('pins %s exact, with no range prefix', (name) => {
-    expect(dependencies[name]).toMatch(/^\d+\.\d+\.\d+$/)
+  it.each(PINNED)('pins %s at the version the others take', (name) => {
+    expect(dependencies[name]).toBe(dependencies[PINNED[0]])
   })
 
-  it('holds all four at one version', () => {
-    const versions = PINNED.map((name) => dependencies[name])
-
-    expect(new Set(versions).size).toBe(1)
+  it('pins that version exact, with no range prefix', () => {
+    expect(dependencies[PINNED[0]]).toMatch(/^\d+\.\d+\.\d+$/)
   })
 
   it('leaves one copy of the live-preview transport in the lockfile', () => {
-    const resolved = new Set(
-      [...lockfile.matchAll(/'@payloadcms\/live-preview@(\d+\.\d+\.\d+)'/g)].map((m) => m[1]),
-    )
+    const resolved = [
+      ...new Set(
+        [...lockfile.matchAll(/'@payloadcms\/live-preview@(\d+\.\d+\.\d+)'/g)].map((m) => m[1]),
+      ),
+    ]
 
-    expect([...resolved]).toEqual([dependencies['@payloadcms/live-preview']])
+    expect(resolved).toEqual([dependencies['@payloadcms/live-preview']])
   })
 })
