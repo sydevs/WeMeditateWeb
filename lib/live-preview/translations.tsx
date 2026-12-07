@@ -11,9 +11,8 @@ import {
 } from 'react'
 
 import { useOptionalPageContext } from '@/hooks/usePageContext'
-import { createT, EN_TRANSLATIONS, type TFunction } from '@/lib/i18n/i18n'
-import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
-import { WEB_TRANSLATIONS_SELECT, type WebTranslations } from '@/lib/i18n/web-translations'
+import { createT, pageContextStrings, type TFunction } from '@/lib/i18n/i18n'
+import { WEB_TRANSLATIONS_SELECT } from '@/lib/i18n/web-translations'
 
 import { sahajCloudOrigin, useLivePreviewState } from './session'
 import {
@@ -91,9 +90,7 @@ export function TranslationsPreview({ children }: { children: ReactNode }): Reac
 }
 
 function Session({ children, serverURL }: { children: ReactNode; serverURL: string }): ReactNode {
-  const pageContext = useOptionalPageContext()
-  const locale = pageContext?.locale ?? DEFAULT_LOCALE
-  const saved = (pageContext?.translations as WebTranslations | undefined) ?? EN_TRANSLATIONS
+  const { locale, translations: saved } = pageContextStrings(useOptionalPageContext())
   const [unsaved, setUnsaved] = useState<Record<string, unknown>>({})
   const hydrated = useSyncExternalStore(
     subscribeToNothing,
