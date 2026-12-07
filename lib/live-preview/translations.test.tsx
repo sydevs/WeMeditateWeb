@@ -41,12 +41,11 @@ describe('the key mark on a translated string', () => {
 
   it('names the key the string was declared under, plural forms included', () => {
     expect(readMarks(t('common.general.loading'))).toEqual(['common.general.loading'])
-    expect(readMarks(t('article.general.meditating_years', { count: 3 }))).toEqual([
-      'article.general.meditating_years',
-    ])
-    expect(stripMarks(t('article.general.meditating_years', { count: 3 }))).toBe(
-      'Meditating for 3 years',
-    )
+
+    const plural = t('article.general.meditating_years', { count: 3 })
+
+    expect(readMarks(plural)).toEqual(['article.general.meditating_years'])
+    expect(stripMarks(plural)).toBe('Meditating for 3 years')
   })
 
   it('leaves a string only a screen reader speaks as it is', () => {
