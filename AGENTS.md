@@ -175,12 +175,11 @@ These rules apply whether or not the matching rule file or skill is loaded.
   SahajCloud mints, and `lib/live-preview/document.tsx` hands it the whole transport. A caret
   would let a fresh resolve carry it ahead of the CMS (#222 did; #248 restored the pin). Move it
   when SahajCloud moves, in the same bump as `@payloadcms/live-preview`,
-  `@payloadcms/richtext-lexical` and `@payloadcms/sdk`. `live-preview-react@<v>` depends on
-  exactly `live-preview@<v>`, so both take one version or `pnpm-lock.yaml` carries two copies.
-  `tests/guards/payload-pins.test.ts` holds the exact pin and the single version, never which
-  version. **A bump moves `.node-version` too where the new `engines` floor demands it**, as
-  3.94.2 did. SahajAtlasWeb's `docs/rules/data-layer.md` states the same rule for the other
-  consumer.
+  `@payloadcms/richtext-lexical` and `@payloadcms/sdk`.
+  `tests/guards/payload-pins.test.ts` holds the exact pin, the one version across the family, and
+  why a split bump carries the transport ahead of the CMS — never which version. **A bump moves
+  `.node-version` too where the new `engines` floor demands it**, as 3.94.2 did.
+  SahajAtlasWeb's `docs/rules/data-layer.md` states the same rule for the other consumer.
 - **`public/` is shipped by both builds, so nothing site-wide goes in it.** The Vike app's build
   and the Ladle build each copy it, so a `robots.txt`, `_headers` or `_redirects` there applies to
   the app and the playground alike. The playground's crawler refusal lives in `.ladle/static/`
