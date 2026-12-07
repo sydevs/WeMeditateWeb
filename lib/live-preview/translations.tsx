@@ -33,6 +33,11 @@ import {
  * ⚠ **Nothing is marked until the browser has hydrated.** The server HTML and the first client
  * render use the plain accessor, so they match. Marks are characters a `.length`, a comparison or
  * a `split` sees, so they exist only inside this session, never in server output.
+ *
+ * ⚠ **Every route's client entry holds this module**, because `useT` and `LayoutRoot` both import
+ * it: the session, the mark codec and the highlighter add ~1.6 KB gzipped to the chunk every page
+ * already loads. Lazy-loading `Session` would move them behind a `Suspense` boundary wrapping
+ * every page, which is the worse trade at this size.
  */
 
 const GLOBAL_SLUG = 'wm-web-translations'
