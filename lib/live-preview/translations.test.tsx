@@ -8,7 +8,7 @@ import { createT, EN_TRANSLATIONS } from '@/lib/i18n/i18n'
 
 import type { LivePreviewState } from './protocol'
 import { readMarks, stripMarks, TRANSLATION_FOCUS_RESULT_MESSAGE } from './translation-preview'
-import { keyMarks, overlayStrings, TranslationsPreview } from './translations'
+import { keyMarks, overlayForm, TranslationsPreview } from './translations'
 
 const SERVER = 'https://cloud.sydevelopers.com'
 
@@ -56,13 +56,24 @@ describe('the key mark on a translated string', () => {
 
 describe('the form strings laid over the saved ones', () => {
   it('replaces only what the form holds, and keeps the screen-reader group', () => {
-    const merged = overlayStrings(EN_TRANSLATIONS, {
+    const merged = overlayForm(EN_TRANSLATIONS, {
       common: { general: { loading: 'Chargement' } },
     })
 
     expect(merged.common.general.loading).toBe('Chargement')
     expect(merged.common.general.show_more).toBe(EN_TRANSLATIONS.common.general.show_more)
     expect(merged.common.a11y).toBe(EN_TRANSLATIONS.common.a11y)
+  })
+
+  it('keeps the saved words under a blank field, and reads only declared tabs', () => {
+    const merged = overlayForm(EN_TRANSLATIONS, {
+      _status: 'draft',
+      common: { general: { loading: ' ', show_more: '' } },
+      id: 1,
+    }) as Record<string, unknown>
+
+    expect(merged).toEqual(EN_TRANSLATIONS)
+    expect(merged).not.toHaveProperty('_status')
   })
 })
 

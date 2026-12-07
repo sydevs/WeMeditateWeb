@@ -18,7 +18,6 @@ import { sahajCloudOrigin, useLivePreviewState } from './session'
 import {
   answerTranslationFocus,
   createTranslationHighlighter,
-  liveStrings,
   markText,
 } from './translation-preview'
 
@@ -62,17 +61,26 @@ export const keyMarks: PostProcessorModule = {
   },
 }
 
-/** `top`'s strings laid over `base`, group by group. */
-export function overlayStrings<T extends object>(base: T, top: Record<string, unknown>): T {
+/**
+ * The posted form's strings laid over `base`. A blank one keeps the saved words underneath, and at
+ * the top level only the tabs this site declares are read: the form also carries `id`, `_status`
+ * and Payload's timestamps.
+ */
+export function overlayForm<T extends object>(base: T, form: unknown, top = true): T {
+  if (!form || typeof form !== 'object') return base
+
   const out = { ...base } as Record<string, unknown>
 
-  for (const [name, value] of Object.entries(top)) {
-    const under = out[name]
+  for (const [name, value] of Object.entries(form)) {
+    if (top && !(name in WEB_TRANSLATIONS_SELECT)) continue
 
-    out[name] =
-      value && typeof value === 'object' && under && typeof under === 'object'
-        ? overlayStrings(under, value as Record<string, unknown>)
-        : value
+    if (typeof value === 'string') {
+      if (value.trim()) out[name] = value
+    } else if (value && typeof value === 'object') {
+      const under = out[name]
+
+      out[name] = overlayForm(under && typeof under === 'object' ? under : {}, value, false)
+    }
   }
 
   return out as T
@@ -96,7 +104,7 @@ export function TranslationsPreview({ children }: { children: ReactNode }): Reac
 
 function Session({ children, serverURL }: { children: ReactNode; serverURL: string }): ReactNode {
   const { locale, translations: saved } = pageContextStrings(useOptionalPageContext())
-  const [unsaved, setUnsaved] = useState<Record<string, unknown>>({})
+  const [form, setForm] = useState<unknown>(null)
   const hydrated = useSyncExternalStore(
     subscribeToNothing,
     () => true,
@@ -114,8 +122,7 @@ function Session({ children, serverURL }: { children: ReactNode; serverURL: stri
 
       if (message?.type === 'payload-live-preview' && message.globalSlug === GLOBAL_SLUG) {
         // The panel's URL names the locale, so a message for another one is a tab mid-switch.
-        if (message.locale === locale)
-          setUnsaved(liveStrings(message.data, WEB_TRANSLATIONS_SELECT))
+        if (message.locale === locale) setForm(message.data)
 
         return
       }
@@ -135,9 +142,8 @@ function Session({ children, serverURL }: { children: ReactNode; serverURL: stri
   }, [locale, serverURL])
 
   const t = useMemo(
-    () =>
-      hydrated ? createT(overlayStrings(saved, unsaved), locale, { postProcess: keyMarks }) : null,
-    [hydrated, locale, saved, unsaved],
+    () => (hydrated ? createT(overlayForm(saved, form), locale, { postProcess: keyMarks }) : null),
+    [form, hydrated, locale, saved],
   )
 
   return <PreviewTContext value={t}>{children}</PreviewTContext>
