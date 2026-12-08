@@ -56,10 +56,10 @@ export async function getWebTranslations(options: {
         select: WEB_TRANSLATIONS_SELECT,
       })
 
-      // Through `unknown`: `lib/i18n/schema.json` leads, and the generated type
-      // carries a new key only once SahajCloud's copy of it deploys. `createT`
-      // renders the declared English for any key a read omits.
-      return translations as unknown as SahajCloudWebTranslations
+      // `lib/i18n/schema.json` leads the generated type by a sync cycle, so a
+      // declared key can be missing from the read's own type. `GroupValue`'s
+      // optional leaves are what leave this cast checked for everything else.
+      return translations as SahajCloudWebTranslations
     },
     { preview: isPreview },
   )
