@@ -1,0 +1,85 @@
+{
+  "common": {
+    "dismiss": "ಮುಚ್ಚಿ",
+    "close": "ಮುಚ್ಚಿ",
+    "previous": "ಹಿಂದಿನದು",
+    "next": "ಮುಂದಿನದು",
+    "show_more_items_one": "ಇನ್ನೂ %{count} ಐಟಂ ತೋರಿಸಿ",
+    "show_more_items_other": "ಇನ್ನೂ %{count} ಐಟಂಗಳನ್ನು ತೋರಿಸಿ",
+    "breadcrumb": "ಬ್ರೆಡ್‌ಕ್ರಂಬ್ ದಾರಿ",
+    "primary_navigation": "ಮುಖ್ಯ ಮೆನು",
+    "footer_navigation": "ಅಡಿಟಿಪ್ಪಣಿ ಮೆನು",
+    "opens_in_new_tab_suffix": "(ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)",
+    "menu": "ಮೆನು"
+  },
+  "errors": {
+    "error_icon": "ದೋಷ"
+  },
+  "article": {
+    "filter_label": "ಟ್ಯಾಗ್ ಮೂಲಕ ವಿಷಯವನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ"
+  },
+  "meditation": {
+    "mute_voice": "ಧ್ವನಿಯನ್ನು ಮೌನಗೊಳಿಸಿ",
+    "unmute_voice": "ಧ್ವನಿಯ ಮೌನವನ್ನು ತೆಗೆಯಿರಿ",
+    "mute_music": "ಸಂಗೀತವನ್ನು ಮೌನಗೊಳಿಸಿ",
+    "unmute_music": "ಸಂಗೀತದ ಮೌನವನ್ನು ತೆಗೆಯಿರಿ",
+    "voice_volume": "ಧ್ವನಿಯ ವಾಲ್ಯೂಮ್",
+    "music_volume": "ಸಂಗೀತದ ವಾಲ್ಯೂಮ್",
+    "audio_settings": "ಆಡಿಯೋ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+    "shuffle_music": "ಸಂಗೀತದ ಟ್ರ್ಯಾಕ್ ಬದಲಿಸಿ",
+    "related_lectures_loading": "ಸಂಬಂಧಿತ ಪ್ರವಚನಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ",
+    "finder_region": "ನಿಮಗೆ ಹೇಗನಿಸುತ್ತಿದೆ ಎಂಬುದನ್ನು ಆರಿಸಿ"
+  },
+  "lecture": {
+    "related_meditations_loading": "ಸಂಬಂಧಿತ ಧ್ಯಾನಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ",
+    "untitled_heading": "ಶೀರ್ಷಿಕೆಯಿಲ್ಲದ ಪ್ರವಚನ"
+  },
+  "map": {
+    "classes_heading": "ಧ್ಯಾನ ತರಗತಿಗಳು",
+    "when": "ಯಾವಾಗ",
+    "where": "ಎಲ್ಲಿ",
+    "languages": "ಭಾಷೆಗಳು"
+  },
+  "forms": {
+    "submitting": "ಫಾರ್ಮ್ ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ, ದಯವಿಟ್ಟು ಕಾಯಿರಿ...",
+    "required_marker": "ಅಗತ್ಯ"
+  },
+  "media": {
+    "play": "ಪ್ಲೇ ಮಾಡಿ",
+    "pause": "ವಿರಾಮಗೊಳಿಸಿ",
+    "previous_track": "ಹಿಂದಿನ ಟ್ರ್ಯಾಕ್",
+    "next_track": "ಮುಂದಿನ ಟ್ರ್ಯಾಕ್",
+    "toggle_shuffle": "ಶಫಲ್ ಆನ್/ಆಫ್ ಮಾಡಿ",
+    "mute": "ಮೌನಗೊಳಿಸಿ",
+    "unmute": "ಮೌನ ತೆಗೆಯಿರಿ",
+    "volume": "ವಾಲ್ಯೂಮ್",
+    "play_item": "%{title} ಪ್ಲೇ ಮಾಡಿ",
+    "view_image": "ಚಿತ್ರವನ್ನು ನೋಡಿ",
+    "view_image_alt": "ಚಿತ್ರವನ್ನು ನೋಡಿ: %{alt}",
+    "embed_code": "ಎಂಬೆಡ್ ಕೋಡ್",
+    "zoom_in": "ಜೂಮ್ ಇನ್",
+    "zoom_out": "ಜೂಮ್ ಔಟ್",
+    "progress": "ಪ್ಲೇಬ್ಯಾಕ್ ಸ್ಥಾನ"
+  },
+  "location": {
+    "search_label": "ಸ್ಥಳವನ್ನು ಹುಡುಕಿ",
+    "selected_label": "ಆಯ್ಕೆ ಮಾಡಿದ ಸ್ಥಳ",
+    "change_label": "ಸ್ಥಳವನ್ನು ಬದಲಿಸಿ"
+  },
+  "blocks": {
+    "enter_fullscreen": "ಪೂರ್ಣಪರದೆಗೆ ಹೋಗಿ",
+    "exit_fullscreen": "ಪೂರ್ಣಪರದೆಯಿಂದ ಹೊರಬನ್ನಿ",
+    "learn_more_about": "%{title} ಬಗ್ಗೆ ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ",
+    "previous_slide": "ಹಿಂದಿನ ಸ್ಲೈಡ್",
+    "next_slide": "ಮುಂದಿನ ಸ್ಲೈಡ್",
+    "previous_column": "ಹಿಂದಿನದು: %{title}",
+    "next_column": "ಮುಂದಿನದು: %{title}",
+    "go_to_column": "ಕಾಲಮ್ %{number} ಗೆ ಹೋಗಿ: %{title}",
+    "quote": "ಉಲ್ಲೇಖ",
+    "table_of_contents": "ವಿಷಯಸೂಚಿ",
+    "share_region": "ಸಾಮಾಜಿಕ ಮಾಧ್ಯಮ ಹಂಚಿಕೆಯ ಆಯ್ಕೆಗಳು",
+    "share_group": "ಸಾಮಾಜಿಕ ಮಾಧ್ಯಮದಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
+    "share_on": "%{platform} ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
+    "next_session": "ಮುಂದಿನ ತರಗತಿ %{weekday} %{time} ಕ್ಕೆ, %{relative}."
+  }
+}

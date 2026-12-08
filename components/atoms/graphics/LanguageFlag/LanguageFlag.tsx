@@ -49,6 +49,8 @@ const FLAG_BY_LOCALE: Record<Locale, string> = {
   'en-AU': '🇦🇺',
   hu: '🇭🇺',
   nl: '🇳🇱',
+  kn: '🇮🇳',
+  fi: '🇫🇮',
 }
 
 /**

@@ -15,10 +15,12 @@ import de from './de.json'
 import el from './el.json'
 import es from './es.json'
 import fa from './fa.json'
+import fi from './fi.json'
 import fr from './fr.json'
 import hu from './hu.json'
 import hy from './hy.json'
 import it from './it.json'
+import kn from './kn.json'
 import nl from './nl.json'
 import pl from './pl.json'
 import ptBR from './pt-BR.json'
@@ -38,10 +40,12 @@ export const A11Y_FILES: Partial<Record<Locale, A11yFile>> = {
   el,
   es,
   fa,
+  fi,
   fr,
   hu,
   hy,
   it,
+  kn,
   nl,
   pl,
   'pt-BR': ptBR,
