@@ -19,7 +19,7 @@
  * key nothing declares shows its path.
  */
 
-import i18next from 'i18next'
+import i18next, { type PostProcessorModule } from 'i18next'
 import type { ReactNode } from 'react'
 import { type Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from './locales'
@@ -84,10 +84,23 @@ const FLOOR_LANGUAGE = 'en-x-declared'
  * A plural family is read by its base key with a `count`: i18next picks
  * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
  */
-export function createT(translations: WebTranslations, locale: Locale): TFunction {
+export function createT(
+  translations: WebTranslations,
+  locale: Locale,
+  options: {
+    /** Runs on every resolved string, given the key it resolved from (`postProcessPassResolved`). */
+    postProcess?: PostProcessorModule
+  } = {},
+): TFunction {
   const instance = i18next.createInstance()
 
+  if (options.postProcess) instance.use(options.postProcess)
+
   void instance.init({
+    ...(options.postProcess && {
+      postProcess: [options.postProcess.name],
+      postProcessPassResolved: true,
+    }),
     lng: locale,
     fallbackLng: FLOOR_LANGUAGE,
     initAsync: false,
@@ -163,20 +176,39 @@ export function getT(translations: WebTranslations, locale: Locale): TFunction {
 /** The accessor bound to the declared English. */
 export const enT = getT(EN_TRANSLATIONS, 'en')
 
+/** As much of a `pageContext` as a translation accessor needs. */
+type TranslationsPageContext = { locale?: Locale; translations?: unknown } | null | undefined
+
+/**
+ * A `pageContext`'s locale and translations with the fallbacks applied, so
+ * that pair is written once.
+ *
+ * There is no `pageContext` outside a Vike app — Ladle, a unit test rendering
+ * a component bare — and `pages/+onBeforeRender.ts` leaves `translations`
+ * unset when the SahajCloud read fails. Both land on the declared English.
+ *
+ * `lib/live-preview/translations.tsx` reads it too: the preview session builds
+ * its own accessor over the same base rather than through `getT`.
+ */
+export function pageContextStrings(pageContext: TranslationsPageContext): {
+  locale: Locale
+  translations: WebTranslations
+} {
+  return {
+    locale: pageContext?.locale ?? DEFAULT_LOCALE,
+    translations: (pageContext?.translations as WebTranslations | undefined) ?? EN_TRANSLATIONS,
+  }
+}
+
 /**
  * The accessor for a `pageContext` held directly, rather than through a hook.
  *
  * `lib/seo/head-settings.ts` composes the `<title>` and the description from a
  * plain vike setting, where no hook may be called. It lives here, beside
- * `getT`, so the locale and translations fallbacks are written once and
- * `hooks/` holds only hooks.
+ * `getT`, so `hooks/` holds only hooks.
  */
-export function pageContextT(
-  pageContext: { locale?: Locale; translations?: unknown } | null | undefined,
-): TFunction {
-  const locale: Locale = pageContext?.locale ?? DEFAULT_LOCALE
-  const translations: WebTranslations =
-    (pageContext?.translations as WebTranslations | undefined) ?? EN_TRANSLATIONS
+export function pageContextT(pageContext: TranslationsPageContext): TFunction {
+  const { locale, translations } = pageContextStrings(pageContext)
 
   return getT(translations, locale)
 }

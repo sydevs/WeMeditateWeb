@@ -10,8 +10,12 @@
  */
 
 import { pageContextT, type TFunction } from '@/lib/i18n/i18n'
+import { usePreviewT } from '@/lib/live-preview/translations'
 import { useOptionalPageContext } from './usePageContext'
 
+/** Inside a `wm-web-translations` preview, the session's accessor wins (`TranslationsPreview`). */
 export function useT(): TFunction {
-  return pageContextT(useOptionalPageContext())
+  const pageContext = useOptionalPageContext()
+
+  return usePreviewT() ?? pageContextT(pageContext)
 }
