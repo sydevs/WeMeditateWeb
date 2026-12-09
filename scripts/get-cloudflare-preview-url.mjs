@@ -170,13 +170,6 @@ async function fromCommitStatuses() {
 }
 
 // 4. Check runs → output.{summary,text,title} / details_url (no project name here).
-async function fetchCheckRuns() {
-  const { check_runs: runs = [] } = await ghFetch(
-    `/repos/${REPO}/commits/${SHA}/check-runs?per_page=100`,
-  )
-  return runs
-}
-
 function fromCheckRuns(runs) {
   const out = []
   for (const r of runs) {
@@ -237,10 +230,12 @@ async function discoverUrl({ derive = false } = {}) {
   }
   // Read apart from the loop: source 5 judges the same runs, and a build that deployed nothing
   // leaves no URL among them to be a candidate.
-  const runs = await fetchCheckRuns().catch((err) => {
-    console.error(`discovery (fetchCheckRuns): ${err.message}`)
-    return null
-  })
+  const runs = await ghFetch(`/repos/${REPO}/commits/${SHA}/check-runs?per_page=100`)
+    .then(({ check_runs = [] }) => check_runs)
+    .catch((err) => {
+      console.error(`discovery (check-runs): ${err.message}`)
+      return null
+    })
   candidates.push(...fromCheckRuns(runs ?? []))
   if (derive) candidates.push(...fromDerivedBranchHost(candidates, runs))
 
