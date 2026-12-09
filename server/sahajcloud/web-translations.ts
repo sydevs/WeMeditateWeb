@@ -56,6 +56,9 @@ export async function getWebTranslations(options: {
         select: WEB_TRANSLATIONS_SELECT,
       })
 
+      // `lib/i18n/schema.json` leads the generated type by a sync cycle, so a
+      // declared key can be missing from the read's own type. `GroupValue`'s
+      // optional leaves are what leave this cast checked for everything else.
       return translations as SahajCloudWebTranslations
     },
     { preview: isPreview },

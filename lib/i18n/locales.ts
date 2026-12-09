@@ -33,6 +33,8 @@ export const KNOWN_LOCALES: Record<Locale, true> = {
   'en-AU': true,
   hu: true,
   nl: true,
+  kn: true,
+  fi: true,
 }
 
 /** Every known locale code, as an array. */
