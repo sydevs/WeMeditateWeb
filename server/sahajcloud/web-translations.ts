@@ -13,12 +13,10 @@ import { withRetryUnlessPreview } from './query'
 /**
  * Gets the UI strings for a locale, from the `wm-web-translations` global.
  *
- * SahajCloud fills a blank or missing key from English on every API-client
- * read (SahajCloud #705), so the site does no merge of its own. That fill
- * reaches only inside a group the locale's document already carries: a
- * locale missing a whole group gets it back missing, and `createT` renders
- * those keys from the English declared in `lib/i18n/schema.json`. A locale with
- * no published document at all reads as `{}`, even with a fallback locale.
+ * SahajCloud fills every declared key on an API-client read (SahajCloud #1377)
+ * — the locale's published override, then its committed machine translation,
+ * then English — so the site does no merge of its own, and a locale nobody
+ * published still serves machine text rather than `{}`.
  *
  * Errors propagate; `loadSiteContext` degrades to the declared English rather
  * than failing the page.
