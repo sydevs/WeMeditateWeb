@@ -63,25 +63,17 @@ When working with background processes (especially Ladle), follow these guidelin
 
 ### Starting Background Processes
 
-- **Check before starting**: Use `BashOutput` to check if a process is already running
+- **Check before starting**: Look for a background task that is already running it
 - **Use descriptive names**: When calling Bash tool, provide clear description
 - **Avoid duplicates**: Don't start multiple instances of the same dev server
-- **Track process IDs**: Keep note of shell IDs returned by Bash tool
+- **Track task IDs**: Keep note of the task ID the Bash tool returns. `TaskStop` takes it to stop
+  the task
 
 ### Managing Ladle Processes
 
 ```bash
-# Check existing processes before starting
-# Use: BashOutput tool with existing shell_id
-
-# Start Ladle (only if not already running)
+# Start Ladle (only if no background task is already running it)
 pnpm ladle
-
-# Monitor output
-# Use: BashOutput tool with shell_id
-
-# Kill when done
-# Use: KillShell tool with shell_id
 ```
 
 ### Process Cleanup
@@ -100,7 +92,7 @@ pnpm ladle
 
 1. **One dev server at a time**: Only run one Ladle instance
 2. **Clean up after yourself**: Kill processes before starting new ones
-3. **Monitor output**: Use BashOutput to check status and errors
+3. **Monitor output**: Read the background task's output for status and errors
 4. **Descriptive descriptions**: Always provide context when starting processes
 
 Example:
