@@ -170,10 +170,14 @@ async function fromCommitStatuses() {
 }
 
 // 4. Check runs → output.{summary,text,title} / details_url (no project name here).
-async function fromCheckRuns() {
+async function fetchCheckRuns() {
   const { check_runs: runs = [] } = await ghFetch(
     `/repos/${REPO}/commits/${SHA}/check-runs?per_page=100`,
   )
+  return runs
+}
+
+function fromCheckRuns(runs) {
   const out = []
   for (const r of runs) {
     const url =
@@ -186,6 +190,10 @@ async function fromCheckRuns() {
   return out
 }
 
+/** Did the target Worker's own Workers Builds run for this commit conclude `failure`? */
+const targetBuildFailed = (runs) =>
+  runs.some((r) => r.name === `Workers Builds: ${CF_PROJECT_MATCH}` && r.conclusion === 'failure')
+
 // 5. Last resort: spell the target's own branch host. Workers Builds names one
 // `<branch-slug>-<worker>.<account>.workers.dev`, so any one preview found on this PR gives away
 // the account subdomain, and CF_PROJECT_MATCH is the Worker's exact name in both ci.yml legs.
@@ -194,8 +202,16 @@ async function fromCheckRuns() {
 // A wrong guess never reaches the specs: it has to answer first.
 // shortcut: the branch alias tracks the branch's latest successful build rather than this
 // commit, and no commit-level address is derivable — upgrade with sydevs/SahajCloud#903
-function fromDerivedBranchHost(found) {
+function fromDerivedBranchHost(found, buildFailed = false) {
   if (!CF_PROJECT_MATCH || !PR_HEAD_REF) return []
+  // A failed build deploys nothing, so the alias still answers with the branch's last successful
+  // build — a different tree, whose specs fail on code this commit never had (#375).
+  if (buildFailed) {
+    console.error(
+      `skipping the derived branch host — ${CF_PROJECT_MATCH} failed to build on ${SHA}`,
+    )
+    return []
+  }
   const account = found.map((c) => accountSubdomain(c.url)).find(Boolean)
   const slug = slugifyBranch(PR_HEAD_REF)
   if (!account || !slug) return []
@@ -210,14 +226,23 @@ function fromDerivedBranchHost(found) {
 
 async function discoverUrl({ derive = false } = {}) {
   const candidates = []
-  for (const source of [fromPrComments, fromDeployments, fromCommitStatuses, fromCheckRuns]) {
+  let runs = []
+  for (const source of [fromPrComments, fromDeployments, fromCommitStatuses]) {
     try {
       candidates.push(...(await source()))
     } catch (err) {
       console.error(`discovery (${source.name}): ${err.message}`)
     }
   }
-  if (derive) candidates.push(...fromDerivedBranchHost(candidates))
+  // Read apart from the loop: the same runs carry the target's build conclusion, which source 5
+  // needs, and a failed build posts no URL to be a candidate.
+  try {
+    runs = await fetchCheckRuns()
+    candidates.push(...fromCheckRuns(runs))
+  } catch (err) {
+    console.error(`discovery (fromCheckRuns): ${err.message}`)
+  }
+  if (derive) candidates.push(...fromDerivedBranchHost(candidates, targetBuildFailed(runs)))
 
   for (const c of candidates) {
     const label = `[${c.source}, project=${c.project ?? '?'}]`

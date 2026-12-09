@@ -63,6 +63,16 @@ broke (#282). Discovery now reads the comment's `Latest Commit` cell and keeps p
 matches `PR_HEAD_SHA`. The other sources are keyed on the SHA already; the derived branch host is
 not, which is a second reason it runs only after the window closes.
 
+⚠ **The derived branch host is declined outright when this commit's own build failed.** It is
+the same hazard's other half: a failed build deploys nothing, so the alias keeps answering with
+the branch's last *successful* build — a different tree. Discovery took it on #293 at `d3d8ec5`
+and the web specs reported a failure the commit under test had not caused, which cost a `fix-ci`
+pass. Discovery reads the `Workers Builds: <worker>` check run's `conclusion` from the check-runs
+call it already makes, and spells no address when it is `failure`. `Smoke (web)` then stays green
+with no preview measured, because the web leg carries `require_preview: 'false'`. A failed
+`wemeditate-design` build reddens `Smoke (ladle)` for the same reason, in place of measuring the
+build before it.
+
 | Target | Platform | URL host | Match substring | Config |
 | --- | --- | --- | --- | --- |
 | web | Workers Builds | `…-wemeditate-web.<acct>.workers.dev` | `wemeditate-web` | [wrangler.toml](../wrangler.toml) |
@@ -183,7 +193,8 @@ the playground silently becomes indexable again.
 
 - [scripts/get-cloudflare-preview-url.mjs](../scripts/get-cloudflare-preview-url.mjs) finds the
   preview URL through the GitHub API (PR comment, then commit statuses, then check-runs, then
-  deployments), and derives the target's own branch host only when none of those named one.
+  deployments), and derives the target's own branch host only when none of those named one and
+  the target's own build did not fail.
   `CF_PROJECT_MATCH` selects the target, and both CI legs set one; the derivation also reads it
   as the Worker's exact name. Without it — a local or ad-hoc run — the script instead excludes
   the Ladle playground (`wemeditate-design`), so that `EXCLUDE` list never applies in CI. It reports what it found and never judges it — the caller decides whether an
