@@ -285,7 +285,8 @@ jobs:
       #     reason.
       #   - a forked PR — it gets no preview by design, and carries no secrets to get one.
       # Everything else is a same-repo PR that should have had a preview and did not. That is a
-      # real failure: the Worker's build did not happen, or discovery read the wrong host.
+      # real failure: the Worker's build did not happen, it ran and did not deploy, or discovery
+      # read the wrong host.
       - name: Report a missing ${{ matrix.target }} preview
         if: matrix.require_preview == 'true' && steps.change.outputs.full == 'true' && steps.scope.outputs.built != 'false' && steps.preview.outputs.preview_url == ''
         env:

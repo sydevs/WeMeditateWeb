@@ -46,9 +46,10 @@ describe('preview URL extraction', () => {
 describe('the derived branch host', () => {
   it('spells the target Worker from another preview found on the same pull request', () => {
     expect(
-      discovery.fromDerivedBranchHost([
-        { url: 'https://2ee3aa83-wemeditate-web.contact-c66.workers.dev' },
-      ]),
+      discovery.fromDerivedBranchHost(
+        [{ url: 'https://2ee3aa83-wemeditate-web.contact-c66.workers.dev' }],
+        [],
+      ),
     ).toEqual([
       {
         project: WORKER,
@@ -59,19 +60,22 @@ describe('the derived branch host', () => {
   })
 
   it('derives nothing when no account subdomain is in evidence', () => {
-    expect(discovery.fromDerivedBranchHost([])).toEqual([])
+    expect(discovery.fromDerivedBranchHost([], [])).toEqual([])
     expect(
-      discovery.fromDerivedBranchHost([{ url: 'https://8c49b588.wm-design.pages.dev' }]),
+      discovery.fromDerivedBranchHost([{ url: 'https://8c49b588.wm-design.pages.dev' }], []),
     ).toEqual([])
   })
 
-  it('derives nothing when this commit\u2019s own build failed', () => {
-    expect(
-      discovery.fromDerivedBranchHost(
-        [{ url: 'https://2ee3aa83-wemeditate-web.contact-c66.workers.dev' }],
-        true,
-      ),
-    ).toEqual([])
+  it('derives nothing unless the target\u2019s own build deployed this commit', () => {
+    const found = [{ url: 'https://2ee3aa83-wemeditate-web.contact-c66.workers.dev' }]
+    const build = (conclusion: string | null) => [{ name: `Workers Builds: ${WORKER}`, conclusion }]
+
+    // Each of these leaves the alias answering with the branch's last successful build.
+    expect(discovery.fromDerivedBranchHost(found, build('failure'))).toEqual([])
+    expect(discovery.fromDerivedBranchHost(found, build('cancelled'))).toEqual([])
+    expect(discovery.fromDerivedBranchHost(found, build(null))).toEqual([])
+    // A check-runs read that failed. An unread build state is not a success.
+    expect(discovery.fromDerivedBranchHost(found, null)).toEqual([])
   })
 
   it('slugifies a branch the way Cloudflare does', () => {
@@ -258,19 +262,15 @@ describe('discovery against a pull request whose preview is mid-rebuild', () => 
     expect(await flow.discoverUrl()).toBe(FRESH)
   })
 
-  // Both check runs GitHub served for #293 at d3d8ec5, where this hazard was observed: the web
-  // build failed and named no address, while the design build succeeded and named its own. The
-  // branch alias was still answering with the branch's last successful web build.
+  // The two check runs GitHub served for #293 at d3d8ec5, where this hazard was observed. The web
+  // build failed, and its summary named no address — only the dashboard page `details_url` also
+  // points at. Meanwhile the branch alias still answered with the branch's last successful build.
   const failedBuild = {
     name: 'Workers Builds: wemeditate-web',
     conclusion: 'failure',
     details_url:
       'https://dash.cloudflare.com/c66c53a69689eb030b228c450515fff2/workers/services/view/wemeditate-web/production/builds/cf192487-3b13-4099-a8ae-3701d8ecb6a3',
-    output: {
-      title: 'Workers Builds: wemeditate-web',
-      summary:
-        '\nBuild ID: [cf192487-3b13-4099-a8ae-3701d8ecb6a3](https://dash.cloudflare.com/c66c53a69689eb030b228c450515fff2/workers/services/view/wemeditate-web/production/builds/cf192487-3b13-4099-a8ae-3701d8ecb6a3)\nScript: [wemeditate-web](https://dash.cloudflare.com/c66c53a69689eb030b228c450515fff2/workers/services/view/wemeditate-web/production)\n',
-    },
+    output: { title: 'Workers Builds: wemeditate-web', summary: '\nBuild ID: cf192487\n' },
   }
 
   // Not the target, so discovery skips its address — but that address is where the account
@@ -299,12 +299,11 @@ describe('discovery against a pull request whose preview is mid-rebuild', () => 
     expect(probed).toEqual([])
   })
 
-  it('still derives the branch alias when the target posted no build at all', async () => {
+  it('still derives the branch alias when the target\u2019s build deployed', async () => {
+    // The #184 case: Cloudflare posts no build for the target at all.
     serve(() => [botComment(PREVIOUS, STALE)], { checkRuns: [designBuild] })
     expect(await flow.discoverUrl({ derive: true })).toBe(BRANCH_HOST)
-  })
 
-  it('still derives it when the build concluded anything but failure', async () => {
     serve(() => [botComment(PREVIOUS, STALE)], {
       checkRuns: [designBuild, { ...failedBuild, conclusion: 'success' }],
     })

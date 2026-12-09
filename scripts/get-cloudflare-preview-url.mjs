@@ -190,9 +190,25 @@ function fromCheckRuns(runs) {
   return out
 }
 
-/** Did the target Worker's own Workers Builds run for this commit conclude `failure`? */
-const targetBuildFailed = (runs) =>
-  runs.some((r) => r.name === `Workers Builds: ${CF_PROJECT_MATCH}` && r.conclusion === 'failure')
+// Cloudflare's own build check for one Worker, named `Workers Builds: <worker>`. The Worker half
+// is judged by `matchesTarget`, so a CF_PROJECT_MATCH spelled as a substring still finds it.
+const BUILD_CHECK_PREFIX = 'Workers Builds:'
+
+/**
+ * May the branch alias stand in for this commit? Only when the target Worker's own build
+ * succeeded, or Cloudflare posted none at all — the pull request source 5 exists for. A build
+ * that ended any other way, or is still running when the window closes, deployed nothing, so the
+ * alias keeps answering with the branch's last successful build. `null` runs are a check-runs
+ * read that failed, and an unread build state is not a success.
+ */
+function targetBuildDeployed(runs) {
+  if (!runs) return false
+  const build = runs.find(
+    (r) =>
+      String(r.name ?? '').startsWith(BUILD_CHECK_PREFIX) && matchesTarget(r.name, r.details_url),
+  )
+  return !build || build.conclusion === 'success'
+}
 
 // 5. Last resort: spell the target's own branch host. Workers Builds names one
 // `<branch-slug>-<worker>.<account>.workers.dev`, so any one preview found on this PR gives away
@@ -202,13 +218,13 @@ const targetBuildFailed = (runs) =>
 // A wrong guess never reaches the specs: it has to answer first.
 // shortcut: the branch alias tracks the branch's latest successful build rather than this
 // commit, and no commit-level address is derivable — upgrade with sydevs/SahajCloud#903
-function fromDerivedBranchHost(found, buildFailed = false) {
+function fromDerivedBranchHost(found, runs) {
   if (!CF_PROJECT_MATCH || !PR_HEAD_REF) return []
-  // A failed build deploys nothing, so the alias still answers with the branch's last successful
-  // build — a different tree, whose specs fail on code this commit never had (#375).
-  if (buildFailed) {
+  // Without a successful build the alias is a different tree, whose specs fail on code this
+  // commit never had (#375).
+  if (!targetBuildDeployed(runs)) {
     console.error(
-      `skipping the derived branch host — ${CF_PROJECT_MATCH} failed to build on ${SHA}`,
+      `skipping the derived branch host — no successful ${CF_PROJECT_MATCH} build on ${SHA}`,
     )
     return []
   }
@@ -226,7 +242,6 @@ function fromDerivedBranchHost(found, buildFailed = false) {
 
 async function discoverUrl({ derive = false } = {}) {
   const candidates = []
-  let runs = []
   for (const source of [fromPrComments, fromDeployments, fromCommitStatuses]) {
     try {
       candidates.push(...(await source()))
@@ -234,15 +249,14 @@ async function discoverUrl({ derive = false } = {}) {
       console.error(`discovery (${source.name}): ${err.message}`)
     }
   }
-  // Read apart from the loop: the same runs carry the target's build conclusion, which source 5
-  // needs, and a failed build posts no URL to be a candidate.
-  try {
-    runs = await fetchCheckRuns()
-    candidates.push(...fromCheckRuns(runs))
-  } catch (err) {
-    console.error(`discovery (fromCheckRuns): ${err.message}`)
-  }
-  if (derive) candidates.push(...fromDerivedBranchHost(candidates, targetBuildFailed(runs)))
+  // Read apart from the loop: source 5 judges the same runs, and a build that deployed nothing
+  // leaves no URL among them to be a candidate.
+  const runs = await fetchCheckRuns().catch((err) => {
+    console.error(`discovery (fetchCheckRuns): ${err.message}`)
+    return null
+  })
+  candidates.push(...fromCheckRuns(runs ?? []))
+  if (derive) candidates.push(...fromDerivedBranchHost(candidates, runs))
 
   for (const c of candidates) {
     const label = `[${c.source}, project=${c.project ?? '?'}]`
