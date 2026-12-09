@@ -32,23 +32,39 @@ type Properties = (typeof schema)['properties']
  */
 type PluralSuffix = 'one' | 'few' | 'many' | 'other'
 
+/** The keys of a declaration node that are groups rather than leaves. */
+type GroupKeys<Props> = {
+  [Key in keyof Props]: Props[Key] extends { properties: unknown } ? Key : never
+}[keyof Props]
+
 /**
  * One declared group, as a SahajCloud read returns it.
  *
  * A nested group is required, because Payload's own locale fallback gives each
- * non-English locale `fallbackLocale: 'en'` and so returns every group. An
- * individual key stays `string | undefined`: a key declared here but not yet
- * translated anywhere is absent from the read, and `createT` falls back to the
- * `default` beside it. A `plural: true` key is stored expanded into its whole
- * CLDR family, so `meditating_years` arrives as `meditating_years_one` and its
- * siblings.
+ * non-English locale `fallbackLocale: 'en'` and so returns every group.
+ *
+ * A leaf is optional, and that is what keeps the read in
+ * `server/sahajcloud/web-translations.ts` a single checked cast. A key declared
+ * here is absent from the generated type until SahajCloud's copy of the
+ * declaration deploys, and absent from a read until a locale carries it;
+ * `createT` renders the `default` beside it in both cases. A group that
+ * disappears or stops being a group still fails that cast. A leaf's own type
+ * never did: the generated leaves are optional, so `undefined` satisfies the
+ * comparison whichever way the leaf is declared here.
+ *
+ * A `plural: true` key is stored expanded into its whole CLDR family, so
+ * `meditating_years` arrives as `meditating_years_one` and its siblings.
  */
 type GroupValue<Props> = {
+  [Key in GroupKeys<Props>]: Props[Key] extends { properties: infer Nested }
+    ? GroupValue<Nested>
+    : never
+} & {
   [
-    Key in keyof Props as Props[Key] extends { plural: boolean }
+    Key in Exclude<keyof Props, GroupKeys<Props>> as Props[Key] extends { plural: boolean }
       ? `${Key & string}_${PluralSuffix}`
       : Key
-  ]: Props[Key] extends { properties: infer Nested } ? GroupValue<Nested> : string | undefined
+  ]?: string
 }
 
 /** What the `wm-web-translations` read returns. */
