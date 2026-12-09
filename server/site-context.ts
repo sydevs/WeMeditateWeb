@@ -17,9 +17,9 @@
  */
 
 import { render } from 'vike/abort'
-import * as Sentry from '@sentry/cloudflare'
 import type { PageContextServer } from 'vike/types'
 import { getWebConfig, getWebTranslations } from './sahajcloud'
+import { warnOnce } from './error-utils'
 import { loadLivePreview, previewArgs } from './live-preview'
 import { perRequest } from './request-memo'
 import type { Locale, WebConfig } from '@/types/sahajcloud'
@@ -67,6 +67,10 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
  * are the only signal for a whole missing group, and they do not fire for one.
  * Publish a locale with every group present, even blank.
  *
+ * Either degrade is met on every render, so each reaches Sentry through
+ * `warnOnce` — one event per locale and reason per isolate. `console.warn`
+ * still records every occurrence.
+ *
  * Whichever strings result, the locale's screen-reader strings are mounted on
  * them last, so even the English fallback speaks the visitor's language there.
  */
@@ -87,9 +91,8 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
         console.warn(
           `[loadTranslations] "${locale}" returned no strings; using the declared English`,
         )
-        Sentry.captureMessage('Translations global is empty; rendering the declared English', {
-          level: 'warning',
-          tags: { source: 'loadTranslations' },
+        warnOnce(locale, 'Translations global is empty; rendering the declared English', {
+          source: 'loadTranslations',
           extra: { locale },
         })
 
@@ -97,9 +100,8 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
       })
       .catch((error: unknown) => {
         console.warn(`[loadTranslations] read failed for "${locale}":`, error)
-        Sentry.captureMessage('Translations read failed; rendering the declared English', {
-          level: 'warning',
-          tags: { source: 'loadTranslations' },
+        warnOnce(locale, 'Translations read failed; rendering the declared English', {
+          source: 'loadTranslations',
           extra: { locale },
         })
 
