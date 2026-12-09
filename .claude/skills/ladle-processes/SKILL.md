@@ -63,22 +63,17 @@ When working with background processes (especially Ladle), follow these guidelin
 
 ### Starting Background Processes
 
-- **Check before starting**: Check whether a background task for it is already running
+- **Check before starting**: Look for a background task that is already running it
 - **Use descriptive names**: When calling Bash tool, provide clear description
 - **Avoid duplicates**: Don't start multiple instances of the same dev server
-- **Track task IDs**: Keep note of the task ID the Bash tool returns for a background command
+- **Track task IDs**: Keep note of the task ID the Bash tool returns. `TaskStop` takes it to stop
+  the task
 
 ### Managing Ladle Processes
 
 ```bash
-# Check existing background tasks before starting
-
-# Start Ladle (only if not already running)
+# Start Ladle (only if no background task is already running it)
 pnpm ladle
-
-# Monitor output through the background task's output
-
-# Stop it when done with TaskStop, using the task ID
 ```
 
 ### Process Cleanup

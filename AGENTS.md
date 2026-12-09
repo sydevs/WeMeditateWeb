@@ -187,7 +187,7 @@ because each push re-triggers the `gate` and `smoke` jobs and both Cloudflare pr
 
 1. **Implement.** `/implement-ticket <n>` takes a ticket through this sequence: plan, branch,
    implement and test, then the lean local gate. It then hands off to `/finalize-pr`, which pushes
-   and opens the PR: a draft in a cloud run, ready for review when a member runs it. Neither skill waits for CI.
+   and opens the PR. Neither skill waits for CI.
 2. **Adjust.** While you work on an **open PR** — follow-up tweaks after `/implement-ticket`, or
    any later change on the PR branch — commit each change locally as you go. Do not push during
    this phase. Batching avoids a CI re-run on every small tweak.
