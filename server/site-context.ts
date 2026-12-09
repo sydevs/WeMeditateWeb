@@ -57,15 +57,12 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
  * Degrades to the declared English in two cases:
  *
  * - the read fails, and
- * - the read succeeds but the global is empty, which is what an unseeded
- *   SahajCloud returns. A global with nothing in it is not usable at all.
+ * - the read succeeds but the global is empty. A global with nothing in it is
+ *   not usable at all.
  *
- * ⚠ A partly published locale passes both tests, and `createT`'s English floor
- * then renders the declared English for every key the document lacks —
- * silently, because SahajCloud's own English fill reaches only inside a group
- * the document already carries (SahajCloud #705). So the Sentry warnings below
- * are the only signal for a whole missing group, and they do not fire for one.
- * Publish a locale with every group present, even blank.
+ * ⚠ SahajCloud fills every declared key from code — the locale's override, its
+ * machine translation, then English (SahajCloud#1377). So a short answer is an
+ * upstream fault, never a half-published locale, and nothing here merges.
  *
  * Whichever strings result, the locale's screen-reader strings are mounted on
  * them last, so even the English fallback speaks the visitor's language there.
@@ -136,11 +133,11 @@ async function load(pageContext: PageContextServer): Promise<SiteContext> {
   // A locale prefix the site does not offer is not a page. 404 rather than
   // rendering English under a French URL.
   //
-  // ⚠ **Except under preview.** `availableLocales` is gated on translations
-  // being PUBLISHED, so a translator working on a brand-new locale would 404
-  // before rendering a single string — the one case they most need to see.
-  // The gate exists to stop the PUBLIC meeting a half-translated site; an
-  // authenticated preview is precisely who it should not apply to.
+  // ⚠ **Except under preview.** `availableLocales` is an operator's list, so a
+  // translator working in a locale nobody has added yet would 404 before
+  // rendering a single string — the one case they most need to see. The list
+  // exists to stop the PUBLIC meeting a half-translated site; an authenticated
+  // preview is precisely who it should not apply to.
   if (!preview.active && !settings.availableLocales.includes(locale)) {
     throw render(404, `Locale "${locale}" is not available.`)
   }
