@@ -93,7 +93,7 @@ These rules apply whether or not the matching rule file or skill is loaded.
       where they are, so re-declaring the key brings them back.
       `tests/guards/translation-keys.test.ts` holds both directions.
     - ⚠ **A rename that must keep its translations carries `"renamedFrom": "<old.key>"`** on the
-      leaf. SahajCloud's boot reconcile reads it, and a plural key's object `default`
+      leaf. SahajCloud's boot reconcile reads `renamedFrom` and a plural key's object `default`
       (sydevs/SahajCloud#1324).
     - **Live wording is an editor's, in SahajCloud's admin.** The `default` here is the floor
       `createT` renders for a locale that has no value for the key — so reword it here only to
