@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { EN_A11Y, overEnglish, withA11y, type A11yFile } from './a11y'
 import { A11Y_FILES, a11yStringsFor } from './catalog'
 import context from './context.json'
-import snapshot from '@/lib/i18n/translations.en.json'
+import { EN_WEB_TRANSLATIONS } from '@/lib/i18n/web-translations'
 import { LOCALES } from '@/lib/i18n/locales'
 import type { Locale } from '@/types/sahajcloud'
 
@@ -107,9 +107,9 @@ describe('screen-reader files', () => {
     }
   })
 
-  it('leaves the SahajCloud snapshot without an a11y group', () => {
+  it('leaves the declared SahajCloud strings without an a11y group', () => {
     // The boundary: a string only a screen reader speaks lives here, never upstream.
-    const carrying = Object.entries(snapshot)
+    const carrying = Object.entries(EN_WEB_TRANSLATIONS)
       .filter(([, group]) => typeof group === 'object' && group !== null && 'a11y' in group)
       .map(([tab]) => tab)
 

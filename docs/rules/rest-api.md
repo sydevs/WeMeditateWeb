@@ -79,29 +79,18 @@ A global still needs a typed `select`, like a collection read. `findGlobal` take
 takes `populate` only when it has relationships to resolve (`WEB_TRANSLATIONS_SELECT` reads at
 `depth: 0`, because its groups are plain strings).
 
-`WEB_TRANSLATIONS_SELECT` lives in [lib/i18n/web-translations.ts](../../lib/i18n/web-translations.ts),
-beside the `WebTranslations` type that derives from it. Add a group there and it is both fetched
-and typed. Listing the groups anywhere else lets the query and the type disagree.
+`WEB_TRANSLATIONS_SELECT`, the `WebTranslations` type and the declared English all derive from
+[lib/i18n/schema.json](../../lib/i18n/schema.json) in
+[lib/i18n/web-translations.ts](../../lib/i18n/web-translations.ts). Declaring a group there fetches
+it, types it and gives it its English at once.
 
-[scripts/sync-translations.mjs](../../scripts/sync-translations.mjs) imports that same constant,
-which is the whole reason `tsx` is a devDependency. The client gate 400s a global read carrying no
-`select`, and takes bracketed keys only, so the script names each group from it. Adding a group
-reaches all three — the query, the type, and the snapshot — so the three cannot drift. Keep it that
-way: `lib/i18n/i18n.ts` imports the snapshot as `useT()`'s fallback, so every string in it ships
-to the browser, and a group outside the select would be bytes no `useT()` call could address.
+## What a read of the translations global carries
 
-## Visible translations are SahajCloud-owned
+Beside the declared groups, a read carries the screen-reader strings: `withA11y` mounts
+`lib/i18n/a11y/` at `<tab>.a11y` on every one.
 
-Every string a visitor sees comes from `wm-web-translations`, through `useT()`; a string only a
-screen reader speaks comes from `lib/i18n/a11y/`, which `withA11y` mounts at `<tab>.a11y` on
-every read of the global.
-See the "Never write a user-visible literal" rule in [AGENTS.md](../../AGENTS.md) and
-[scripts/sync-translations.mjs](../../scripts/sync-translations.mjs) for the snapshot.
-
-Run `pnpm sync:translations` after the SahajCloud English copy changes, and commit the diff. It
-needs both `PUBLIC__SAHAJCLOUD_URL` and `SAHAJCLOUD_API_KEY` in the shell, with no default origin,
-and it prints the API client the key belongs to before writing — a snapshot silently taken from a
-local SahajCloud would commit placeholder English. It is not run in CI.
+See the "Never write a user-visible literal" rule in [AGENTS.md](../../AGENTS.md) for what a new
+key owes.
 
 ## Update PayloadCMS types
 

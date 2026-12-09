@@ -5,7 +5,7 @@ import Layout from '@/layouts/LayoutRoot.js'
 // ⚠ The import attribute is load-bearing. Vike reads an import of a plain
 // `.ts` file in a `+config.ts` as config code and executes it while it
 // resolves the config, where there is no request and no app — evaluating the
-// translations snapshot there throws. A `.tsx` import is a pointer import by
+// translations module there throws. A `.tsx` import is a pointer import by
 // its extension alone, which is why `Layout` needs no attribute.
 // See https://vike.dev/config#pointer-imports
 import {

@@ -6,8 +6,8 @@
 # `pnpm types:cms`.
 types/payload/payload-types.ts
 
-# `pnpm sync:translations`.
-lib/i18n/translations.en.json
+# `contractSync`, from SahajCloud's `src/lib/livePreview/translationPreview.ts`.
+lib/live-preview/translation-preview.ts
 
 pnpm-lock.yaml
 

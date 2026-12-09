@@ -13,7 +13,7 @@ functional piece — it cannot divide into smaller pieces without losing its mea
 | Media | Image, Icon, Avatar |
 | Brand and graphics | Logo, LanguageFlag, SocialIcon, and the SVG icons in `graphics/svgs/` |
 | Feedback | Spinner, SplashLoader, Placeholder, Badge |
-| Layout | Container, Spacer, Box, LeafDivider, Breadcrumbs |
+| Layout | Container, LeafDivider, Breadcrumbs |
 | Navigation | SkipLink |
 | Specialty | Countdown |
 
@@ -37,8 +37,9 @@ Or import a single component directly:
 import { Button } from './Button'
 ```
 
-This project has no `@/*` path alias. Use a relative import — from `components/atoms/`, `.` is
-the barrel and `./ComponentName` is a single component.
+Those relative paths work inside `components/atoms/`, where `.` is the barrel and
+`./ComponentName` is a single component. From anywhere else, import through `@/components/atoms`:
+ESLint rejects a `../` import.
 
 ## Design principles
 

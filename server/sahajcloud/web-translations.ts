@@ -17,11 +17,11 @@ import { withRetryUnlessPreview } from './query'
  * read (SahajCloud #705), so the site does no merge of its own. That fill
  * reaches only inside a group the locale's document already carries: a
  * locale missing a whole group gets it back missing, and `createT` renders
- * those keys as their own key paths. A locale with no published document at
- * all reads as `{}`, even with a fallback locale.
+ * those keys from the English declared in `lib/i18n/schema.json`. A locale with
+ * no published document at all reads as `{}`, even with a fallback locale.
  *
- * Errors propagate; `loadSiteContext` degrades to the committed English
- * snapshot rather than failing the page.
+ * Errors propagate; `loadSiteContext` degrades to the declared English rather
+ * than failing the page.
  *
  * The result holds no screen-reader strings: SahajCloud declares none, and
  * `loadTranslations` mounts them from `lib/i18n/a11y/`.
@@ -56,6 +56,9 @@ export async function getWebTranslations(options: {
         select: WEB_TRANSLATIONS_SELECT,
       })
 
+      // `lib/i18n/schema.json` leads the generated type by a sync cycle, so a
+      // declared key can be missing from the read's own type. `GroupValue`'s
+      // optional leaves are what leave this cast checked for everything else.
       return translations as SahajCloudWebTranslations
     },
     { preview: isPreview },

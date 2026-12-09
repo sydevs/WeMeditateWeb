@@ -4,6 +4,7 @@ import './tailwind.css'
 import * as Sentry from '@sentry/react'
 import { ErrorFallback } from '@/components/molecules'
 import { useLivePreviewLinkGuard } from '@/lib/live-preview/navigation'
+import { TranslationsPreview } from '@/lib/live-preview/translations'
 import { ROUTE_ANNOUNCER_ID } from '@/lib/a11y/route-announcer'
 
 /**
@@ -21,6 +22,8 @@ import { ROUTE_ANNOUNCER_ID } from '@/lib/a11y/route-announcer'
  *   passes through, including the bare embed routes the meditation frame
  *   editor points at. It renders nothing and attaches no listener
  *   off-preview
+ * - the translations preview session (see `lib/live-preview/translations.tsx`),
+ *   which wraps every page so the chrome's strings take a translator's words too
  *
  * This layout renders the announcer once. It persists across client-side
  * navigations. A live region announces only content inserted into a region
@@ -53,7 +56,7 @@ export default function LayoutRoot({ children }: { children: React.ReactNode }) 
         console.error('[ErrorBoundary] Caught error:', { error, eventId })
       }}
     >
-      {children}
+      <TranslationsPreview>{children}</TranslationsPreview>
       <div
         aria-atomic="true"
         aria-live="polite"

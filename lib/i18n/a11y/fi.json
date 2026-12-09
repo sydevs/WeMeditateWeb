@@ -1,0 +1,85 @@
+{
+  "common": {
+    "dismiss": "Hylkää",
+    "close": "Sulje",
+    "previous": "Edellinen",
+    "next": "Seuraava",
+    "show_more_items_one": "Näytä %{count} kohde lisää",
+    "show_more_items_other": "Näytä %{count} kohdetta lisää",
+    "breadcrumb": "Murupolku",
+    "primary_navigation": "Päävalikko",
+    "footer_navigation": "Alatunnisteen valikko",
+    "opens_in_new_tab_suffix": "(avautuu uuteen välilehteen)",
+    "menu": "Valikko"
+  },
+  "errors": {
+    "error_icon": "Virhe"
+  },
+  "article": {
+    "filter_label": "Suodata sisältöä tunnisteen mukaan"
+  },
+  "meditation": {
+    "mute_voice": "Mykistä puheääni",
+    "unmute_voice": "Poista puheäänen mykistys",
+    "mute_music": "Mykistä musiikki",
+    "unmute_music": "Poista musiikin mykistys",
+    "voice_volume": "Puheäänen voimakkuus",
+    "music_volume": "Musiikin voimakkuus",
+    "audio_settings": "Ääniasetukset",
+    "shuffle_music": "Sekoita musiikkikappaleet",
+    "related_lectures_loading": "Ladataan aiheeseen liittyviä luentoja",
+    "finder_region": "Valitse, miltä sinusta tuntuu"
+  },
+  "lecture": {
+    "related_meditations_loading": "Ladataan aiheeseen liittyviä meditaatioita",
+    "untitled_heading": "Nimetön luento"
+  },
+  "map": {
+    "classes_heading": "Meditaatiotunnit",
+    "when": "Milloin",
+    "where": "Missä",
+    "languages": "Kielet"
+  },
+  "forms": {
+    "submitting": "Lähetetään lomaketta, odota hetki...",
+    "required_marker": "pakollinen"
+  },
+  "media": {
+    "play": "Toista",
+    "pause": "Keskeytä",
+    "previous_track": "Edellinen kappale",
+    "next_track": "Seuraava kappale",
+    "toggle_shuffle": "Vaihda satunnaistoisto",
+    "mute": "Mykistä",
+    "unmute": "Poista mykistys",
+    "volume": "Äänenvoimakkuus",
+    "play_item": "Toista %{title}",
+    "view_image": "Näytä kuva",
+    "view_image_alt": "Näytä kuva: %{alt}",
+    "embed_code": "Upotuskoodi",
+    "zoom_in": "Lähennä",
+    "zoom_out": "Loitonna",
+    "progress": "Toistokohta"
+  },
+  "location": {
+    "search_label": "Hae sijaintia",
+    "selected_label": "Valittu sijainti",
+    "change_label": "Vaihda sijaintia"
+  },
+  "blocks": {
+    "enter_fullscreen": "Siirry koko näytön tilaan",
+    "exit_fullscreen": "Poistu koko näytön tilasta",
+    "learn_more_about": "Lue lisää aiheesta %{title}",
+    "previous_slide": "Edellinen dia",
+    "next_slide": "Seuraava dia",
+    "previous_column": "Edellinen: %{title}",
+    "next_column": "Seuraava: %{title}",
+    "go_to_column": "Siirry sarakkeeseen %{number}: %{title}",
+    "quote": "Lainaus",
+    "table_of_contents": "Sisällysluettelo",
+    "share_region": "Sosiaalisen median jakamisvaihtoehdot",
+    "share_group": "Jaa sosiaalisessa mediassa",
+    "share_on": "Jaa palvelussa %{platform}",
+    "next_session": "Seuraava tapaaminen on %{weekday} klo %{time}, %{relative}."
+  }
+}

@@ -167,7 +167,7 @@ live region instead (see `FormBuilder`). This one is for navigation only.
 `Icon` wraps Heroicons and takes an **`icon` prop**, not `name`.
 
 ```tsx
-import { Icon } from '../atoms/Icon'
+import { Icon } from '@/components/atoms/Icon'
 import { HeartIcon } from '@heroicons/react/24/outline'
 
 <Icon icon={HeartIcon} size="md" />
@@ -227,7 +227,7 @@ button's padding — `ColumnCarousel`'s nav buttons take it at `sm`.
 ### Link
 
 `Link` is locale-aware, at `components/atoms/Link/`. Import it from the barrel
-(`'../../atoms'`) or directly (`'../../atoms/Link'`) — never from the old `'../../Link'` path.
+(`'@/components/atoms'`) or directly (`'@/components/atoms/Link'`).
 
 ```tsx
 interface LinkProps {
