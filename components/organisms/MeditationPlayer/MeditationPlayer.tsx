@@ -377,7 +377,6 @@ export function MeditationPlayer({
   ...props
 }: MeditationPlayerProps) {
   const t = useT()
-  const seekLabelId = useId()
   // react-use-audio-player caches Howl instances in a module-global map,
   // keyed by `src`. So multiple players on one page that share a track URL,
   // for example the Ladle story, would drive one shared audio instance:
@@ -657,10 +656,7 @@ export function MeditationPlayer({
           {/* Label + Founder Info - Top on narrow, right on wide */}
           <div className="flex items-start justify-between @4xl:col-span-3 @4xl:flex-col @4xl:items-end @4xl:justify-start @4xl:order-3 @4xl:space-y-4">
             <div className="@4xl:hidden">
-              <p
-                className="text-xs sm:text-sm tracking-widest text-gray-700 uppercase"
-                id={seekLabelId}
-              >
+              <p className="text-xs sm:text-sm tracking-widest text-gray-700 uppercase">
                 {t('meditation.general.label')}
               </p>
             </div>
@@ -783,12 +779,8 @@ export function MeditationPlayer({
                   <SimpleLeafSvg className="w-6 h-6" />
                 </div>
 
-                {/* `aria-labelledby` still names the slider where the wide
-                    layout hides that label: a node referenced directly counts
-                    even when hidden.
-                    shortcut: named by the "Meditation" label, swap to `media.a11y.progress` when sydevs/SahajCloud#1222 lands. */}
                 <div
-                  aria-labelledby={seekLabelId}
+                  aria-label={t('media.a11y.progress')}
                   aria-valuemax={Math.round(effectiveDuration)}
                   aria-valuemin={0}
                   aria-valuenow={Math.round(Math.min(displayTime, effectiveDuration))}

@@ -8,7 +8,8 @@
  */
 
 import type { Locale } from '@/types/sahajcloud'
-import { type A11yFile, type A11yStrings, EN_A11Y, overEnglish } from './a11y'
+import type { WebTranslations } from '@/lib/i18n/web-translations'
+import { type A11yFile, EN_A11Y, withA11y } from './a11y'
 import bg from './bg.json'
 import cs from './cs.json'
 import de from './de.json'
@@ -55,9 +56,21 @@ export const A11Y_FILES: Partial<Record<Locale, A11yFile>> = {
   uk,
 }
 
-/** One locale's screen-reader strings, complete: any key its file lacks reads English. */
-export function a11yStringsFor(locale: Locale): A11yStrings {
-  const file = A11Y_FILES[locale]
+/**
+ * One locale's own file, as it is. An English variant has none, and English is
+ * its own words rather than a fallback. `createT`'s floor is the only fallback:
+ * it renders English for any key a file lacks.
+ */
+export function a11yStringsFor(locale: Locale): A11yFile {
+  return A11Y_FILES[locale] ?? EN_A11Y
+}
 
-  return file ? overEnglish(file) : EN_A11Y
+/**
+ * A locale's SahajCloud strings with its own screen-reader strings mounted.
+ *
+ * `i18n.ts` calls `withA11y` with `EN_A11Y` instead of reaching for this: it is
+ * browser-reachable, and this module pulls in every locale's file.
+ */
+export function withA11yFor(base: object, locale: Locale): WebTranslations {
+  return withA11y(base, a11yStringsFor(locale))
 }

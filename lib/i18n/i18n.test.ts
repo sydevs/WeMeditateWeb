@@ -115,6 +115,15 @@ describe('createT', () => {
     expect(t('common.general.loading')).toBe('Loading...')
   })
 
+  it("renders the English screen-reader string when the locale's file lacks the key", () => {
+    // Pins the floor at the `<tab>.a11y` mount point: a locale's file is
+    // mounted as it is, so nothing else stands between a key it lacks and a
+    // spoken key path.
+    const t = createT(fixture({ media: { a11y: {} } }), 'fr')
+
+    expect(t('media.a11y.play')).toBe('Play')
+  })
+
   it('renders the declared English when the key is present but blank', () => {
     const t = createT(fixture({ common: { general: { loading: '' }, a11y: {} } }), 'fr')
 
