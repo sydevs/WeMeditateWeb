@@ -6,7 +6,7 @@ Cloudflare Workers.
 ## Quick start
 
 ### Prerequisites
-- Node.js `24.22.1` (see `.node-version`)
+- Node.js — the version [`.node-version`](.node-version) pins
 - pnpm (`npm install -g pnpm`)
 
 ### Setup
