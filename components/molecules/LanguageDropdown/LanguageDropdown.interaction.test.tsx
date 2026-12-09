@@ -14,7 +14,7 @@ vi.mock('vike-react/usePageContext', () => ({
 }))
 
 const { LanguageDropdown } = await import('./LanguageDropdown')
-const { EN_TRANSLATIONS } = await import('@/lib/i18n/i18n')
+const { EN_TRANSLATIONS, enT } = await import('@/lib/i18n/i18n')
 
 const languages = [
   { code: 'en' as const, label: 'English', href: '/about' },
@@ -26,7 +26,7 @@ describe('LanguageDropdown, open', () => {
   it('discloses a plain list of links, and marks the page being read', async () => {
     render(<LanguageDropdown currentLanguage="fr" languages={languages} />)
 
-    const { trigger, panel } = openPanel(EN_TRANSLATIONS.footer.languages)
+    const { trigger, panel } = openPanel(enT('footer.languages'))
 
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     expect(screen.queryByRole('menu')).toBeNull()

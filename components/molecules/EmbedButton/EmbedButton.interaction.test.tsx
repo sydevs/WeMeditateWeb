@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { EN_TRANSLATIONS } from '@/lib/i18n/i18n'
+import { EN_TRANSLATIONS, enT } from '@/lib/i18n/i18n'
 import { axeViolations } from '@/tests/_helpers/axe'
 import { openPanel } from '@/tests/_helpers/popover'
 import { EmbedButton } from './EmbedButton'
@@ -24,7 +24,7 @@ describe('EmbedButton, open', () => {
       />,
     )
 
-    const { trigger, panel: dialog } = openPanel(media.general.embed)
+    const { trigger, panel: dialog } = openPanel(enT('media.general.embed'))
 
     // A snippet, a field and a button are not a `menu`'s `menuitem`s.
     expect(screen.queryByRole('menu')).toBeNull()
