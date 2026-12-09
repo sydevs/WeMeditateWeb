@@ -66,14 +66,11 @@ not, which is a second reason it runs only after the window closes.
 ⚠ **The derived branch host is spelled only when this commit's own build deployed.** It is the
 same hazard's other half: a build that did not succeed deployed nothing, so the alias keeps
 answering with the branch's last *successful* build — a different tree. Discovery took it on #293
-at `d3d8ec5`, and the web specs reported a failure the commit under test had not caused, which
-cost a `fix-ci` pass. Discovery now reads the `Workers Builds: <worker>` check run out of the
-check-runs call it already makes, and spells no address unless that run concluded `success` or
-Cloudflare posted none at all — which is the #184 case the derivation exists for. A `cancelled`
-build, a run still going when the window closes, and a check-runs call that errored are all
-declined the same way. `Smoke (web)` then stays green with no preview measured, because the web
-leg carries `require_preview: 'false'`. A `wemeditate-design` build that does not deploy reddens
-`Smoke (ladle)` for the same reason, in place of measuring the build before it.
+at `d3d8ec5`, and the web specs reported a failure the commit under test had not caused.
+Cloudflare posting no build check at all is the #184 case the derivation exists for, so that one
+still spells the address; `tests/guards/preview-discovery.test.ts` holds every other state's
+verdict. `Smoke (web)` then stays green with no preview measured, and a `wemeditate-design` build
+that does not deploy reddens `Smoke (ladle)` in place of measuring the build before it.
 
 | Target | Platform | URL host | Match substring | Config |
 | --- | --- | --- | --- | --- |
