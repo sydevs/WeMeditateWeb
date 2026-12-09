@@ -61,7 +61,7 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
  *   not usable at all.
  *
  * ⚠ SahajCloud fills every declared key from code — the locale's override, its
- * machine translation, then English (SahajCloud#1377). So a short answer is an
+ * machine translation, then English (SahajCloud #1377). So a short answer is an
  * upstream fault, never a half-published locale, and nothing here merges.
  *
  * Whichever strings result, the locale's screen-reader strings are mounted on

@@ -13,7 +13,7 @@ import { withRetryUnlessPreview } from './query'
 /**
  * Gets the UI strings for a locale, from the `wm-web-translations` global.
  *
- * SahajCloud fills every declared key on an API-client read (SahajCloud#1377)
+ * SahajCloud fills every declared key on an API-client read (SahajCloud #1377)
  * — the locale's published override, then its committed machine translation,
  * then English — so the site does no merge of its own, and a locale nobody
  * published still serves machine text rather than `{}`.
