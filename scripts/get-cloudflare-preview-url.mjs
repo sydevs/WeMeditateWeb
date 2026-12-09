@@ -190,26 +190,6 @@ function fromCheckRuns(runs) {
   return out
 }
 
-// Cloudflare's own build check for one Worker, named `Workers Builds: <worker>`. The Worker half
-// is judged by `matchesTarget`, so a CF_PROJECT_MATCH spelled as a substring still finds it.
-const BUILD_CHECK_PREFIX = 'Workers Builds:'
-
-/**
- * May the branch alias stand in for this commit? Only when the target Worker's own build
- * succeeded, or Cloudflare posted none at all — the pull request source 5 exists for. A build
- * that ended any other way, or is still running when the window closes, deployed nothing, so the
- * alias keeps answering with the branch's last successful build. `null` runs are a check-runs
- * read that failed, and an unread build state is not a success.
- */
-function targetBuildDeployed(runs) {
-  if (!runs) return false
-  const build = runs.find(
-    (r) =>
-      String(r.name ?? '').startsWith(BUILD_CHECK_PREFIX) && matchesTarget(r.name, r.details_url),
-  )
-  return !build || build.conclusion === 'success'
-}
-
 // 5. Last resort: spell the target's own branch host. Workers Builds names one
 // `<branch-slug>-<worker>.<account>.workers.dev`, so any one preview found on this PR gives away
 // the account subdomain, and CF_PROJECT_MATCH is the Worker's exact name in both ci.yml legs.
@@ -220,9 +200,15 @@ function targetBuildDeployed(runs) {
 // commit, and no commit-level address is derivable — upgrade with sydevs/SahajCloud#903
 function fromDerivedBranchHost(found, runs) {
   if (!CF_PROJECT_MATCH || !PR_HEAD_REF) return []
-  // Without a successful build the alias is a different tree, whose specs fail on code this
-  // commit never had (#375).
-  if (!targetBuildDeployed(runs)) {
+  // Only this commit's own successful build puts this commit's tree behind the alias; anything
+  // else, a failed check-runs read included, leaves the branch's last successful build answering
+  // (#375). No `Workers Builds: <worker>` run at all is the #184 case the derivation exists for,
+  // and `matchesTarget` is what lets a substring CF_PROJECT_MATCH find the run.
+  const build = runs?.find(
+    (r) =>
+      String(r.name ?? '').startsWith('Workers Builds:') && matchesTarget(r.name, r.details_url),
+  )
+  if (!runs || (build && build.conclusion !== 'success')) {
     console.error(
       `skipping the derived branch host — no successful ${CF_PROJECT_MATCH} build on ${SHA}`,
     )
