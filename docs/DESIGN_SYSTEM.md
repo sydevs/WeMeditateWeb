@@ -455,7 +455,7 @@ the icon component to the `Icon` wrapper:
 
 ```tsx
 import { HeartIcon } from '@heroicons/react/24/outline'
-import { Icon } from './components/atoms'
+import { Icon } from '@/components/atoms'
 
 <Icon icon={HeartIcon} size="lg" color="primary" />
 ```

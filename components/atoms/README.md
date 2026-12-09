@@ -37,8 +37,9 @@ Or import a single component directly:
 import { Button } from './Button'
 ```
 
-This project has no `@/*` path alias. Use a relative import — from `components/atoms/`, `.` is
-the barrel and `./ComponentName` is a single component.
+Those relative paths work inside `components/atoms/`, where `.` is the barrel and
+`./ComponentName` is a single component. From anywhere else, import through `@/components/atoms`:
+ESLint rejects a `../` import.
 
 ## Design principles
 

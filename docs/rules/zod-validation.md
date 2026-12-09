@@ -32,7 +32,7 @@ The project uses Zod 4 for runtime schema validation at critical data boundaries
 Call `.parse()` to validate the value. It throws on a bad value.
 
 ```typescript
-import { slugSchema, idSchema } from '../../server/validation'
+import { slugSchema, idSchema } from '@/server/validation'
 import { render } from 'vike/abort'
 
 // In a +data.ts file:

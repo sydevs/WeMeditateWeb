@@ -21,7 +21,7 @@ stories stay structurally consistent.
 The required outermost wrapper for every story. It applies `flex flex-col gap-8`.
 
 ```tsx
-import { StoryWrapper, StorySection } from '../../ladle';
+import { StoryWrapper, StorySection } from '@/components/ladle';
 
 export const Default: Story = () => (
   <StoryWrapper>
@@ -77,7 +77,7 @@ state).
 
 ```tsx
 import { StoryGrid, StoryGridHeader, StoryGridHeaderRow, StoryGridHeaderCell,
-         StoryGridBody, StoryGridRow, StoryGridCell } from '../../ladle';
+         StoryGridBody, StoryGridRow, StoryGridCell } from '@/components/ladle';
 
 <StoryGrid>
   <StoryGridHeader>
@@ -107,7 +107,7 @@ Name the file `ComponentName.stories.tsx`, alongside the component.
 ```tsx
 import type { Story, StoryDefault } from "@ladle/react";
 import { ComponentName } from "./ComponentName";
-import { StoryWrapper, StorySection } from '../../ladle';
+import { StoryWrapper, StorySection } from '@/components/ladle';
 
 export default {
   title: "Atoms / Category" // for example "Atoms / Form", "Atoms / Typography"
