@@ -55,8 +55,7 @@ export async function getWebTranslations(options: {
       })
 
       // Through `unknown`: `lib/i18n/schema.json` leads, and the generated type
-      // carries a new key only once SahajCloud's copy of it deploys. `createT`
-      // renders the declared English for any key a read omits.
+      // carries a new key only once SahajCloud's copy of it deploys.
       return translations as unknown as SahajCloudWebTranslations
     },
     { preview: isPreview },
