@@ -94,10 +94,9 @@ These rules apply whether or not the matching rule file or skill is loaded.
       `tests/guards/translation-keys.test.ts` holds both directions.
     - **A rename that must keep its translations carries `"renamedFrom": "<old.key>"`** on the
       leaf, which SahajCloud's boot reconcile reads.
-    - ⚠ **The sweep, the restore, `renamedFrom` and a plural key's object `default` are
-      sydevs/SahajCloud#1317's**, which merges straight after the declaration lands. Until it
-      has, a removed key still occupies its column upstream and a plural `default` seeds nothing
-      there — the floor here renders it either way.
+    - ⚠ **The sweep, the restore, `renamedFrom` and a plural key's object `default` are applied
+      by SahajCloud's boot reconcile** (sydevs/SahajCloud#1324). The floor here renders a key
+      whether or not the reconcile has run.
     - **Live wording is an editor's, in SahajCloud's admin.** The `default` here is the floor
       `createT` renders for a locale that has no value for the key — so reword it here only to
       change the floor, never to change what the site shows today.
@@ -189,8 +188,8 @@ PRs move through three phases. The point is to batch CI runs. Do not push on eve
 because each push re-triggers the `gate` and `smoke` jobs and both Cloudflare preview builds.
 
 1. **Implement.** `/implement-ticket <n>` takes a ticket through this sequence: plan, branch,
-   implement and test, then the lean local gate. It then hands off to `/finalize-pr`, which opens
-   the PR as a draft and pushes. Neither skill waits for CI.
+   implement and test, then the lean local gate. It then hands off to `/finalize-pr`, which pushes
+   and opens the PR: a draft in a cloud run, ready for review when a member runs it. Neither skill waits for CI.
 2. **Adjust.** While you work on an **open PR** — follow-up tweaks after `/implement-ticket`, or
    any later change on the PR branch — commit each change locally as you go. Do not push during
    this phase. Batching avoids a CI re-run on every small tweak.
