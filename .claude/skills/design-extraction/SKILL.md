@@ -5,7 +5,7 @@ description: "Recreate a component from an existing live design: extract HTML an
 
 # Design Extraction Workflow
 
-When creating components based on existing designs from live websites (e.g., using `/code/clone-design` command):
+When creating components based on existing designs from live websites:
 
 ## Step 1: Analyze the Existing Design
 
@@ -46,7 +46,7 @@ When creating components based on existing designs from live websites (e.g., usi
 
 ## Step 3: Classify the Component
 
-Use the Atomic Design Classification Guide above to determine if the component should be:
+Use the Atomic Design hierarchy in `docs/DESIGN_SYSTEM.md` to determine if the component should be:
 - An **atom** (single indivisible element)
 - A **molecule** (2-3 atoms combined)
 - An **organism** (complex section with multiple molecules)

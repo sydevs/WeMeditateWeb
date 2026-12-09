@@ -41,15 +41,15 @@ Then proceed with planning:
   ```
 
 **Import Pattern**: When importing atoms in other components:
-- ✅ Preferred: `import { ComponentName } from '../../atoms'` (barrel export)
-- ✅ Alternative: `import { ComponentName } from '../../atoms/ComponentName'` (direct import)
+- ✅ Preferred: `import { ComponentName } from '@/components/atoms'` (barrel export)
+- ✅ Alternative: `import { ComponentName } from '@/components/atoms/ComponentName'` (direct import)
 - Use the barrel export for cleaner imports when importing multiple atoms
 
 ## 3. Stories Phase
 
 - [ ] Create story file: `components/[level]/ComponentName/ComponentName.stories.tsx`
   - Import from '@ladle/react' and component
-  - Import story utilities from '../../ladle'
+  - Import story utilities from '@/components/ladle'
   - Follow @docs/STORYBOOK.md section patterns
   - For **atoms**: Use grids for multi-dimensional variations
   - For **molecules**: Use sections with Minimal/Maximal subsections

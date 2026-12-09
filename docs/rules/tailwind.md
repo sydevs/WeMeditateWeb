@@ -5,7 +5,7 @@ paths:
 
 # Tailwind CSS
 
-Tailwind v4.1.16 runs through the `@tailwindcss/vite` plugin, with CSS-first configuration.
+Tailwind v4 runs through the `@tailwindcss/vite` plugin, with CSS-first configuration.
 
 **Theme configuration**: [layouts/tailwind.css](../../layouts/tailwind.css) sets the theme through
 the `@theme` directive:
