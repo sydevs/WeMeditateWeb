@@ -14,6 +14,8 @@ export function onBeforeRoute(pageContext: PageContext) {
   // takes one hop.
   // shortcut: a static 301, right only while the client record has no home region. With one,
   // `/world` is the world list's own address: drop this redirect when a home region is set.
+  // A browser caches a 301 indefinitely, so dropping it then does not give `/map/world` back to
+  // anyone who already followed it.
   if (normalizeContentPath(pathWithoutLocale) === `${MAP_PREFIX}/world`) {
     throw redirect(modifyUrl(href, { pathname: localePath(locale, MAP_PREFIX) }), 301)
   }
