@@ -33,7 +33,9 @@
  * `areas`, `regions`, and `venues` are legacy Atlas URL prefixes with no
  * view of their own, so dropping them makes an old inbound link resolve to
  * the same document its modern route does. `world` is the world list's own
- * spelling, which is the root for a client with no home region.
+ * spelling, which is the root for a client with no home region: it lands
+ * upstream with sydevs/SahajCloud#1386, so until that merges this set holds
+ * one word the source does not.
  *
  * The same set as `RESERVED_SLUGS` in the widget, matched case-insensitively.
  */

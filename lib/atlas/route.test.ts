@@ -101,6 +101,11 @@ describe('parseAtlasRoute', () => {
       ['a bare add view', '/add'],
       ['a bare correct view', '/correct'],
       ['the world list', '/world'],
+      // The `/map/world` 301 in `+onBeforeRoute` is exact and case-sensitive,
+      // so these two spellings still arrive here. The reserved word is what
+      // folds them, and without it each would ask upstream for a region.
+      ['the world list capitalised', '/World'],
+      ['a view of the world list', '/world/search'],
       ['several stacked view segments', '/search/filters'],
       ['nothing but legacy prefixes', '/events/areas'],
     ])('resolves %s to the root', (_label, route) => {
