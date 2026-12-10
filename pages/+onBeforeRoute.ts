@@ -10,9 +10,10 @@ export function onBeforeRoute(pageContext: PageContext) {
   const { locale, pathWithoutLocale, prefixed, requestedIndex } = localeFromPath(pathname)
 
   // `/map/world` is the world list spelled out, and SahajCloud's canonical for it is `/map`, so
-  // this site never serves it as a second address. That holds while the client record has no
-  // home region: with one, `/world` is the world list's own address and this must go. Ahead of
-  // the `/en` strip, so `/en/map/world` takes one hop.
+  // this site never serves it as a second address. Ahead of the `/en` strip, so `/en/map/world`
+  // takes one hop.
+  // shortcut: a static 301, right only while the client record has no home region. With one,
+  // `/world` is the world list's own address: drop this redirect when a home region is set.
   if (normalizeContentPath(pathWithoutLocale) === `${MAP_PREFIX}/world`) {
     throw redirect(modifyUrl(href, { pathname: localePath(locale, MAP_PREFIX) }), 301)
   }

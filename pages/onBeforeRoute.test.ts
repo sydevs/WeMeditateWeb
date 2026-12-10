@@ -121,6 +121,10 @@ describe('onBeforeRoute', () => {
     expect(redirectOf('/fr/map/world')).toMatchObject({ path: '/fr/map', status: 301 })
   })
 
+  it('takes one hop for /en/map/world, not a strip of /en and then the redirect', () => {
+    expect(redirectOf('/en/map/world')).toEqual({ path: '/map', search: '', status: 301 })
+  })
+
   it('301s only the bare /map/world, not a longer path that starts with it', () => {
     expect(routeOf('/map/world/nl').path).toBe('/map/world/nl')
     expect(routeOf('/map/world-x').path).toBe('/map/world-x')

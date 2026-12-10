@@ -26,6 +26,7 @@ describe('preview map', () => {
     const res = await fetchPage('/map/world?utm_source=smoke', { redirect: 'manual' })
 
     expect(res.status, '/map/world is a second address of /map').toBe(301)
+    expect(res.location, '/map/world redirect should set a Location header').toBeTruthy()
 
     const target = new URL(res.location!)
 

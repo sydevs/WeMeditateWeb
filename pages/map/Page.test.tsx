@@ -83,10 +83,21 @@ describe('the atlas page', () => {
     const html = render({})
 
     expect(html).toContain('type="module"')
-    expect(html).toContain('https://sahajatlas.com/auto.js?key=pk_test')
+    expect(html).toContain('https://sahajatlas.com/auto.js?')
     expect(html).not.toContain('async')
     expect(html).not.toContain('defer')
     expect(html.indexOf('</sahaj-atlas>')).toBeLessThan(html.indexOf('auto.js'))
+  })
+
+  it('sends the key and path routing and no route, which the page address says', () => {
+    const src = render({})
+      .match(/<script src="([^"]+)"/)![1]
+      .replace(/&amp;/g, '&')
+
+    expect(Object.fromEntries(new URL(src).searchParams)).toEqual({
+      key: 'pk_test',
+      routing: 'path',
+    })
   })
 
   it('renders a complete document with no key, just without the upgrade', () => {

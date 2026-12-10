@@ -16,9 +16,11 @@ const ATLAS_LOADER_ORIGIN = 'https://sahajatlas.com'
  *
  * Under the default `query` mode the widget would find no `?atlas=` on
  * `/map/nl/amsterdam`, open the atlas root, and replace the very content just
- * server-rendered, so the route has to live in this site's pathname. Path mode
- * needs the canonical embed on the client record. Production's has it, and
- * the widget logs when a record lacks it, with no per-page fallback.
+ * server-rendered, so the route has to live in this site's pathname. Path
+ * mode needs the client record's canonical embed to name this host and
+ * `/map`. Where it does not, the widget logs that and falls back to query
+ * routing, which opens the world list on a deep link: no parameter covers
+ * for that.
  *
  * Deliberately no `atlas` or `home`. They set the view the bare `/map` shows,
  * so a page's own route there would fold every deep link back to `/map`. We

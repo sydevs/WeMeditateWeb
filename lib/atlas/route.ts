@@ -33,7 +33,7 @@
  * `areas`, `regions`, and `venues` are legacy Atlas URL prefixes with no
  * view of their own, so dropping them makes an old inbound link resolve to
  * the same document its modern route does. `world` is the world list's own
- * spelling, which the widget folds to the bare page, so `/world` is the root.
+ * spelling, which is the root for a client with no home region.
  *
  * The same set as `RESERVED_SLUGS` in the widget, matched case-insensitively.
  */
