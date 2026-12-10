@@ -44,6 +44,20 @@ function renderCaption(caption: unknown): ReactNode {
 }
 
 /**
+ * A link to a URL the editor supplied, or its words alone when the field is
+ * empty — never an anchor pointing nowhere.
+ */
+function urlLink(url: string | null | undefined, newTab: unknown, children: ReactNode): ReactNode {
+  return url ? (
+    <Link external={Boolean(newTab)} href={url} variant="unstyled">
+      {children}
+    </Link>
+  ) : (
+    <>{children}</>
+  )
+}
+
+/**
  * Converter overrides layered on top of the library defaults. The defaults
  * handle paragraphs, text formatting, lists, blockquotes, and line breaks.
  * This file overrides the nodes that need app-specific behavior — anchored
@@ -95,30 +109,14 @@ const CONVERTERS: JSXConverters = {
         <>{children}</>
       )
     }
-    const url = fields?.url
 
-    return url ? (
-      <Link external={Boolean(fields?.newTab)} href={url} variant="unstyled">
-        {children}
-      </Link>
-    ) : (
-      <>{children}</>
-    )
+    return urlLink(fields?.url, fields?.newTab, children)
   },
 
-  // Autolinks are external URLs that the editor detects automatically.
-  autolink: ({ node, nodesToJSX }) => {
-    const children = nodesToJSX({ nodes: node.children })
-    const url = node.fields?.url
-
-    return url ? (
-      <Link external={Boolean(node.fields?.newTab)} href={url} variant="unstyled">
-        {children}
-      </Link>
-    ) : (
-      <>{children}</>
-    )
-  },
+  // An autolink is a URL the editor detected in the text. It carries no
+  // internal reference, so it is the external branch above and nothing else.
+  autolink: ({ node, nodesToJSX }) =>
+    urlLink(node.fields?.url, node.fields?.newTab, nodesToJSX({ nodes: node.children })),
 
   // A relationship node links to the referenced document through the mapper,
   // with one exception: a `forms` reference is the form itself, embedded by
