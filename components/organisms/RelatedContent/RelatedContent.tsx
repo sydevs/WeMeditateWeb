@@ -10,7 +10,6 @@ export interface RelatedContentProps {
    * renders nothing at all.
    */
   items: ResolvedCardItem[]
-  className?: string
 }
 
 /**
@@ -28,7 +27,7 @@ export interface RelatedContentProps {
  * empty until the slow, edge-cached related-content fetch resolves. Nothing
  * renders meanwhile.
  */
-export function RelatedContent({ title, items, className }: RelatedContentProps) {
+export function RelatedContent({ title, items }: RelatedContentProps) {
   const headingId = useId()
 
   if (items.length === 0) {
@@ -36,7 +35,7 @@ export function RelatedContent({ title, items, className }: RelatedContentProps)
   }
 
   return (
-    <section aria-labelledby={headingId} className={className}>
+    <section aria-labelledby={headingId}>
       <h2 id={headingId}>{title}</h2>
       <ul>
         {items.map((item) => (
