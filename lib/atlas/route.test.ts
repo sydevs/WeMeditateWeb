@@ -95,6 +95,7 @@ describe('parseAtlasRoute', () => {
       ['an empty string', ''],
       ['a bare search view', '/search'],
       ['a bare calendar view', '/calendar'],
+      ['the calendar week view', '/calendar/week'],
       ['a bare filters view', '/filters'],
       ['a bare online view', '/online'],
       ['a bare share view', '/share'],

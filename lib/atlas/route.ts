@@ -24,8 +24,9 @@
 /**
  * Words that never name a region, dropped wherever they appear.
  *
- * `search`, `calendar`, `filters`, `register`, `share`, `online`, `add`,
- * and `correct` are the widget's own routed views. `preview` is its
+ * `search`, `calendar`, `week`, `filters`, `register`, `share`, `online`,
+ * `add`, and `correct` are the widget's own routed views. `week` is the
+ * calendar's second view, so `/calendar/week` is the root as `/calendar` is. `preview` is its
  * live-preview boot route. Each is a view of the entity beside it, so
  * dropping it leaves the entity the page is actually about
  * (`/gb/london/1204/register` becomes event 1204, `/gb/london/add` becomes
@@ -42,6 +43,7 @@
 const RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
   'search',
   'calendar',
+  'week',
   'filters',
   'register',
   'share',
