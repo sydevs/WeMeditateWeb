@@ -33,7 +33,6 @@ const atlas = {
 
 function render(data: Partial<MapPageData>) {
   pageData.current = {
-    atlasRoute: '/gb/london',
     atlas,
     seo: atlas ? atlasSeo(atlas) : null,
     settings: {} as MapPageData['settings'],
@@ -90,8 +89,8 @@ describe('the atlas page', () => {
     expect(html.indexOf('</sahaj-atlas>')).toBeLessThan(html.indexOf('auto.js'))
   })
 
-  it('points the widget at this page’s own route', () => {
-    expect(render({ atlasRoute: '/nl/amsterdam' })).toContain('atlas=%2Fnl%2Famsterdam')
+  it('sends only the key and path routing, leaving the route to the page address', () => {
+    expect(render({})).toContain('auto.js?key=pk_test&amp;routing=path"')
   })
 
   it('renders a complete document with no key, just without the upgrade', () => {
@@ -107,7 +106,7 @@ describe('the atlas page', () => {
   it('still renders the element when there is no server content to put in it', () => {
     // A route whose document we could not read: the widget is what most
     // visitors see, and it fetches its own data.
-    const html = render({ atlas: null, seo: null, atlasRoute: '/gb/gone' })
+    const html = render({ atlas: null, seo: null })
 
     expect(html).toMatch(/<sahaj-atlas[^>]*>/)
     expect(html).toContain('auto.js')

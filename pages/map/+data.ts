@@ -7,8 +7,6 @@ import { atlasSeo } from '@/lib/atlas/seo'
 import type { SeoDocument } from '@/lib/seo/head'
 
 export interface MapPageData {
-  /** The atlas route this page is of. For example, `/nl/amsterdam`, or `/` for the root. */
-  atlasRoute: string
   /**
    * The server-rendered half, or `null` for any route whose document this app
    * could not read — the atlas root has one of its own (#64). Never a reason
@@ -45,7 +43,6 @@ export async function data(pageContext: PageContextServer): Promise<MapPageData>
   ])
 
   return {
-    atlasRoute,
     atlas,
     seo: atlas ? atlasSeo(atlas) : null,
     settings: site.settings,

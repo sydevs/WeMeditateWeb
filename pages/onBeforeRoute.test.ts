@@ -115,6 +115,16 @@ describe('onBeforeRoute', () => {
     expect(redirectOf('/pt-BR/index')).toMatchObject({ path: '/pt-BR' })
   })
 
+  it('301s /map/world to the bare /map, keeping the query and the locale', () => {
+    expect(redirectOf('/map/world')).toEqual({ path: '/map', search: '', status: 301 })
+    expect(redirectOf('/map/world/', '?x=1')).toMatchObject({ path: '/map', search: '?x=1' })
+    expect(redirectOf('/fr/map/world')).toMatchObject({ path: '/fr/map', status: 301 })
+  })
+
+  it('leaves a region named like /map/world-x alone', () => {
+    expect(routeOf('/map/world-x')).toEqual({ locale: 'en', path: '/map/world-x' })
+  })
+
   it('still routes a locale root with a trailing slash', () => {
     // The spelling the hook invents must not be mistaken for a requested one.
     expect(routeOf('/fr/')).toEqual({ locale: 'fr', path: '/index' })

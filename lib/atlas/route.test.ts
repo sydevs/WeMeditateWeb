@@ -69,6 +69,8 @@ describe('parseAtlasRoute', () => {
       ['/gb/london/1204/share', { kind: 'event', id: 1204 }],
       ['/gb/london/online', { kind: 'region', slug: 'london' }],
       ['/gb/london/calendar', { kind: 'region', slug: 'london' }],
+      // The world list's own spelling: the atlas root, never a region "world".
+      ['/world', { kind: 'root' }],
       // The add-a-class and suggest-a-correction panels (sydevs/SahajAtlasWeb#147).
       ['/gb/london/add', { kind: 'region', slug: 'london' }],
       ['/gb/london/1204/correct', { kind: 'event', id: 1204 }],

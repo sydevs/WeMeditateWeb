@@ -24,7 +24,8 @@
 /**
  * Words that never name a region, dropped wherever they appear.
  *
- * `search`, `calendar`, `filters`, `register`, `share`, `online`, `add`,
+ * `world` is the world list's own spelling, which the widget folds to the bare
+ * page. `search`, `calendar`, `filters`, `register`, `share`, `online`, `add`,
  * and `correct` are the widget's own routed views. `preview` is its
  * live-preview boot route. Each is a view of the entity beside it, so
  * dropping it leaves the entity the page is actually about
@@ -50,6 +51,7 @@ const RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
   'areas',
   'regions',
   'venues',
+  'world',
 ])
 
 /**
@@ -94,9 +96,8 @@ function safeDecode(segment: string): string {
  *
  * Vike hands `/map/bg/%D1%81...` over decoded (`decodePathname`, segment by
  * segment), SahajCloud's `webPath` is raw, and a caller may still hold the
- * encoded form. Decoding each segment here, once, means the two consumers of
- * the route (the `?route=` read upstream, which encodes it exactly once, and
- * the widget's `atlas=` parameter) can never double-encode or disagree. A
+ * encoded form. Decoding each segment here, once, means the `?route=` read
+ * upstream, which encodes it exactly once, can never double-encode. A
  * decoded `/` stays encoded, so a segment cannot split in two.
  *
  * ⚠ **Call this at the boundary only** — {@link matchMapRoute} is the one that

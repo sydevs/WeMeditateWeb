@@ -8,6 +8,14 @@ export function onBeforeRoute(pageContext: PageContext) {
   const { href, pathname } = pageContext.urlParsed
   const { locale, pathWithoutLocale, prefixed, requestedIndex } = localeFromPath(pathname)
 
+  // `/map/world` is the world list spelled out. The widget folds it to the
+  // bare page, and SahajCloud's canonical for it is `/map`, so this site
+  // never serves it as a second address. Ahead of the `/en` strip, so
+  // `/en/map/world` takes one hop, not two.
+  if (/^\/map\/world\/*$/.test(pathWithoutLocale)) {
+    throw redirect(modifyUrl(href, { pathname: localePath(locale, '/map') }), 301)
+  }
+
   // A redirect target is a URL, never a spelling only the router uses:
   // `normalizeContentPath` undoes the `/index` below, so `/en` lands on the
   // home page instead of its 200 duplicate.

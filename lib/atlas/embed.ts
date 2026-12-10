@@ -12,33 +12,28 @@
 const ATLAS_LOADER_ORIGIN = 'https://sahajatlas.com'
 
 /**
- * Builds the loader URL for one atlas route.
+ * Builds the loader URL for the `/map` pages. The same URL serves every
+ * atlas route: the page address says where the visitor is, so nothing here
+ * names a route.
  *
- * Two parameters beyond the key, and the pairing is deliberate:
+ * Two parameters, the key and `routing=path`, so the widget's route lives in
+ * this site's pathname and matches the SSR routes exactly. This is the only
+ * mode consistent with these URLs. Under the default `query` mode, the
+ * widget would find no `?atlas=` on `/map/nl/amsterdam`, open the atlas
+ * root, and replace the very content just server-rendered.
  *
- * - `routing=path`, so the widget's route lives in this site's pathname
- *   and matches the SSR routes exactly. This is the only mode consistent
- *   with these URLs. Under the default `query` mode, the widget would find
- *   no `?atlas=` on `/map/nl/amsterdam`, open the atlas root, and replace
- *   the very content just server-rendered. The page's `<head>` would then
- *   describe Amsterdam while its body showed the world.
- * - `atlas`, the route to open at. The widget treats this as a default: a
- *   route already on the page URL overrides it. In path mode that looks
- *   redundant, but path mode has two prerequisites this repo does not
- *   fully control (a wildcard route, which this repo has, and a canonical
- *   embed on the client record naming the mounted page). If the second is
- *   missing, the widget falls back to query routing, and logs this to the
- *   console. This parameter is what still lands the visitor on the right
- *   region, instead of the atlas root.
+ * Deliberately no `atlas` or `home` parameter. `home` sets the view the
+ * bare `/map` shows, and We Meditate's client has no home region, so that is
+ * the world list by default. Path mode needs the canonical embed on the
+ * client record; production carries it, and the widget logs when it is
+ * missing instead of falling back to a per-page route.
  *
  * @param options.key - The published client key (public by design)
- * @param options.atlasRoute - The route this page is of, e.g. `/nl/amsterdam`
  */
-export function atlasEmbedSrc(options: { key: string; atlasRoute: string }): string {
+export function atlasEmbedSrc(options: { key: string }): string {
   const params = new URLSearchParams({
     key: options.key,
     routing: 'path',
-    atlas: options.atlasRoute,
   })
 
   return `${ATLAS_LOADER_ORIGIN}/auto.js?${params.toString()}`

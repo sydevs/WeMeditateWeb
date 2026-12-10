@@ -18,7 +18,7 @@ import { atlasEmbedSrc } from '@/lib/atlas/embed'
  * writes to a host's head, which is what makes the split safe, not a race.
  */
 export function Page() {
-  const { atlas, atlasRoute } = useData<MapPageData>()
+  const { atlas } = useData<MapPageData>()
   const embedKey = import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY
 
   return (
@@ -49,7 +49,7 @@ export function Page() {
           costs nothing, and keeps this on the supported path. Without a
           key, the page is still a complete, indexable document. It just
           does not upgrade. */}
-      {embedKey && <script src={atlasEmbedSrc({ key: embedKey, atlasRoute })} type="module" />}
+      {embedKey && <script src={atlasEmbedSrc({ key: embedKey })} type="module" />}
     </>
   )
 }
