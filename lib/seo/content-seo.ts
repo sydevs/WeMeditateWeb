@@ -217,7 +217,7 @@ function baseDocument(
             name: siteName,
             description: t('common.general.site_description'),
             logo: absoluteImage(origin, logoUrl) ?? '',
-            sameAs: SOCIAL_PROFILES.map((profile) => profile.href),
+            sameAs: [...SOCIAL_PROFILES],
           },
           inLanguage: locale,
           nodes: options.nodes,

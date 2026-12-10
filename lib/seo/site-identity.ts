@@ -8,16 +8,11 @@
  * TODO: Configure the profiles from SahajCloud settings when the fields exist.
  */
 
-/** One profile the site keeps on another platform. */
-export interface SocialProfile {
-  platform: 'facebook' | 'instagram' | 'youtube'
-  href: string
-}
-
-export const SOCIAL_PROFILES: readonly SocialProfile[] = [
-  { platform: 'facebook', href: 'https://facebook.com/wemeditate' },
-  { platform: 'instagram', href: 'https://instagram.com/wemeditate' },
-  { platform: 'youtube', href: 'https://youtube.com/wemeditate' },
+/** The profiles the site keeps elsewhere, each as the URL `sameAs` claims. */
+export const SOCIAL_PROFILES: readonly string[] = [
+  'https://facebook.com/wemeditate',
+  'https://instagram.com/wemeditate',
+  'https://youtube.com/wemeditate',
 ]
 
 /** The `twitter:site` account. */
