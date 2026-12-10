@@ -78,12 +78,20 @@ describe('a clip player labels its three time controls', () => {
 
   // Asserted as "not English" rather than against the Russian words, which are upstream's to
   // reword: what this repo owns is that a loaded pack reaches these three controls.
+  //
+  // The pack arrives on its own path — `useLazyTranslations` awaits a dynamic `import()` — so a
+  // mounted control says nothing about whether it has landed. Assert inside `waitFor`, or this
+  // races the import and reads the descriptors' English.
   it('reads from the pack where one loads', async () => {
-    const labels = clipControlLabels(await clipPlayer('ru'))
+    const container = await clipPlayer('ru')
 
-    expect(labels.filter(Boolean)).toHaveLength(3)
-    for (const [index, label] of labels.entries()) {
-      expect(label).not.toBe(ENGLISH[index])
-    }
+    await waitFor(() => {
+      const labels = clipControlLabels(container)
+
+      expect(labels.filter(Boolean)).toHaveLength(3)
+      for (const [index, label] of labels.entries()) {
+        expect(label).not.toBe(ENGLISH[index])
+      }
+    })
   })
 })
