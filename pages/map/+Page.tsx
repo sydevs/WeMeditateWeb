@@ -17,7 +17,7 @@ import { AtlasContent } from './_components/AtlasContent'
  * writes to a host's head, which is what makes the split safe, not a race.
  */
 export function Page() {
-  const { atlas } = useData<MapPageData>()
+  const { atlas, base } = useData<MapPageData>()
   const embedKey = import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY
 
   return (
@@ -53,14 +53,13 @@ export function Page() {
           what the loader fetches, and installing it is the documented way
           to get a 404. The contract is SahajAtlasWeb's `docs/embedding.md`.
 
-          `routing=path` keeps the route in this site's pathname. Under the
-          default `query` mode the widget finds no `?atlas=` on
-          `/map/nl/amsterdam`, opens the atlas root, and replaces the
-          content just server-rendered. Path mode needs the client record's
-          `canonical.embed` to name this host and `/map`. Where it does not
-          — as it does not today, on any host this Worker answers — the
-          widget logs that, falls back to query routing, and a deep link
-          opens the world list. No parameter covers for that.
+          `routing=path` keeps the route in this site's pathname, under
+          `base`: `/map` in English, `/fr/map` in French. Under the default
+          `query` mode the widget finds no `?atlas=` on `/map/nl/amsterdam`,
+          opens the atlas root, and replaces the content just
+          server-rendered. `base` is this page's own declaration of where
+          its routes start (sydevs/SahajAtlasWeb#667), so it holds on every
+          host this Worker answers and in every locale folder.
 
           Deliberately no `atlas` or `home`. Both set the view the bare
           `/map` shows, so a page's own route there would fold every deep
@@ -68,7 +67,7 @@ export function Page() {
           `/map` is the world list. */}
       {embedKey && (
         <script
-          src={`https://sahajatlas.com/auto.js?key=${encodeURIComponent(embedKey)}&routing=path`}
+          src={`https://sahajatlas.com/auto.js?${new URLSearchParams({ key: embedKey, routing: 'path', base })}`}
           type="module"
         />
       )}

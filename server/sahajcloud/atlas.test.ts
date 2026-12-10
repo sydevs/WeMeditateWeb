@@ -132,6 +132,26 @@ describe('getAtlasSeo', () => {
     expect(vi.mocked(globalThis.fetch).mock.calls[0][0]).toContain('&locale=nl')
   })
 
+  it('names the page asking, so SahajCloud reads its home view, and nothing when it has none', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async () => fetchResponse(200, regionAnswer) as unknown as Response,
+    )
+
+    await getAtlasSeo({
+      route: '/nl/amsterdam',
+      locale: 'fr',
+      page: 'https://wemeditate.com/fr/map',
+    })
+    await getAtlasSeo({ route: '/nl/amsterdam', locale: 'fr' })
+
+    const [withPage, withoutPage] = vi
+      .mocked(globalThis.fetch)
+      .mock.calls.map(([url]) => String(url))
+
+    expect(new URL(withPage).searchParams.get('page')).toBe('https://wemeditate.com/fr/map')
+    expect(new URL(withoutPage).searchParams.has('page')).toBe(false)
+  })
+
   describe('retry policy', () => {
     it('retries a failing read', async () => {
       // `withCache` ran `withRetry` on every miss (#98). Dropping the cache

@@ -4,6 +4,7 @@ import type { AtlasSeoResponse } from '@/types/atlas'
 import { loadSiteContext } from '@/server/site-context'
 import { getAtlasSeo } from '@/server/sahajcloud'
 import { atlasSeo } from '@/lib/atlas/seo'
+import { mapBase } from '@/lib/atlas/route'
 import type { SeoDocument } from '@/lib/seo/head'
 
 export interface MapPageData {
@@ -21,6 +22,8 @@ export interface MapPageData {
    */
   seo: SeoDocument | null
   settings: WebConfig
+  /** The page the atlas lives on in this locale, which the widget routes under (`base`). */
+  base: string
 }
 
 /**
@@ -36,15 +39,23 @@ export interface MapPageData {
  */
 export async function data(pageContext: PageContextServer): Promise<MapPageData> {
   const atlasRoute = pageContext.routeParams.atlasRoute ?? '/'
+  const base = mapBase(pageContext.locale)
+  // The page's own address tells SahajCloud which page asks, and so which home view `/` names
+  // there (sydevs/SahajAtlasWeb#667). Never the route under it.
+  const origin = pageContext.urlParsed.origin
+  const page = origin ? `${origin}${base}` : undefined
 
   const [atlas, site] = await Promise.all([
-    getAtlasSeo({ route: atlasRoute, locale: pageContext.locale }),
-    loadSiteContext(pageContext),
+    getAtlasSeo({ route: atlasRoute, locale: pageContext.locale, page }),
+    // Every locale, offered here or not: SahajCloud links a language no owning site has a page in
+    // to this site's `/{locale}/map`.
+    loadSiteContext(pageContext, { everyLocale: true }),
   ])
 
   return {
     atlas,
     seo: atlas ? atlasSeo(atlas) : null,
     settings: site.settings,
+    base,
   }
 }

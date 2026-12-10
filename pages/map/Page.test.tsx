@@ -36,6 +36,7 @@ function render(data: Partial<MapPageData>) {
     atlas,
     seo: atlas ? atlasSeo(atlas) : null,
     settings: {} as MapPageData['settings'],
+    base: '/map',
     ...data,
   }
 
@@ -92,16 +93,20 @@ describe('the atlas page', () => {
     expect(html.indexOf('</sahaj-atlas>')).toBeLessThan(html.indexOf('auto.js'))
   })
 
-  it('sends the key and path routing and no route, which the page address says', () => {
-    const src = render({})
-      .match(/<script src="([^"]+)"/)![1]
-      .replace(/&amp;/g, '&')
+  it.each(['/map', '/fr/map'])(
+    'sends the key, path routing and the page %s as its base, and no route, which the page address says',
+    (base) => {
+      const src = render({ base })
+        .match(/<script src="([^"]+)"/)![1]
+        .replace(/&amp;/g, '&')
 
-    expect(Object.fromEntries(new URL(src).searchParams)).toEqual({
-      key: 'pk_test',
-      routing: 'path',
-    })
-  })
+      expect(Object.fromEntries(new URL(src).searchParams)).toEqual({
+        key: 'pk_test',
+        routing: 'path',
+        base,
+      })
+    },
+  )
 
   it('renders a complete document with no key, just without the upgrade', () => {
     vi.stubEnv('PUBLIC__SAHAJ_ATLAS_KEY', '')

@@ -116,12 +116,23 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
  *
  * A config read that fails still propagates — without it there is no
  * navigation and no home page, so the error page is the honest answer.
+ *
+ * `everyLocale` lifts the 404 for a route that answers in every locale
+ * SahajCloud defines, offered here or not: the atlas, whose other language
+ * pages SahajCloud links to `/{locale}/map` on this site
+ * (sydevs/SahajAtlasWeb#667).
  */
-export function loadSiteContext(pageContext: PageContextServer): Promise<SiteContext> {
-  return perRequest(contextCache, pageContext, () => load(pageContext))
+export function loadSiteContext(
+  pageContext: PageContextServer,
+  options: { everyLocale?: boolean } = {},
+): Promise<SiteContext> {
+  return perRequest(contextCache, pageContext, () => load(pageContext, options))
 }
 
-async function load(pageContext: PageContextServer): Promise<SiteContext> {
+async function load(
+  pageContext: PageContextServer,
+  { everyLocale = false }: { everyLocale?: boolean },
+): Promise<SiteContext> {
   const locale = pageContext.locale
 
   const preview = await loadLivePreview(pageContext)
@@ -139,7 +150,7 @@ async function load(pageContext: PageContextServer): Promise<SiteContext> {
   // rendering a single string — the one case they most need to see. The list
   // exists to stop the PUBLIC meeting a half-translated site; an authenticated
   // preview is precisely who it should not apply to.
-  if (!preview.active && !settings.availableLocales.includes(locale)) {
+  if (!everyLocale && !preview.active && !settings.availableLocales.includes(locale)) {
     throw render(404, `Locale "${locale}" is not available.`)
   }
 

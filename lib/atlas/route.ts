@@ -21,6 +21,9 @@
  * {@link getAtlasSeo} does the read.
  */
 
+import type { Locale } from '@/types/sahajcloud'
+import { localePath } from '@/lib/urls/urls'
+
 /**
  * Words that never name a region, dropped wherever they appear.
  *
@@ -176,6 +179,15 @@ export function parseAtlasRoute(route: string): AtlasRouteTarget | null {
  * `routing=path` configuration, so all three agree on where the atlas lives.
  */
 export const MAP_PREFIX = '/map'
+
+/**
+ * The page the atlas lives on in one locale: `/map` in English, `/fr/map` in French. It is the
+ * widget's `base` (sydevs/SahajAtlasWeb#667), so the widget reads its route from the path under
+ * it, and the page address the SEO read names (`page`).
+ */
+export function mapBase(locale: Locale): string {
+  return localePath(locale, MAP_PREFIX)
+}
 
 /**
  * Matches an incoming URL against the `/map` routes, and returns the

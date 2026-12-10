@@ -32,4 +32,12 @@ describe('preview map', () => {
 
     expect(target.pathname + target.search).toBe('/map?utm_source=smoke')
   })
+
+  it('answers in every language folder, the pages SahajCloud links each language to', async () => {
+    // sydevs/SahajAtlasWeb#667: a language with no page on the owning site links here, at
+    // `/{locale}/map`, in SahajCloud's own casing.
+    for (const path of ['/fr/map', '/pt-BR/map/nl', '/kn/map']) {
+      expect((await fetchPage(path)).status, `${path} should render`).toBe(200)
+    }
+  })
 })
