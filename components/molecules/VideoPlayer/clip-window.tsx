@@ -30,7 +30,7 @@ import {
  * Upstream's own three controls are dropped by `skin-overrides.css`, so the row keeps its gap,
  * its padding and its container queries with ours in their place.
  */
-export const TIME_SLIDER_GROUP = '.video-time-slider-group'
+const TIME_SLIDER_GROUP = '.video-time-slider-group'
 const CLIP_CONTROL = { 'data-wm-clip': '' }
 
 /**

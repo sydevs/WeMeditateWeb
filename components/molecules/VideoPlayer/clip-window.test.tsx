@@ -16,7 +16,7 @@ import { I18nProvider } from '@videojs/react/i18n'
 import { seekText } from '@videojs/react/i18n/text/slider'
 import { currentText, durationText } from '@videojs/react/i18n/text/time'
 import { VideoPlayer as VideoJsPlayer, VideoSkin } from '@videojs/react/video'
-import { ClipTimeline, TIME_SLIDER_GROUP } from './clip-window'
+import { ClipTimeline } from './clip-window'
 import { LOCALES } from '@/lib/i18n/locales'
 
 /** A dotted i18n key, which is what an unresolved label announces. */
@@ -31,9 +31,8 @@ const ENGLISH = [currentText.text, seekText.text, durationText.text]
  * sits on its thumb.
  */
 function clipControlLabels(container: HTMLElement): string[] {
-  const row = container.querySelector(TIME_SLIDER_GROUP)
-
-  return [...(row?.querySelectorAll(':scope > [data-wm-clip]') ?? [])].map(
+  // `>` skips the skin root, which carries the attribute too.
+  return [...container.querySelectorAll('.video-time-slider-group > [data-wm-clip]')].map(
     (control) =>
       control.getAttribute('aria-label') ??
       control.querySelector('[aria-label]')?.getAttribute('aria-label') ??
