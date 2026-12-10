@@ -2,50 +2,28 @@
 /**
  * What a clip player's control bar announces.
  *
- * The three controls the clip window puts in the skin's own time row are the only ones in the
- * player this repo labels, and a label that fails to resolve is read aloud as its key rather
- * than silently dropped — so nothing visible changes and nothing else fails (#324).
+ * A label that fails to resolve is read aloud as its key rather than dropped, so nothing visible
+ * changes and no other test fails (#324).
  *
- * The player mounts here rather than server-rendering: `index.tsx` wraps it in `ClientOnly`, so
- * an SSR string carries the poster and no control at all.
+ * The player mounts, rather than server-rendering: `index.tsx` wraps it in `ClientOnly`, so an
+ * SSR string carries the poster and no control at all. It is composed here instead of rendering
+ * `VideoPlayer`, whose `HlsJsVideo` wants media APIs jsdom does not have.
  */
 
 import { describe, it, expect } from 'vitest'
-import { act } from 'react'
-import { render } from '@testing-library/react'
+import { render, waitFor } from '@testing-library/react'
 import { I18nProvider } from '@videojs/react/i18n'
+import { seekText } from '@videojs/react/i18n/text/slider'
+import { currentText, durationText } from '@videojs/react/i18n/text/time'
 import { VideoPlayer as VideoJsPlayer, VideoSkin } from '@videojs/react/video'
-import { ClipTimeline } from './clip-window'
+import { ClipTimeline, TIME_SLIDER_GROUP } from './clip-window'
 import { LOCALES } from '@/lib/i18n/locales'
 
 /** A dotted i18n key, which is what an unresolved label announces. */
-const I18N_KEY = /^[a-z]+(\.[a-z]+)+$/i
+const I18N_KEY = /^[a-z0-9_]+(\.[a-z0-9_]+)+$/i
 
-/**
- * A clip player, drawn and settled.
- *
- * Video.js loads a locale as a lazy chunk, so the labels under test arrive after the first
- * paint; the flush is what the assertions read.
- */
-async function clipPlayer(locale: string): Promise<HTMLElement> {
-  const { container } = render(
-    <I18nProvider locale={locale}>
-      <VideoJsPlayer>
-        {/* The attribute `VideoPlayer.tsx` sets for a clip. `skin-overrides.css` drops the
-            skin's own three time controls through it. */}
-        <VideoSkin data-wm-clip="">
-          <ClipTimeline window={{ start: 5, end: 15 }} />
-        </VideoSkin>
-      </VideoJsPlayer>
-    </I18nProvider>,
-  )
-
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 300))
-  })
-
-  return container
-}
+/** What the three controls announce where nothing resolves their keys. */
+const ENGLISH = [currentText.text, seekText.text, durationText.text]
 
 /**
  * What each of the clip window's own three controls announces, in the order the row lays them
@@ -53,7 +31,7 @@ async function clipPlayer(locale: string): Promise<HTMLElement> {
  * sits on its thumb.
  */
 function clipControlLabels(container: HTMLElement): string[] {
-  const row = container.querySelector('.video-time-slider-group')
+  const row = container.querySelector(TIME_SLIDER_GROUP)
 
   return [...(row?.querySelectorAll(':scope > [data-wm-clip]') ?? [])].map(
     (control) =>
@@ -63,31 +41,49 @@ function clipControlLabels(container: HTMLElement): string[] {
   )
 }
 
+/** A clip player, drawn and settled: Video.js loads a locale as a lazy chunk. */
+async function clipPlayer(locale: string): Promise<HTMLElement> {
+  const { container } = render(
+    <I18nProvider locale={locale}>
+      <VideoJsPlayer>
+        <VideoSkin data-wm-clip="">
+          <ClipTimeline window={{ start: 5, end: 15 }} />
+        </VideoSkin>
+      </VideoJsPlayer>
+    </I18nProvider>,
+  )
+
+  await waitFor(() => expect(clipControlLabels(container)).toHaveLength(3))
+
+  return container
+}
+
 describe('a clip player labels its three time controls', () => {
-  it('announces each one in English, where Video.js ships no locale pack', async () => {
-    // English is the case the bare keys hid behind: there is no `en` pack to load, so these
-    // three words come from the descriptors the library exports beside each key.
-    expect(clipControlLabels(await clipPlayer('en'))).toEqual(['Current time', 'Seek', 'Duration'])
-  })
-
-  it('announces each one in the visitor language, where it does', async () => {
-    expect(clipControlLabels(await clipPlayer('ru'))).toEqual([
-      'Текущее время',
-      'Перемотка',
-      'Продолжительность',
-    ])
-  })
-
-  // Every site locale, not the launch ten: four of them have no Video.js pack at all — `en`,
-  // `en-AU`, `hy` and `kn` — and one added upstream must not reintroduce the defect. The scan
-  // takes the whole skin, so it covers the packaged controls beside ours.
+  // Every site locale, not the launch ten: four resolve no pack at all, and a locale added
+  // upstream must not reintroduce the defect. The scan takes the whole skin, so it covers the
+  // packaged controls beside ours.
   it.each(LOCALES)('names every control in %s with words, not a key', async (locale) => {
     const container = await clipPlayer(locale)
     const labels = [...container.querySelectorAll('[aria-label]')].map(
       (node) => node.getAttribute('aria-label') ?? '',
     )
 
-    expect(clipControlLabels(container)).toHaveLength(3)
+    expect(clipControlLabels(container).filter(Boolean)).toHaveLength(3)
     expect(labels.filter((label) => I18N_KEY.test(label))).toEqual([])
+  })
+
+  it("falls back to the library's own English where no pack loads", async () => {
+    expect(clipControlLabels(await clipPlayer('en'))).toEqual(ENGLISH)
+  })
+
+  // Asserted as "not English" rather than against the Russian words, which are upstream's to
+  // reword: what this repo owns is that a loaded pack reaches these three controls.
+  it('reads from the pack where one loads', async () => {
+    const labels = clipControlLabels(await clipPlayer('ru'))
+
+    expect(labels.filter(Boolean)).toHaveLength(3)
+    for (const [index, label] of labels.entries()) {
+      expect(label).not.toBe(ENGLISH[index])
+    }
   })
 })

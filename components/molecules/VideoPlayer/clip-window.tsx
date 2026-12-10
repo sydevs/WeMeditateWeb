@@ -6,9 +6,10 @@ import { Slider, useContainer, useHotkey } from '@videojs/react'
 // Spelled `translate` at every call site, never `t`: these keys are the player's own, and `t` is
 // how the site's SahajCloud copy reads — `tests/guards/translation-keys.test.ts` matches the name.
 import { useTranslator } from '@videojs/react/i18n'
-// A label is the library's own `{ key, text }` descriptor, never the bare key: `@videojs/core`
-// ships a locale pack for every locale *but* English, so `text` is where English lives and a bare
-// key announces itself. Four of the site's locales have no pack — `en`, `en-AU`, `hy`, `kn` (#324).
+// A label is the library's own `{ key, text }` descriptor, never the bare key: `text` is where its
+// English lives, and a key nothing resolves announces itself. Video.js registers a pack only for a
+// locale in `loadLocale`'s own loader map, which carries no `en` entry by design — so `en`,
+// `en-AU`, which falls back to it, and `hy` and `kn`, which have no pack, resolve nothing (#324).
 import { seekText } from '@videojs/react/i18n/text/slider'
 import { currentText, durationText } from '@videojs/react/i18n/text/time'
 import { usePlayer } from '@videojs/react/video'
@@ -29,7 +30,7 @@ import {
  * Upstream's own three controls are dropped by `skin-overrides.css`, so the row keeps its gap,
  * its padding and its container queries with ours in their place.
  */
-const TIME_SLIDER_GROUP = '.video-time-slider-group'
+export const TIME_SLIDER_GROUP = '.video-time-slider-group'
 const CLIP_CONTROL = { 'data-wm-clip': '' }
 
 /**
@@ -58,9 +59,7 @@ export interface ClipTimeProps {
 
 /**
  * The label and the upstream class of each readout the skin lays out beside its time slider.
- *
- * Both labels are the ones the skin's own `Time.Value` announces for the same two types, so a
- * clip's control bar reads as a full lecture's does.
+ * Both labels are upstream's own, so a clip's bar announces what a full lecture's does.
  */
 const TIME_READOUT = {
   current: { label: currentText, className: 'video-controls-current-time-value' },
