@@ -16,13 +16,6 @@ const cfImage = (over: Record<string, unknown> = {}) => ({
   ...over,
 })
 
-const page = (id: number, slug: string, title: string, description?: string) => ({
-  id,
-  slug,
-  title,
-  meta: { description: description ?? null },
-})
-
 describe('populatedImage', () => {
   it('resolves a populated image with nearest aspect ratio', () => {
     expect(populatedImage(cfImage())).toEqual({
