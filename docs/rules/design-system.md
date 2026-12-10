@@ -19,7 +19,8 @@ mobile-first breakpoints, the WCAG 2.1 AA accessibility rules, and the motion co
 **Quick reference**:
 - Every UI component lives under `components/`, in `atoms/`, `molecules/`, `organisms/`, or
   `templates/`. See [components/atoms/README.md](../../components/atoms/README.md) for the atom
-  index.
+  index. **All four levels keep their `index.ts` barrel**, so the redesign has the structure to
+  export into — do not delete one for having no importer today (#412).
 - Use the design tokens consistently. Do not add a one-off custom value.
 - Implement every component mobile-first — see [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for
   the breakpoint table. Give every interactive element a touch target of at least 44×44px.
