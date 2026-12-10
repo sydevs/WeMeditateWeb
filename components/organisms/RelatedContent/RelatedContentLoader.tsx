@@ -56,7 +56,7 @@ export interface RelatedContentLoaderProps {
  * mount.
  *
  * While the fetch is in flight, `items === null`, it shows the heading and
- * a spinner, so the wait stays visible. It then swaps in the carousel, or
+ * a spinner, so the wait stays visible. It then swaps in the list, or
  * renders nothing if the result is empty, for example for a non-English
  * locale. SSR and the first client render both show the loading state, so
  * there is no hydration mismatch.
@@ -114,11 +114,9 @@ function RelatedContentFeed({
 
   if (items === null) {
     return (
-      <section aria-busy className={`mt-10 sm:mt-12 ${className ?? ''}`}>
-        <h2 className="text-2xl font-semibold text-gray-900 mb-6">{title}</h2>
-        <div className="flex justify-center py-8">
-          <Spinner label={t(RELATED_CONTENT_KEYS[kind].loading)} size="lg" />
-        </div>
+      <section aria-busy className={className}>
+        <h2>{title}</h2>
+        <Spinner label={t(RELATED_CONTENT_KEYS[kind].loading)} size="lg" />
       </section>
     )
   }

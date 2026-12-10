@@ -43,4 +43,3 @@ naming conventions, Component Story Format examples, grid layouts, and Ladle con
 **Gold standard examples**:
 - [Button](../../components/atoms/Button/Button.stories.tsx) — a grid layout with subsections
 - [Checkbox](../../components/atoms/form/Checkbox/Checkbox.stories.tsx) — a grid combining color and state
-- [Typography](../../components/atoms/Typography.stories.tsx) — a documentation-only story with no component wrapper

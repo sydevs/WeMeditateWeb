@@ -140,6 +140,26 @@ export function expectNoChrome(page: PageResult, path: string): void {
 }
 
 /**
+ * Assert a content page renders its bare structure: exactly one `<h1>`, a
+ * named main menu, and a link to itself in each offered language.
+ *
+ * The design was removed ahead of a redesign (#404), so the structure is all a
+ * content page promises. `count` stands in for the classes nothing asserts any
+ * more: a second `<h1>` or a missing menu is how a half-restored design shows.
+ */
+export function expectBarePage(page: PageResult, path: string): void {
+  const rendered = renderedHtml(page.html)
+  const count = (pattern: RegExp) => (rendered.match(pattern) ?? []).length
+
+  expect(count(/<h1[\s>]/g), `${path} should render exactly one <h1>`).toBe(1)
+  expect(count(/<nav[\s>]/g), `${path} should render a <nav>`).toBeGreaterThanOrEqual(1)
+  expect(
+    count(/<a\s[^>]*hreflang=/gi),
+    `${path} should link to itself in each offered language`,
+  ).toBeGreaterThanOrEqual(1)
+}
+
+/**
  * Assert the HTML has no broken internal links, that is, links to
  * "/undefined" or "/null". These appear when a page fetches a
  * relationship (for example, a nav item) without resolving its slug.

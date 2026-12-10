@@ -16,6 +16,7 @@ import { describe, it, expect } from 'vitest'
 import {
   fetchPage,
   expectRenders,
+  expectBarePage,
   expectChrome,
   expectNoChrome,
   expectNoBrokenLinks,
@@ -34,6 +35,7 @@ describe('web preview pages', () => {
 
     expectRenders(home, '/')
     expectChrome(home, '/')
+    expectBarePage(home, '/')
     // The layout nav is built from WebConfig page relationships. An
     // under-populated read renders /undefined hrefs (200 but dead nav).
     // Guard against that.
@@ -53,6 +55,7 @@ describe('web preview pages', () => {
     const page = await fetchPage(`/${slug}`)
 
     expectRenders(page, `/${slug}`)
+    expectBarePage(page, `/${slug}`)
   })
 
   it('a non-English locale homepage renders', async (ctx) => {

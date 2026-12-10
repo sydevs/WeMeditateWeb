@@ -321,7 +321,7 @@ const pageContent = editorState(
       image: imageRef('textbox', 'Group class', 1600, 900),
     }),
 
-    // Quote block → HeroQuote
+    // Quote block — draws nothing until the redesign (#404)
     block('quote', {
       title: 'On Kundalini',
       text: 'This Kundalini is the spiritual mother of every individual.',
@@ -524,12 +524,11 @@ const pageContent = editorState(
 )
 
 /**
- * Full-page simulation of every RichText node and custom block at maximal
- * configuration. RichText constrains non-full-bleed content to a readable
- * column through its own Container. Full-bleed blocks (Splash,
- * OrnateTextBox, SubtleSystem, ContentOverlay, wide uploads) break out to
- * the story-canvas edges.
+ * Every RichText node and every custom block SahajCloud can send, at maximal
+ * configuration. The bare render draws the nodes and the `content-index`
+ * list; every other block renders nothing until the redesign draws it, which
+ * this story shows by carrying them all.
  */
-export const Default: Story = () => <RichText debug content={pageContent} />
+export const Default: Story = () => <RichText content={pageContent} />
 
 Default.storyName = 'Rich Text'

@@ -1,22 +1,11 @@
 {
   "common": {
-    "dismiss": "ವಜಾಗೊಳಿಸಿ",
-    "close": "ಮುಚ್ಚಿ",
-    "previous": "ಹಿಂದಿನದು",
-    "next": "ಮುಂದಿನದು",
-    "show_more_items_one": "%{count} ಹೆಚ್ಚಿನ ಐಟಂ ತೋರಿಸಿ",
-    "show_more_items_other": "%{count} ಹೆಚ್ಚಿನ ಐಟಂಗಳನ್ನು ತೋರಿಸಿ",
     "breadcrumb": "ಬ್ರೆಡ್‌ಕ್ರಂಬ್",
     "primary_navigation": "ಮುಖ್ಯ ಮೆನು",
-    "footer_navigation": "ಅಡಿಟಿಪ್ಪಣಿ ಮೆನು",
-    "opens_in_new_tab_suffix": "(ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)",
-    "menu": "ಮೆನು"
+    "opens_in_new_tab_suffix": "(ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ)"
   },
   "errors": {
     "error_icon": "ದೋಷ"
-  },
-  "article": {
-    "filter_label": "ಟ್ಯಾಗ್ ಮೂಲಕ ವಿಷಯವನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ"
   },
   "meditation": {
     "mute_voice": "ಧ್ವನಿಯನ್ನು ಮ್ಯೂಟ್ ಮಾಡಿ",
@@ -27,8 +16,7 @@
     "music_volume": "ಸಂಗೀತದ ಪ್ರಮಾಣ",
     "audio_settings": "ಆಡಿಯೊ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
     "shuffle_music": "ಸಂಗೀತ ಟ್ರ್ಯಾಕ್ ಅನ್ನು ಶಫಲ್ ಮಾಡಿ",
-    "related_lectures_loading": "ಸಂಬಂಧಿತ ಉಪನ್ಯಾಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
-    "finder_region": "ನಿಮಗೆ ಹೇಗೆ ಅನಿಸುತ್ತಿದೆ ಎಂದು ಆಯ್ಕೆಮಾಡಿ"
+    "related_lectures_loading": "ಸಂಬಂಧಿತ ಉಪನ್ಯಾಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ"
   },
   "lecture": {
     "related_meditations_loading": "ಸಂಬಂಧಿತ ಧ್ಯಾನಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
@@ -53,33 +41,7 @@
     "mute": "ಮ್ಯೂಟ್ ಮಾಡಿ",
     "unmute": "ಅನ್‌ಮ್ಯೂಟ್ ಮಾಡಿ",
     "volume": "ಧ್ವನಿ ಪ್ರಮಾಣ",
-    "play_item": "%{title} ಅನ್ನು ಪ್ಲೇ ಮಾಡಿ",
-    "view_image": "ಚಿತ್ರವನ್ನು ವೀಕ್ಷಿಸಿ",
-    "view_image_alt": "ಚಿತ್ರವನ್ನು ವೀಕ್ಷಿಸಿ: %{alt}",
     "embed_code": "ಎಂಬೆಡ್ ಕೋಡ್",
-    "zoom_in": "ಹಿಗ್ಗಿಸಿ",
-    "zoom_out": "ಕುಗ್ಗಿಸಿ",
     "progress": "ಪ್ಲೇಬ್ಯಾಕ್ ಸ್ಥಾನ"
-  },
-  "location": {
-    "search_label": "ಸ್ಥಳವನ್ನು ಹುಡುಕಿ",
-    "selected_label": "ಆಯ್ಕೆಮಾಡಿದ ಸ್ಥಳ",
-    "change_label": "ಸ್ಥಳವನ್ನು ಬದಲಾಯಿಸಿ"
-  },
-  "blocks": {
-    "enter_fullscreen": "ಪೂರ್ಣ ಪರದೆಗೆ ಪ್ರವೇಶಿಸಿ",
-    "exit_fullscreen": "ಪೂರ್ಣ ಪರದೆಯಿಂದ ನಿರ್ಗಮಿಸಿ",
-    "learn_more_about": "%{title} ಕುರಿತು ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ",
-    "previous_slide": "ಹಿಂದಿನ ಸ್ಲೈಡ್",
-    "next_slide": "ಮುಂದಿನ ಸ್ಲೈಡ್",
-    "previous_column": "ಹಿಂದಿನದು: %{title}",
-    "next_column": "ಮುಂದಿನದು: %{title}",
-    "go_to_column": "%{number} ನೇ ಕಾಲಂಗೆ ಹೋಗಿ: %{title}",
-    "quote": "ಉಲ್ಲೇಖ",
-    "table_of_contents": "ಪರಿವಿಡಿ",
-    "share_region": "ಸಾಮಾಜಿಕ ಮಾಧ್ಯಮ ಹಂಚಿಕೆ ಆಯ್ಕೆಗಳು",
-    "share_group": "ಸಾಮಾಜಿಕ ಮಾಧ್ಯಮದಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
-    "share_on": "%{platform} ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
-    "next_session": "ಮುಂದಿನ ಅವಧಿ %{weekday} ರಂದು %{time} ಕ್ಕೆ, %{relative}."
   }
 }

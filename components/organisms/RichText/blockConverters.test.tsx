@@ -4,134 +4,7 @@ import type { ReactElement } from 'react'
 import { MusicalNoteIcon } from '@heroicons/react/24/outline'
 import { blockConverters } from './blockConverters'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
-import type { Track } from '@/components/molecules'
-import { classFor } from '@/tests/_helpers/markup'
-
-// The converter only reads `node.fields`; the other JSXConverter args are
-// unused, so narrow to the minimal callable shape this test exercises.
-type TextboxConverter = (args: { node: { fields: Record<string, unknown> } }) => ReactElement | null
-
-const textbox = blockConverters.textbox as unknown as TextboxConverter
-
-const IMG = {
-  url: 'https://picsum.photos/seed/x/900/1200',
-  alt: 'Group class',
-  width: 900,
-  height: 1200,
-}
-
-/** Invoke the `textbox` converter with a minimal lexical node. */
-function convertTextbox(fields: Record<string, unknown>) {
-  return textbox({ node: { fields: { image: IMG, ...fields } } })
-}
-
-function renderTextbox(fields: Record<string, unknown>): string {
-  return renderToStaticMarkup(convertTextbox(fields))
-}
-
-describe('textbox block converter — routing', () => {
-  it('left/right → ContentTextBox (white box, not parchment or overlay)', () => {
-    const html = renderTextbox({ imagePosition: 'left', title: 'Hi', subtitle: 'Sub' })
-
-    expect(html).toContain('lg:bg-white')
-    expect(html).not.toContain('bg-warm')
-    expect(html).toContain('Sub') // subtitle threaded through
-  })
-
-  it('overlay → ContentOverlay, mapping textColor="light" to white text', () => {
-    const html = renderTextbox({ imagePosition: 'overlay', textColor: 'light', title: 'Hi' })
-
-    expect(html).toContain('text-white')
-    expect(html).toContain('text-glow-dark')
-    expect(html).not.toContain('bg-warm')
-  })
-
-  it('overlay with textColor="dark" renders dark text (no white)', () => {
-    const html = renderTextbox({ imagePosition: 'overlay', textColor: 'dark', title: 'Hi' })
-
-    expect(html).not.toContain('text-white')
-  })
-
-  it('threads the subtitle into the overlay', () => {
-    const html = renderTextbox({
-      imagePosition: 'overlay',
-      title: 'Hi',
-      subtitle: 'Collective meditation',
-    })
-
-    expect(html).toContain('Collective meditation')
-  })
-
-  it('wisdomStyle (side layout) → OrnateTextBox (ornate ground, no sidetext)', () => {
-    const html = renderTextbox({ imagePosition: 'left', wisdomStyle: true, title: 'Wisdom' })
-
-    expect(html).toContain('#6b5340') // warm ornate gradient ground
-    expect(html).not.toContain('[writing-mode:vertical-rl]') // the block carries no label
-    expect(html).not.toContain('lg:bg-white') // not the plain ContentTextBox
-  })
-
-  it('threads imagePosition into the ornate treatment as the image side', () => {
-    const html = renderTextbox({ imagePosition: 'right', wisdomStyle: true, title: 'Wisdom' })
-
-    expect(html).toContain('#6b5340') // still the ornate branch
-    // The image side is the grid's column pair, which mirrors with `align`.
-    expect(classFor(html, 'lg:pr-24').split(' ')).toContain('lg:grid-cols-[1fr_44%]')
-    expect(classFor(html, 'lg:pr-24').split(' ')).not.toContain('lg:grid-cols-[44%_1fr]')
-  })
-
-  it('overlay takes precedence over wisdomStyle (no ornate ground)', () => {
-    const html = renderTextbox({ imagePosition: 'overlay', wisdomStyle: true, title: 'Wisdom' })
-
-    expect(html).not.toContain('#6b5340')
-  })
-
-  it('renders nothing when the image is an unpopulated (bare-id) relationship', () => {
-    expect(textbox({ node: { fields: { image: 123, title: 'Orphan' } } })).toBeNull()
-  })
-})
-
-describe('textbox block converter — paragraph breaks', () => {
-  // One treatment for every style an editor can pick (#286).
-  const STYLES = [
-    ['the white box', { imagePosition: 'left' }],
-    ['the ornate box', { imagePosition: 'left', wisdomStyle: true }],
-    ['the overlay', { imagePosition: 'overlay' }],
-  ] as const
-
-  it.each(STYLES)('%s renders each paragraph of the text as its own <p>', (_, style) => {
-    for (const text of [
-      'First paragraph.\n\nSecond paragraph.',
-      'First paragraph.\nSecond paragraph.',
-    ]) {
-      const html = renderTextbox({ ...style, title: 'Hi', text })
-
-      expect(html).toContain('First paragraph.</p>')
-      expect(html).toContain('>Second paragraph.</p>')
-    }
-  })
-
-  it.each(STYLES)('%s renders single-paragraph text in one <p>', (_, style) => {
-    const html = renderTextbox({ ...style, title: 'Hi', text: 'Only one paragraph here.' })
-
-    expect(html).toContain('>Only one paragraph here.</p>')
-  })
-})
-
-// Every block defined for `pages.content` upstream. Adding a block in SahajCloud
-// without a converter here should fail this test rather than silently fall
-// through to RichText's `unknown` fallback at runtime.
-const KNOWN_BLOCK_TYPES = [
-  'textbox',
-  'quote',
-  'button',
-  'image-gallery',
-  'layout',
-  'table-of-contents',
-  'showcase',
-  'subtle-system',
-  'splash',
-  'content-index',
-] as const
+import type { Track } from '@/lib/media/audio'
 
 // The content-index converter reads `node.fields`; narrow to the callable shape.
 type CIConverter = (args: { node: { fields: Record<string, unknown> } }) => ReactElement | null
@@ -150,7 +23,7 @@ const CARD = {
 }
 
 describe('content-index block converter — dispatch', () => {
-  it('pages → ContentIndex (filter pills + cards)', () => {
+  it('pages → a plain list of links, with no filter and no thumbnail', () => {
     const html = renderToStaticMarkup(
       convertCI({
         type: 'pages',
@@ -158,12 +31,14 @@ describe('content-index block converter — dispatch', () => {
       }),
     )
 
-    expect(html).toContain('Filter content by tag')
-    expect(html).toContain('>Wisdom<')
-    expect(html).toContain('What Is Meditation?')
+    expect(html).toMatch(
+      /^<ul><li><a [^>]*href="\/what-is-meditation"[^>]*>What Is Meditation\?<\/a><\/li><\/ul>$/,
+    )
+    expect(html).not.toContain('Wisdom')
+    expect(html).not.toContain('<img')
   })
 
-  it('lectures → ContentIndex cards linking to /lectures/:id (no pills without facets)', () => {
+  it('lectures → links to /lectures/:id', () => {
     const html = renderToStaticMarkup(
       convertCI({
         type: 'lectures',
@@ -171,12 +46,11 @@ describe('content-index block converter — dispatch', () => {
       }),
     )
 
-    expect(html).toContain('/lectures/7')
+    expect(html).toContain('href="/lectures/7"')
     expect(html).toContain('A Lecture')
-    expect(html).not.toContain('Filter content by tag') // no facets → no pill row
   })
 
-  it('meditations → ContentIndex with user-choice pills', () => {
+  it('meditations → links to /meditations/:id', () => {
     const html = renderToStaticMarkup(
       convertCI({
         type: 'meditations',
@@ -193,9 +67,8 @@ describe('content-index block converter — dispatch', () => {
       }),
     )
 
-    expect(html).toContain('Filter content by tag') // user-choices → filter pills
-    expect(html).toContain('>5 min<')
-    expect(html).toContain('/meditations/5')
+    expect(html).toContain('href="/meditations/5"')
+    expect(html).toContain('Feel Calm')
   })
 
   it('songs → MusicLibrary with tracks + music-tag filters', () => {
@@ -216,12 +89,9 @@ describe('content-index block converter — dispatch', () => {
       ],
     })
 
-    // Inspect the element tree rather than rendering the whole MusicLibrary
-    // and AudioPlayer subtree. This test only asserts the dispatch and filter derivation.
-    const wrapper = el as ReactElement<{
-      children: ReactElement<{ tracks: Track[]; filters: MusicFilter[] }>
-    }>
-    const library = wrapper.props.children
+    // Inspect the element rather than rendering the whole MusicLibrary and
+    // AudioPlayer subtree. This test only asserts the dispatch and filter derivation.
+    const library = el as ReactElement<{ tracks: Track[]; filters: MusicFilter[] }>
 
     expect(library.type).toBe(MusicLibrary)
     expect(library.props.tracks).toHaveLength(1)
@@ -238,72 +108,11 @@ describe('content-index block converter — dispatch', () => {
   })
 })
 
-// The splash converter reads its position in the tree too. `childIndex: i` and
-// `parent: data.root` are what `convertLexicalNodesToJSX` really dispatches.
-type SplashConverter = (args: {
-  childIndex: number
-  node: { fields: Record<string, unknown> }
-  parent?: { type: string }
-}) => ReactElement | null
-
-const splash = blockConverters.splash as unknown as SplashConverter
-
-/** `IMG` is a populated upload ref, which is all `populatedImage` requires. */
-function renderSplash(childIndex: number, parentType = 'root'): string {
-  return renderToStaticMarkup(
-    splash({
-      childIndex,
-      node: { fields: { blockType: 'splash', images: [IMG], title: 'Inner Peace' } },
-      parent: { type: parentType },
-    }),
-  )
-}
-
-describe('splash block converter — LCP priority', () => {
-  it('paints the background as an <img>, never a CSS background', () => {
-    const html = renderSplash(0)
-
-    expect(html).toContain(`src="${IMG.url}"`)
-    expect(html).not.toContain('background-image')
-  })
-
-  it('the lead splash loads eagerly at high priority', () => {
-    const html = renderSplash(0)
-
-    expect(html).toContain('loading="eager"')
-    // React serializes the DOM property, so the attribute keeps its capital P.
-    expect(html).toContain('fetchPriority="high"')
-  })
-
-  it('the lead splash gets React’s hoisted image preload', () => {
-    const html = renderSplash(0)
-
-    expect(html).toContain('rel="preload"')
-    expect(html).toContain('as="image"')
-  })
-
-  it('a splash below the lead block stays lazy and unprioritised', () => {
-    const html = renderSplash(1)
-
-    expect(html).toContain('loading="lazy"')
-    expect(html).not.toContain('fetchPriority')
-    expect(html).not.toContain('rel="preload"')
-  })
-
-  it('a first-child splash nested under a non-root parent is not the lead', () => {
-    const html = renderSplash(0, 'block')
-
-    expect(html).toContain('loading="lazy"')
-    expect(html).not.toContain('fetchPriority')
-  })
-})
-
 describe('block coverage', () => {
-  it.each(KNOWN_BLOCK_TYPES)('has a converter function for the %s block', (blockType) => {
-    expect(typeof blockConverters[blockType]).toBe('function')
-  })
-
-  it('defines no converters beyond the known block types (spot stale keys)', () => {
-    expect(Object.keys(blockConverters).sort()).toEqual([...KNOWN_BLOCK_TYPES].sort())
+  // The design was removed ahead of a redesign (#404). Only the block whose
+  // data the server resolves keeps a converter; the redesign adds the rest
+  // here as it draws each one.
+  it('draws only the block the server resolves', () => {
+    expect(Object.keys(blockConverters)).toEqual(['content-index'])
   })
 })

@@ -14,19 +14,22 @@ const item = (id: number, title: string): ResolvedCardItem => ({
 })
 
 describe('RelatedContent', () => {
-  it('renders a titled carousel with a card per item when items are present', () => {
+  it('renders a titled list with a link per item when items are present', () => {
     const html = renderToStaticMarkup(
       <RelatedContent items={[item(1, 'Alpha'), item(2, 'Beta')]} title="Related meditations" />,
     )
 
-    expect(html).toContain('Related meditations')
+    expect(html).toContain('Related meditations</h2>')
+    expect(html.match(/<li>/g)).toHaveLength(2)
     expect(html).toContain('Alpha')
     expect(html).toContain('Beta')
-    expect(html).toContain('/meditations/1')
-    expect(html).toContain('/meditations/2')
-    // This renders through ContentCarousel. Its nav controls are present.
-    expect(html).toContain('aria-label="Previous slide"')
-    expect(html).toContain('aria-label="Next slide"')
+    expect(html).toContain('href="/meditations/1"')
+    expect(html).toContain('href="/meditations/2"')
+    // The section is named by its own heading.
+    const headingId = /<h2 id="([^"]+)"/.exec(html)?.[1]
+
+    expect(headingId).toBeTruthy()
+    expect(html).toContain(`aria-labelledby="${headingId}"`)
   })
 
   it('renders nothing when there are no items (empty section omitted, not a bare heading)', () => {

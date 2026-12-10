@@ -9,9 +9,8 @@
  *
  * **It renders the real chrome.** Only vike's own plumbing is stubbed: the
  * route data, `useConfig`, and `ClientOnly`, which drops its children on the
- * server. The header, the mega dropdown, the footer link lists and the
- * language control all render for real, because that chrome is where the
- * landmark and nested-interactive defects lived.
+ * server. The menu, the footer's links and its language links all render for
+ * real, because the chrome is where the landmark defects lived.
  *
  * **Two rules are off by name, not by accident.** jsdom computes no layout, so
  * `color-contrast` and `target-size` can only answer "unknown" here. The
@@ -86,9 +85,8 @@ const CHROME_ONLY = ['region', 'bypass']
 const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]'
 
 /**
- * The `seo` document the route's `+data.ts` hands a content page. The article
- * target draws its share row from the canonical in it, so a target without one
- * would leave axe walking a page missing the row.
+ * The `seo` document the route's `+data.ts` hands a content page, so a target
+ * carries the same route data a request does.
  */
 const seoFor = (page: Page, path: string) =>
   pageSeo({
@@ -292,23 +290,24 @@ describe('accessibility · page types', () => {
 
   it('keeps the Dropdown atom on the path the gate walks', () => {
     // `nested-interactive` is one of this gate's own lines, and the `Dropdown`
-    // atom is where that defect lived. The footer's language picker is the only
-    // thing any target renders through it, so without this the rule could go
-    // on passing over a tree that no longer holds the element it is aimed at.
-    const home = TARGETS.find((target) => target.name === 'home')
+    // atom is where that defect lived. The meditation player's audio settings
+    // and the embed button are what render through it now, so without this the
+    // rule could go on passing over a tree that no longer holds the element it
+    // is aimed at.
+    const meditationTarget = TARGETS.find((target) => target.name === 'meditation')
 
-    if (!home) throw new Error('the home target is gone')
+    if (!meditationTarget) throw new Error('the meditation target is gone')
 
-    mountDocument(renderToStaticMarkup(home.render()))
+    mountDocument(renderToStaticMarkup(meditationTarget.render()))
 
-    // A disclosure: its trigger says it is collapsed and names no popup role.
-    const languages = [...document.querySelectorAll('button[aria-expanded]')].filter(
-      (button) => button.textContent === EN_TRANSLATIONS.footer.languages,
-    )
+    const triggers = [...document.querySelectorAll('button[aria-expanded]')]
 
-    expect(languages).toHaveLength(1)
-    expect(languages[0].getAttribute('aria-expanded')).toBe('false')
-    expect(languages[0].hasAttribute('aria-haspopup')).toBe(false)
+    expect(triggers.length).toBeGreaterThanOrEqual(1)
+    for (const trigger of triggers) {
+      // Collapsed on a server render, and never a control inside a control.
+      expect(trigger.getAttribute('aria-expanded')).toBe('false')
+      expect(trigger.closest('a, button:not([aria-expanded])')).toBeNull()
+    }
   })
 
   it.each(TARGETS.map((target) => [target.name, target] as const))(
@@ -324,10 +323,9 @@ describe('accessibility · page types', () => {
         target.chrome ? { h1: 1, main: 1 } : { h1: 0, main: 0 },
       )
 
-      // The skip link is reached in DOM order, which paint order does not
-      // change — so a lead splash's absolutely positioned header overlay
-      // cannot take the first stop from it. An embed renders none: it has no
-      // menus to skip and no `<main>` to point at.
+      // The skip link is the first stop in DOM order, ahead of the menu. An
+      // embed renders none: it has no menus to skip and no `<main>` to point
+      // at.
       const first = document.querySelector(FOCUSABLE)
 
       expect(first?.getAttribute('href') ?? null).toBe(target.chrome ? `#${MAIN_CONTENT_ID}` : null)

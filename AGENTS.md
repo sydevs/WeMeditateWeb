@@ -9,6 +9,21 @@ This guide stays short on purpose. It states only facts that apply everywhere an
 does not show directly. Rules for one part of the tree, or steps for a procedure, load on demand
 from a rule or a skill. See [Where everything lives](#where-everything-lives).
 
+## The design is removed until the redesign
+
+The site's design was removed ahead of a full redesign (sydevs/WeMeditateWeb#404, under the goal
+sydevs/WeMeditateWeb#403). Until that lands:
+
+- **A CMS page, the menu and the footer render as unstyled semantic HTML, by decision.** Do not
+  style them, and do not bring a deleted component back: `PageTemplate`, `RichText`,
+  `layouts/SiteMenu.tsx` and `RelatedContent` carry no design on purpose. A custom Page block
+  with no converter renders nothing.
+- **`MeditationPlayer`, `MeditationTemplate` and `pages/meditations/` are not to be changed.**
+  They are kept as they were, for the live preview above all.
+- **What still carries design** is the players, the audio and music components, the forms, the
+  atlas page, and the atoms under them. A defect in one is fixed; none is redesigned.
+- The last commit with the full design is `b574d26`.
+
 ## Debugging: confirm with evidence before concluding
 
 Pages here render on the server from live PayloadCMS data. Source code alone often does not show
@@ -89,9 +104,12 @@ These rules apply whether or not the matching rule file or skill is loaded.
     translator gets. `pnpm types:cms` does not reach it, so a new key works the moment it is
     declared. A bot copies the file to SahajCloud's `wm-web-translations` global on merge
     (sydevs/claude-workflow#335); never hand-edit the copy there.
-    - **A key nothing reads is removed from the declaration.** SahajCloud leaves its stored words
-      where they are, so re-declaring the key brings them back.
-      `tests/guards/translation-keys.test.ts` holds both directions.
+    - **A key nothing reads is removed from the declaration.**
+      `tests/guards/translation-keys.test.ts` holds both directions. ⚠ SahajCloud's save drops a
+      stored value for a key the schema no longer declares (sydevs/SahajCloud#1377), and nobody
+      has shown that an editor's wording comes back when the key does. So a key whose wording is
+      worth keeping takes a `HELD_DECLARED` entry in that guard instead, as the keys the removed
+      design read do until the redesign decides each one.
     - ⚠ **A rename that must keep its translations carries `"renamedFrom": "<old.key>"`** on the
       leaf. SahajCloud's boot reconcile reads `renamedFrom` and a plural key's object `default`
       (sydevs/SahajCloud#1324).
@@ -128,8 +146,8 @@ These rules apply whether or not the matching rule file or skill is loaded.
   iframe and its size for every surface that names one, and `documentEmbedHref` in
   [lib/urls/document-routes.ts](lib/urls/document-routes.ts) owns which URL it points at.
 - **How a URL is spelled lives in [lib/urls/urls.ts](lib/urls/urls.ts), not in a consumer.** `Link`,
-  `EmbedButton`, the language dropdown, the canonical and the `hreflang` cluster all read the same
-  answer from there. Never restate one of these rules at a call site. **An absolute URL for one of
+  `EmbedButton`, the footer's language links, the canonical and the `hreflang` cluster all read the
+  same answer from there. Never restate one of these rules at a call site. **An absolute URL for one of
   our own pages is `absoluteHref`**, not an origin glued onto `localeHref`: the embed snippet and
   a content-index card's `ItemList` entry both need one, and it leaves an off-site URL alone.
   A **scheme** is part of that spelling: any URL the site did not author itself passes one of the
@@ -231,7 +249,7 @@ editable. **Do not move a rule body back into `.claude/`.**
 | Rule | Covers |
 | --- | --- |
 | [code-comments](docs/rules/code-comments.md) | When a comment earns its place, and the comments never to delete. Synced from `claude-workflow`: edit the canonical block there |
-| [design-system](docs/rules/design-system.md) | Atomic-design classification, mobile-first requirements, Icon/Button/Link/Divider patterns, refactoring to variants |
+| [design-system](docs/rules/design-system.md) | Atomic-design classification, mobile-first requirements, touch targets, focus and surfaces, Icon/Button/Link/Dropdown patterns |
 | [component-stories](docs/rules/component-stories.md) | Ladle story structure, utility components, standard section order |
 | [testing](docs/rules/testing.md) | Vitest in `node` env, jsdom per file for interaction, SSR-string assertions, the `+`-prefix trap under `pages/` |
 | [zod-validation](docs/rules/zod-validation.md) | Schema locations, Zod 4 syntax, which status codes Vike's `render()` accepts |
@@ -254,8 +272,8 @@ skill relevant.
 
 **Reference docs** are long-form. Read one when the rule or skill that cites it tells you to:
 
-- [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — component architecture, design tokens, accessibility
-  standards, and implementation guidelines.
+- [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — component architecture, the design tokens the
+  surviving components use, accessibility standards, and implementation guidelines.
 - [STORYBOOK.md](docs/STORYBOOK.md) — the story utility-component API, section order, and Ladle
   configuration.
 - [MCP_USAGE.md](docs/MCP_USAGE.md) — MCP server usage notes, including the Playwright MCP's

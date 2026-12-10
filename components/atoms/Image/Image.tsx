@@ -1,4 +1,4 @@
-import { ComponentProps, use, useEffect, useMemo, useRef, useState } from 'react'
+import { ComponentProps, useEffect, useMemo, useRef, useState } from 'react'
 import { Placeholder } from '@/components/atoms/Placeholder'
 import { Icon } from '@/components/atoms/Icon'
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline'
@@ -9,7 +9,6 @@ import {
   getImageURL,
   getVariantName,
 } from '@/lib/media/cloudflare-images'
-import { LightboxContext, type LightboxSlide } from './lightbox-context'
 import { useT } from '@/hooks/useT'
 
 export interface ImageProps extends ComponentProps<'img'> {
@@ -118,40 +117,6 @@ export interface ImageProps extends ComponentProps<'img'> {
    * @default 'neutral'
    */
   placeholderVariant?: 'primary' | 'secondary' | 'neutral'
-
-  /**
-   * Opt into the rich-text lightbox. When set *and* a `LightboxProvider` is
-   * mounted above, the image registers a full-resolution slide under this group
-   * key and renders as a focusable trigger that opens the lightbox at its slide.
-   * When unset (or with no provider) the image renders exactly as it otherwise
-   * would — no wrapper element and no click handler.
-   */
-  lightboxGroup?: string
-
-  /**
-   * Position of this image within its {@link lightboxGroup}, in document
-   * order. This determines slide order and which slide the trigger opens.
-   * It must be unique per group, for example the map index for a gallery,
-   * or `0` for a single-image group.
-   * @default 0
-   */
-  lightboxIndex?: number
-}
-
-/**
- * Build a {@link LightboxSlide} for an image. For a Cloudflare-hosted
- * image, this requests the largest configured variant, so the full-screen
- * view, and zoom, get the highest available resolution. Other URLs pass
- * through as-is. The alt text doubles as the slide caption.
- */
-export function buildLightboxSlide(
-  src: string,
-  alt: string,
-  aspectRatio?: AspectRatio,
-): LightboxSlide {
-  const fullRes = aspectRatio ? getImageURL(src, getVariantName(aspectRatio, 'xlarge')) : src
-
-  return { src: fullRes, alt, description: alt || undefined }
 }
 
 /**
@@ -188,8 +153,6 @@ export function Image({
   showLoading = true,
   priority = false,
   placeholderVariant = 'neutral',
-  lightboxGroup,
-  lightboxIndex = 0,
   className = '',
   sizes,
   onLoad,
@@ -203,28 +166,6 @@ export function Image({
   const [isLoading, setIsLoading] = useState(false)
   const [hasError, setHasError] = useState(false)
   const imgRef = useRef<HTMLImageElement>(null)
-
-  // `null` when no `LightboxProvider` is mounted, which is what lets the atom
-  // degrade to a plain, non-interactive image.
-  const lightbox = use(LightboxContext)
-
-  const slide = useMemo(
-    () => (lightbox && lightboxGroup ? buildLightboxSlide(src, alt, aspectRatio) : null),
-    [lightbox, lightboxGroup, src, alt, aspectRatio],
-  )
-
-  // Register the slide with the ambient provider, so the shared overlay can
-  // show it, keyed by its document-order index. Effects do not run during
-  // SSR, so registration happens on the client after hydration. The trigger
-  // markup itself renders on both.
-  useEffect(() => {
-    if (!lightbox || !lightboxGroup || !slide) {
-      return
-    }
-    lightbox.register(lightboxGroup, lightboxIndex, slide)
-
-    return () => lightbox.unregister(lightboxGroup, lightboxIndex)
-  }, [lightbox, lightboxGroup, lightboxIndex, slide])
 
   const { imageSrc, imageSrcSet } = useMemo(() => {
     if (!aspectRatio) {
@@ -382,24 +323,6 @@ export function Image({
       )}
     </>
   )
-
-  // With a lightboxGroup and a provider mounted above, this renders the
-  // image as a focusable trigger that opens the shared lightbox at this
-  // image's slide. Otherwise the container stays unchanged: no wrapper
-  // element, no click handler.
-  if (lightbox && lightboxGroup) {
-    return (
-      <button
-        aria-haspopup="dialog"
-        aria-label={alt ? t('media.a11y.view_image_alt', { alt }) : t('media.a11y.view_image')}
-        className={`${containerClasses} block w-full cursor-zoom-in appearance-none border-0 bg-transparent p-0 focus-ring`}
-        type="button"
-        onClick={() => lightbox.openAt(lightboxGroup, lightboxIndex)}
-      >
-        {content}
-      </button>
-    )
-  }
 
   return <div className={containerClasses}>{content}</div>
 }

@@ -1,9 +1,9 @@
 /**
  * Every `<nav>` carries an accessible name.
  *
- * A page here opens up to six navigation landmarks — the header nav, a mega
- * dropdown, breadcrumbs, a table of contents, and three footer link lists. A
- * screen reader lists them all under one name unless each says which it is, so
+ * A page here opens several navigation landmarks: the main menu, the footer's
+ * links, its languages, and on `/map` a breadcrumb trail. A screen reader
+ * lists them all under one name unless each says which it is, so
  * "navigation, navigation, navigation" is the whole menu structure (axe
  * `landmark-unique`). Three were unnamed when this landed (#278).
  *
@@ -54,7 +54,8 @@ describe('nav landmarks', () => {
       return NAV.test(readSource(file))
     })
 
-    expect(withNav.length).toBeGreaterThanOrEqual(6)
+    // Two today: the bare site menu, and the atlas's breadcrumbs.
+    expect(withNav.length).toBeGreaterThanOrEqual(2)
   })
 
   it('every <nav> under components/, layouts/ and pages/ is named', () => {

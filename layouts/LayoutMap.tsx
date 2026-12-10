@@ -1,30 +1,25 @@
-import { Header } from '@/components/organisms/Header'
 import { useData } from 'vike-react/useData'
 import type { WebConfig } from '@/types/sahajcloud'
 import { SkipLink } from '@/components/atoms/SkipLink'
-import { useSiteNav } from './useSiteNav'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
+import { SiteHeader } from './SiteMenu'
+import { useSiteNav } from './useSiteNav'
 
 /**
  * LayoutMap — chrome for the atlas at `/map`.
  *
- * The atlas owns the viewport, so this differs from LayoutChrome in three ways,
- * all of them consequences of that:
+ * The atlas owns the viewport, so this differs from LayoutChrome in two ways,
+ * both of them consequences of that:
  *
- * - **The condensed header only.** The tall banner is chrome the page has no
- *   room to give away. The condensed nav already carries the logo and the
- *   "classes near me" link.
  * - **No footer.** The page does not scroll, so a footer below the fold would be
  *   unreachable rather than merely unused.
- * - **No content padding.** The map meets the chrome edge to edge, by design.
- *   LayoutChrome's `max-w-7xl mx-auto px-6 py-8` would frame it in whitespace.
+ * - **A definite height.** `h-dvh` and `flex-1 min-h-0` give `<main>` one, which
+ *   is what lets the atlas element resolve `h-full` and opt into the widget's
+ *   contained map mode. This uses `dvh` rather than `vh`, so a mobile
+ *   browser's collapsing toolbar does not leave the map overflowing. These
+ *   classes are the widget's sizing contract, not design.
  *
- * `h-dvh` and `flex-1 min-h-0` give `<main>` a definite height. This is what
- * lets the atlas element resolve `h-full` and opt into the widget's
- * contained map mode. This uses `dvh` rather than `vh`, so a mobile
- * browser's collapsing toolbar does not leave the map overflowing.
- *
- * The nav itself comes from `useSiteNav`, shared with LayoutChrome.
+ * The menu itself comes from `useSiteNav`, shared with LayoutChrome.
  */
 export default function LayoutMap({ children }: { children: React.ReactNode }) {
   const data = useData<{ settings?: WebConfig }>()
@@ -44,21 +39,13 @@ export default function LayoutMap({ children }: { children: React.ReactNode }) {
  * settings guard above returns before any hook would run.
  */
 function MapChrome({ settings, children }: { settings: WebConfig; children: React.ReactNode }) {
-  const { navItems, actionLinkHref, actionLinkText, languages, socialLinks } = useSiteNav(settings)
+  const nav = useSiteNav(settings)
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <SkipLink />
 
-      <Header
-        condensed
-        actionLinkHref={actionLinkHref}
-        actionLinkText={actionLinkText}
-        languages={languages}
-        logoHref="/"
-        navItems={navItems}
-        socialLinks={socialLinks}
-      />
+      <SiteHeader nav={nav} />
 
       {/* `tabIndex={-1}` makes this element focusable by script, without
           adding it to the tab order. See `lib/a11y/route-announcer.ts`. */}

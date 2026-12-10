@@ -7,6 +7,10 @@ paths:
 
 # Design System
 
+**The site's design was removed ahead of a redesign** (sydevs/WeMeditateWeb#404). Pages, the menu
+and the footer are unstyled semantic HTML by decision, so do not style them; the rules below hold
+for the surviving components and for whatever the redesign adds.
+
 This project uses the Atomic Design methodology. Before you create or classify a component, read
 [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md). It holds the token values, the atomic hierarchy, the
 mobile-first breakpoints, the WCAG 2.1 AA accessibility rules, and the motion convention. Read
@@ -89,29 +93,25 @@ built from a bare `<button>` picks one of the two utilities in
 
 Two overlays closer than 44px apart overlap, and the later sibling wins the shared strip, so an
 overlay leaves a **spacing** requirement on the row around it. That is why growing the box is the
-first choice. `ColumnCarousel`'s dots sat on 16px centres, so tapping the dot you could see
+first choice. A carousel's dots once sat on 16px centres, so tapping the dot you could see
 selected the *next* slide (#135).
 
-**A grown box needs the room, and the row is where you find it.** Five 44px dot cells left each
-`CarouselNavButton` title about 61px wide while they shared a row, so the dots took a line of
-their own instead of the cells taking a size below the minimum. Give the control its own line
+**A grown box needs the room, and the row is where you find it.** Give the control its own line
 before you argue for an exception.
 
 **An overlay hangs outside its box by design, so the hazard is a clipping edge, not a short box.**
-`Alert`'s 16px cross hangs well outside its box, correctly. What breaks the `::before` is an edge
-that cuts it off: the viewport, for a bar pinned at `top-0`, or an `overflow` ancestor. Grow the
-box there instead — the header's compact bar measured 44×**31** reachable while both its class
-lists read `touch-target-overlay` (#202). A class list is not a hit area. Measure one with
-`document.elementFromPoint`.
+What breaks the `::before` is an edge that cuts it off: the viewport, for a bar pinned at `top-0`,
+or an `overflow` ancestor. Grow the box there instead — a compact bar once measured 44×**31**
+reachable while both its class lists read `touch-target-overlay` (#202). A class list is not a hit
+area. Measure one with `document.elementFromPoint`.
 
 `touch-target` also sets a `min-width`, which replaces the flex default `min-width: auto`. On a
 flex item that is the visible effect: it shrinks to 44px rather than to its content — and on a
 flex item only. The comment in [layouts/tailwind.css](../../layouts/tailwind.css) owns the rest of
 that mechanism; read it before you expect the floor to shrink a button.
 
-Each `ColumnCarousel` dot is a 44×44 `<button>` drawing an 8px `<span>`, with no gap between
-cells, so adjacent cells cannot overlap by construction. There is no documented exception to the
-44px minimum. Measure the row in a browser before you propose one.
+There is no documented exception to the 44px minimum. Measure the row in a browser before you
+propose one.
 
 ## A faded control keeps or drops its tab stop deliberately
 
@@ -124,10 +124,9 @@ out of the tab order, so a focusable child keeps a stop a keyboard lands on and 
 | **Available**, and the fade is only chrome over something else | Restore both properties on `focus-within:` — `focus-within:opacity-100 focus-within:pointer-events-auto`. The stop becomes visible when focus arrives |
 | **Unavailable**, so there is nothing to reach | Drop the stop and the a11y tree together: `tabIndex={-1}` and `aria-hidden` on the element that fades |
 
-Both are in the tree. `MeditationPlayer`'s play/pause reveals on focus, because it is the only
-play/pause a keyboard can reach — `invisible` there would leave no way to pause (#278).
-`ContentCarousel`'s arrows withdraw, because each hides at its end of the carousel, where pressing
-it would do nothing.
+`MeditationPlayer`'s play/pause reveals on focus, because it is the only play/pause a keyboard
+can reach — `invisible` there would leave no way to pause (#278). A carousel arrow is the other
+case: it hides at its own end of the row, where pressing it would do nothing, so it withdraws.
 
 `tests/guards/faded-controls.test.ts` holds the choice. It reads the class list from the source,
 since jsdom computes no CSS and neither branch survives a render.
@@ -222,7 +221,7 @@ A button that has to *shrink* to that floor needs `truncate` and `size="xs"`: th
 ellipsises, and `xs` is the one size whose padding fits inside 44px. `sm` upwards carry 48px or
 more of padding, which no `min-width` shrinks. The `Button` story's **Carousel Navigation**
 example is the worked one. `truncate` alone is enough wherever the slot is wider than the
-button's padding — `ColumnCarousel`'s nav buttons take it at `sm`.
+button's padding.
 
 ### Link
 
@@ -259,15 +258,14 @@ and `rel` arrive from the atom instead of being restated, and none of the three 
 drops `type` from its link branch as well, and bars `disabled` there: a `<button>` prop passed
 beside an href used to be swallowed.
 
-A call site over `Link` still calls it where a refused URL must render **nothing** — `Splash`'s
-call to action, `AtlasContent`'s website link and `ErrorFallback`'s status page all do. The atom
+A call site over `Link` still calls it where a refused URL must render **nothing** —
+`AtlasContent`'s website link and `ErrorFallback`'s status page both do. The atom
 renders inert words, and words that invite a click going nowhere are worse than an absent element.
 `ErrorFallback` passes `external`, so the link announces the tab it opens.
 
 **Only a variant that paints a colour carries `transition-colors`**, so `unstyled` carries no
-`transition-property` at all. A caller painting its own hover brings the matching transition: a
-colour one, as `ContentCard` and `Column` do, or a transform, as the `Splash` call to action does.
-At equal specificity the atom's own would have won on source order.
+`transition-property` at all. A caller painting its own hover brings the matching transition, a
+colour one or a transform. At equal specificity the atom's own would have won on source order.
 
 Two spellings stopped reaching an `href` when the gate landed: a protocol-relative `//host`, and
 the empty string an unset SahajCloud field leaves behind.
@@ -285,7 +283,7 @@ atom no longer has one to fall back on — a trigger that renders a `<span>` is 
 ```
 
 `role` says what the panel is. The default, `disclosure`, is a list of `DropdownItem` links: the
-panel takes no role and the trigger names no popup, the APG disclosure pattern (`LanguageDropdown`).
+panel takes no role and the trigger names no popup, the APG disclosure pattern.
 Anything else — a field, a button, a slider — is a non-modal `dialog` named by `ariaLabel`
 (`EmbedButton`, the meditation player's audio settings). There is no `menu`: it promises arrow-key
 navigation between `menuitem`s that the atom does not implement, and axe reports a `menu` holding
@@ -315,16 +313,14 @@ const variantStyles = {
 }
 ```
 
-- **Only a component that paints a background sets a surface.** `OrnateTextBox` always paints dark.
-  The sticky header nav paints white, so it sets `surface-light` once it sticks. Ladle's
-  `StorySection surface="dark"` and any dark story wrapper (`surface-dark bg-teal-900`) do the same.
+- **Only a component that paints a background sets a surface.** No product component paints a
+  dark one today; Ladle's `StorySection surface="dark"` and any dark story wrapper
+  (`surface-dark bg-teal-900`) do.
   **A dark ground is a `900` step, never an `800`**: the dark surface draws `text-primary` as
   `teal-300`, which clears 4.5:1 on `teal-900` (5.71) and on nothing lighter (#179).
-- **A surface the component cannot know comes in as a `surface` prop.** `Splash` and
-  `ContentOverlay` paint an image, and only SahajCloud's `textColor` says whether it is dark.
-  `lib/content/blocks.ts` inverts that field into a `Surface` once (`textColorToSurface`), and
-  `LayoutChrome` puts the lead splash's surface in the band it hands the header, which cannot be
-  a wrapper: a wrapper is the sticky nav's containing block, and the nav stops pinning (#204).
+- **A surface the component cannot know comes in as a `surface` prop.** A component that paints
+  an image cannot tell whether it is dark; SahajCloud's `textColor` says so, and
+  `lib/content/blocks.ts` inverts that field into a `Surface` once (`textColorToSurface`).
 - **Never set a surface on an interactive element.** Its focus ring sits outside it, on the
   surface around it. A filled `Button` draws its spinner in `border-current` instead.
 - **A colour that does not change with the surface names its scale step.** Filled buttons are
@@ -358,49 +354,12 @@ Three rules the atoms broke before this existed:
 - **Pin `ring-offset-<color>`.** `--tw-ring-offset-color` defaults to `#fff`, so a component on a
   dark surface draws a white band between itself and its ring unless you say otherwise.
 
-Dark surfaces vary — `teal-900`, the `OrnateTextBox` brown gradient, a photographic splash — so the
-dark ring is `white`, which clears 3:1 on all of them (4.68 on the lightest, `#8a6f56`). A brand
-colour would not. The dark band stays, because it gives the white ring its 3:1 against a white
+Dark surfaces vary — `teal-900`, a gradient, a photograph — so the dark ring is `white`, which
+clears 3:1 on all of them. A brand colour would not. The dark band stays, because it gives the white ring its 3:1 against a white
 fill — the `neutral` button's. The filled brand variants clear it without the band now that they
 sit at `teal-600` (4.87) and `coral-600` (4.69), but the band is per surface, not per variant.
 
-`Link`, `Image`, `SocialIcon` and everything that delegates to `Link` draw it — `Button`, a `Badge`
-with an `href`, a `DropdownItem`, the `Splash` call to action. `EmbedButton`'s
-textarea, `Alert`'s dismiss button and the form fields (`Radio`, `Checkbox`, `Input`, `Textarea`,
-`Select`) still carry their own treatments: a field marks focus on its border, not with an offset
+`Link` and everything that delegates to it draw it — `Button`, a `Badge` with an `href`, a
+`DropdownItem`. `EmbedButton`'s textarea and the form fields (`Radio`, `Checkbox`, `Input`,
+`Textarea`, `Select`) still carry their own treatments: a field marks focus on its border, not with an offset
 ring, so converting them is a design decision rather than a rename.
-
-### Divider
-
-```tsx
-<div className="relative w-full text-center pt-[height]">
-  <div className="w-full border-t border-gray-200 absolute bottom-0" />
-  <div className="absolute left-1/2 -translate-x-1/2 bottom-0 bg-white px-4">
-    <DecorativeElement />
-  </div>
-</div>
-```
-
-This centers a decorative element over the line, with a white background breaking the line
-behind it.
-
-## Refactoring a custom className to a variant
-
-Replace a custom `className` with a built-in variant when the styling already matches one
-closely. A small color or weight difference is an acceptable trade for consistency. Keep the
-custom className only for what the variant does not cover.
-
-```tsx
-// Before
-<Link className="text-gray-700 hover:text-teal-600 transition-colors text-sm font-light">
-  {item.label}
-</Link>
-
-// After
-<Link variant="neutral" size="sm" className="hover:text-teal-600 font-light">
-  {item.label}
-</Link>
-```
-
-To find every candidate, grep for the component plus a custom `className`. Match each hit to the
-closest variant, and move its size into the `size` prop. Check the visual diff before you commit.
