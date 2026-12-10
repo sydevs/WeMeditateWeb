@@ -1,7 +1,6 @@
 import { useData } from 'vike-react/useData'
 import type { MapPageData } from './+data'
 import { AtlasContent } from './_components/AtlasContent'
-import { atlasEmbedSrc } from '@/lib/atlas/embed'
 
 /**
  * An atlas page: `/map`, `/map/:region-path`, or `/map/:region-path/:eventId`.
@@ -48,8 +47,31 @@ export function Page() {
           loader finds its own tag by filename either way. Omitting them
           costs nothing, and keeps this on the supported path. Without a
           key, the page is still a complete, indexable document. It just
-          does not upgrade. */}
-      {embedKey && <script src={atlasEmbedSrc({ key: embedKey })} type="module" />}
+          does not upgrade.
+
+          `auto.js` is the published loader. `embed.js` exists, but it is
+          what the loader fetches, and installing it is the documented way
+          to get a 404. The contract is SahajAtlasWeb's `docs/embedding.md`.
+
+          `routing=path` keeps the route in this site's pathname. Under the
+          default `query` mode the widget finds no `?atlas=` on
+          `/map/nl/amsterdam`, opens the atlas root, and replaces the
+          content just server-rendered. Path mode needs the client record's
+          `canonical.embed` to name this host and `/map`. Where it does not
+          — as it does not today, on any host this Worker answers — the
+          widget logs that, falls back to query routing, and a deep link
+          opens the world list. No parameter covers for that.
+
+          Deliberately no `atlas` or `home`. Both set the view the bare
+          `/map` shows, so a page's own route there would fold every deep
+          link back to `/map`. We Meditate's client has no home region, so
+          `/map` is the world list. */}
+      {embedKey && (
+        <script
+          src={`https://sahajatlas.com/auto.js?key=${encodeURIComponent(embedKey)}&routing=path`}
+          type="module"
+        />
+      )}
     </>
   )
 }

@@ -84,6 +84,9 @@ describe('the atlas page', () => {
 
     expect(html).toContain('type="module"')
     expect(html).toContain('https://sahajatlas.com/auto.js?')
+    // `embed.js` exists, but it is what the loader fetches. Installing it
+    // is the documented way to get a 404.
+    expect(html).not.toContain('embed.js')
     expect(html).not.toContain('async')
     expect(html).not.toContain('defer')
     expect(html.indexOf('</sahaj-atlas>')).toBeLessThan(html.indexOf('auto.js'))
