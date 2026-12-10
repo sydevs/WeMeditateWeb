@@ -15,18 +15,12 @@ import { Link } from '@/components/atoms/Link'
 import { useT } from '@/hooks/useT'
 import type { SiteNav, SiteNavLink } from './useSiteNav'
 
-function MenuLink({ link }: { link: SiteNavLink }) {
-  return (
-    <Link aria-current={link.current ? 'page' : undefined} href={link.href} variant="unstyled">
-      {link.label}
-    </Link>
-  )
-}
-
 function MenuItems({ links }: { links: SiteNavLink[] }) {
   return links.map((link) => (
     <li key={link.href}>
-      <MenuLink link={link} />
+      <Link aria-current={link.current ? 'page' : undefined} href={link.href} variant="unstyled">
+        {link.label}
+      </Link>
     </li>
   ))
 }
@@ -56,11 +50,7 @@ export function SiteHeader({ nav }: { nav: SiteNav }) {
               </ul>
             </li>
           ) : null}
-          {nav.action ? (
-            <li>
-              <MenuLink link={nav.action} />
-            </li>
-          ) : null}
+          <MenuItems links={nav.action ? [nav.action] : []} />
         </ul>
       </nav>
     </header>
