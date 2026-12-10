@@ -15,7 +15,7 @@ permissions:
   contents: read
   pull-requests: read # primary: Cloudflare posts the preview URL in a PR comment
   issues: read # needed: GitHub serves PR comments through the issues/{n}/comments endpoint
-  checks: read # fallback: `Workers Builds: <worker>` names this commit's preview in its output summary
+  checks: read # fallback: `Workers Builds: <worker>` names this commit's preview, and its conclusion gates the branch alias (#375)
   deployments: read # fallback: a Workers-Builds-style deployment environment_url
   statuses: read # fallback: a preview URL posted as a commit status
 
@@ -227,7 +227,8 @@ jobs:
       # Find this target's preview URL through the GitHub API. Cloudflare posts
       # it in the bot's PR comment. Check-run output and deployment data are
       # fallbacks, and the Worker's own branch host — spelled from PR_HEAD_REF — is the last
-      # resort for a pull request Cloudflare never commented on. This step waits until the
+      # resort for a pull request Cloudflare never commented on, and only where this commit's own
+      # build deployed. This step waits until the
       # preview responds, then reports what it found: an empty preview_url and exit 0 when
       # nothing turned up. The step below decides whether that is a failure.
       - name: Discover ${{ matrix.target }} preview URL
@@ -285,7 +286,8 @@ jobs:
       #     reason.
       #   - a forked PR — it gets no preview by design, and carries no secrets to get one.
       # Everything else is a same-repo PR that should have had a preview and did not. That is a
-      # real failure: the Worker's build did not happen, or discovery read the wrong host.
+      # real failure: the Worker's build did not happen, it ran and did not deploy, or discovery
+      # read the wrong host.
       - name: Report a missing ${{ matrix.target }} preview
         if: matrix.require_preview == 'true' && steps.change.outputs.full == 'true' && steps.scope.outputs.built != 'false' && steps.preview.outputs.preview_url == ''
         env:

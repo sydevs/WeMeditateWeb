@@ -170,10 +170,7 @@ async function fromCommitStatuses() {
 }
 
 // 4. Check runs → output.{summary,text,title} / details_url (no project name here).
-async function fromCheckRuns() {
-  const { check_runs: runs = [] } = await ghFetch(
-    `/repos/${REPO}/commits/${SHA}/check-runs?per_page=100`,
-  )
+function fromCheckRuns(runs) {
   const out = []
   for (const r of runs) {
     const url =
@@ -194,8 +191,22 @@ async function fromCheckRuns() {
 // A wrong guess never reaches the specs: it has to answer first.
 // shortcut: the branch alias tracks the branch's latest successful build rather than this
 // commit, and no commit-level address is derivable — upgrade with sydevs/SahajCloud#903
-function fromDerivedBranchHost(found) {
+function fromDerivedBranchHost(found, runs) {
   if (!CF_PROJECT_MATCH || !PR_HEAD_REF) return []
+  // Only this commit's own successful build puts this commit's tree behind the alias; anything
+  // else, a failed check-runs read included, leaves the branch's last successful build answering
+  // (#375). No `Workers Builds: <worker>` run at all is the #184 case the derivation exists for,
+  // and `matchesTarget` is what lets a substring CF_PROJECT_MATCH find the run.
+  const build = runs?.find(
+    (r) =>
+      String(r.name ?? '').startsWith('Workers Builds:') && matchesTarget(r.name, r.details_url),
+  )
+  if (!runs || (build && build.conclusion !== 'success')) {
+    console.error(
+      `skipping the derived branch host — no successful ${CF_PROJECT_MATCH} build on ${SHA}`,
+    )
+    return []
+  }
   const account = found.map((c) => accountSubdomain(c.url)).find(Boolean)
   const slug = slugifyBranch(PR_HEAD_REF)
   if (!account || !slug) return []
@@ -210,14 +221,23 @@ function fromDerivedBranchHost(found) {
 
 async function discoverUrl({ derive = false } = {}) {
   const candidates = []
-  for (const source of [fromPrComments, fromDeployments, fromCommitStatuses, fromCheckRuns]) {
+  for (const source of [fromPrComments, fromDeployments, fromCommitStatuses]) {
     try {
       candidates.push(...(await source()))
     } catch (err) {
       console.error(`discovery (${source.name}): ${err.message}`)
     }
   }
-  if (derive) candidates.push(...fromDerivedBranchHost(candidates))
+  // Read apart from the loop: source 5 judges the same runs, and a build that deployed nothing
+  // leaves no URL among them to be a candidate.
+  const runs = await ghFetch(`/repos/${REPO}/commits/${SHA}/check-runs?per_page=100`)
+    .then(({ check_runs = [] }) => check_runs)
+    .catch((err) => {
+      console.error(`discovery (check-runs): ${err.message}`)
+      return null
+    })
+  candidates.push(...fromCheckRuns(runs ?? []))
+  if (derive) candidates.push(...fromDerivedBranchHost(candidates, runs))
 
   for (const c of candidates) {
     const label = `[${c.source}, project=${c.project ?? '?'}]`
