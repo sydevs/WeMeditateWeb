@@ -19,12 +19,6 @@ import { blockConverters } from './blockConverters'
 type LexicalEditorState = ComponentProps<typeof LexicalRichText>['data']
 
 /**
- * Sizes hint for a body image. Nothing constrains the column while the site
- * carries no design (#404), so the image can be as wide as the window.
- */
-const BODY_IMAGE_SIZES = '100vw'
-
-/**
  * Render an upload image caption. A SahajCloud caption may be a plain string
  * or a nested Lexical document. Anything else renders nothing.
  */
@@ -165,7 +159,9 @@ const CONVERTERS: JSXConverters = {
           forceAspectRatio={!(image.width && image.height)}
           height={image.height}
           rounded="none"
-          sizes={BODY_IMAGE_SIZES}
+          // Nothing constrains the column while the site carries no design
+          // (#404), so a body image can be as wide as the window.
+          sizes="100vw"
           src={image.url}
           width={image.width}
         />
