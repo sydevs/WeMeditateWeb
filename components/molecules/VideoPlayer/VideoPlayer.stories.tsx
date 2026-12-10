@@ -20,8 +20,9 @@ const SUBTITLES = [
 ]
 
 /**
- * The ten launch locales, spelled as `types/sahajcloud.ts` spells them. Each has its own
- * pack in `@videojs/core`, and all ten key sets match English's.
+ * The ten launch locales, spelled as `types/sahajcloud.ts` spells them. Nine have their own pack
+ * in `@videojs/core`, with key sets matching English's. English has none and needs none: it is
+ * the `text` every label descriptor carries beside its key.
  */
 const LAUNCH_LOCALES = ['en', 'ru', 'it', 'es', 'fr', 'de', 'pt-BR', 'cs', 'uk', 'bg']
 
@@ -82,11 +83,21 @@ export const Default: Story = () => (
     </StorySection>
 
     <StorySection
-      description="A [startTime, stopTime] window (a clip). Video.js 10 has no clipping, so the window is this repo's: the elapsed time and the scrubber run 0:00 to the window's length (0:10 here) rather than showing the media position, playback seeks to the start and pauses at the stop, and pressing play again restarts the window. Used by Lecture clips."
+      description="A [startTime, stopTime] window (a clip). Video.js 10 has no clipping, so the window is this repo's: the elapsed time and the scrubber run 0:00 to the window's length (0:10 here) rather than showing the media position, playback seeks to the start and pauses at the stop, and pressing play again restarts the window. Used by Lecture clips. The three replacements carry the names the skin gives its own, so read them with a screen reader in both players below: the Russian one has its controls pinned visible."
       title="Playback window (clip)"
     >
-      <div className="max-w-2xl">
-        <VideoPlayer hlsUrl={HLS_URL} poster={POSTER} startTime={5} stopTime={15} />
+      <div className="flex flex-col gap-8">
+        <StorySection title="English" variant="subsection">
+          <div className="max-w-2xl">
+            <VideoPlayer hlsUrl={HLS_URL} poster={POSTER} startTime={5} stopTime={15} />
+          </div>
+        </StorySection>
+
+        <StorySection title={localeLabel('ru')} variant="subsection">
+          <div className="max-w-2xl" style={CONTROLS_ALWAYS_VISIBLE}>
+            <VideoPlayer hlsUrl={HLS_URL} locale="ru" poster={POSTER} startTime={5} stopTime={15} />
+          </div>
+        </StorySection>
       </div>
     </StorySection>
 
