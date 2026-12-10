@@ -319,8 +319,8 @@ const variantStyles = {
   **A dark ground is a `900` step, never an `800`**: the dark surface draws `text-primary` as
   `teal-300`, which clears 4.5:1 on `teal-900` (5.71) and on nothing lighter (#179).
 - **A surface the component cannot know comes in as a `surface` prop.** A component that paints
-  an image cannot tell whether it is dark; SahajCloud's `textColor` says so, and
-  `lib/content/blocks.ts` inverts that field into a `Surface` once (`textColorToSurface`).
+  an image cannot tell whether it is dark; SahajCloud's `textColor` says so, and whichever module
+  reads that field inverts it into a `Surface` once. Nothing reads it until the redesign.
 - **Never set a surface on an interactive element.** Its focus ring sits outside it, on the
   surface around it. A filled `Button` draws its spinner in `border-current` instead.
 - **A colour that does not change with the surface names its scale step.** Filled buttons are
