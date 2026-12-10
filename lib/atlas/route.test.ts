@@ -13,7 +13,6 @@ import { describe, it, expect } from 'vitest'
 import {
   canonicalAtlasRoute,
   parseAtlasRoute,
-  mapBase,
   matchMapRoute,
   MAX_ATLAS_ROUTE_LENGTH,
 } from './route'
@@ -235,17 +234,4 @@ describe('native-letter region slugs', () => {
     })
     expect(parseAtlasRoute('/bg/софия')).toEqual({ kind: 'region', slug: 'софия' })
   })
-})
-
-describe('mapBase', () => {
-  it.each([
-    ['en', '/map'],
-    ['fr', '/fr/map'],
-    ['pt-BR', '/pt-BR/map'],
-  ] as const)(
-    'puts the %s atlas page at %s, the widget base and the page SahajCloud links',
-    (locale, base) => {
-      expect(mapBase(locale)).toBe(base)
-    },
-  )
 })

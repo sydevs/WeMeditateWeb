@@ -4,7 +4,8 @@ import type { AtlasSeoResponse } from '@/types/atlas'
 import { loadSiteContext } from '@/server/site-context'
 import { getAtlasSeo } from '@/server/sahajcloud'
 import { atlasSeo } from '@/lib/atlas/seo'
-import { mapBase } from '@/lib/atlas/route'
+import { MAP_PREFIX } from '@/lib/atlas/route'
+import { localePath } from '@/lib/urls/urls'
 import type { SeoDocument } from '@/lib/seo/head'
 
 export interface MapPageData {
@@ -39,7 +40,7 @@ export interface MapPageData {
  */
 export async function data(pageContext: PageContextServer): Promise<MapPageData> {
   const atlasRoute = pageContext.routeParams.atlasRoute ?? '/'
-  const base = mapBase(pageContext.locale)
+  const base = localePath(pageContext.locale, MAP_PREFIX)
   // The page's own address tells SahajCloud which page asks, and so which home view `/` names
   // there (sydevs/SahajAtlasWeb#667). Never the route under it.
   const origin = pageContext.urlParsed.origin
