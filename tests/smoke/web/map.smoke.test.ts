@@ -23,8 +23,6 @@ describe('preview map', () => {
   })
 
   it('301s the world list spelled out to the bare /map, keeping the query', async () => {
-    // The widget folds `/world` to the bare page, and `/map` is the worldwide
-    // view: this site never serves or links `/map/world`.
     const res = await fetchPage('/map/world?utm_source=smoke', { redirect: 'manual' })
 
     expect(res.status, '/map/world is a second address of /map').toBe(301)

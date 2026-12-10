@@ -24,8 +24,7 @@
 /**
  * Words that never name a region, dropped wherever they appear.
  *
- * `world` is the world list's own spelling, which the widget folds to the bare
- * page. `search`, `calendar`, `filters`, `register`, `share`, `online`, `add`,
+ * `search`, `calendar`, `filters`, `register`, `share`, `online`, `add`,
  * and `correct` are the widget's own routed views. `preview` is its
  * live-preview boot route. Each is a view of the entity beside it, so
  * dropping it leaves the entity the page is actually about
@@ -33,7 +32,8 @@
  * london, and `/gb/london/1204/correct` becomes event 1204). `events`,
  * `areas`, `regions`, and `venues` are legacy Atlas URL prefixes with no
  * view of their own, so dropping them makes an old inbound link resolve to
- * the same document its modern route does.
+ * the same document its modern route does. `world` is the world list's own
+ * spelling, which the widget folds to the bare page, so `/world` is the root.
  *
  * The same set as `RESERVED_SLUGS` in the widget, matched case-insensitively.
  */

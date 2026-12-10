@@ -12,21 +12,17 @@
 const ATLAS_LOADER_ORIGIN = 'https://sahajatlas.com'
 
 /**
- * Builds the loader URL for the `/map` pages. The same URL serves every
- * atlas route: the page address says where the visitor is, so nothing here
- * names a route.
+ * Builds the loader URL for the `/map` pages: the key and `routing=path`.
  *
- * Two parameters, the key and `routing=path`, so the widget's route lives in
- * this site's pathname and matches the SSR routes exactly. This is the only
- * mode consistent with these URLs. Under the default `query` mode, the
- * widget would find no `?atlas=` on `/map/nl/amsterdam`, open the atlas
- * root, and replace the very content just server-rendered.
+ * Under the default `query` mode the widget would find no `?atlas=` on
+ * `/map/nl/amsterdam`, open the atlas root, and replace the very content just
+ * server-rendered, so the route has to live in this site's pathname. Path mode
+ * needs the canonical embed on the client record. Production's has it, and
+ * the widget logs when a record lacks it, with no per-page fallback.
  *
- * Deliberately no `atlas` or `home` parameter. `home` sets the view the
- * bare `/map` shows, and We Meditate's client has no home region, so that is
- * the world list by default. Path mode needs the canonical embed on the
- * client record; production carries it, and the widget logs when it is
- * missing instead of falling back to a per-page route.
+ * Deliberately no `atlas` or `home`. They set the view the bare `/map` shows,
+ * so a page's own route there would fold every deep link back to `/map`. We
+ * Meditate's client has no home region, so `/map` is the world list.
  *
  * @param options.key - The published client key (public by design)
  */

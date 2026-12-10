@@ -2,8 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { atlasEmbedSrc } from './embed'
 
 describe('atlasEmbedSrc', () => {
-  const src = atlasEmbedSrc({ key: 'pk_test' })
-  const url = new URL(src)
+  const url = new URL(atlasEmbedSrc({ key: 'pk_test' }))
 
   it('loads the published loader, not the widget bundle', () => {
     // `embed.js` exists, but it is what the loader fetches. Installing it
@@ -22,12 +21,9 @@ describe('atlasEmbedSrc', () => {
     expect(url.searchParams.get('routing')).toBe('path')
   })
 
-  it('sends no route parameter, so the page address alone says where the visitor is', () => {
-    // `atlas` (and its successor `home`) set the embed's home view, the one
-    // the bare /map shows. Sending this page's own route made
-    // /map/nl/amsterdam the home view, folding the page to /map on load.
+  it('sends only the key and path routing, never `atlas` or `home`', () => {
+    // Both set the embed's home view, the one the bare /map shows, so this
+    // page's own route there would fold every deep link back to /map on load.
     expect([...url.searchParams.keys()].sort()).toEqual(['key', 'routing'])
-    expect(url.searchParams.has('atlas')).toBe(false)
-    expect(url.searchParams.has('home')).toBe(false)
   })
 })

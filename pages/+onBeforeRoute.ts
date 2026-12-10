@@ -1,6 +1,7 @@
 import { redirect } from 'vike/abort'
 import { modifyUrl } from 'vike/modifyUrl'
 import { PageContext } from 'vike/types'
+import { MAP_PREFIX } from '@/lib/atlas/route'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { localeFromPath, localePath, normalizeContentPath } from '@/lib/urls/urls'
 
@@ -8,12 +9,12 @@ export function onBeforeRoute(pageContext: PageContext) {
   const { href, pathname } = pageContext.urlParsed
   const { locale, pathWithoutLocale, prefixed, requestedIndex } = localeFromPath(pathname)
 
-  // `/map/world` is the world list spelled out. The widget folds it to the
-  // bare page, and SahajCloud's canonical for it is `/map`, so this site
-  // never serves it as a second address. Ahead of the `/en` strip, so
-  // `/en/map/world` takes one hop, not two.
-  if (/^\/map\/world\/*$/.test(pathWithoutLocale)) {
-    throw redirect(modifyUrl(href, { pathname: localePath(locale, '/map') }), 301)
+  // `/map/world` is the world list spelled out, and SahajCloud's canonical for it is `/map`, so
+  // this site never serves it as a second address. That holds while the client record has no
+  // home region: with one, `/world` is the world list's own address and this must go. Ahead of
+  // the `/en` strip, so `/en/map/world` takes one hop.
+  if (normalizeContentPath(pathWithoutLocale) === `${MAP_PREFIX}/world`) {
+    throw redirect(modifyUrl(href, { pathname: localePath(locale, MAP_PREFIX) }), 301)
   }
 
   // A redirect target is a URL, never a spelling only the router uses:

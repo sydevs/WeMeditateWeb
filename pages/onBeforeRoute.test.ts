@@ -121,8 +121,9 @@ describe('onBeforeRoute', () => {
     expect(redirectOf('/fr/map/world')).toMatchObject({ path: '/fr/map', status: 301 })
   })
 
-  it('leaves a region named like /map/world-x alone', () => {
-    expect(routeOf('/map/world-x')).toEqual({ locale: 'en', path: '/map/world-x' })
+  it('301s only the bare /map/world, not a longer path that starts with it', () => {
+    expect(routeOf('/map/world/nl').path).toBe('/map/world/nl')
+    expect(routeOf('/map/world-x').path).toBe('/map/world-x')
   })
 
   it('still routes a locale root with a trailing slash', () => {
