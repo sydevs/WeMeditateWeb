@@ -5,7 +5,7 @@ import { loadSiteContext } from '@/server/site-context'
 import { getAtlasSeo } from '@/server/sahajcloud'
 import { atlasSeo } from '@/lib/atlas/seo'
 import { MAP_PREFIX } from '@/lib/atlas/route'
-import { localePath } from '@/lib/urls/urls'
+import { localePath, localeUrl } from '@/lib/urls/urls'
 import type { SeoDocument } from '@/lib/seo/head'
 
 export interface MapPageData {
@@ -44,7 +44,7 @@ export async function data(pageContext: PageContextServer): Promise<MapPageData>
   // The page's own address tells SahajCloud which page asks, and so which home view `/` names
   // there (sydevs/SahajAtlasWeb#667). Never the route under it.
   const origin = pageContext.urlParsed.origin
-  const page = origin ? `${origin}${base}` : undefined
+  const page = origin ? localeUrl(origin, pageContext.locale, MAP_PREFIX) : undefined
 
   const [atlas, site] = await Promise.all([
     getAtlasSeo({ route: atlasRoute, locale: pageContext.locale, page }),
