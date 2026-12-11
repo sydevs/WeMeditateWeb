@@ -124,37 +124,32 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
  */
 export function loadSiteContext(
   pageContext: PageContextServer,
-  options: { everyLocale?: boolean } = {},
+  { everyLocale = false }: { everyLocale?: boolean } = {},
 ): Promise<SiteContext> {
-  return perRequest(contextCache, pageContext, () => load(pageContext, options))
-}
+  return perRequest(contextCache, pageContext, async () => {
+    const locale = pageContext.locale
 
-async function load(
-  pageContext: PageContextServer,
-  { everyLocale = false }: { everyLocale?: boolean },
-): Promise<SiteContext> {
-  const locale = pageContext.locale
+    const preview = await loadLivePreview(pageContext)
 
-  const preview = await loadLivePreview(pageContext)
+    const [settings, translations] = await Promise.all([
+      getWebConfig({ locale }),
+      loadTranslations(pageContext),
+    ])
 
-  const [settings, translations] = await Promise.all([
-    getWebConfig({ locale }),
-    loadTranslations(pageContext),
-  ])
+    // A locale prefix the site does not offer is not a page. 404 rather than
+    // rendering English under a French URL.
+    //
+    // ⚠ **Except under preview.** `availableLocales` is an operator's list, so
+    // a translator working in a locale nobody has added yet would 404 before
+    // rendering a single string — the one case they most need to see. The list
+    // exists to stop the PUBLIC meeting a half-translated site; an
+    // authenticated preview is precisely who it should not apply to.
+    if (!everyLocale && !preview.active && !settings.availableLocales.includes(locale)) {
+      throw render(404, `Locale "${locale}" is not available.`)
+    }
 
-  // A locale prefix the site does not offer is not a page. 404 rather than
-  // rendering English under a French URL.
-  //
-  // ⚠ **Except under preview.** `availableLocales` is an operator's list, so a
-  // translator working in a locale nobody has added yet would 404 before
-  // rendering a single string — the one case they most need to see. The list
-  // exists to stop the PUBLIC meeting a half-translated site; an authenticated
-  // preview is precisely who it should not apply to.
-  if (!everyLocale && !preview.active && !settings.availableLocales.includes(locale)) {
-    throw render(404, `Locale "${locale}" is not available.`)
-  }
-
-  // `getT`, not `createT`: `useT()` builds the component tree's accessor the
-  // same way, so both sides of a render share one closure pair per request.
-  return { settings, translations, locale, t: getT(translations, locale) }
+    // `getT`, not `createT`: `useT()` builds the component tree's accessor the
+    // same way, so both sides of a render share one closure pair per request.
+    return { settings, translations, locale, t: getT(translations, locale) }
+  })
 }
