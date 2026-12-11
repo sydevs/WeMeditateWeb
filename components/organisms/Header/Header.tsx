@@ -7,6 +7,7 @@ import { MobileMenu, type MobileMenuProps } from '@/components/organisms/MobileM
 import type { HeaderDropdownProps } from '@/components/organisms/HeaderDropdown'
 import { barRow, trailingIconInset } from './bar'
 import { useT } from '@/hooks/useT'
+import type { Locale } from '@/types/sahajcloud'
 
 /**
  * A single top-level nav entry. An item with a `dropdown` renders as a
@@ -67,6 +68,19 @@ export interface HeaderProps
    * @default false
    */
   condensed?: boolean
+  /**
+   * The locale every chrome link resolves in, where the request's own would
+   * lead nowhere.
+   *
+   * `/{locale}/map` answers in every locale SahajCloud defines, offered by
+   * this site or not, and every other route 404s one it does not offer. So a
+   * header rendered on an unoffered locale has to leave that locale behind or
+   * hand the visitor a logo and a nav of dead ends.
+   *
+   * The language list is unaffected: each option carries its own locale.
+   * @default the page's locale
+   */
+  linkLocale?: Locale
 }
 
 /**
@@ -86,6 +100,7 @@ export function Header({
   breadcrumbs,
   bandClassName = '',
   condensed = false,
+  linkLocale,
   languages,
   socialLinks,
   className = '',
@@ -142,7 +157,14 @@ export function Header({
             action link itself, so rendering both would duplicate them. */}
         {!condensed && (
           <div className="max-lg:hidden flex items-center justify-between gap-8 py-4 text-fg-muted">
-            <Logo align="left" className="shrink-0" href={logoHref} size="sm" variant="text" />
+            <Logo
+              align="left"
+              className="shrink-0"
+              href={logoHref}
+              locale={linkLocale}
+              size="sm"
+              variant="text"
+            />
 
             <div className="flex-1 mx-8">
               <HeaderIllustrationSvg />
@@ -152,6 +174,7 @@ export function Header({
               <Link
                 className={`shrink-0 ${actionLink}`}
                 href={actionLinkHref}
+                locale={linkLocale}
                 size="sm"
                 variant="unstyled"
               >
@@ -204,6 +227,7 @@ export function Header({
           <Logo
             className={`shrink-0 max-lg:mr-auto lg:justify-self-start ${compactControl}`}
             href={logoHref}
+            locale={linkLocale}
             size="lg"
             variant="inline"
           />
@@ -224,19 +248,23 @@ export function Header({
                   key={index}
                   dropdown={item.dropdown}
                   label={item.label}
+                  linkLocale={linkLocale}
                 />
-              ) : (
+              ) : item.href ? (
                 <Button
                   // eslint-disable-next-line @eslint-react/no-array-index-key -- a nav item holds no state, so reusing one across an editor's reorder costs a prop diff and nothing else
                   key={index}
                   href={item.href}
                   isActive={item.active}
+                  locale={linkLocale}
                   size="sm"
                   variant="ghost"
                 >
                   {item.label}
                 </Button>
-              ),
+              ) : // Neither a destination nor a panel, as `MobileMenu` reads a
+              // malformed item too. A `<button>` here opens nothing.
+              null,
             )}
           </div>
 
@@ -249,6 +277,7 @@ export function Header({
               <Link
                 className={`justify-center lg:justify-end ${actionLink} ${compactControl}`}
                 href={actionLinkHref}
+                locale={linkLocale}
                 size="sm"
                 variant="unstyled"
               >
@@ -268,6 +297,7 @@ export function Header({
               actionLinkText={actionLinkText}
               className={`lg:hidden ${trailingIconInset}`}
               languages={languages}
+              linkLocale={linkLocale}
               logoHref={logoHref}
               navItems={navItems}
               socialLinks={socialLinks}

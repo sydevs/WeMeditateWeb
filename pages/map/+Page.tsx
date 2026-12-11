@@ -1,7 +1,6 @@
 import { useData } from 'vike-react/useData'
 import type { MapPageData } from './+data'
 import { AtlasContent } from './_components/AtlasContent'
-import { atlasEmbedSrc } from '@/lib/atlas/embed'
 
 /**
  * An atlas page: `/map`, `/map/:region-path`, or `/map/:region-path/:eventId`.
@@ -18,7 +17,7 @@ import { atlasEmbedSrc } from '@/lib/atlas/embed'
  * writes to a host's head, which is what makes the split safe, not a race.
  */
 export function Page() {
-  const { atlas, atlasRoute } = useData<MapPageData>()
+  const { atlas, base } = useData<MapPageData>()
   const embedKey = import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY
 
   return (
@@ -48,8 +47,30 @@ export function Page() {
           loader finds its own tag by filename either way. Omitting them
           costs nothing, and keeps this on the supported path. Without a
           key, the page is still a complete, indexable document. It just
-          does not upgrade. */}
-      {embedKey && <script src={atlasEmbedSrc({ key: embedKey, atlasRoute })} type="module" />}
+          does not upgrade.
+
+          `auto.js` is the published loader. `embed.js` exists, but it is
+          what the loader fetches, and installing it is the documented way
+          to get a 404. The contract is SahajAtlasWeb's `docs/embedding.md`.
+
+          `routing=path` keeps the route in this site's pathname, under
+          `base`: `/map` in English, `/fr/map` in French. Under the default
+          `query` mode the widget finds no `?atlas=` on `/map/nl/amsterdam`,
+          opens the atlas root, and replaces the content just
+          server-rendered. `base` is this page's own declaration of where
+          its routes start (sydevs/SahajAtlasWeb#667), so it holds on every
+          host this Worker answers and in every locale folder.
+
+          Deliberately no `atlas` or `home`. Both set the view the bare
+          `/map` shows, so a page's own route there would fold every deep
+          link back to `/map`. We Meditate's client has no home region, so
+          `/map` is the world list. */}
+      {embedKey && (
+        <script
+          src={`https://sahajatlas.com/auto.js?${new URLSearchParams({ key: embedKey, routing: 'path', base })}`}
+          type="module"
+        />
+      )}
     </>
   )
 }

@@ -2,6 +2,7 @@ import { ComponentProps, useState, useEffect } from 'react'
 import { Link, Image } from '@/components/atoms'
 import { LotusDotsSvg, LogoSvg } from '@/components/atoms/graphics/svgs'
 import { useT } from '@/hooks/useT'
+import type { Locale } from '@/types/sahajcloud'
 
 export interface HeaderDropdownLink {
   label: string
@@ -24,6 +25,9 @@ export interface HeaderDropdownProps extends ComponentProps<'div'> {
 
   /** Featured articles displayed on the right with thumbnails */
   featuredArticles: HeaderDropdownArticle[]
+
+  /** Locale every link in the panel resolves in. Defaults to the page's. */
+  linkLocale?: Locale
 }
 
 /**
@@ -34,6 +38,7 @@ export function HeaderDropdown({
   title,
   links,
   featuredArticles,
+  linkLocale,
   className = '',
   ...props
 }: HeaderDropdownProps) {
@@ -79,6 +84,7 @@ export function HeaderDropdown({
                   <Link
                     className="hover:text-teal-600 transition-colors"
                     href={link.href}
+                    locale={linkLocale}
                     size="base"
                     variant="neutral"
                   >
@@ -97,6 +103,7 @@ export function HeaderDropdown({
             key={index}
             article={article}
             className={index === 0 ? 'hidden md:flex' : 'hidden lg:flex'}
+            linkLocale={linkLocale}
           />
         ))}
       </div>
@@ -108,9 +115,14 @@ export function HeaderDropdown({
 interface FeaturedArticleColumnProps {
   article: HeaderDropdownArticle
   className?: string
+  linkLocale?: Locale
 }
 
-function FeaturedArticleColumn({ article, className = '' }: FeaturedArticleColumnProps) {
+function FeaturedArticleColumn({
+  article,
+  className = '',
+  linkLocale,
+}: FeaturedArticleColumnProps) {
   const t = useT()
   const [isHovered, setIsHovered] = useState(false)
 
@@ -121,6 +133,7 @@ function FeaturedArticleColumn({ article, className = '' }: FeaturedArticleColum
         <Link
           className="hover:text-teal-600 transition-colors line-clamp-3 text-sm"
           href={article.href}
+          locale={linkLocale}
           variant="neutral"
         >
           {article.title}
@@ -132,6 +145,7 @@ function FeaturedArticleColumn({ article, className = '' }: FeaturedArticleColum
         <Link
           className="relative block aspect-square overflow-hidden"
           href={article.href}
+          locale={linkLocale}
           variant="unstyled"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}

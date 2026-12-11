@@ -25,6 +25,7 @@ import type { SocialLink } from '@/components/organisms/Footer'
 import type { LanguageOption } from '@/components/molecules/LanguageDropdown'
 import { useLocale } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
+import type { Locale } from '@/types/sahajcloud'
 
 export interface MobileMenuProps {
   /** The same items the `lg:` link row renders, so the two reach the same places. */
@@ -38,6 +39,8 @@ export interface MobileMenuProps {
   languages?: LanguageOption[]
   /** Social profiles, as the footer lists them. */
   socialLinks?: readonly SocialLink[]
+  /** Locale the logo, the nav rows and the action link resolve in. */
+  linkLocale?: Locale
   /** Extra classes for the trigger. */
   className?: string
 }
@@ -62,6 +65,7 @@ export function MobileMenu({
   actionLinkHref,
   languages = [],
   socialLinks = [],
+  linkLocale,
   className,
 }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -141,6 +145,7 @@ export function MobileMenu({
                   <Logo
                     className="shrink-0"
                     href={logoHref}
+                    locale={linkLocale}
                     size="lg"
                     variant="inline"
                     onClick={close}
@@ -161,7 +166,12 @@ export function MobileMenu({
                 <div className="my-auto py-8">
                   <ul className="px-6">
                     {navItems.map((item) => (
-                      <NavRow key={item.label} item={item} onNavigate={close} />
+                      <NavRow
+                        key={item.label}
+                        item={item}
+                        linkLocale={linkLocale}
+                        onNavigate={close}
+                      />
                     ))}
                   </ul>
 
@@ -170,6 +180,7 @@ export function MobileMenu({
                       <Button
                         href={actionLinkHref}
                         icon={MapPinIcon}
+                        locale={linkLocale}
                         variant="outline"
                         onClick={close}
                       >
@@ -190,14 +201,28 @@ export function MobileMenu({
 }
 
 /** One top-level destination: a link, or a disclosure over a mega menu's links. */
-function NavRow({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
+function NavRow({
+  item,
+  linkLocale,
+  onNavigate,
+}: {
+  item: NavItem
+  linkLocale?: Locale
+  onNavigate: () => void
+}) {
   if (item.dropdown) {
     return (
       <li>
         <Disclosure label={item.label} triggerClassName={row}>
           {item.dropdown.links.map((link) => (
             <li key={link.href}>
-              <Link className={subRow} href={link.href} variant="unstyled" onClick={onNavigate}>
+              <Link
+                className={subRow}
+                href={link.href}
+                locale={linkLocale}
+                variant="unstyled"
+                onClick={onNavigate}
+              >
                 {link.label}
               </Link>
             </li>
@@ -216,6 +241,7 @@ function NavRow({ item, onNavigate }: { item: NavItem; onNavigate: () => void })
         aria-current={item.active ? 'page' : undefined}
         className={`${row} aria-[current=page]:text-primary`}
         href={item.href}
+        locale={linkLocale}
         variant="unstyled"
         onClick={onNavigate}
       >

@@ -2,6 +2,7 @@ import { HTMLAttributes } from 'react'
 import { Link } from '@/components/atoms/Link'
 import { LogoSvg } from '@/components/atoms/graphics/svgs'
 import { useT } from '@/hooks/useT'
+import type { Locale } from '@/types/sahajcloud'
 
 export interface LogoProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** Logo variant */
@@ -12,6 +13,8 @@ export interface LogoProps extends Omit<HTMLAttributes<HTMLElement>, 'children'>
   align?: 'left' | 'center' | 'right'
   /** Link destination (if undefined, renders as div instead of link) */
   href?: string
+  /** Locale the href resolves in, as on `Link`. Defaults to the page's. */
+  locale?: Locale
 }
 
 /**
@@ -27,6 +30,7 @@ export function Logo({
   size = 'md',
   align = 'center',
   href,
+  locale,
   className = '',
   ...props
 }: LogoProps) {
@@ -112,7 +116,7 @@ export function Logo({
   // Render as link or div depending on href prop
   if (href) {
     return (
-      <Link className={allStyles} href={href} variant="unstyled" {...props}>
+      <Link className={allStyles} href={href} locale={locale} variant="unstyled" {...props}>
         {content}
       </Link>
     )
