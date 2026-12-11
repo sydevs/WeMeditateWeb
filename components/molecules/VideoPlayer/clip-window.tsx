@@ -6,6 +6,12 @@ import { Slider, useContainer, useHotkey } from '@videojs/react'
 // Spelled `translate` at every call site, never `t`: these keys are the player's own, and `t` is
 // how the site's SahajCloud copy reads — `tests/guards/translation-keys.test.ts` matches the name.
 import { useTranslator } from '@videojs/react/i18n'
+// A label is the library's own `{ key, text }` descriptor, never the bare key: `text` is where its
+// English lives, and a key nothing resolves announces itself. Video.js registers a pack only for a
+// locale in `loadLocale`'s own loader map, which carries no `en` entry by design — so `en`,
+// `en-AU`, which falls back to it, and `hy` and `kn`, which have no pack, resolve nothing (#324).
+import { seekText } from '@videojs/react/i18n/text/slider'
+import { currentText, durationText } from '@videojs/react/i18n/text/time'
 import { usePlayer } from '@videojs/react/video'
 import {
   bufferedPercent,
@@ -51,10 +57,13 @@ export interface ClipTimeProps {
   window: ClipWindow
 }
 
-/** The label and the upstream class of each readout the skin lays out beside its time slider. */
+/**
+ * The label and the upstream class of each readout the skin lays out beside its time slider.
+ * Both labels are upstream's own, so a clip's bar announces what a full lecture's does.
+ */
 const TIME_READOUT = {
-  current: { label: 'time.current', className: 'video-controls-current-time-value' },
-  duration: { label: 'time.duration', className: 'video-controls-remaining-time-value' },
+  current: { label: currentText, className: 'video-controls-current-time-value' },
+  duration: { label: durationText, className: 'video-controls-remaining-time-value' },
 } as const
 
 /**
@@ -129,7 +138,6 @@ function ClipHotkeys({ window }: ClipTimeProps) {
  * scrubber would show no buffered range where a full lecture's does.
  */
 function ClipTimeSlider({ window }: ClipTimeProps) {
-  const translate = useTranslator()
   const seek = usePlayer((state) => state.seek)
   const buffered = usePlayer((state) => state.buffered)
   const { start, length } = useWindowBounds(window)
@@ -139,7 +147,7 @@ function ClipTimeSlider({ window }: ClipTimeProps) {
     <Slider.Root
       className="media-slider media-time-slider video-controls-time-slider"
       disabled={length === 0}
-      label={{ key: 'slider.seek', text: translate('slider.seek') }}
+      label={seekText}
       max={length}
       min={0}
       style={
