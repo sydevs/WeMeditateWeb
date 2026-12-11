@@ -126,6 +126,12 @@ export function loadSiteContext(
   pageContext: PageContextServer,
   { everyLocale = false }: { everyLocale?: boolean } = {},
 ): Promise<SiteContext> {
+  // ⚠ The memo keys on the request alone, so the flag belongs to whichever
+  // caller asks first. Each route's `data()` is the only one today; a second
+  // caller in a map request would inherit the lift, and one added ahead of
+  // `data()` would take it away. Keying the memo on the flag instead would
+  // load the globals twice for the one request it is meant to load them once
+  // for.
   return perRequest(contextCache, pageContext, async () => {
     const locale = pageContext.locale
 
