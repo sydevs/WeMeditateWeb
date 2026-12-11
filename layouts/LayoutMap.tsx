@@ -4,6 +4,8 @@ import type { WebConfig } from '@/types/sahajcloud'
 import { SkipLink } from '@/components/atoms/SkipLink'
 import { useSiteNav } from './useSiteNav'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
+import { useLocale } from '@/hooks/usePageContext'
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 
 /**
  * LayoutMap — chrome for the atlas at `/map`.
@@ -45,6 +47,14 @@ export default function LayoutMap({ children }: { children: React.ReactNode }) {
  */
 function MapChrome({ settings, children }: { settings: WebConfig; children: React.ReactNode }) {
   const { navItems, actionLinkHref, actionLinkText, languages, socialLinks } = useSiteNav(settings)
+  const locale = useLocale()
+
+  // This route answers in every locale SahajCloud defines; every other route
+  // 404s one the site does not offer. So on `/kn/map` the header's own links
+  // resolve in English, or the logo and every nav item is a dead end. The
+  // language list is unaffected — each option carries its own locale.
+  const offered = (settings.availableLocales ?? []).includes(locale)
+  const linkLocale = offered ? undefined : DEFAULT_LOCALE
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
@@ -55,6 +65,7 @@ function MapChrome({ settings, children }: { settings: WebConfig; children: Reac
         actionLinkHref={actionLinkHref}
         actionLinkText={actionLinkText}
         languages={languages}
+        linkLocale={linkLocale}
         logoHref="/"
         navItems={navItems}
         socialLinks={socialLinks}
