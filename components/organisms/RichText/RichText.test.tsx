@@ -1,18 +1,7 @@
-import { describe, it, expect, vi } from 'vitest'
-import type { ReactNode } from 'react'
+import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { getLeadSplash } from '@/lib/content/blocks'
-import type { Page } from '@/types/sahajcloud'
-import { classesWith, classOf, openTag } from '@/tests/_helpers/markup'
-
-// RichText mounts the lightbox provider, whose barrel is client-only, and
-// vike-react's ClientOnly reads pageContext, which throws outside a Vike app.
-// Stubbing it to its fallback is what the server render does anyway.
-vi.mock('vike-react/ClientOnly', () => ({
-  ClientOnly: ({ fallback }: { fallback?: ReactNode }) => fallback ?? null,
-}))
-
-const { RichText } = await import('./RichText')
+import { openTag } from '@/tests/_helpers/markup'
+import { RichText } from './RichText'
 
 /** Wrap top-level nodes in a serialized Lexical editor state. */
 function editorState(children: unknown[]) {
@@ -257,36 +246,6 @@ describe('<RichText>', () => {
     expect(html).not.toContain('<form')
   })
 
-  it('renders an upload image in a <figure> with a Cloudflare variant, caption and alignment', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          {
-            type: 'upload',
-            relationTo: 'images',
-            value: {
-              id: 4,
-              url: 'https://imagedelivery.net/acct/img123/',
-              alt: 'A sunrise',
-              width: 1600,
-              height: 900,
-            },
-            fields: { align: 'center', caption: 'Sunrise over the hills' },
-            version: 1,
-          },
-        ])}
-      />,
-    )
-
-    expect(html).toContain('<figure')
-    expect(html).toContain('mx-auto')
-    // 1600×900 ≈ 16:9 → the `video` width ladder (only `video` has 640).
-    expect(html).toContain('imagedelivery.net/acct/img123/width=640 640w')
-    expect(html).toContain('alt="A sunrise"')
-    expect(html).toContain('<figcaption')
-    expect(html).toContain('Sunrise over the hills')
-  })
-
   it('skips an upload whose value is an unpopulated bare id', () => {
     const html = renderToStaticMarkup(
       <RichText
@@ -338,403 +297,6 @@ describe('<RichText>', () => {
     expect(blank).not.toContain('<figcaption')
   })
 
-  it('draws an upload with known dimensions whole, at its own ratio', () => {
-    // The 800×1652 scroll on /history-of-meditation: snapped to `square`, it
-    // lost half its height.
-    const html = upload({ width: 800, height: 1652 })
-    const tag = openTag(html, 'img')
-
-    expect(tag).toContain('width="800"')
-    expect(tag).toContain('height="1652"')
-    expect(classOf(html, '<img').split(' ')).not.toContain('absolute')
-    expect(classOf(html, '<button').split(' ')).not.toContain('aspect-square')
-  })
-
-  it('keeps the snapped box for an upload with no dimensions, so nothing shifts on load', () => {
-    const html = upload({ width: null, height: null })
-
-    expect(classOf(html, '<button').split(' ')).toContain('aspect-video')
-  })
-
-  it('renders a textbox block via ContentTextBox (title, text, CTA, image)', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('textbox', {
-            imagePosition: 'left',
-            title: 'Get Connected',
-            text: 'Meditate together in person.',
-            buttonText: 'Classes near me',
-            buttonUrl: '/classes',
-            image: img({ alt: 'A class' }),
-          }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('Get Connected')
-    expect(html).toContain('Meditate together in person.')
-    expect(html).toContain('Classes near me')
-    expect(html).toContain('href="/classes"')
-    expect(html).toContain('imagedelivery.net/acct/img/')
-  })
-
-  it('omits the textbox CTA when there is no button text', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('textbox', { imagePosition: 'left', title: 'No CTA', text: 'Body', image: img() }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('No CTA')
-    expect(html).not.toContain('<a')
-  })
-
-  it('renders a quote block via HeroQuote (title, text, credit, caption)', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('quote', {
-            title: 'On Kundalini',
-            text: 'This Kundalini is the spiritual mother.',
-            credit: 'Shri Mataji',
-            caption: 'London, 1978',
-          }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('On Kundalini')
-    expect(html).toContain('This Kundalini is the spiritual mother.')
-    expect(html).toContain('Shri Mataji')
-    expect(html).toContain('London, 1978')
-  })
-
-  it('renders a button block as a link', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('button', { text: 'Join us', url: 'https://wemeditate.com/live' }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('Join us')
-    expect(html).toContain('href="https://wemeditate.com/live"')
-  })
-
-  it('renders an image-gallery block as a grid of images', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('image-gallery', {
-            items: [
-              img({ id: 1, alt: 'One' }),
-              img({ id: 2, alt: 'Two', width: 600, height: 800 }),
-            ],
-          }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('alt="One"')
-    expect(html).toContain('alt="Two"')
-    expect(html).toContain('columns-2')
-  })
-
-  it('wraps each image-gallery image in a keyboard-accessible lightbox trigger', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('image-gallery', {
-            items: [img({ id: 1, alt: 'One' }), img({ id: 2, alt: 'Two' })],
-          }),
-        ])}
-      />,
-    )
-
-    // One trigger per image, each labelled by its alt text. The masonry is intact.
-    expect((html.match(/aria-label="View image:/g) ?? []).length).toBe(2)
-    expect(html).toContain('aria-label="View image: One"')
-    expect(html).toContain('aria-label="View image: Two"')
-    expect(html).toContain('aria-haspopup="dialog"')
-    expect(html).toContain('columns-2')
-  })
-
-  it('draws each gallery tile at its image’s own ratio', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('image-gallery', {
-            items: [
-              img({ id: 1, alt: 'Portrait', width: 600, height: 800 }),
-              img({ id: 2, alt: 'Landscape' }),
-            ],
-          }),
-        ])}
-      />,
-    )
-    const portrait = openTag(html, 'img alt="Portrait"')
-
-    expect(portrait).toContain('width="600"')
-    expect(portrait).toContain('height="800"')
-    // Snapped, the 3:4 portrait drew as a square and the 3:2 landscape as 3:2.
-    expect(classesWith(html, 'aspect-square')).toEqual([])
-    expect(classesWith(html, 'aspect-[3/2]')).toEqual([])
-  })
-
-  it('prints a gallery image’s credit under its tile, and nothing under an uncredited one', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('image-gallery', {
-            items: [
-              img({ id: 1, alt: 'One', credit: 'Katya Denisova' }),
-              img({ id: 2, alt: 'Two', credit: '' }),
-              img({ id: 3, alt: 'Three' }),
-            ],
-          }),
-        ])}
-      />,
-    )
-
-    expect(html.split('<figure').length - 1).toBe(3)
-    expect(html.split('<figcaption').length - 1).toBe(1)
-    expect(html).toContain('>Katya Denisova</small>')
-
-    const credit = classOf(html, 'Katya Denisova')
-
-    expect(credit.split(' ')).toContain('text-fg-muted')
-    expect(credit).toBe(credit.trim())
-  })
-
-  it('wraps the standalone upload image in a lightbox trigger inside its figure', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          {
-            type: 'upload',
-            relationTo: 'images',
-            value: {
-              id: 4,
-              url: 'https://imagedelivery.net/acct/img123/',
-              alt: 'A sunrise',
-              width: 1600,
-              height: 900,
-            },
-            fields: { align: 'center', caption: 'Sunrise over the hills' },
-            version: 1,
-          },
-        ])}
-      />,
-    )
-
-    // The SSR figure and caption still render (the lightbox only adds the trigger).
-    expect(html).toContain('<figure')
-    expect(html).toContain('<figcaption')
-    expect(html).toContain('<button')
-    expect(html).toContain('aria-label="View image: A sunrise"')
-  })
-
-  it('renders a layout block (textList) as a titled list', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('layout', {
-            style: 'textList',
-            title: 'How to do it',
-            items: [
-              { id: 's1', title: 'Step 1', text: 'Raise the Kundalini.' },
-              { id: 's2', title: 'Step 2', text: 'Tie a knot.' },
-            ],
-          }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('How to do it')
-    expect(html).toContain('Step 1')
-    expect(html).toContain('Raise the Kundalini.')
-    expect(html).toContain('Step 2')
-  })
-
-  it('renders a layout block (accordion) with item titles and content', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('layout', {
-            style: 'accordion',
-            items: [{ id: 'q1', title: 'How much does it cost?', text: 'It is free.' }],
-          }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('How much does it cost?')
-    expect(html).toContain('It is free.')
-  })
-
-  it('renders a table-of-contents block with anchors matching heading ids', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          { type: 'heading', tag: 'h2', children: [text('When to do it?')], version: 1 },
-          block('table-of-contents', {
-            title: 'Explore below',
-            headings: [{ slug: 'stale', text: 'When to do it?', level: 2 }],
-          }),
-        ])}
-      />,
-    )
-
-    // The heading converter emits id="when-to-do-it". The ToC links to it.
-    expect(html).toContain('id="when-to-do-it"')
-    expect(html).toContain('href="#when-to-do-it"')
-    expect(html).toContain('Explore below')
-  })
-
-  it('anchors a non-Latin heading, and the table of contents links to the same id', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          { type: 'heading', tag: 'h2', children: [text('Τα οφέλη του διαλογισμού')], version: 1 },
-          block('table-of-contents', {
-            headings: [{ slug: 'stale', text: 'Τα οφέλη του διαλογισμού', level: 2 }],
-          }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('<h2 id="τα-οφέλη-του-διαλογισμού"')
-    expect(html).toContain('href="#τα-οφέλη-του-διαλογισμού"')
-  })
-
-  it('renders a showcase block, resolving relationships and dropping unroutable refs', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('showcase', {
-            items: [
-              {
-                relationTo: 'meditations',
-                value: {
-                  id: 5,
-                  title: 'Morning Med',
-                  thumbnail: img({ alt: 't' }),
-                  durationMinutes: 10,
-                },
-              },
-              {
-                relationTo: 'pages',
-                value: { id: 2, slug: 'about', title: 'About Sahaja', meta: { image: img() } },
-              },
-              // Lectures are routable now → rendered as /lectures/:id.
-              { relationTo: 'lectures', value: { id: 3, title: 'A Lecture', thumbnail: img() } },
-              // App-cards have no public route → dropped.
-              { relationTo: 'app-cards', value: { id: 8, title: 'An App Card', thumbnail: img() } },
-            ],
-          }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('Morning Med')
-    expect(html).toContain('href="/meditations/5"')
-    expect(html).toContain('About Sahaja')
-    expect(html).toContain('href="/about"')
-    expect(html).toContain('A Lecture')
-    expect(html).toContain('href="/lectures/3"')
-    expect(html).not.toContain('An App Card')
-  })
-
-  it('renders a subtle-system block, mapping page relationships to SVG node ids', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('subtle-system', {
-            left: {
-              id: 61,
-              slug: 'left-channel',
-              title: 'Left Channel',
-              meta: { description: 'The left side' },
-            },
-            mooladhara: { id: 52, slug: 'mooladhara-chakra', title: 'Mooladhara Chakra', meta: {} },
-            kundalini: 99, // bare id → dropped
-          }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('data-node-id="channel_left"')
-    expect(html).toContain('Left Channel')
-    expect(html).toContain('href="/left-channel"')
-    expect(html).toContain('data-node-id="chakra_1"')
-    expect(html).toContain('Mooladhara Chakra')
-  })
-
-  it('renders a splash block over the first image with title, subtitle and CTA', () => {
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          block('splash', {
-            layout: 'default',
-            images: [img({ alt: 'bg' })],
-            title: 'Meditate for better health',
-            subtitle: 'Making a start is easier than you think.',
-            actionText: 'Try it now',
-            actionURL: '/start',
-          }),
-        ])}
-      />,
-    )
-
-    expect(html).toContain('Meditate for better health')
-    expect(html).toContain('Making a start is easier than you think.')
-    expect(html).toContain('Try it now')
-    expect(html).toContain('href="/start"')
-    expect(html).toContain('imagedelivery.net/acct/img/')
-  })
-
-  // Through the real converter dispatch, not a hand-built arg object: the lead
-  // splash's priority rides on `childIndex` and `parent`, which the library
-  // supplies. Were it to stop, the hero would go back to lazy silently.
-  it('marks only a leading splash block as the eager, preloaded LCP image', () => {
-    const splash = block('splash', { images: [img({ alt: 'bg' })], title: 'Hero' })
-    const lead = renderToStaticMarkup(<RichText content={editorState([splash])} />)
-
-    expect(lead).toContain('loading="eager"')
-    expect(lead).toContain('fetchPriority="high"')
-    expect(lead).toContain('rel="preload"')
-
-    const trailing = renderToStaticMarkup(
-      <RichText content={editorState([paragraph([text('Intro')]), splash])} />,
-    )
-
-    expect(trailing).toContain('loading="lazy"')
-    expect(trailing).not.toContain('fetchPriority')
-    expect(trailing).not.toContain('rel="preload"')
-  })
-
-  // Two predicates answer "which splash is the hero": this one from the
-  // converter's dispatch args, `getLeadSplash` from `content.root.children[0]`.
-  // The first drives the preload, the second the overlaid header and the
-  // flush-to-top spacing. Teaching one to skip a leading empty paragraph
-  // without the other would point the chrome at a lazy image.
-  it('agrees with getLeadSplash about which splash is the hero', () => {
-    const splash = block('splash', { images: [img({ alt: 'bg' })], title: 'Hero' })
-
-    for (const children of [[splash], [paragraph([text('Intro')]), splash]]) {
-      const content = editorState(children)
-      const eager = renderToStaticMarkup(<RichText content={content} />).includes(
-        'fetchPriority="high"',
-      )
-
-      expect(eager).toBe(getLeadSplash(content as unknown as Page['content']) !== null)
-    }
-  })
-
   it('renders a content-index block from server-resolved items', () => {
     const html = renderToStaticMarkup(
       <RichText
@@ -772,21 +334,60 @@ describe('<RichText>', () => {
     expect(html).not.toContain('href=')
   })
 
-  it('overlays a debug "?" button on each block only when debug is enabled', () => {
-    const content = editorState([
-      block('quote', { text: 'Hi' }),
-      block('button', { text: 'Go', url: '#' }),
-    ])
+  it('renders an upload image in a <figure> with a Cloudflare variant and its caption', () => {
+    const html = renderToStaticMarkup(
+      <RichText
+        content={editorState([
+          {
+            type: 'upload',
+            relationTo: 'images',
+            value: {
+              id: 4,
+              url: 'https://imagedelivery.net/acct/img123/',
+              alt: 'A sunrise',
+              width: 1600,
+              height: 900,
+            },
+            fields: { align: 'center', caption: 'Sunrise over the hills' },
+            version: 1,
+          },
+        ])}
+      />,
+    )
 
-    const withDebug = renderToStaticMarkup(<RichText debug content={content} />)
-    const withoutDebug = renderToStaticMarkup(<RichText content={content} />)
-
-    // One "?" overlay per block when enabled, none by default.
-    expect((withDebug.match(/aria-label="Log /g) ?? []).length).toBe(2)
-    expect(withoutDebug).not.toContain('aria-label="Log ')
+    expect(html).toContain('<figure>')
+    expect(html).toContain('imagedelivery.net/acct/img123/width=640 640w')
+    expect(html).toContain('alt="A sunrise"')
+    expect(html).toContain('<figcaption>')
+    expect(html).toContain('Sunrise over the hills')
   })
 
-  it('renders a lexical blockquote through the Blockquote atom (distinct from the quote block)', () => {
+  it('draws an upload with known dimensions whole, at its own ratio', () => {
+    // The 800×1652 scroll on /history-of-meditation: snapped to `square`, it
+    // lost half its height.
+    const tag = openTag(upload({ width: 800, height: 1652 }), 'img')
+
+    expect(tag).toContain('width="800"')
+    expect(tag).toContain('height="1652"')
+  })
+
+  it('opens no lightbox on an upload: the image is not a button', () => {
+    expect(upload({})).not.toContain('<button')
+  })
+
+  it('anchors a non-Latin heading', () => {
+    const html = renderToStaticMarkup(
+      <RichText
+        content={editorState([
+          { type: 'heading', tag: 'h2', children: [text('Τα οφέλη του διαλογισμού')], version: 1 },
+        ])}
+      />,
+    )
+
+    expect(html).toContain('<h2 id="τα-οφέλη-του-διαλογισμού"')
+  })
+
+  it('renders a lexical blockquote as a plain <blockquote>', () => {
     const html = renderToStaticMarkup(
       <RichText
         content={editorState([{ type: 'quote', children: [text('A wise saying')], version: 1 }])}
@@ -795,32 +396,30 @@ describe('<RichText>', () => {
 
     expect(html).toContain('<blockquote')
     expect(html).toContain('A wise saying')
-    // The Blockquote atom floats and uses a teal gradient backdrop.
-    expect(html).toContain('float-right')
   })
 
-  it('flags unknown custom block nodes with a dev alert while still rendering surrounding content', () => {
-    // Vitest runs with import.meta.env.DEV === true.
-    const html = renderToStaticMarkup(
-      <RichText
-        content={editorState([
-          {
-            type: 'block',
-            fields: { blockType: 'mystery-block', id: 'x' },
-            format: '',
-            version: 2,
-          },
-          { type: 'heading', tag: 'h2', children: [text('After the block')], version: 1 },
-        ])}
-      />,
-    )
+  it.each(['textbox', 'quote', 'button', 'image-gallery', 'layout', 'splash', 'mystery-block'])(
+    'renders nothing for a %s block, and still renders what follows it',
+    (blockType) => {
+      const html = renderToStaticMarkup(
+        <RichText
+          content={editorState([
+            block(blockType, { title: 'Block title', text: 'Block text' }),
+            { type: 'heading', tag: 'h2', children: [text('After the block')], version: 1 },
+          ])}
+        />,
+      )
 
-    // In development the unknown block surfaces an alert naming the block type,
-    expect(html).toContain('role="alert"')
-    expect(html).toContain('mystery-block')
-    // the library's default "unknown node" span is suppressed,
-    expect(html).not.toContain('unknown node')
-    // and the rest of the document still renders (no crash).
-    expect(html).toContain('After the block')
+      expect(html).toBe('<h2 id="after-the-block">After the block</h2>')
+    },
+  )
+
+  it('wraps the content only when a caller passes classes', () => {
+    const content = editorState([paragraph([text('Hello')])])
+
+    expect(renderToStaticMarkup(<RichText content={content} />)).toBe('<p>Hello</p>')
+    expect(renderToStaticMarkup(<RichText className="text-sm" content={content} />)).toBe(
+      '<div class="text-sm"><p>Hello</p></div>',
+    )
   })
 })

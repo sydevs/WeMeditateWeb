@@ -44,9 +44,6 @@
   --color-coral-800: #8b3420;
   --color-coral-900: #5f2318;
 
-  /* Accent color */
-  --color-accent: #ff856f;
-
   /* Neutral grays */
   --color-gray-50: #f7fbfa;
   --color-gray-100: #f6f6f6;
@@ -63,17 +60,12 @@
   --color-error: #c34040;
   --color-error-dark: #8b0000;
   --color-success: #427b73;
-  --color-info: #61aaa0;
-
-  /* Background colors */
-  --color-bg-warm: #faf0e3;
 
   /* Font families */
   --font-sans: 'Raleway', sans-serif;
   --font-number: 'Futura Book', sans-serif;
 
   /* Font weights */
-  --font-weight-extralight: 200;
   --font-weight-light: 300;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
@@ -81,16 +73,6 @@
   --font-weight-bold: 700;
 
   /* Custom animations */
-  @keyframes pulse-scale {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.05);
-    }
-  }
-
   @keyframes shimmer {
     0% {
       transform: translateX(-100%);
@@ -100,23 +82,7 @@
     }
   }
 
-  --animate-pulse-scale: pulse-scale 2s ease-in-out infinite;
   --animate-shimmer: shimmer 2s ease-in-out infinite;
-}
-
-/* Custom text glow utilities for content overlays */
-@utility text-glow-light {
-  text-shadow:
-    0 0 8px rgb(255 255 255 / 60%),
-    0 0 16px rgb(255 255 255 / 40%),
-    0 0 24px rgb(255 255 255 / 20%);
-}
-
-@utility text-glow-dark {
-  text-shadow:
-    0 0 8px rgb(0 0 0 / 80%),
-    0 0 16px rgb(0 0 0 / 60%),
-    0 0 24px rgb(0 0 0 / 40%);
 }
 
 /**
@@ -177,46 +143,6 @@
 }
 
 /**
- * `--page-width` — the width a `full-bleed` block should span. It's a *registered*
- * `<length>`, which is what makes this robust: a container-query unit assigned to a
- * registered `<length>` is resolved (captured) at the element where it's set and
- * then inherits down as a fixed length — even through descendant `@container`s.
- *
- * That immunity to nested containers is the whole point. A raw `100cqi` on the
- * block resolves against the *nearest* container, so a full-bleed block placed
- * inside some inner `@container` (e.g. a future component reusing MeditationPlayer's
- * container) would size to that inner box instead of the page. Capturing the width
- * at the page-content wrapper removes that footgun.
- *
- * Defaults to the viewport (no container context — embed routes, and the sticky nav
- * which lives outside `<main>`). The page-content wrapper in <main> and the Ladle
- * story container override it with `100cqi` so it tracks the content area and
- * excludes the scrollbar. See LayoutChrome.tsx and .ladle/components.tsx.
- */
-@property --page-width {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
-:root {
-  --page-width: 100vw;
-}
-
-/**
- * Full-bleed: break a block out of its centered, width-constrained ancestors to
- * span `--page-width` (the captured content-area width). The centering math relies
- * on the element's containing block being horizontally centered within the page
- * (true for the article column).
- */
-@utility full-bleed {
-  width: var(--page-width);
-  max-width: var(--page-width);
-  margin-left: calc(50% - var(--page-width) / 2);
-  margin-right: calc(50% - var(--page-width) / 2);
-}
-
-/**
  * Surfaces — the colours that depend on what an element sits on.
  *
  * A component never takes a `theme` prop for its colours. It uses these
@@ -237,7 +163,6 @@
   --surface-secondary: var(--color-coral-600);
   --surface-secondary-strong: var(--color-coral-700);
   --surface-line: var(--color-gray-500);
-  --surface-line-subtle: var(--color-gray-200);
   --surface-tint: var(--color-gray-100);
   --surface-highlight: var(--color-teal-100);
   --surface-on-highlight: var(--color-gray-800);
@@ -253,7 +178,6 @@
   --surface-secondary: var(--color-coral-300);
   --surface-secondary-strong: var(--color-coral-200);
   --surface-line: #fff;
-  --surface-line-subtle: #fff;
   --surface-tint: rgb(255 255 255 / 20%);
   --surface-highlight: #fff;
   --surface-on-highlight: var(--color-gray-800);
@@ -275,7 +199,6 @@
   --color-secondary: var(--surface-secondary);
   --color-secondary-strong: var(--surface-secondary-strong);
   --color-line: var(--surface-line);
-  --color-line-subtle: var(--surface-line-subtle);
   --color-tint: var(--surface-tint);
   --color-highlight: var(--surface-highlight);
   --color-on-highlight: var(--surface-on-highlight);

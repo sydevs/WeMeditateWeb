@@ -26,16 +26,11 @@ import { repoRoot, readSource, sourceFiles } from './_source-scan'
 const BUTTON = readSource(`${repoRoot}/components/atoms/Button/Button.tsx`)
 
 /**
- * Pairings this guard does not measure, as `<path>:<text step>`: what SC 1.4.3
- * exempts, and the one deviation the reviewer took outright.
+ * Pairings this guard does not measure, as `<path>:<text step>`: the one
+ * deviation the reviewer took outright. What SC 1.4.3 exempts (a logotype,
+ * pure decoration) belongs here too, when a component draws one.
  */
 const EXEMPT = new Map([
-  // A brand mark, not text: the `square` and `circle` variants render only
-  // `LogoSvg`, and a logotype carries no contrast requirement.
-  ['components/atoms/graphics/Logo/Logo.tsx:white', 'logotype'],
-  // A sequence numeral the cards' own order already conveys, so it carries no
-  // information of its own: pure decoration, which SC 1.4.3 exempts.
-  ['components/organisms/TechniqueCard/TechniqueCard.tsx:gray-400', 'decorative'],
   // Not an exemption: a placeholder is text, and this fails 1.4.3 at 2.33:1.
   // Darkening it to the bar makes an empty field read as filled in, and #199
   // took that trade. Every call site pairs the field with a visible `<label

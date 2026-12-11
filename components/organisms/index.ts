@@ -1,56 +1,20 @@
-export { Header } from './Header'
-export type { HeaderProps, NavItem } from './Header'
-export { HeaderNavDropdown } from './Header'
-export type { HeaderNavDropdownProps } from './Header'
-
-export { MobileMenu } from './MobileMenu'
-export type { MobileMenuProps } from './MobileMenu'
-
-export { Footer } from './Footer'
-export type { FooterProps, FooterSection, SocialLink } from './Footer'
-
-export { TechniqueCard } from './TechniqueCard'
-export type { TechniqueCardProps } from './TechniqueCard'
-
-export { DiscoverMeditation } from './DiscoverMeditation'
-export type { DiscoverMeditationProps } from './DiscoverMeditation'
-
-export { Splash } from './Splash'
-export type { SplashProps } from './Splash'
-
-export { HeaderDropdown } from './HeaderDropdown'
-export type {
-  HeaderDropdownProps,
-  HeaderDropdownLink,
-  HeaderDropdownArticle,
-} from './HeaderDropdown'
-
-export { ContentTextBox } from './ContentTextBox'
-export type { ContentTextBoxProps } from './ContentTextBox'
-
-export { ContentOverlay } from './ContentOverlay'
-export type { ContentOverlayProps } from './ContentOverlay'
-
-export { OrnateTextBox } from './OrnateTextBox'
-export type { OrnateTextBoxProps } from './OrnateTextBox'
+/**
+ * The organism level's public surface. Nothing imports it while the design is
+ * removed — the survivors are reached by path — and it stays so the four
+ * atomic levels each keep a barrel for the redesign to export into (#412).
+ */
 
 export { FormBuilder } from './FormBuilder'
 export type { FormBuilderProps } from './FormBuilder'
 
-export { SubtleSystem } from './SubtleSystem'
-export type { SubtleSystemProps, SubtleSystemItem } from './SubtleSystem'
+export { MeditationPlayer } from './MeditationPlayer'
+export type { MeditationPlayerProps, MeditationFrame, Track } from './MeditationPlayer'
 
 export { MusicLibrary } from './MusicLibrary'
 export type { MusicLibraryProps, MusicFilter } from './MusicLibrary'
 
-export { MeditationPlayer } from './MeditationPlayer'
-export type { MeditationPlayerProps, Track, MeditationFrame } from './MeditationPlayer'
+export { RelatedContent, RelatedContentLoader } from './RelatedContent'
+export type { RelatedContentProps, RelatedContentLoaderProps } from './RelatedContent'
 
 export { RichText } from './RichText'
 export type { RichTextProps } from './RichText'
-
-export { ContentIndex } from './ContentIndex'
-export type { ContentIndexProps } from './ContentIndex'
-
-export { RelatedContent, RelatedContentLoader } from './RelatedContent'
-export type { RelatedContentProps, RelatedContentLoaderProps } from './RelatedContent'

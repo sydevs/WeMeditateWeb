@@ -15,8 +15,8 @@
  *   function (#278).
  * - **The action is unavailable**, so there is nothing to reach. Drop the stop
  *   and the a11y tree with it — `tabIndex` and `aria-hidden` on the same
- *   element. `ContentCarousel`'s arrows are this case: each hides at its end
- *   of the carousel, where it would do nothing.
+ *   element. A carousel arrow is this case: it hides at its own end of the
+ *   row, where it would do nothing.
  *
  * Run it against the source: a fade is a fact about the class list, and jsdom
  * computes no CSS, so neither branch is visible to a render.
@@ -118,7 +118,8 @@ describe('faded controls', () => {
   it('finds the fades it is here to check', () => {
     // A pattern that matched nothing would make the assertion below pass on an
     // empty set, which is the failure this guard exists to prevent.
-    expect(fadedElements().length).toBeGreaterThanOrEqual(3)
+    // One today, the meditation player's: the rest went with the design (#404).
+    expect(fadedElements().length).toBeGreaterThanOrEqual(1)
   })
 
   it('every faded element either reveals on focus or withdraws its tab stop', () => {

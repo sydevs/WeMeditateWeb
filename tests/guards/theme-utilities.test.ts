@@ -131,8 +131,8 @@ describe('theme utilities', () => {
     expect(SCANNED_DIRS).toContain('components')
     expect(WATCHED_PREFIXES).toContain('ring-offset')
     // Ours, Tailwind's own (`@theme` extends rather than replaces), and a
-    // project `@utility` — all three must reach the compiler.
-    expect(utilitiesIn('text-gray-900 text-gray-950 bg-bg-warm text-glow-light')).toEqual([])
+    // surface token from `@theme inline` — all three must reach the compiler.
+    expect(utilitiesIn('text-gray-900 text-gray-950 text-fg-muted')).toEqual([])
   })
 
   it('flags the utilities #176 removed', () => {
@@ -206,9 +206,8 @@ describe('theme utilities', () => {
    * against the tree rather than only described in prose.
    *
    * Bounded to the literal `className` in a `.ts`/`.tsx`, as the name says. An
-   * asset is outside it: `assets/chart.svg` carries Illustrator's `class="cls-N"`
-   * and styles those itself, so the one `class=` the tree renders through
-   * `dangerouslySetInnerHTML` needs no `@source` line. `.claude` is ignored
+   * asset is outside it: an exported SVG can carry Illustrator's `class="cls-N"`
+   * and style those itself, so it needs no `@source` line. `.claude` is ignored
    * because `git worktree add .claude/worktrees/<slug>` puts a whole second
    * checkout there, which `globSync` walks and `.gitignore` does not stop.
    *

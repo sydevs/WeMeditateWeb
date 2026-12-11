@@ -1,15 +1,9 @@
-import { Header } from '@/components/organisms/Header'
-import { Footer } from '@/components/organisms/Footer'
 import { useData } from 'vike-react/useData'
-import { usePageContext } from 'vike-react/usePageContext'
 import type { WebConfig, Page } from '@/types/sahajcloud'
-import { leadSplashFromRouteData } from '@/lib/content/blocks'
-import { surface } from '@/components/atoms/surface'
 import { SkipLink } from '@/components/atoms/SkipLink'
-import { useSiteNav } from './useSiteNav'
-import { activeFeaturedSlug } from '@/lib/content/featured-nav'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
-import { useT } from '@/hooks/useT'
+import { SiteFooter, SiteHeader } from './SiteMenu'
+import { useSiteNav } from './useSiteNav'
 
 interface RouteData {
   settings?: WebConfig
@@ -17,11 +11,14 @@ interface RouteData {
 }
 
 /**
- * LayoutChrome — the full site chrome (Header, nav, Footer) around page content.
+ * LayoutChrome — the site's menu and footer around page content.
  *
  * Opt-in: only routes that set `Layout: LayoutChrome` in their `+config.ts` get
- * chrome. It nests inside the global LayoutRoot, which owns the CSS and the
+ * it. It nests inside the global LayoutRoot, which owns the CSS and the
  * Sentry error boundary. Embed routes omit it entirely and render bare.
+ *
+ * It draws no design (see `SiteMenu.tsx`): a skip link, the menu, `<main>`, the
+ * footer, in that order.
  */
 export default function LayoutChrome({ children }: { children: React.ReactNode }) {
   const data = useData<RouteData>()
@@ -37,7 +34,7 @@ export default function LayoutChrome({ children }: { children: React.ReactNode }
   }
 
   return (
-    <Chrome data={data} settings={settings}>
+    <Chrome currentSlug={data.page?.slug} settings={settings}>
       {children}
     </Chrome>
   )
@@ -48,135 +45,32 @@ export default function LayoutChrome({ children }: { children: React.ReactNode }
  * LayoutMap splits the same way, for the same reason.
  */
 function Chrome({
-  data,
+  currentSlug,
   settings,
   children,
 }: {
-  data: RouteData
+  /** Absent on a route that is not a page (a meditation, a lecture). */
+  currentSlug: string | undefined
   settings: WebConfig
   children: React.ReactNode
 }) {
-  const { locale } = usePageContext()
-  const t = useT()
-
-  // When the page leads with a Splash, overlay the header on it: transparent,
-  // on the splash's surface, flush with the top. The Splash reserves `pt-60` for
-  // exactly this. It reads the server's page, so a splash an editor adds in the
-  // preview panel overlays the header only after a save. See
-  // leadSplashFromRouteData.
-  const leadSplash = leadSplashFromRouteData(data)
-
-  // Degrade gracefully when the SahajCloud config is incomplete. A missing nav group
-  // must never take the whole page down with a 500 (an assert used to throw
-  // this outside the error boundary). Render whatever is available. The
-  // data hooks still return a 404 for genuinely missing pages.
-  const featuredPages = settings.featuredPages ?? []
-  const knowledgePages = settings.knowledgePages ?? []
-  const infoPages = settings.infoPages ?? []
-
-  // Nav = the featured pages as plain links, plus a trailing link-less
-  // "About Meditation" item that only opens the knowledge mega-menu.
-  // LayoutMap shares this nav through useSiteNav, so the two cannot drift.
-  //
-  // Highlight the featured link for the current page. Both the highlight and
-  // the title suppression (pages/[slug]/+Page.tsx) derive from
-  // `activeFeaturedSlug`, so they cannot disagree. `data.page` is absent on
-  // non-[slug] routes, so `activeSlug` is undefined there, and nothing
-  // highlights.
-  const { navItems, actionLinkHref, actionLinkText, languages, socialLinks } = useSiteNav(
-    settings,
-    activeFeaturedSlug(data.page?.slug, settings),
-  )
-
-  // Build footer hero links from featured pages
-  const footerHeroLinks = featuredPages.map((page) => ({
-    text: page.title,
-    href: '/' + page.slug,
-  }))
-
-  // Build footer sections from page groups
-  const footerSections: { title: string; links: { text: string; href: string }[] }[] = []
-
-  if (knowledgePages.length > 0) {
-    footerSections.push({
-      title: t('navigation.about_meditation'),
-      links: knowledgePages.map((page) => ({
-        text: page.title,
-        href: '/' + page.slug,
-      })),
-    })
-  }
-
-  if (infoPages.length > 0) {
-    footerSections.push({
-      title: t('footer.info'),
-      links: infoPages.map((page) => ({
-        text: page.title,
-        href: '/' + page.slug,
-      })),
-    })
-  }
-
-  // The page band reaches the header as classes, not as a wrapper. `Header`'s
-  // nav is `position: sticky`, so a wrapper would be its containing block and
-  // the nav would stop pinning one header-height down the page (#204).
-  const header = (
-    <Header
-      actionLinkHref={actionLinkHref}
-      actionLinkText={actionLinkText}
-      bandClassName={`max-w-7xl mx-auto px-6 w-full ${surface(leadSplash?.surface)}`}
-      languages={languages}
-      logoHref="/"
-      navItems={navItems}
-      socialLinks={socialLinks}
-    />
-  )
+  const nav = useSiteNav(settings, currentSlug)
 
   return (
-    <div className={`flex flex-col min-h-screen ${leadSplash ? 'relative' : ''}`}>
+    <>
       <SkipLink />
 
-      {leadSplash ? (
-        // Overlay the header transparently on the lead splash. The box spans the
-        // whole column rather than the header, so the nav inside it still has the
-        // page to travel, and `pointer-events-none` leaves the content below its
-        // clicks.
-        <div className="pointer-events-none absolute inset-0 z-30">{header}</div>
-      ) : (
-        header
-      )}
+      <SiteHeader nav={nav} />
 
-      {/* `container-type: inline-size` (@container) makes this <main> the query
-          container. The content wrapper below captures its inline size into
-          `--page-width` (`[--page-width:100cqi]`), so `full-bleed` blocks span
-          this window-width box (excluding the scrollbar), regardless of any
-          nested `@container` between them and here. The sticky nav lives
-          outside <main>, so it keeps the `:root` viewport default.
-          Note: no `overflow-x-clip` here. It would clip ContentTextBox's
-          intentional desktop overlap (negative `-ml-32`/`-mr-32` margins).
-          Blocks that bleed horizontally (OrnateTextBox) clip themselves
-          instead. */}
       {/* `tabIndex={-1}` makes this element focusable by script, without
           adding it to the tab order. This is what lets the route announcer
           move focus here after a client-side navigation.
           See `lib/a11y/route-announcer.ts`. */}
-      <main className="flex-1 @container" id={MAIN_CONTENT_ID} tabIndex={-1}>
-        <div
-          className={`max-w-7xl mx-auto px-6 [--page-width:100cqi] ${leadSplash ? 'pb-8' : 'py-8'}`}
-        >
-          {children}
-        </div>
+      <main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        {children}
       </main>
 
-      <Footer
-        copyrightText={t('footer.copyright', { year: new Date().getFullYear() })}
-        currentLanguage={locale}
-        heroLinks={footerHeroLinks}
-        languages={languages}
-        locale={locale}
-        sections={footerSections}
-        socialLinks={socialLinks}
-      />
-    </div>
+      <SiteFooter nav={nav} year={new Date().getFullYear()} />
+    </>
   )
 }

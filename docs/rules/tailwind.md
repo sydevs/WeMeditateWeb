@@ -9,9 +9,9 @@ Tailwind v4 runs through the `@tailwindcss/vite` plugin, with CSS-first configur
 
 **Theme configuration**: [layouts/tailwind.css](../../layouts/tailwind.css) sets the theme through
 the `@theme` directive:
-- Brand colors — teal, coral, and gray palettes, plus semantic colors (error, success, info)
-- Typography — Raleway and Futura Book, weights 200–700
-- Two custom animations — `--animate-pulse-scale` and `--animate-shimmer`
+- Brand colors — teal, coral, and gray palettes, plus semantic colors (error, success)
+- Typography — Raleway and Futura Book, weights 300–700
+- One custom animation — `--animate-shimmer`
 - Everything else uses Tailwind's defaults for spacing, font sizes and shadows
 
 **There is no JavaScript config file, and adding one back changes nothing on its own.** v4 reads
@@ -51,11 +51,10 @@ separator. Stories are scanned; specs are not.
 
 The guard also checks the scan set against the tree: every top-level directory whose `.ts`/`.tsx`
 authors a `className` must have an `@source` line. A `class=` attribute inside an imported SVG
-sits outside that check — `assets/chart.svg` styles its own `cls-N`.
+sits outside that check, since an exported SVG styles its own `cls-N`.
 
 **A named bundle of classes is an `@utility`, not a copied class string.** The project utilities
-live in [layouts/tailwind.css](../../layouts/tailwind.css): `text-glow-light`, `text-glow-dark`,
-`full-bleed`, `focus-ring`, the two touch-target utilities that
+live in [layouts/tailwind.css](../../layouts/tailwind.css): `focus-ring`, the two touch-target utilities that
 [design-system](design-system.md) documents, and the `surface-light` / `surface-dark` pair whose
 tokens `@theme inline` exposes as colours (`text-fg`, `text-primary`, `border-line`, …). A rule
 with a name is greppable and lintable; the same eight classes pasted into three components are
@@ -79,13 +78,11 @@ Scanner configuration belongs in the CSS. Writing the twelve variants out in the
 keep them scannable puts a CSS concern in a `.tsx` file, and the next person must guess why.
 
 **A ternary over whole literals is not that case.** The scanner sees every arm, so nothing needs
-declaring — `OrnateTextBox`'s four warm-band gradients are written out for this reason, and
-`layouts/tailwind.test.ts` fails if any is folded into an interpolated angle or alpha (#193). The
-rule above fires on a class *built* from runtime data, not on a choice between classes.
+declaring. Folding the arms into one interpolated string is what loses the rule (#193). The rule
+above fires on a class *built* from runtime data, not on a choice between classes.
 
 **Fonts**: [layouts/fonts.css](../../layouts/fonts.css) loads the web fonts:
-- Raleway, weights 200–700 — the primary font family
+- Raleway, weights 300–700 — the primary font family
 - Futura Book, weight 400 — the secondary font family
-- WeMeditate Icons — a custom icon font
 - Font files live in [public/fonts/](../../public/fonts/), in WOFF2 and WOFF
 - Every `@font-face` rule sets `font-display: swap`

@@ -16,12 +16,7 @@ import type {
   Album,
   ContentIndexBlock,
   Image,
-  ImageGalleryBlock,
-  LayoutBlock,
-  ShowcaseBlock,
   SongTag,
-  SplashBlock,
-  SubtleSystemBlock,
   UserChoice,
 } from '@/types/payload/payload-types'
 import type { Meditation, Page } from '@/types/sahajcloud'
@@ -32,14 +27,6 @@ import { documentHref, type RelationValue } from '@/lib/urls/document-routes'
 import type { TranslationKey } from '@/lib/i18n/i18n'
 import { isPopulated } from './payload-relationships'
 import { nearestAspectRatio, type AspectRatio } from '@/lib/media/cloudflare-images'
-
-/**
- * The two block shapes the generated schema leaves anonymous, so no consumer
- * can import them: a `showcase` relationship entry and a `layout` item. Both
- * are indexed straight out of the generated interface.
- */
-export type ShowcaseItem = NonNullable<ShowcaseBlock['items']>[number]
-export type LayoutItem = NonNullable<LayoutBlock['items']>[number]
 
 /** The `pages` collection's tag enum (drives page content-index facets). */
 export type PageTag = NonNullable<Page['tags']>[number]
@@ -156,90 +143,6 @@ export function populatedImage(ref: unknown): PopulatedImage | null {
   }
 }
 
-/** Resolves the uploads of an `image-gallery` block to renderable images. */
-export function galleryImages(images: ImageGalleryBlock['items']): PopulatedImage[] {
-  const result: PopulatedImage[] = []
-
-  for (const ref of images ?? []) {
-    const img = populatedImage(ref)
-
-    if (img) {
-      result.push(img)
-    }
-  }
-
-  return result
-}
-
-/**
- * Inverts a SahajCloud `textColor` (which describes the text: dark or light)
- * into the `surface` its background paints. Light text implies a dark
- * background, and dark text implies a light one. When `textColor` is
- * absent, this function falls back to `fallback`. Shared by the splash
- * hero and the `textbox` overlay, which use this same inversion but
- * differ only in their default.
- */
-export function textColorToSurface(
-  textColor: 'dark' | 'light' | null | undefined,
-  fallback: 'light' | 'dark',
-): 'light' | 'dark' {
-  if (textColor === 'dark') return 'light'
-  if (textColor === 'light') return 'dark'
-
-  return fallback
-}
-
-/**
- * Derives a Splash surface from its `textColor` field.
- * Defaults to `'dark'` (light text over a dark hero) when the field is
- * absent. This matches the splash's historical hardcoded treatment.
- */
-export function splashSurface(textColor?: SplashBlock['textColor']): 'light' | 'dark' {
-  return textColorToSurface(textColor, 'dark')
-}
-
-/** What a page's lead `splash` block tells its consumers. */
-export interface LeadSplash {
-  surface: 'light' | 'dark'
-  /**
-   * Whether the splash draws a heading of its own. `Splash` renders its `<h1>`
-   * only when `title` is set, and the field is optional upstream — so a page
-   * leading with an untitled splash has no heading unless something else
-   * supplies one.
-   */
-  hasTitle: boolean
-}
-
-/**
- * Returns what a page's lead `splash` block paints, or `null` when its content
- * does not lead with one. Shared by the layout (header overlay surface), the
- * page wrappers (flush-to-top spacing), and PageTemplate (skipping the
- * duplicate title, and supplying the heading an untitled splash does not draw).
- */
-export function getLeadSplash(content: Page['content']): LeadSplash | null {
-  const first = content?.root?.children?.[0] as { type?: string; fields?: SplashBlock } | undefined
-
-  if (first?.type !== 'block' || first.fields?.blockType !== 'splash') {
-    return null
-  }
-
-  return {
-    surface: splashSurface(first.fields.textColor),
-    hasTitle: Boolean(first.fields.title?.trim()),
-  }
-}
-
-/**
- * Resolves the lead splash from a layout route's data. `pages` is the only
- * collection whose content can lead with one, so `[slug]`'s `page` is the only
- * shape to read; every other layout route gets no overlaid header.
- */
-export function leadSplashFromRouteData(
-  data: { page?: Pick<Page, 'content'> | null } | null | undefined,
-): { surface: 'light' | 'dark' } | null {
-  return getLeadSplash(data?.page?.content)
-}
-
 /** Coerces a possibly null or absent SahajCloud text field to a string. */
 function asText(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -254,126 +157,6 @@ function cardImage(doc: Record<string, unknown>): PopulatedImage | null {
   return (
     populatedImage(doc.thumbnail) ?? populatedImage(meta?.image) ?? populatedImage(album?.artwork)
   )
-}
-
-/**
- * Maps one populated showcase relationship to a card, or `null` when it
- * cannot be linked or has no thumbnail. This degrades, instead of
- * rendering a dead or empty card.
- */
-function showcaseCard(item: ShowcaseItem): ResolvedCardItem | null {
-  const { relationTo, value } = item
-
-  if (!isPopulated(value)) {
-    return null
-  }
-  const href = documentHref(relationTo, value as RelationValue)
-
-  // Collections without a public web route (app-cards) resolve to null.
-  // Skip, instead of emitting a dead link.
-  if (!href) {
-    return null
-  }
-
-  const img = cardImage(value as Record<string, unknown>)
-
-  if (!img) {
-    return null
-  }
-  // Accessor view over the populated doc. The union of card-bearing
-  // collections shares these optional fields. An intersection of the
-  // generated interfaces would collapse to `never`.
-  const doc = value as { id?: number | string; title?: unknown; durationMinutes?: number | null }
-  const title = asText(doc.title)
-
-  return {
-    id: doc.id ?? href,
-    title,
-    href,
-    thumbnailSrc: img.url,
-    thumbnailAlt: img.alt ?? title,
-    aspectRatio: img.aspectRatio,
-    playButton: relationTo === 'meditations',
-    durationMinutes:
-      relationTo === 'meditations' && typeof doc.durationMinutes === 'number'
-        ? doc.durationMinutes
-        : undefined,
-  }
-}
-
-/** Maps showcase relationships to cards. Drops unresolvable or thumbnail-less refs. */
-export function showcaseItems(items: ShowcaseBlock['items']): ResolvedCardItem[] {
-  const cards: ResolvedCardItem[] = []
-
-  for (const item of items ?? []) {
-    const card = showcaseCard(item)
-
-    if (card) {
-      cards.push(card)
-    }
-  }
-
-  return cards
-}
-
-/** A `subtle-system` block's own relationship fields, without the block envelope. */
-type SubtleSystemField = keyof Omit<SubtleSystemBlock, 'id' | 'blockName' | 'blockType'>
-
-/** Maps a SahajCloud field name to the SVG node ID the `SubtleSystem` organism consumes.
- * `satisfies` is what fails the build when upstream renames, adds or drops one. */
-const SUBTLE_SYSTEM_NODE_IDS = {
-  left: 'channel_left',
-  right: 'channel_right',
-  center: 'channel_center',
-  mooladhara: 'chakra_1',
-  swadhistan: 'chakra_2',
-  nabhi: 'chakra_3',
-  void: 'chakra_3b',
-  anahat: 'chakra_4',
-  vishuddhi: 'chakra_5',
-  agnya: 'chakra_6',
-  sahasrara: 'chakra_7',
-  kundalini: 'kundalini',
-} as const satisfies Record<SubtleSystemField, string>
-
-/** An item for the `SubtleSystem` organism (structurally `SubtleSystemItem`). */
-export interface SubtleSystemNodeItem {
-  id: string
-  title: string
-  description: string
-  linkHref: string
-}
-
-/**
- * Resolves the 12 `subtle-system` page relationships into SubtleSystem
- * items, keyed by the SVG node ID each maps to. Drops unpublished or
- * unroutable pages (bare IDs or missing slugs), so the chart never links
- * to `/undefined`.
- */
-export function subtleSystemItems(fields: SubtleSystemBlock): SubtleSystemNodeItem[] {
-  const items: SubtleSystemNodeItem[] = []
-
-  for (const [field, nodeId] of Object.entries(SUBTLE_SYSTEM_NODE_IDS)) {
-    const page = fields[field as SubtleSystemField]
-
-    if (!isPopulated<Page>(page)) {
-      continue
-    }
-    const href = documentHref('pages', page as RelationValue)
-
-    if (!href) {
-      continue
-    }
-
-    items.push({
-      id: nodeId,
-      title: asText(page.title),
-      description: page.meta?.description ?? '',
-      linkHref: href,
-    })
-  }
-
-  return items
 }
 
 /**

@@ -7,7 +7,6 @@ This directory holds the web fonts for the WeMeditate project.
 ```
 fonts/
 ├── raleway/           # Primary font family
-│   ├── RalewayExtraLight.woff2/.woff   # Weight 200
 │   ├── RalewayLight.woff2/.woff        # Weight 300 (default body text)
 │   ├── RalewayRegular.woff2/.woff      # Weight 400
 │   ├── RalewayMedium.woff2/.woff       # Weight 500 (headings)

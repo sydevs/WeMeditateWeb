@@ -51,8 +51,9 @@ function VideoPlayerFallback({
  * Client-only wrapper around the HLS player.
  *
  * The player, Video.js and the hls.js engine it bundles, needs browser media
- * APIs. So, following the LocationSearch and Mapbox pattern, ClientOnly and
- * React.lazy load the implementation only in the browser. This keeps Video.js
+ * APIs. So, like every browser-only component here (components/AGENTS.md),
+ * ClientOnly and React.lazy load the implementation only in the browser. This
+ * keeps Video.js
  * out of the SSR-and-Workers bundle entirely, not just lazy within it. The
  * poster renders as the server-side fallback.
  */

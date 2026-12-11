@@ -9,7 +9,7 @@ This guide covers the MCP servers configured for this project in `.mcp.json`.
 | `github` | http | GitHub API access (issues, PRs, checks) |
 | `sentry` | http | Query Sentry errors and issues |
 | `cloudflare-docs` | http | Search Cloudflare product documentation |
-| `playwright` | stdio | Browser automation for design extraction and UI checks |
+| `playwright` | stdio | Browser automation for UI checks |
 | `payloadcms-docs` | stdio | Search PayloadCMS documentation |
 
 `.claude/settings.json` pre-approves `mcp__cloudflare-docs__*` and `mcp__github__*` for use

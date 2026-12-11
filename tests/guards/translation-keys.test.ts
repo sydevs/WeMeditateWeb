@@ -133,15 +133,59 @@ const READ = new Set<string>([...QUOTED.map(({ key }) => key), ...TABLED])
  * Screen-reader keys a branch in flight reads, which no scan of `main` can see.
  *
  * `TABLED` above names what the scan cannot follow; this names what it cannot
- * reach. Deleting one of these would take 17 locale files with it and break the
+ * reach. Deleting one of these would take every locale file with it and break the
  * branch that reads it, so each is held against the work that lands it. The
  * second test below is the expiry: an entry fails once the app reads its key.
  */
-const HELD: Record<string, string> = {
-  'common.a11y.show_more_items': 'MasonryGrid reads it on #317',
-  'meditation.a11y.finder_region': 'MeditationLibrary reads it on #293',
-  'blocks.a11y.next_session': 'LiveSession reads it on #309',
-}
+const HELD: Record<string, string> = {}
+
+/**
+ * Visible keys nothing reads since the design was removed ahead of the
+ * redesign (#404), kept declared on purpose.
+ *
+ * A screen-reader key's words live in this repo, so deleting one loses nothing
+ * `git` cannot return. A visible key's words live in SahajCloud, and its save
+ * hook drops a stored value for a key the schema no longer declares
+ * (`onlyDeltas`, sydevs/SahajCloud#1377). Nobody has shown that an editor's
+ * wording survives a key leaving this file and coming back, so these stay
+ * until the redesign (#403) either reads each one again or decides it is gone.
+ * The second test below is the expiry: an entry fails once the app reads its
+ * key, or once the key is no longer declared.
+ */
+const HELD_DECLARED = new Set([
+  'common.general.show_more',
+  'navigation.featured_caption',
+  'discover.general.title',
+  'discover.general.subtitle',
+  'article.general.written_by',
+  'article.general.name_with_country',
+  'article.general.meditating_years',
+  'article.general.reading_time',
+  'article.general.about_the_author',
+  'article.general.filter_all',
+  'location.general.search_placeholder',
+  'location.general.change',
+  'location.general.getting_coordinates',
+  'location.general.searching',
+  'location.general.type_to_search',
+  'location.general.no_results',
+  'location.general.suggestions_failed',
+  'location.general.coordinates_failed',
+  'location.general.nearby',
+  'location.general.getting_location',
+  'location.general.current_location',
+  'location.general.geolocation_unsupported',
+  'location.general.permission_denied',
+  'location.general.position_unavailable',
+  'location.general.timed_out',
+  'location.general.location_failed',
+  'blocks.general.chakras',
+  'blocks.general.channels',
+  'blocks.general.learn_more',
+  'blocks.general.hours',
+  'blocks.general.minutes',
+  'blocks.general.seconds',
+])
 
 /**
  * True when the key resolves to real copy.
@@ -160,7 +204,8 @@ const isBlank = (value: unknown) => typeof value !== 'string' || value.trim() ==
 
 describe('translation keys', () => {
   it('finds call sites to check (the guard is not silently empty)', () => {
-    expect(new Set(QUOTED.map(({ file }) => file)).size).toBeGreaterThan(20)
+    // 20 files today: the design's own call sites went with it (#404).
+    expect(new Set(QUOTED.map(({ file }) => file)).size).toBeGreaterThan(10)
   })
 
   it('every t() and t.rich() key resolves to declared copy', () => {
@@ -177,11 +222,10 @@ describe('translation keys', () => {
 
   it('every declared and screen-reader key is read somewhere', () => {
     // The other direction: a key no call site and no table reaches is dead
-    // copy. Leave a declared key out of `schema.json` and SahajCloud sweeps it,
-    // keeping the translations against the day it is declared again. Nothing
-    // does that for a screen-reader key, which is why only those take `HELD`.
+    // copy, and it leaves the file that declares it. The two lists above are
+    // the only exceptions, and each says what ends it.
     const unread = [
-      ...DECLARED.map(({ key }) => key).filter((key) => !READ.has(key)),
+      ...DECLARED.map(({ key }) => key).filter((key) => !READ.has(key) && !HELD_DECLARED.has(key)),
       ...DECLARED_A11Y.filter((key) => !READ.has(key) && !(key in HELD)),
     ]
 
@@ -189,16 +233,21 @@ describe('translation keys', () => {
   })
 
   it('holds no exception the app reads or no longer declares', () => {
-    const stale = Object.keys(HELD).filter((key) => READ.has(key) || !DECLARED_A11Y.includes(key))
+    const declared = new Set(DECLARED.map(({ key }) => key))
+    const stale = [
+      ...Object.keys(HELD).filter((key) => READ.has(key) || !DECLARED_A11Y.includes(key)),
+      ...[...HELD_DECLARED].filter((key) => READ.has(key) || !declared.has(key)),
+    ]
 
     expect(stale).toEqual([])
   })
 
   it('names a screen-reader plural family by its base key', () => {
-    // `t()` takes `common.a11y.show_more_items` with a `count`, never a `_one`.
-    // A family listed by its forms would be keys nothing can read, and the test
-    // above would ask for the deletion of copy the site renders.
-    expect(DECLARED_A11Y).toContain('common.a11y.show_more_items')
+    // `t()` takes a plural key with a `count`, never its `_one` form. A family
+    // listed by its forms would be keys nothing can read, and the test above
+    // would ask for the deletion of copy the site renders. No family is
+    // declared today, so this holds the next one to the base spelling.
+    expect(DECLARED_A11Y.filter((key) => /_(zero|one|two|few|many|other)$/.test(key))).toEqual([])
   })
 
   it('declares English on every key', () => {

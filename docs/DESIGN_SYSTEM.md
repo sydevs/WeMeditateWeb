@@ -3,6 +3,13 @@
 This guide covers component architecture, design tokens, and accessibility standards for
 WeMeditate's React + Tailwind CSS component library. It uses the Atomic Design methodology.
 
+> **The site's design was removed ahead of a redesign** (sydevs/WeMeditateWeb#404, under
+> sydevs/WeMeditateWeb#403). CMS pages, the menu and the footer render as unstyled semantic HTML.
+> What this guide describes is what the surviving components still use: the meditation player,
+> the lecture and video player, the audio player and music library, the forms, and the atoms
+> under them. The redesign replaces the tokens and adds its own components; until it does, do not
+> add design here.
+
 ## Atomic Design hierarchy
 
 | Level | Definition | Directory |
@@ -46,20 +53,17 @@ Three scales carry the brand. Each declares ten steps — `--color-teal-50` thro
 | `800` | `#2e5652` | `#8b3420` | `#5e6063` |
 | `900` | `#1f3a38` | `#5f2318` | `#555555` |
 
-Six tokens stand outside the scales:
+Three tokens stand outside the scales:
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `--color-accent` | `#ff856f` | Bright coral, for a strong CTA |
 | `--color-error` | `#c34040` | Error text, borders and fills |
 | `--color-error-dark` | `#8b0000` | Critical error |
 | `--color-success` | `#427b73` | Success states — the same value as `--color-teal-600` |
-| `--color-info` | `#61aaa0` | Info states — the same value as `--color-teal-500` |
-| `--color-bg-warm` | `#faf0e3` | Warm page background |
 
 Which step each role reaches for on a light surface. Every text and fill pairing here clears the
-4.5:1 the accessibility table below sets, measured against `white` — the only light background,
-since `--color-bg-warm` has no call site. `tests/guards/text-contrast.test.ts` holds it there:
+4.5:1 the accessibility table below sets, measured against `white`, the only light background.
+`tests/guards/text-contrast.test.ts` holds it there:
 
 | Role | Token | On white |
 | --- | --- | --- |
@@ -87,12 +91,11 @@ token; a component uses the class and gets whichever surface it sits on.
 
 | Class | Light | Dark | Used for |
 | --- | --- | --- | --- |
-| `text-fg` | `gray-900` | white | Headings, current breadcrumb, countdown, splash text |
-| `text-fg-muted` | `gray-700` | white | Body and nav text, neutral links and icons, outline and ghost buttons |
+| `text-fg` | `gray-900` | white | Headings |
+| `text-fg-muted` | `gray-700` | white | Body text, neutral links and icons, outline and ghost buttons |
 | `text-primary`, `-strong` | `teal-600`, `teal-700` | `teal-300`, `teal-200` | Links, primary icons and spinners |
 | `text-secondary`, `-strong` | `coral-600`, `coral-700` | `coral-300`, `coral-200` | Secondary links, icons and spinners |
-| `border-line` | `gray-500` | white | Outline button border, breadcrumb separator |
-| `border-line-subtle` | `gray-200` | white | Header rules |
+| `border-line` | `gray-500` | white | Outline button border |
 | `bg-tint` | `gray-100` | white at 20% | Ghost button hover and active fill |
 | `bg-highlight`, `text-on-highlight` | `teal-100`, `gray-800` | white, `gray-800` | Outline button hover |
 | `focus-ring` | `teal-600` over white | white over `teal-900` | Every focus indicator |
@@ -105,23 +108,18 @@ Every light text token above clears 4.5:1 on white, and `text-on-highlight` clea
 `bg-highlight` (4.53:1) — `layouts/tailwind.test.ts` asserts each one. The `focus-ring` row is the
 exception: a focus indicator is a UI component, at 3:1, which `teal-600` clears at 4.87:1.
 
-**The dark side is narrower than the light side, and no product component tests it.** `teal-300`
-and `coral-300` keep the brand colour recognizable, and clear 4.5:1 only against a `900` step —
-`teal-300` reaches 5.71:1 on `teal-900` but 3.82:1 on `teal-800` and 2.95:1 on `gray-800`.
-Measured against the two dark surfaces the product actually paints, both fall short: on
-`OrnateTextBox`'s gradient, read at its lightest stop `#8a6f56`, `teal-300` measures 2.19:1 and
-`coral-300` 2.94:1, and a `Splash` photograph cannot be measured at all. Neither component draws
-either token — both paint white text throughout — so the only evidence is the story wrappers, and
-those were moved onto `teal-900` rather than the steps changed (#179). Measure the pair against
-your own surface before you are the first component to draw one.
+**The dark side is narrower than the light side, and no product component draws on it.**
+`teal-300` and `coral-300` keep the brand colour recognizable, and clear 4.5:1 only against a
+`900` step — `teal-300` reaches 5.71:1 on `teal-900` but 3.82:1 on `teal-800` and 2.95:1 on
+`gray-800`. The only evidence is the story wrappers, which sit on `teal-900` (#179). Measure the
+pair against your own surface before you are the first component to draw one.
 
 ### Typography
 
 | Token | Value | Use |
 | --- | --- | --- |
 | `--font-sans` (`font-sans`) | `'Raleway', sans-serif` | Default for all text |
-| `--font-number` (`font-number`) | `'Futura Book', sans-serif` | Countdowns, large numbers, special headings |
-| `font-extralight` | 200 | Raleway Extra Light |
+| `--font-number` (`font-number`) | `'Futura Book', sans-serif` | Large numbers, such as a player's clock |
 | `font-light` | 300 | Raleway Light — default body |
 | `font-normal` | 400 | Raleway Regular |
 | `font-medium` | 500 | Raleway Medium — headings |
@@ -157,8 +155,8 @@ text, an icon). Never skip it for a template or a page-level organism.
 Every interactive element needs a touch target of at least 44×44px on mobile — see
 [docs/rules/design-system.md](rules/design-system.md) for the two utilities that give it.
 
-See [docs/rules/design-system.md](rules/design-system.md) for the Icon, Button, Link, and
-Divider component conventions, and the route-announcer rule for client-side navigation.
+See [docs/rules/design-system.md](rules/design-system.md) for the Icon, Button, Link, Dropdown
+and Heading conventions, and the route-announcer rule for client-side navigation.
 
 ## Component architecture
 
@@ -171,22 +169,18 @@ components/
 ```
 
 A component imports from its own level or a lower one, never a higher one: an atom's contract
-with a molecule lives with the atom, as the `Image` atom's lightbox context does.
-[tests/guards/atomic-imports.test.ts](tests/guards/atomic-imports.test.ts) holds the rule.
+with a molecule lives with the atom.
+[tests/guards/atomic-imports.test.ts](../tests/guards/atomic-imports.test.ts) holds the rule.
 
-| Level | Example components |
+| Level | Components |
 | --- | --- |
-| Atoms | Button, Input, Label, Heading, Text, Link, Icon, Image, Divider, Checkbox, Radio, Select, Toggle. Also Spinner, SplashLoader, Badge, Tag, Container, Breadcrumbs, Countdown, LanguageFlag, SocialIcon, Logo, Avatar, PageTitle. |
-| Molecules | FormField, SearchBar, FormGroup, InputWithIcon, LocationSearch, NavItem, Dropdown, LanguageSelector, ContentCard, MediaCard, Stat, Quote, Alert, ContentGrid, MasonryGrid, AudioPlayer, VideoPlayer, Accordion, Tooltip |
-| Organisms | Header, Footer, Sidebar, MobileMenu, Hero, TechniqueCard, MeditationGrid, ArticleList, TestimonialCarousel, FeatureSection, CTASection, ContactForm, NewsletterSignup, SearchInterface, ArticleContent, AudioLibrary, VideoGallery, RelatedContent |
-| Templates | DefaultLayout, FullWidthLayout, ArticleLayout, GridLayout, SplitLayout |
+| Atoms | Avatar, Badge, Button, Dropdown, Heading, Icon, Image, Link, PageTitle, Placeholder, SkipLink, Spinner, Tooltip, the form fields (Checkbox, Input, Radio, Select, Textarea), and two SVGs |
+| Molecules | AudioPlayer, EmbedButton, ErrorFallback, FormField, Playlist, VideoPlayer |
+| Organisms | FormBuilder, MeditationPlayer, MusicLibrary, RelatedContent, RichText |
+| Templates | LectureTemplate, MeditationTemplate, PageTemplate |
 
 See a component's own README for its full API — for example
 [components/atoms/README.md](../components/atoms/README.md) for the atom index.
-
-**ContentGrid vs. MasonryGrid**: `ContentGrid` renders `ContentCard` items in a responsive
-masonry layout and always shows every item. `MasonryGrid` renders text content with a "Show
-More" control. Do not use them interchangeably.
 
 ## File organization
 
@@ -204,7 +198,7 @@ components/atoms/Button/
 
 Extract a standalone SVG into `components/atoms/graphics/svgs/`.
 
-- Suffix the name with `Svg` (`LogoSvg`, `LeafSvg`, `TriangleDecorationSvg`).
+- Suffix the name with `Svg` (`AnimatedLogoSvg`, `SimpleLeafSvg`).
 - Accept a `className` prop for sizing. Do not add custom size props (`xs`/`sm`/`md`/`lg`).
 - Extend `ComponentProps<'svg'>` for the full set of SVG attributes.
 - Use `currentColor` for every fill and stroke, so the graphic inherits the surrounding text
@@ -217,9 +211,9 @@ Extract a standalone SVG into `components/atoms/graphics/svgs/`.
 ```tsx
 import { ComponentProps } from 'react'
 
-export interface LogoSvgProps extends ComponentProps<'svg'> {}
+export interface SimpleLeafSvgProps extends ComponentProps<'svg'> {}
 
-export function LogoSvg({ className = 'w-5 h-5', ...props }: LogoSvgProps) {
+export function SimpleLeafSvg({ className = 'w-5 h-5', ...props }: SimpleLeafSvgProps) {
   return (
     <svg viewBox="0 0 18 14" className={className} fill="none" {...props}>
       <g fill="none" fillRule="evenodd" stroke="currentColor" strokeWidth=".75" />
@@ -269,28 +263,6 @@ To remove an overengineered component:
 2. Replace each usage with direct HTML and Tailwind classes.
 3. Remove it from the barrel export, then remove the component files.
 
-## Extract a design from an existing page
-
-1. Identify the atomic level, and note where and how the design is used.
-2. Read the values from DevTools: layout and spacing (`padding`, `margin`, `display`), typography
-   (`fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`), color
-   (`color`, `background`, `borderColor`), and any `::before`/`::after` pseudo-elements.
-3. Map each value to the closest Tailwind token:
-
-   | CSS value | Tailwind token |
-   | --- | --- |
-   | `8px` / `16px` / `24px` / `32px` | `2` / `4` / `6` / `8` |
-   | `14px` / `16px` / `18px` / `32px` font size | `text-sm` / `text-base` / `text-lg` / `text-4xl` |
-   | `0.3` opacity | `/30` |
-   | An arbitrary opacity (`0.18`) | `/[0.18]` |
-4. Implement mobile-first, then add `sm:`/`md:`/`lg:` overrides, and test every breakpoint.
-5. Check the edge cases: long text, a missing optional field, and every viewport size.
-6. Compare the result to the original design, and check accessibility (contrast, semantic HTML,
-   ARIA).
-
-See [MCP_USAGE.md](MCP_USAGE.md) for the Playwright MCP workflow that extracts these values from a
-live page.
-
 ## Size variants
 
 Use a three-tier scale: `sm`, `md` (default), `lg`. Small suits a compact element, like a card or
@@ -336,9 +308,10 @@ or you expect 3 or more use sites.
 
 ## Rich text rendering
 
-PayloadCMS content arrives as a rich-text AST. Build one renderer per node type under
-`components/organisms/RichTextRenderer/nodes/` (`HeadingNode`, `ParagraphNode`, `ImageNode`,
-`QuoteNode`, and so on), and switch on `node.type` in the top-level renderer.
+`components/organisms/RichText/` renders SahajCloud's Lexical content through
+`@payloadcms/richtext-lexical/react`, with converters for headings, links, relationships and
+uploads. Custom Page blocks are keyed by `blockType` in `blockConverters.tsx`; only `content-index`
+has an entry today, and a block with none renders nothing.
 
 ## Locale-aware components
 
@@ -362,7 +335,7 @@ Context only when composition does not work, since it is the exception here, not
   WebP fallback above. Set it on one or two images per page; the prop's own docs say why marking
   everything prioritizes nothing. A hero that must fill a sized parent hand-rolls its `<img>`
   instead: the atom's container owns that layout and `className` reaches the image, and #145
-  deferred a fill mode. `<Splash priority>` is the worked example.
+  deferred a fill mode. The meditation player's frame is the worked example.
 - **A component's first-render state must produce visible markup.** Gating an element on
   `opacity-0` until a `useState(true)` clears ships it invisible from the server, and out of LCP
   contention. Enter a loading state only from a change after the first render (#145).
@@ -387,15 +360,13 @@ Honouring reduced motion is a house convention here, not a conformance item: WCA
 animation from interactions at AAA (2.3.3), and 2.2.2 Pause, Stop, Hide starts above five seconds.
 
 - A JavaScript-driven animation that a visitor's own action triggers checks
-  `prefers-reduced-motion: reduce` and skips it — see
-  [hooks/useFadeOnChange.ts](../hooks/useFadeOnChange.ts).
+  `prefers-reduced-motion: reduce` and skips it.
 
 ## Tailwind configuration
 
 [layouts/tailwind.css](../layouts/tailwind.css) holds the theme: the teal, coral and gray scales,
-the standalone semantic colors (accent, error, success, info), the warm background, the
-Raleway/Futura Book font families with weights 200–700, and two custom animations. Everything else
-uses Tailwind's defaults.
+the standalone semantic colors (error, success), the Raleway/Futura Book font families with
+weights 300–700, and one custom animation. Everything else uses Tailwind's defaults.
 
 There is no `tailwind.config.ts`, and adding one changes nothing without an `@config` directive
 pointing at it. Change [layouts/tailwind.css](../layouts/tailwind.css) and nothing else — see
@@ -437,8 +408,8 @@ may fetch 800px into a 48px tile (#146).
 Each prop is held by what can hold it. **`sizes` is required by `ImageProps`**, so `tsc` faults
 a call site that declares no box — including one forwarding a `sizes` of its own that is
 `undefined`, the spelling a lint selector reads as compliant (#206). A component that renders an
-`<Image>` it does not size therefore takes a `sizes` of its own and passes it on: `ContentCard`,
-`ContentGrid` and `ContentIndex` each do, and the length is chosen where the container width is.
+`<Image>` it does not size therefore takes a `sizes` of its own and passes it on, so the length is
+chosen where the container width is.
 **`aspectRatio` stays a lint rule**, `local/img-loading`'s neighbour `local/image-aspect-ratio`
 in [eslint-rules/index.js](../eslint-rules/index.js), because the prop is optional by design — an
 `<Image>` whose src is not Cloudflare's needs no ratio, so no type can demand it.
@@ -446,10 +417,8 @@ in [eslint-rules/index.js](../eslint-rules/index.js), because the prop is option
 still wired to the component tree, and pins the raw `<img>` population it cannot reach: a
 hand-rolled one reds that spec until someone says whether its `src` reaches `getImageURL`.
 
-`<Splash>` and `<SplashLoader>` expose `imageAspectRatio`/`imageSize` for the same treatment
-(default `ultrawide`/`xlarge`). The old slash notation maps as: `16/9` → `video`, `21/9` →
-`ultrawide`, `4/3` → `4-3`, `3/2` → `3-2`. See
-[lib/media/cloudflare-images.ts](../lib/media/cloudflare-images.ts) for the source.
+The old slash notation maps as: `16/9` → `video`, `21/9` → `ultrawide`, `4/3` → `4-3`, `3/2` →
+`3-2`. See [lib/media/cloudflare-images.ts](../lib/media/cloudflare-images.ts) for the source.
 
 ## Icons
 
@@ -489,7 +458,7 @@ Before you mark a component complete, check it:
 
 - [AGENTS.md](../AGENTS.md) — repo-wide conventions and the rule map
 - [docs/rules/design-system.md](rules/design-system.md) — the `components/**` rule that
-  points here, plus Icon/Button/Link/Divider conventions this guide does not cover
+  points here, plus the Icon/Button/Link conventions this guide does not cover
 - [server/CACHING.md](../server/CACHING.md) — the SahajCloud caching strategy
 - [Atomic Design Methodology](https://atomicdesign.bradfrost.com/chapter-2/) — Brad Frost's
   original methodology

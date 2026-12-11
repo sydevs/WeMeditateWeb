@@ -4,81 +4,61 @@
  * assertSettingsConfigured() outside the error boundary, which surfaced as
  * a 500 on every rendered page, including the homepage.
  *
- * Heavy organism imports are mocked, so the test exercises LayoutChrome's
- * own settings handling, not the full component tree.
+ * The menu and the footer render for real, so the test also covers what the
+ * bare chrome promises: one main menu, the footer's links, and each offered
+ * language linked to the current page.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { EN_TRANSLATIONS } from '@/lib/i18n/i18n'
+import LayoutChrome from './LayoutChrome'
 
-const ctx: { settings: unknown; page: unknown } = { settings: undefined, page: undefined }
+const ctx: { settings: unknown; page: unknown; urlPathname: string } = {
+  settings: undefined,
+  page: undefined,
+  urlPathname: '/index',
+}
 
 vi.mock('vike-react/useData', () => ({
   useData: () => ({ settings: ctx.settings, page: ctx.page }),
 }))
 vi.mock('vike-react/usePageContext', () => ({
-  usePageContext: () => ({ locale: 'en', urlPathname: '/index', translations: EN_TRANSLATIONS }),
-}))
-vi.mock('@/components/organisms/Header', () => ({
-  // Stands in for Header's fragment: the banner, then the sticky nav. Both
-  // carry what the layout hands them, because where the nav sits and what band
-  // it is given are LayoutChrome's own contract (#204).
-  Header: ({
-    navItems,
-    bandClassName,
-  }: {
-    navItems: { label: string; dropdown?: unknown }[]
-    bandClassName?: string
-  }) => (
-    <>
-      <header className={bandClassName} />
-      <nav className="sticky top-0">
-        {navItems.map((n) => `${n.label}${n.dropdown ? '[dropdown]' : ''}`).join(',')}
-      </nav>
-    </>
-  ),
-}))
-vi.mock('@/components/organisms/Footer', () => ({
-  Footer: ({ languages }: { languages: { code: string; href: string }[] }) => (
-    <footer>{languages.map((l) => `${l.code}:${l.href}`).join(',')}</footer>
-  ),
+  usePageContext: () => ({
+    locale: 'en',
+    urlPathname: ctx.urlPathname,
+    translations: EN_TRANSLATIONS,
+  }),
 }))
 
-const { default: LayoutChrome } = await import('./LayoutChrome')
-
-/**
- * Open `<div>`s enclosing the sticky nav. A sticky element travels only inside
- * its containing block, so this count is what decides how far the nav can go:
- * 1 is the page column alone, and anything more is a box that releases it.
- */
-function wrappersAroundNav(html: string): number {
-  const before = html.slice(0, html.indexOf('<nav'))
-
-  return (before.match(/<div/g) ?? []).length - (before.match(/<\/div>/g) ?? []).length
+const fullSettings = {
+  availableLocales: ['en', 'fr'],
+  featuredPages: [
+    { title: 'Meditate', slug: 'meditate' },
+    { title: 'Music', slug: 'music' },
+  ],
+  knowledgePages: [{ title: 'History', slug: 'history' }],
+  classPages: [{ title: 'Classes near me', slug: 'classes' }],
+  infoPages: [{ title: 'Privacy', slug: 'privacy' }],
 }
 
-const splashPage = {
-  content: {
-    root: { children: [{ type: 'block', fields: { blockType: 'splash', textColor: 'light' } }] },
-  },
-}
+const render = () => renderToStaticMarkup(<LayoutChrome>page content</LayoutChrome>)
 
-const navSettings = {
-  featuredPages: [{ title: 'About', slug: 'about' }],
-  knowledgePages: [],
-  featuredArticles: [],
-  classPages: [],
-  infoPages: [],
+/** The slice of `html` from its first `open` to the matching `close`. */
+function between(html: string, open: string, close: string): string {
+  const start = html.indexOf(open)
+
+  return html.slice(start, html.indexOf(close, start))
 }
 
 describe('LayoutChrome', () => {
   beforeEach(() => {
     ctx.page = undefined
+    ctx.urlPathname = '/index'
   })
 
   it('renders only children when settings are absent (error-page / SahajCloud-down path)', () => {
     ctx.settings = undefined
-    const html = renderToStaticMarkup(<LayoutChrome>page content</LayoutChrome>)
+    const html = render()
 
     expect(html).toContain('page content')
     // No chrome when settings are unavailable.
@@ -89,105 +69,89 @@ describe('LayoutChrome', () => {
   it('does not throw when featuredPages/homePage are missing', () => {
     // The old assertSettingsConfigured() threw here → unhandled SSR error → 500.
     ctx.settings = { classPages: [], knowledgePages: [], infoPages: [] }
-    expect(() => renderToStaticMarkup(<LayoutChrome>page content</LayoutChrome>)).not.toThrow()
+    expect(() => render()).not.toThrow()
   })
 
-  it('builds navigation from featuredPages when configured', () => {
-    ctx.settings = {
-      featuredPages: [
-        { title: 'About', slug: 'about' },
-        { title: 'Contact', slug: 'contact' },
-      ],
-      classPages: [],
-      knowledgePages: [],
-      infoPages: [],
+  it('puts the skip link, the menu, <main> and the footer in that order', () => {
+    ctx.settings = fullSettings
+    const html = render()
+    const order = ['<header', '<main', 'page content', '</main>', '<footer'].map((part) =>
+      html.indexOf(part),
+    )
+
+    expect(order.every((at) => at > -1)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    // The skip link is the first thing a keyboard reaches.
+    expect(html.indexOf('href="#main-content"')).toBeLessThan(order[0])
+    expect(html).toContain('<main id="main-content" tabindex="-1">')
+  })
+
+  it('lists the featured pages, the knowledge pages and the class link in one main menu', () => {
+    ctx.settings = fullSettings
+    const header = between(render(), '<header', '</header>')
+
+    expect(header.match(/<nav/g)).toHaveLength(1)
+    expect(header).toContain('aria-label="Main menu"')
+    for (const href of ['/', '/meditate', '/music', '/history', '/classes']) {
+      expect(header).toContain(`href="${href}"`)
     }
-    const html = renderToStaticMarkup(<LayoutChrome>page content</LayoutChrome>)
-
-    expect(html).toContain('About')
-    expect(html).toContain('Contact')
+    // The knowledge pages sit under their group's label, in a list of their own.
+    expect(header).toMatch(/<li>About Meditation<ul><li><a [^>]*href="\/history"/)
   })
 
-  it('appends a separate link-less knowledge dropdown item (featured links stay plain)', () => {
-    ctx.settings = {
-      featuredPages: [
-        { title: 'Meditate', slug: 'meditate' },
-        { title: 'Music', slug: 'music' },
-      ],
-      // The dropdown item is labelled from the first knowledge page (interim).
-      knowledgePages: [{ title: 'About Meditation', slug: 'about-meditation' }],
-      featuredArticles: [{ title: 'History', slug: 'history', meta: { image: { url: 'x' } } }],
-      classPages: [],
-      infoPages: [],
+  it('leaves the knowledge group out when there are no knowledge pages', () => {
+    ctx.settings = { ...fullSettings, knowledgePages: [] }
+
+    expect(render()).not.toContain('About Meditation')
+  })
+
+  it('marks the page being read, and only that one', () => {
+    ctx.settings = fullSettings
+    ctx.page = { slug: 'music' }
+    const html = render()
+
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1)
+    expect(html).toMatch(/<a [^>]*aria-current="page"[^>]*>Music<\/a>/)
+  })
+
+  it('lists the info pages in the footer, under a heading that names the list', () => {
+    ctx.settings = fullSettings
+    const footer = between(render(), '<footer', '</footer>')
+
+    expect(footer).toContain('href="/privacy"')
+    expect(footer).toContain(`<p>© WeMeditate, ${new Date().getFullYear()}</p>`)
+
+    for (const [, labelledBy] of footer.matchAll(/<nav aria-labelledby="([^"]+)"/g)) {
+      expect(footer).toContain(`<h2 id="${labelledBy}"`)
     }
-    const html = renderToStaticMarkup(<LayoutChrome>page content</LayoutChrome>)
-
-    // The appended item carries the dropdown...
-    expect(html).toContain('About Meditation[dropdown]')
-    // ...and the featured pages remain plain links (no dropdown attached).
-    expect(html).toContain('Meditate,')
-    expect(html).not.toContain('Meditate[dropdown]')
-    expect(html).not.toContain('Music[dropdown]')
+    expect(footer.match(/<nav/g)).toHaveLength(2)
   })
 
-  it('hands the language dropdown the raw pathname, for Link to spell', () => {
-    // `/index` is routing-internal, and the dropdown hands it on as written:
-    // `Link` is what resolves it, to `/` for English and `/fr` for French.
-    ctx.settings = {
-      availableLocales: ['en', 'fr'],
-      featuredPages: [],
-      knowledgePages: [],
-      featuredArticles: [],
-      classPages: [],
-      infoPages: [],
-    }
-    const html = renderToStaticMarkup(<LayoutChrome>page content</LayoutChrome>)
+  it('links each offered language to the current page in that language', () => {
+    // `/index` is routing-internal and handed on as written: `Link` is what
+    // resolves it, to `/` for English and `/fr` for French.
+    ctx.settings = fullSettings
+    const home = between(render(), '<footer', '</footer>')
 
-    expect(html).toContain('en:/index,fr:/index')
+    expect(home).toMatch(/<a [^>]*href="\/"[^>]*hrefLang="en"[^>]*>English<\/a>/i)
+    expect(home).toMatch(/<a [^>]*href="\/fr"[^>]*hrefLang="fr"[^>]*>Français<\/a>/i)
+
+    ctx.urlPathname = '/music'
+    const page = between(render(), '<footer', '</footer>')
+
+    expect(page).toMatch(/<a [^>]*href="\/music"[^>]*>English<\/a>/)
+    expect(page).toMatch(/<a [^>]*href="\/fr\/music"[^>]*>Français<\/a>/)
   })
 
-  describe('the sticky nav', () => {
-    // Measured in Chromium at 1200px of scroll: `top` was -1153 without a lead
-    // splash and -1107 with one, at 390px and at 1280px. The nav never reached
-    // the state its compact bar, its fade and its sentinel all exist for (#204).
-    it('hangs off the page column, so it has the page to pin against', () => {
-      ctx.settings = navSettings
+  it('draws no design: nothing in the chrome but the skip link carries a class', () => {
+    ctx.settings = fullSettings
+    const html = render()
+    const classed = [...html.matchAll(/<(\w+)[^>]*\sclass="([^"]*)"/g)]
+      // `Link` puts its focus ring on every link, which is behaviour for a
+      // keyboard and not a look.
+      .filter(([, , classes]) => classes.trim() !== 'focus-ring')
+      .map(([, tag, classes]) => `${tag}${classes.includes('sr-only') ? ':skip' : ''}`)
 
-      expect(wrappersAroundNav(renderToStaticMarkup(<LayoutChrome>c</LayoutChrome>))).toBe(1)
-    })
-
-    it('keeps that much room inside the lead-splash overlay', () => {
-      // The overlay spans the whole column, not the header, so the nav inside
-      // it still has the page to travel.
-      ctx.settings = navSettings
-      ctx.page = splashPage
-      const html = renderToStaticMarkup(<LayoutChrome>c</LayoutChrome>)
-
-      expect(wrappersAroundNav(html)).toBe(2)
-      expect(html).toContain('class="pointer-events-none absolute inset-0 z-30"')
-    })
-
-    it('hands the header the page band a wrapper used to give it', () => {
-      ctx.settings = navSettings
-      ctx.page = splashPage
-
-      expect(renderToStaticMarkup(<LayoutChrome>c</LayoutChrome>)).toContain(
-        '<header class="max-w-7xl mx-auto px-6 w-full surface-dark"',
-      )
-    })
-  })
-
-  it('omits the dropdown item entirely when there are no knowledge pages', () => {
-    ctx.settings = {
-      featuredPages: [{ title: 'About', slug: 'about' }],
-      knowledgePages: [],
-      featuredArticles: [],
-      classPages: [],
-      infoPages: [],
-    }
-    const html = renderToStaticMarkup(<LayoutChrome>page content</LayoutChrome>)
-
-    expect(html).toContain('About')
-    expect(html).not.toContain('[dropdown]')
+    expect(classed).toEqual(['a:skip'])
   })
 })

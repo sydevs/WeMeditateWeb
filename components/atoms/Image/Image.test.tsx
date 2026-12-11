@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Image, buildLightboxSlide } from './Image'
-import { LightboxProvider } from '@/components/molecules/Lightbox/LightboxProvider'
+import { Image } from './Image'
 
 const CF_URL = 'https://imagedelivery.net/dOm4imjweFFL1Pto29l-4Q/abc123/'
 const CF_PUBLIC_URL = `${CF_URL}public`
@@ -101,17 +100,6 @@ describe('<Image> blank src', () => {
     expect(html).toContain('bg-gradient-to-br')
     expect(html).toContain('absolute inset-0')
   })
-
-  it('does not emit src="" for a blank src inside a lightbox trigger', () => {
-    const html = renderToStaticMarkup(
-      <LightboxProvider>
-        <Image alt="A sunrise" aspectRatio="video" lightboxGroup="g1" sizes="100vw" src="" />
-      </LightboxProvider>,
-    )
-
-    expect(html).not.toContain('src=""')
-    expect(html).not.toContain('<img')
-  })
 })
 
 describe('<Image> server render', () => {
@@ -201,83 +189,6 @@ describe('<Image> forceAspectRatio', () => {
     )
 
     expect(html).not.toContain('aspect-video')
-  })
-})
-
-describe('buildLightboxSlide', () => {
-  it('requests the largest Cloudflare variant and mirrors alt into the caption', () => {
-    const slide = buildLightboxSlide(CF_URL, 'A sunrise', 'video')
-
-    // video's largest configured variant is 1536.
-    expect(slide.src).toBe(`${CF_URL}width=1536`)
-    expect(slide.alt).toBe('A sunrise')
-    expect(slide.description).toBe('A sunrise')
-  })
-
-  it('requests the largest variant for a SahajCloud image URL', () => {
-    expect(buildLightboxSlide(CF_PUBLIC_URL, 'A sunrise', 'video').src).toBe(`${CF_URL}width=1536`)
-  })
-
-  it('leaves non-Cloudflare URLs unchanged', () => {
-    const slide = buildLightboxSlide(PICSUM_URL, 'A picture', 'video')
-
-    expect(slide.src).toBe(PICSUM_URL)
-  })
-
-  it('leaves the URL unchanged when no aspectRatio is given', () => {
-    const slide = buildLightboxSlide(CF_URL, 'No ratio')
-
-    expect(slide.src).toBe(CF_URL)
-  })
-
-  it('omits the caption when alt is empty', () => {
-    expect(buildLightboxSlide(CF_URL, '', 'video').description).toBeUndefined()
-  })
-})
-
-describe('<Image> lightbox trigger', () => {
-  it('renders a keyboard-accessible trigger when lightboxGroup is set inside a provider', () => {
-    const html = renderToStaticMarkup(
-      <LightboxProvider>
-        <Image alt="A sunrise" aspectRatio="video" lightboxGroup="g1" sizes="100vw" src={CF_URL} />
-      </LightboxProvider>,
-    )
-
-    expect(html).toContain('<button')
-    expect(html).toContain('type="button"')
-    expect(html).toContain('aria-haspopup="dialog"')
-    expect(html).toContain('aria-label="View image: A sunrise"')
-    // the optimized <img> still renders inside the trigger
-    expect(html).toContain(`src="${CF_URL}width=800"`)
-  })
-
-  it('falls back to a generic label when alt is empty', () => {
-    const html = renderToStaticMarkup(
-      <LightboxProvider>
-        <Image alt="" aspectRatio="video" lightboxGroup="g1" sizes="100vw" src={CF_URL} />
-      </LightboxProvider>,
-    )
-
-    expect(html).toContain('aria-label="View image"')
-  })
-
-  it('renders no trigger when lightboxGroup is set but no provider is mounted', () => {
-    const html = renderToStaticMarkup(
-      <Image alt="A sunrise" aspectRatio="video" lightboxGroup="g1" sizes="100vw" src={CF_URL} />,
-    )
-
-    expect(html).not.toContain('<button')
-    expect(html).toContain(`src="${CF_URL}width=800"`)
-  })
-
-  it('renders no trigger without a lightboxGroup, even inside a provider', () => {
-    const html = renderToStaticMarkup(
-      <LightboxProvider>
-        <Image alt="x" aspectRatio="video" sizes="100vw" src={CF_URL} />
-      </LightboxProvider>,
-    )
-
-    expect(html).not.toContain('<button')
   })
 })
 

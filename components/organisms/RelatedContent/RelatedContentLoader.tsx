@@ -43,7 +43,6 @@ export interface RelatedContentLoaderProps {
   kind: RelatedContentKind
   /** The anchor document id (the lecture/meditation the page is about). */
   anchorId: string | number
-  className?: string
 }
 
 /**
@@ -56,12 +55,12 @@ export interface RelatedContentLoaderProps {
  * mount.
  *
  * While the fetch is in flight, `items === null`, it shows the heading and
- * a spinner, so the wait stays visible. It then swaps in the carousel, or
+ * a spinner, so the wait stays visible. It then swaps in the list, or
  * renders nothing if the result is empty, for example for a non-English
  * locale. SSR and the first client render both show the loading state, so
  * there is no hydration mismatch.
  */
-export function RelatedContentLoader({ kind, anchorId, className }: RelatedContentLoaderProps) {
+export function RelatedContentLoader({ kind, anchorId }: RelatedContentLoaderProps) {
   const { locale } = usePageContext()
 
   // Vike swaps one player page for the next under the same `<main>`, so React
@@ -70,16 +69,12 @@ export function RelatedContentLoader({ kind, anchorId, className }: RelatedConte
   // which is what puts the spinner back in the same paint as the new page —
   // an Effect resetting it would paint the previous page's cards first.
   return (
-    <RelatedContentFeed
-      key={`${kind}-${anchorId}-${locale}`}
-      {...{ anchorId, className, kind, locale }}
-    />
+    <RelatedContentFeed key={`${kind}-${anchorId}-${locale}`} {...{ anchorId, kind, locale }} />
   )
 }
 
 function RelatedContentFeed({
   anchorId,
-  className,
   kind,
   locale,
 }: RelatedContentLoaderProps & { locale: Locale }) {
@@ -114,14 +109,12 @@ function RelatedContentFeed({
 
   if (items === null) {
     return (
-      <section aria-busy className={`mt-10 sm:mt-12 ${className ?? ''}`}>
-        <h2 className="text-2xl font-semibold text-gray-900 mb-6">{title}</h2>
-        <div className="flex justify-center py-8">
-          <Spinner label={t(RELATED_CONTENT_KEYS[kind].loading)} size="lg" />
-        </div>
+      <section aria-busy>
+        <h2>{title}</h2>
+        <Spinner label={t(RELATED_CONTENT_KEYS[kind].loading)} size="lg" />
       </section>
     )
   }
 
-  return <RelatedContent className={className} items={items} title={title} />
+  return <RelatedContent items={items} title={title} />
 }

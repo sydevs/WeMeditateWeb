@@ -235,14 +235,6 @@ export default defineConfig([
   // that site is, so its reason sits beside the code it is about. Neither is
   // ever turned off repo-wide.
   {
-    // One authored HTML string, which takes no visitor input:
-    // `SubtleSystemChart` injects `assets/chart.svg`, an asset this repo
-    // ships. The head's JSON-LD sink is no longer one of these: it is a
-    // string Unhead renders into vike's `headHtmlEnd`, not a React prop.
-    files: ['components/organisms/SubtleSystem/SubtleSystemChart.tsx'],
-    rules: { '@eslint-react/dom-no-dangerously-set-innerhtml': 'off' },
-  },
-  {
     // The Effect already sets a `cancelled` flag its cleanup flips, so nothing
     // is stored after unmount and the rule is not reporting a leak. An
     // AbortController would additionally cancel the request in flight, which
@@ -251,17 +243,10 @@ export default defineConfig([
     rules: { '@eslint-react/web-api-no-leaked-fetch': 'off' },
   },
   {
-    // `new Date().getFullYear()` for a copyright year, and a story's countdown
-    // target. Impure, with no consequence a reader could see.
-    files: ['layouts/LayoutChrome.tsx', 'components/organisms/Splash/Splash.stories.tsx'],
+    // `new Date().getFullYear()` for a copyright year. Impure, with no
+    // consequence a reader could see.
+    files: ['layouts/LayoutChrome.tsx'],
     rules: { '@eslint-react/purity': 'off' },
-  },
-  {
-    // The debug overlay has to add a class to the aligned image's own
-    // `<figure>`: a wrapper would contain the float and stop the text wrapping.
-    // `cloneElement` is the only way to reach an element already rendered.
-    files: ['components/organisms/RichText/RichText.tsx'],
-    rules: { '@eslint-react/no-clone-element': 'off' },
   },
   {
     // A story's filler list — `Array.from({ length: 5 })` scrolled under a
@@ -279,7 +264,6 @@ export default defineConfig([
       'components/atoms/Link/Link.stories.tsx',
       'components/atoms/Badge/Badge.test.tsx',
       'components/atoms/Dropdown/Dropdown.test.tsx',
-      'components/atoms/graphics/SocialIcon/SocialIcon.test.tsx',
     ],
     rules: { '@eslint-react/dom-no-script-url': 'off' },
   },

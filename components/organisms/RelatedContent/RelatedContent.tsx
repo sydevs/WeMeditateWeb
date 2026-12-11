@@ -1,5 +1,6 @@
+import { useId } from 'react'
+import { Link } from '@/components/atoms/Link'
 import type { ResolvedCardItem } from '@/lib/content/blocks'
-import { ContentCarousel } from '@/components/molecules/blocks/ContentCarousel/ContentCarousel'
 
 export interface RelatedContentProps {
   /** Section heading, for example "Related meditations" or "Related lectures". */
@@ -9,12 +10,15 @@ export interface RelatedContentProps {
    * renders nothing at all.
    */
   items: ResolvedCardItem[]
-  className?: string
 }
 
 /**
- * RelatedContent is a titled `ContentCarousel` of related cards, shown
- * below a meditation or lecture player.
+ * RelatedContent is a titled list of related links, shown below a meditation
+ * or lecture player.
+ *
+ * It draws no design: the carousel of cards it used to be was removed ahead of
+ * a redesign (#404). It keeps the feed's data path, so the redesign only has
+ * to draw the items.
  *
  * It renders `null` when there are no items, so a page with no matches, or
  * a degraded or empty fetch, or a non-English locale where meditation
@@ -23,24 +27,25 @@ export interface RelatedContentProps {
  * empty until the slow, edge-cached related-content fetch resolves. Nothing
  * renders meanwhile.
  */
-export function RelatedContent({ title, items, className = '' }: RelatedContentProps) {
+export function RelatedContent({ title, items }: RelatedContentProps) {
+  const headingId = useId()
+
   if (items.length === 0) {
     return null
   }
 
-  // A ContentCarousel item is a ContentCard's props less `variant` and
-  // `sizes`, which the carousel derives per slide. Strip the fields that
-  // ResolvedCardItem carries but ContentCardProps does not model: `id` is
-  // `string | number`, and `tags` is a facet list. This keeps them from
-  // spreading onto the ContentCard DOM node.
-  const carouselItems = items.map(({ id: _id, tags: _tags, ...card }) => card)
-
   return (
-    <ContentCarousel
-      className={`mt-10 sm:mt-12 ${className}`}
-      items={carouselItems}
-      size="sm"
-      title={title}
-    />
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId}>{title}</h2>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            <Link href={item.href} variant="unstyled">
+              {item.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

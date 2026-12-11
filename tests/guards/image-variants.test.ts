@@ -10,13 +10,13 @@
  * `sizes` is not here: `ImageProps` requires it, so `tsc` owns that one and
  * catches the forwarded `undefined` a selector reads as compliant (#206).
  *
- * The rule reads `<Image>` tags only, and four of the ten sites #146 fixed
- * are a hand-rolled `<img>`. Holding those to `getImageURL` would need
- * exemptions: of the six raw `<img>` the last test pins, only two name the
- * helper in the tag — the atom's own `<img>` is the pipeline, one paints a
- * bundled SVG, and two reach the helper a hop away. A measurement nothing
+ * The rule reads `<Image>` tags only, and a hand-rolled `<img>` is out of its
+ * reach. Holding those to `getImageURL` would need exemptions: of the four raw
+ * `<img>` the last test pins, two name the helper in the tag (the avatar and
+ * the meditation player's frame), the atom's own `<img>` is the pipeline, and
+ * the video poster reaches the helper a hop away. A measurement nothing
  * checks is the defect this guard exists to catch, so the population is
- * pinned: a seventh is a red test and a decision, not a silent over-fetch.
+ * pinned: a fifth is a red test and a decision, not a silent over-fetch.
  */
 
 import { describe, it, expect } from 'vitest'
@@ -53,7 +53,7 @@ describe('the <Image> variant lint rule', () => {
     expect(await faults('<Image alt="" sizes="48px" src="/a.jpg" />')).toEqual(['aspectRatio'])
   })
 
-  // The TechniqueCard spelling: several lines, and a `sizes` holding media
+  // The long spelling: several lines, and a `sizes` holding media
   // queries with their own parentheses and quotes.
   it('passes a compliant tag, however it is spelled', async () => {
     const tag = [
@@ -87,8 +87,6 @@ describe('every raw <img>', () => {
       'components/atoms/Image/Image.tsx',
       'components/molecules/VideoPlayer/index.tsx',
       'components/organisms/MeditationPlayer/MeditationPlayer.tsx',
-      'components/organisms/OrnateTextBox/OrnateTextBox.tsx',
-      'components/organisms/Splash/Splash.tsx',
     ])
   })
 })
