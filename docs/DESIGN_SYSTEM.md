@@ -176,8 +176,8 @@ with a molecule lives with the atom, as the `Image` atom's lightbox context does
 
 | Level | Example components |
 | --- | --- |
-| Atoms | Button, Input, Label, Heading, Text, Link, Icon, Image, Divider, Checkbox, Radio, Select, Toggle. Also Spinner, SplashLoader, Badge, Tag, Container, Breadcrumbs, Countdown, LanguageFlag, SocialIcon, Logo, Avatar, PageTitle. |
-| Molecules | FormField, SearchBar, FormGroup, InputWithIcon, LocationSearch, NavItem, Dropdown, LanguageSelector, ContentCard, MediaCard, Stat, Quote, Alert, ContentGrid, MasonryGrid, AudioPlayer, VideoPlayer, Accordion, Tooltip |
+| Atoms | Button, Input, Label, Heading, Text, Link, Icon, Image, Divider, Checkbox, Radio, Select, Toggle. Also Spinner, SplashLoader, Badge, Tag, Container, Breadcrumbs, Countdown, LanguageFlag, SocialIcon, Logo, Avatar, PageTitle, Dropdown, Tooltip. |
+| Molecules | FormField, SearchBar, FormGroup, InputWithIcon, LocationSearch, NavItem, LanguageSelector, ContentCard, MediaCard, Stat, Quote, Alert, ContentGrid, MasonryGrid, AudioPlayer, VideoPlayer, Accordion |
 | Organisms | Header, Footer, Sidebar, MobileMenu, Hero, TechniqueCard, MeditationGrid, ArticleList, TestimonialCarousel, FeatureSection, CTASection, ContactForm, NewsletterSignup, SearchInterface, ArticleContent, AudioLibrary, VideoGallery, RelatedContent |
 | Templates | DefaultLayout, FullWidthLayout, ArticleLayout, GridLayout, SplitLayout |
 
