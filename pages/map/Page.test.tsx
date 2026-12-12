@@ -33,10 +33,10 @@ const atlas = {
 
 function render(data: Partial<MapPageData>) {
   pageData.current = {
-    atlasRoute: '/gb/london',
     atlas,
     seo: atlas ? atlasSeo(atlas) : null,
     settings: {} as MapPageData['settings'],
+    base: '/map',
     ...data,
   }
 
@@ -85,14 +85,28 @@ describe('the atlas page', () => {
 
     expect(html).toContain('type="module"')
     expect(html).toContain('https://sahajatlas.com/auto.js?')
+    // `embed.js` exists, but it is what the loader fetches. Installing it
+    // is the documented way to get a 404.
+    expect(html).not.toContain('embed.js')
     expect(html).not.toContain('async')
     expect(html).not.toContain('defer')
     expect(html.indexOf('</sahaj-atlas>')).toBeLessThan(html.indexOf('auto.js'))
   })
 
-  it('points the widget at this page’s own route', () => {
-    expect(render({ atlasRoute: '/nl/amsterdam' })).toContain('atlas=%2Fnl%2Famsterdam')
-  })
+  it.each(['/map', '/fr/map'])(
+    'sends the key, path routing and the page %s as its base, and no route, which the page address says',
+    (base) => {
+      const src = render({ base })
+        .match(/<script src="([^"]+)"/)![1]
+        .replace(/&amp;/g, '&')
+
+      expect(Object.fromEntries(new URL(src).searchParams)).toEqual({
+        key: 'pk_test',
+        routing: 'path',
+        base,
+      })
+    },
+  )
 
   it('renders a complete document with no key, just without the upgrade', () => {
     vi.stubEnv('PUBLIC__SAHAJ_ATLAS_KEY', '')
@@ -107,7 +121,7 @@ describe('the atlas page', () => {
   it('still renders the element when there is no server content to put in it', () => {
     // A route whose document we could not read: the widget is what most
     // visitors see, and it fetches its own data.
-    const html = render({ atlas: null, seo: null, atlasRoute: '/gb/gone' })
+    const html = render({ atlas: null, seo: null })
 
     expect(html).toMatch(/<sahaj-atlas[^>]*>/)
     expect(html).toContain('auto.js')

@@ -130,6 +130,14 @@ describe('loadSiteContext', () => {
 
     await expect(loadSiteContext(inData)).rejects.toThrow()
   })
+
+  it('answers that locale for a route that serves every locale SahajCloud defines', async () => {
+    const { inData } = await hookViews({ locale: 'fr' })
+
+    await expect(loadSiteContext(inData, { everyLocale: true })).resolves.toMatchObject({
+      locale: 'fr',
+    })
+  })
 })
 
 /** The degrade warnings run on every render, so each is bounded per isolate. */
