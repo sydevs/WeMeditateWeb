@@ -15,7 +15,31 @@ import {
   parseAtlasRoute,
   matchMapRoute,
   MAX_ATLAS_ROUTE_LENGTH,
+  RESERVED_SEGMENTS,
 } from './route'
+import contract from './atlas-url-contract.json'
+
+/**
+ * `atlas-url-contract.json` is SahajCloud's file, copied byte for byte (its
+ * contract sync re-copies it). The words no region may take are SahajCloud's
+ * to decide, so this set must equal the contract's: a word only we drop
+ * opens the wrong document, and a word only SahajCloud reserves 404s here.
+ */
+describe('RESERVED_SEGMENTS', () => {
+  const theirs = new Set(contract.reservedSegments.map((word) => word.toLowerCase()))
+
+  it('reserves every word the contract reserves', () => {
+    expect([...theirs].filter((word) => !RESERVED_SEGMENTS.has(word))).toEqual([])
+  })
+
+  it('reserves no word the contract does not', () => {
+    expect([...RESERVED_SEGMENTS].filter((word) => !theirs.has(word))).toEqual([])
+  })
+
+  it('reads a contract that lists each word once', () => {
+    expect(theirs.size).toBe(contract.reservedSegments.length)
+  })
+})
 
 describe('parseAtlasRoute', () => {
   describe('region routes', () => {
