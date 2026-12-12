@@ -20,6 +20,9 @@ const APP_FILES = ['**/*.{js,jsx,ts,tsx}']
 const COMPONENT_FILES = ['components/**/*.tsx', 'layouts/**/*.tsx', 'pages/**/*.tsx']
 
 const ALIAS_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
+
+/** One object, because flat config refuses two different ones under `local`. */
+const LOCAL_PLUGIN = { local: { rules: localRules } }
 const UP_A_FOLDER = {
   group: ['../*'],
   message: 'Import from outside this folder through `@/` (the repo root).',
@@ -332,11 +335,24 @@ export default defineConfig([
     files: COMPONENT_FILES,
     // Both supply their own fixture copy, as `sourceFiles` does for the guards.
     ignores: ['**/*.stories.tsx', '**/*.test.tsx'],
-    plugins: { local: { rules: localRules } },
+    plugins: LOCAL_PLUGIN,
     rules: {
       'local/image-aspect-ratio': 'error',
       'local/img-loading': 'error',
     },
+  },
+  {
+    // Every Zod schema today is under `server/`, which COMPONENT_FILES above
+    // reaches neither as a tree nor as a `.ts` file, so this rule carries its
+    // own. A `.refine()` worth keeping takes an `eslint-disable` naming why.
+    files: [
+      'components/**/*.{ts,tsx}',
+      'lib/**/*.{ts,tsx}',
+      'pages/**/*.{ts,tsx}',
+      'server/**/*.{ts,tsx}',
+    ],
+    plugins: LOCAL_PLUGIN,
+    rules: { 'local/no-zod-refine': 'error' },
   },
   // Nothing in the next two blocks reaches a visitor's console. Naming the
   // exceptions rather than the covered tree is deliberate — a new top-level

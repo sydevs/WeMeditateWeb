@@ -71,6 +71,38 @@ describe('local/image-aspect-ratio', () => {
   })
 })
 
+describe('local/no-zod-refine', () => {
+  ruleTester.run('no-zod-refine', rules['no-zod-refine'], {
+    invalid: [
+      {
+        code: 'const s = z.string().refine(() => true)',
+        errors: [{ messageId: 'handWritten' }],
+      },
+      {
+        code: 'const s = z.string().superRefine(() => {})',
+        errors: [{ messageId: 'handWritten' }],
+      },
+      // The chained spelling a schema actually grows into.
+      {
+        code: 'const s = z.object({ a: z.string() }).refine((v) => v.a !== "")',
+        errors: [{ messageId: 'handWritten' }],
+      },
+    ],
+    valid: [
+      // The built-ins the message names.
+      'const s = z.string().min(1).max(4).regex(/a/)',
+      'const s = z.email()',
+      'const s = z.url()',
+      'const s = z.iso.date()',
+      // Not a method call on anything: `refine` as a name of its own.
+      'const refine = () => true',
+      'const s = refine(() => true)',
+      // A computed member is a name the rule cannot read, so it passes.
+      'const s = schema["refine"](() => true)',
+    ],
+  })
+})
+
 // A rule the config scopes to nothing passes every fixture above and reaches no
 // file, which is the failure a tree with no violation in it cannot show.
 // `image-variants.test.ts` asks the same of the other rule.
@@ -96,5 +128,34 @@ describe('local/img-loading, as the repo config wires it', () => {
     expect(await faults('components/atoms/Image/Image.stories.tsx')).not.toContain(
       'local/img-loading',
     )
+  })
+})
+
+// The acceptance criterion is the four trees, and `COMPONENT_FILES` is none of
+// them: it is `.tsx` under `components/`, `layouts/` and `pages/`, so a rule
+// wired there alone would never read `server/validation.ts`, where every schema
+// in the repo lives.
+describe('local/no-zod-refine, as the repo config wires it', () => {
+  const eslint = new ESLint({ cwd: dirname(dirname(fileURLToPath(import.meta.url))) })
+
+  const faults = async (filePath: string): Promise<string[]> => {
+    const [result] = await eslint.lintText('export const probe = z.string().refine(() => true)\n', {
+      filePath,
+    })
+
+    return result.messages.flatMap((message) => (message.ruleId ? [message.ruleId] : []))
+  }
+
+  it.each([
+    ['server/validation.ts'],
+    ['lib/seo/probe.ts'],
+    ['pages/meditations/probe.ts'],
+    ['components/organisms/Sample/Sample.tsx'],
+  ])('faults a .refine() in %s', async (filePath) => {
+    expect(await faults(filePath)).toContain('local/no-zod-refine')
+  })
+
+  it('leaves a tree the rule does not cover alone', async () => {
+    expect(await faults('scripts/probe.ts')).not.toContain('local/no-zod-refine')
   })
 })

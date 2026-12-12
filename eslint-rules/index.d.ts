@@ -8,4 +8,5 @@ import type { Rule } from 'eslint'
 export declare const rules: {
   'image-aspect-ratio': Rule.RuleModule
   'img-loading': Rule.RuleModule
+  'no-zod-refine': Rule.RuleModule
 }

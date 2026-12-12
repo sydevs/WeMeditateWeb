@@ -115,7 +115,46 @@ const imageAspectRatio = {
   },
 }
 
+/**
+ * Zod 4 ships a parser for most of what a `.refine()` would hand-write, and a
+ * predicate hides the constraint from the schema and from the type.
+ *
+ * Its own id, not a `no-restricted-syntax` selector: that id is shared with
+ * the copy selectors, so a disable region written for untranslated copy would
+ * switch this off, and a block covering `server/` would replace them.
+ *
+ * It reads the method name alone, so a non-Zod `.refine()` reports too; the
+ * inline disable is the escape.
+ *
+ * @type {import('eslint').Rule.RuleModule}
+ */
+const noZodRefine = {
+  create(context) {
+    return {
+      CallExpression(node) {
+        const { callee } = node
+
+        if (callee.type !== 'MemberExpression' || callee.computed) return
+        if (callee.property.type !== 'Identifier') return
+        if (callee.property.name !== 'refine' && callee.property.name !== 'superRefine') return
+
+        context.report({ node: callee.property, messageId: 'handWritten' })
+      },
+    }
+  },
+  meta: {
+    docs: { description: 'prefer a built-in Zod parser over a .refine() predicate' },
+    messages: {
+      handWritten:
+        'Try a built-in first: .regex(), .min(), z.email(), z.url(), z.iso.date(). Keep .refine() only with an eslint-disable naming the reason.',
+    },
+    schema: [],
+    type: 'suggestion',
+  },
+}
+
 export const rules = {
   'image-aspect-ratio': imageAspectRatio,
   'img-loading': imgLoading,
+  'no-zod-refine': noZodRefine,
 }
