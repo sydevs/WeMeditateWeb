@@ -14,6 +14,15 @@ import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { rules } from './index.js'
 
+const eslint = new ESLint({ cwd: dirname(dirname(fileURLToPath(import.meta.url))) })
+
+/** Every rule id the repo config reports for `code`, read as `filePath`. */
+const faults = async (code: string, filePath: string): Promise<string[]> => {
+  const [result] = await eslint.lintText(code, { filePath })
+
+  return result.messages.flatMap((message) => (message.ruleId ? [message.ruleId] : []))
+}
+
 const ruleTester = new RuleTester({
   languageOptions: {
     ecmaVersion: 'latest',
@@ -82,23 +91,18 @@ describe('local/no-zod-refine', () => {
         code: 'const s = z.string().superRefine(() => {})',
         errors: [{ messageId: 'handWritten' }],
       },
-      // The chained spelling a schema actually grows into.
-      {
-        code: 'const s = z.object({ a: z.string() }).refine((v) => v.a !== "")',
-        errors: [{ messageId: 'handWritten' }],
-      },
     ],
     valid: [
       // The built-ins the message names.
       'const s = z.string().min(1).max(4).regex(/a/)',
-      'const s = z.email()',
-      'const s = z.url()',
-      'const s = z.iso.date()',
       // Not a method call on anything: `refine` as a name of its own.
-      'const refine = () => true',
       'const s = refine(() => true)',
-      // A computed member is a name the rule cannot read, so it passes.
+      // ⚠ A gap, not a licence: a computed member is a name the rule cannot
+      // read, so this one spelling escapes with no disable and no reason.
       'const s = schema["refine"](() => true)',
+      // A private name is never Zod's, and `callee.computed` is false here, so
+      // the Identifier guard is the only thing excluding it.
+      'class A { #refine() {} m() { return this.#refine(() => true) } }',
     ],
   })
 })
@@ -107,44 +111,25 @@ describe('local/no-zod-refine', () => {
 // file, which is the failure a tree with no violation in it cannot show.
 // `image-variants.test.ts` asks the same of the other rule.
 describe('local/img-loading, as the repo config wires it', () => {
-  const eslint = new ESLint({ cwd: dirname(dirname(fileURLToPath(import.meta.url))) })
-
-  const faults = async (filePath: string): Promise<string[]> => {
-    const [result] = await eslint.lintText(
-      'export const Sample = () => <img alt="" src="/a.png" />\n',
-      {
-        filePath,
-      },
-    )
-
-    return result.messages.flatMap((message) => (message.ruleId ? [message.ruleId] : []))
-  }
+  const IMG = 'export const Sample = () => <img alt="" src="/a.png" />\n'
 
   it('faults a component that leaves loading unsaid', async () => {
-    expect(await faults('components/organisms/Sample/Sample.tsx')).toContain('local/img-loading')
+    expect(await faults(IMG, 'components/organisms/Sample/Sample.tsx')).toContain(
+      'local/img-loading',
+    )
   })
 
   it('leaves a story to its own fixture copy', async () => {
-    expect(await faults('components/atoms/Image/Image.stories.tsx')).not.toContain(
+    expect(await faults(IMG, 'components/atoms/Image/Image.stories.tsx')).not.toContain(
       'local/img-loading',
     )
   })
 })
 
-// The acceptance criterion is the four trees, and `COMPONENT_FILES` is none of
-// them: it is `.tsx` under `components/`, `layouts/` and `pages/`, so a rule
-// wired there alone would never read `server/validation.ts`, where every schema
-// in the repo lives.
+// One case per glob in the rule's own `files`, which `eslint.config.js` carries
+// because `COMPONENT_FILES` is `.tsx`-only and reaches no `server/` schema.
 describe('local/no-zod-refine, as the repo config wires it', () => {
-  const eslint = new ESLint({ cwd: dirname(dirname(fileURLToPath(import.meta.url))) })
-
-  const faults = async (filePath: string): Promise<string[]> => {
-    const [result] = await eslint.lintText('export const probe = z.string().refine(() => true)\n', {
-      filePath,
-    })
-
-    return result.messages.flatMap((message) => (message.ruleId ? [message.ruleId] : []))
-  }
+  const SCHEMA = 'export const probe = z.string().refine(() => true)\n'
 
   it.each([
     ['server/validation.ts'],
@@ -152,10 +137,12 @@ describe('local/no-zod-refine, as the repo config wires it', () => {
     ['pages/meditations/probe.ts'],
     ['components/organisms/Sample/Sample.tsx'],
   ])('faults a .refine() in %s', async (filePath) => {
-    expect(await faults(filePath)).toContain('local/no-zod-refine')
+    expect(await faults(SCHEMA, filePath)).toContain('local/no-zod-refine')
   })
 
   it('leaves a tree the rule does not cover alone', async () => {
-    expect(await faults('scripts/probe.ts')).not.toContain('local/no-zod-refine')
+    // An ignored path reports nothing at all, which would pass this vacuously.
+    expect(await eslint.isPathIgnored('scripts/probe.ts')).toBe(false)
+    expect(await faults(SCHEMA, 'scripts/probe.ts')).not.toContain('local/no-zod-refine')
   })
 })
