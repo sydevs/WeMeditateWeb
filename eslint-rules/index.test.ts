@@ -126,7 +126,7 @@ describe('local/img-loading, as the repo config wires it', () => {
   })
 })
 
-// One case per glob in the rule's own `files`, which `eslint.config.js` carries
+// One case per tree in the rule's own `files`, which `eslint.config.js` carries
 // because `COMPONENT_FILES` is `.tsx`-only and reaches no `server/` schema.
 describe('local/no-zod-refine, as the repo config wires it', () => {
   const SCHEMA = 'export const probe = z.string().refine(() => true)\n'
@@ -136,6 +136,10 @@ describe('local/no-zod-refine, as the repo config wires it', () => {
     ['lib/seo/probe.ts'],
     ['pages/meditations/probe.ts'],
     ['components/organisms/Sample/Sample.tsx'],
+    ['hooks/probe.ts'],
+    ['layouts/probe.ts'],
+    ['tests/probe.ts'],
+    ['types/probe.ts'],
   ])('faults a .refine() in %s', async (filePath) => {
     expect(await faults(SCHEMA, filePath)).toContain('local/no-zod-refine')
   })

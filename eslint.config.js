@@ -23,6 +23,13 @@ const COMPONENT_FILES = ['components/**/*.tsx', 'layouts/**/*.tsx', 'pages/**/*.
 const LOCAL_PLUGIN = { local: { rules: localRules } }
 
 const ALIAS_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
+
+/**
+ * Where a Zod schema may appear. The same set as `ALIAS_FILES` today, spelled
+ * again on purpose: that one names the `@/` import concern, so borrowing it
+ * would let an edit there move this rule's scope silently.
+ */
+const SCHEMA_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
 const UP_A_FOLDER = {
   group: ['../*'],
   message: 'Import from outside this folder through `@/` (the repo root).',
@@ -342,11 +349,11 @@ export default defineConfig([
     },
   },
   {
-    // Every Zod schema today is under `server/`, which COMPONENT_FILES above
-    // reaches neither as a tree nor as a `.ts` file, so this rule carries its
-    // own. No `ignores`: a schema in a story or a spec is still a schema, and a
+    // COMPONENT_FILES above reaches no `.ts` file and not `server/`, where
+    // every Zod schema lives today, so this rule carries its own scope. No
+    // `ignores`: a schema in a story or a spec is still a schema, and a
     // `.refine()` worth keeping takes an `eslint-disable` naming why.
-    files: ['{components,lib,pages,server}/**/*.{ts,tsx}'],
+    files: SCHEMA_FILES,
     plugins: LOCAL_PLUGIN,
     rules: { 'local/no-zod-refine': 'error' },
   },
