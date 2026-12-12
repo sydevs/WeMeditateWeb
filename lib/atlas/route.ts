@@ -40,7 +40,7 @@
  * ⚠ SahajCloud owns it: `route.test.ts` pins it to `reservedSegments` in the
  * copied URL contract (`atlas-url-contract.json`), in both directions.
  */
-export const RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
+export const ATLAS_RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
   'search',
   'calendar',
   'week',
@@ -152,7 +152,7 @@ export function parseAtlasRoute(route: string): AtlasRouteTarget | null {
     return null
   }
 
-  const segments = raw.filter((segment) => !RESERVED_SEGMENTS.has(segment.toLowerCase()))
+  const segments = raw.filter((segment) => !ATLAS_RESERVED_SEGMENTS.has(segment.toLowerCase()))
 
   if (segments.length === 0) {
     return { kind: 'root' }

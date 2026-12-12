@@ -15,7 +15,7 @@ import {
   parseAtlasRoute,
   matchMapRoute,
   MAX_ATLAS_ROUTE_LENGTH,
-  RESERVED_SEGMENTS,
+  ATLAS_RESERVED_SEGMENTS,
 } from './route'
 import contract from './atlas-url-contract.json'
 
@@ -25,15 +25,15 @@ import contract from './atlas-url-contract.json'
  * to decide, so this set must equal the contract's: a word only we drop
  * opens the wrong document, and a word only SahajCloud reserves 404s here.
  */
-describe('RESERVED_SEGMENTS', () => {
+describe('ATLAS_RESERVED_SEGMENTS', () => {
   const theirs = new Set(contract.reservedSegments.map((word) => word.toLowerCase()))
 
   it('reserves every word the contract reserves', () => {
-    expect([...theirs].filter((word) => !RESERVED_SEGMENTS.has(word))).toEqual([])
+    expect([...theirs].filter((word) => !ATLAS_RESERVED_SEGMENTS.has(word))).toEqual([])
   })
 
   it('reserves no word the contract does not', () => {
-    expect([...RESERVED_SEGMENTS].filter((word) => !theirs.has(word))).toEqual([])
+    expect([...ATLAS_RESERVED_SEGMENTS].filter((word) => !theirs.has(word))).toEqual([])
   })
 
   it('reads a contract that lists each word once', () => {
