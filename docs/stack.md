@@ -14,7 +14,7 @@ becomes a lint rule and leaves the table.
 | A carousel | the `useCarousel` hook | `useEmblaCarousel` at the call site | `hooks/useCarousel.ts` |
 | Positioning a new floating panel | `@floating-ui/react` | hand-written coordinate maths | `components/atoms/Dropdown/Dropdown.tsx` |
 | The guided audio track | the `hooks/audio` players, over `react-use-audio-player` | a second player beside them — a bare `<audio>` stays right for a layer mixed under the voice | `hooks/audio/useAudioPlayer.ts` |
-| A masonry column layout | `react-masonry-css`, inside a `w-full` block wrapper | a hand-rolled column split, or a shrink-to-fit flex parent | `components/molecules/ContentGrid/ContentGrid.tsx` |
+| A masonry column layout | `react-masonry-css` | a hand-rolled column split | `components/molecules/ContentGrid/ContentGrid.tsx` |
 | Signing or verifying a JWT | `jose` | a hand-rolled HMAC or base64url step | `server/live-preview.ts` |
 | Schema.org structured data | `@unhead/schema-org` | a hand-written JSON-LD `<script>` | `lib/seo/head-html.ts` |
 
