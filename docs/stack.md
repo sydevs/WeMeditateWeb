@@ -7,8 +7,9 @@ tokens, Mapbox) are in [AGENTS.md](../AGENTS.md), the nested guides, and the pat
 under [rules/](rules/), each of which loads for the tree it covers; a row here would be their
 second copy.
 
-A row is added after a review correction, or where the repo has two ways and prefers one. A row a
-linter can hold becomes a lint rule and leaves the table.
+A row is added where the repo has already given the job to a dependency or a house module, after
+a review correction, or where the repo has two ways and prefers one. A row a linter can hold
+becomes a lint rule and leaves the table.
 
 | Job | Use | Not | Example |
 | --- | --- | --- | --- |
