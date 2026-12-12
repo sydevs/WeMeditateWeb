@@ -119,12 +119,7 @@ const imageAspectRatio = {
  * Zod 4 ships a parser for most of what a `.refine()` would hand-write, and a
  * predicate hides the constraint from the schema and from the type.
  *
- * Its own id, not a `no-restricted-syntax` selector: that id is shared with
- * the copy selectors, so a disable region written for untranslated copy would
- * switch this off, and a block covering `server/` would replace them.
- *
- * It reads the method name alone, so a non-Zod `.refine()` reports too; the
- * inline disable is the escape.
+ * ⚠ It reads the method name alone, so a non-Zod `.refine()` reports too.
  *
  * @type {import('eslint').Rule.RuleModule}
  */
