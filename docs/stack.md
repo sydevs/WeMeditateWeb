@@ -1,11 +1,8 @@
 # The stack
 
 Which tool does each job, for the jobs no other guide answers — so a job this repo already gave to
-a package or a house module does not get a second implementation by hand. The house components and
-the conventions around them (`Link`, `Image`, `Icon`, URL spelling, visitor copy, surfaces and
-tokens, Mapbox) are in [AGENTS.md](../AGENTS.md), the nested guides, and the path-scoped rules
-under [rules/](rules/), each of which loads for the tree it covers; a row here would be their
-second copy.
+a package or a house module does not get a second implementation by hand. A job a nested guide or a
+path-scoped rule already answers is not repeated here.
 
 A row is added where the repo has already given the job to a dependency or a house module, after
 a review correction, or where the repo has two ways and prefers one. A row a linter can hold
