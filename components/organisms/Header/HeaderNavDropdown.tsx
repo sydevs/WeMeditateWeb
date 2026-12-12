@@ -14,15 +14,12 @@ import {
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
 import { Button } from '@/components/atoms'
 import { HeaderDropdown, type HeaderDropdownProps } from '@/components/organisms/HeaderDropdown'
-import type { Locale } from '@/types/sahajcloud'
 
 export interface HeaderNavDropdownProps {
   /** The nav trigger label (the featured page title, for example "About Meditation"). */
   label: string
   /** Mega-menu panel content, rendered in a portal when open. */
   dropdown: HeaderDropdownProps
-  /** Locale the panel's links resolve in. Defaults to the page's. */
-  linkLocale?: Locale
 }
 
 /**
@@ -49,7 +46,7 @@ export interface HeaderNavDropdownProps {
  * and the button branch of `ButtonProps` types it, so the atom needs no
  * wrapper to carry one.
  */
-export function HeaderNavDropdown({ label, dropdown, linkLocale }: HeaderNavDropdownProps) {
+export function HeaderNavDropdown({ label, dropdown }: HeaderNavDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   const { refs, floatingStyles, context } = useFloating({
@@ -105,7 +102,7 @@ export function HeaderNavDropdown({ label, dropdown, linkLocale }: HeaderNavDrop
             {...getFloatingProps()}
             className="z-50"
           >
-            <HeaderDropdown {...dropdown} linkLocale={linkLocale} />
+            <HeaderDropdown {...dropdown} />
           </div>
         </FloatingPortal>
       )}

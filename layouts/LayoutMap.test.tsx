@@ -1,7 +1,8 @@
 /**
  * `/{locale}/map` answers in every locale SahajCloud defines, and every other
  * route 404s a locale the site does not offer. So this layout is the one place
- * a header renders under a locale its own links cannot use.
+ * a header renders under a locale its own links cannot use, and `Link` falls
+ * back to the default locale there.
  *
  * The real `Header` renders here rather than a stand-in: what is under test is
  * the href a visitor would click, which only the whole chain spells.
@@ -27,6 +28,7 @@ vi.mock('vike-react/usePageContext', () => ({
     locale: ctx.locale,
     urlPathname: '/map',
     translations: EN_TRANSLATIONS,
+    data: { settings },
   }),
 }))
 
