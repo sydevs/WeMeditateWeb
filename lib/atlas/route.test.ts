@@ -15,7 +15,18 @@ import {
   parseAtlasRoute,
   matchMapRoute,
   MAX_ATLAS_ROUTE_LENGTH,
+  ATLAS_RESERVED_SEGMENTS,
 } from './route'
+import contract from './atlas-url-contract.json'
+
+/** A word only we drop opens the wrong document, and a word only SahajCloud reserves 404s here. */
+describe('ATLAS_RESERVED_SEGMENTS', () => {
+  it('matches the contract word for word', () => {
+    expect([...ATLAS_RESERVED_SEGMENTS].sort()).toEqual(
+      contract.reservedSegments.map((word) => word.toLowerCase()).sort(),
+    )
+  })
+})
 
 describe('parseAtlasRoute', () => {
   describe('region routes', () => {

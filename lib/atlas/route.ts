@@ -34,13 +34,13 @@
  * `areas`, `regions`, and `venues` are legacy Atlas URL prefixes with no
  * view of their own, so dropping them makes an old inbound link resolve to
  * the same document its modern route does. `world` is the world list's own
- * spelling, which is the root for a client with no home region: it lands
- * upstream with sydevs/SahajCloud#1386, so until that merges this set holds
- * one word the source does not.
+ * spelling, which is the root for a client with no home region.
  *
  * The same set as `RESERVED_SLUGS` in the widget, matched case-insensitively.
+ * ⚠ SahajCloud owns it: `route.test.ts` pins it to `reservedSegments` in the
+ * copied URL contract (`atlas-url-contract.json`), in both directions.
  */
-const RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
+export const ATLAS_RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
   'search',
   'calendar',
   'week',
@@ -152,7 +152,7 @@ export function parseAtlasRoute(route: string): AtlasRouteTarget | null {
     return null
   }
 
-  const segments = raw.filter((segment) => !RESERVED_SEGMENTS.has(segment.toLowerCase()))
+  const segments = raw.filter((segment) => !ATLAS_RESERVED_SEGMENTS.has(segment.toLowerCase()))
 
   if (segments.length === 0) {
     return { kind: 'root' }
