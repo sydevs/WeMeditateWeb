@@ -12,7 +12,7 @@ becomes a lint rule and leaves the table.
 | --- | --- | --- | --- |
 | A server route | `hono` | a bare `fetch` handler | `server/routes/robots.txt/route.ts` |
 | A carousel | the `useCarousel` hook | `useEmblaCarousel` at the call site | `hooks/useCarousel.ts` |
-| Positioning a new floating panel | `@floating-ui/react` | hand-written coordinate maths — and for a tooltip or a dropdown, the atoms already exist | `components/atoms/Dropdown/Dropdown.tsx` |
+| Positioning a new floating panel | `@floating-ui/react` | hand-written coordinate maths | `components/atoms/Dropdown/Dropdown.tsx` |
 | The guided audio track | the `hooks/audio` players, over `react-use-audio-player` | a second player beside them — a bare `<audio>` stays right for a layer mixed under the voice | `hooks/audio/useAudioPlayer.ts` |
 | A masonry column layout | `react-masonry-css`, inside a `w-full` block wrapper | a hand-rolled column split, or a shrink-to-fit flex parent | `components/molecules/ContentGrid/ContentGrid.tsx` |
 | Signing or verifying a JWT | `jose` | a hand-rolled HMAC or base64url step | `server/live-preview.ts` |
