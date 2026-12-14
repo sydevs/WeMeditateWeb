@@ -264,8 +264,8 @@ skill relevant.
   Cloudflare previews (the web Worker and the Ladle playground), and the preview smoke tests.
 - [docs/local-environment.md](docs/local-environment.md) — local SahajCloud key issues (a 403 is a
   stale key or a missing role, a 400 is a bad query) and `getWebConfig` caching.
-- [docs/stack.md](docs/stack.md) — which package or house module does each job, for the jobs no
-  other guide answers. Read by the loop's ladder and scout (sydevs/claude-workflow#372).
+- [docs/stack.md](docs/stack.md) — which package or house module does each job. Read by the
+  loop's ladder and scout (sydevs/claude-workflow#372).
 
 ⚠ These links are **plain links, not `@`-imports**. `@DESIGN_SYSTEM.md`, `@STORYBOOK.md`, and
 `@MCP_USAGE.md` used to head this file. Claude Code's `@` syntax imports the full target file, so

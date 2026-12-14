@@ -344,7 +344,8 @@ PayloadCMS content arrives as a rich-text AST. Build one renderer per node type 
 
 Use the `Link` component from `components/atoms/Link` for internal navigation — it prefixes the
 locale automatically (`/meditation` becomes `/es/meditation` in Spanish). A custom component that
-needs the locale reads it from `usePageContext()` (`vike-react/usePageContext`).
+needs the locale reads it from `useLocale()` in `hooks/usePageContext.ts`: vike-react's own
+`usePageContext()` returns `undefined` in Ladle and the unit suite.
 
 ## State management
 
