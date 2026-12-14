@@ -15,7 +15,7 @@
  * instead of breaking the page.
  */
 
-import * as Sentry from '@sentry/cloudflare'
+import { warnOnce } from '@/server/error-utils'
 import { sahajCloudFetch, SahajCloudResponseError } from './sahajcloud/fetch'
 import type { Audience } from '@/types/payload/payload-types'
 import type { Locale } from '@/types/sahajcloud'
@@ -113,8 +113,9 @@ function stripQueryParam(endpoint: string, key: string): string {
 
 /**
  * Gets the live list for a content-index block, and returns its raw docs,
- * capped at the block `limit`. Degrades to `[]`, with a Sentry warning, on
- * any non-200, fetch error, or (for lectures) missing audience context.
+ * capped at the block `limit`. Degrades to `[]`, with a logged and
+ * `warnOnce`-bounded Sentry warning, on any non-200, fetch error, or (for
+ * lectures) missing audience context.
  * Shared by the card and track resolvers.
  */
 async function fetchContentIndexDocs(
@@ -161,12 +162,14 @@ async function fetchContentIndexDocs(
 
     return docs.slice(0, cap)
   } catch (error) {
-    Sentry.captureMessage('content-index fetch failed', {
-      level: 'warning',
-      tags: { source: 'fetchContentIndexDocs' },
+    const status = error instanceof SahajCloudResponseError ? error.status : undefined
+
+    console.warn(`[fetchContentIndexDocs] no ${type} list:`, error)
+    warnOnce(`${type}:${status ?? 'unknown'}`, 'content-index fetch failed', {
+      source: 'fetchContentIndexDocs',
       extra: {
         type,
-        status: error instanceof SahajCloudResponseError ? error.status : undefined,
+        status,
         error: error instanceof Error ? error.message : String(error),
       },
     })

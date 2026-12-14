@@ -27,8 +27,7 @@
 
 import type { Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import type { SahajCloudEnv } from '@/server/sahajcloud/context'
-import { createPayloadClient } from '@/server/sahajcloud/payload-client'
+import { createPayloadClient, type SahajCloudEnv } from '@/server/sahajcloud'
 import { SUBMISSION_BODY_LIMIT, submissionSchema } from './schema'
 import {
   CLIENT_IP_HEADER,

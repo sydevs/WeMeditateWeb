@@ -7,7 +7,6 @@
  */
 
 import { useState } from 'react'
-import { usePageContext } from 'vike-react/usePageContext'
 import type { WebConfig } from '@/types/sahajcloud'
 import type { NavItem, SocialLink } from '@/components/organisms'
 import type { LanguageOption } from '@/components/molecules/LanguageDropdown'
@@ -15,6 +14,7 @@ import { pageToArticle, pageToLink, pickFeaturedArticles } from './headerDropdow
 import { localeEndonym } from '@/lib/i18n/locale-names'
 import { SOCIAL_PROFILES } from '@/lib/seo/site-identity'
 import { useT } from '@/hooks/useT'
+import { useOptionalPageContext } from '@/hooks/usePageContext'
 import { documentHref } from '@/lib/urls/document-routes'
 
 export interface SiteNav {
@@ -43,7 +43,8 @@ export function useSiteNav(settings: WebConfig, activeSlug?: string): SiteNav {
   const knowledgePages = settings.knowledgePages ?? []
   const classPages = settings.classPages ?? []
   const featuredArticles = settings.featuredArticles ?? []
-  const { urlPathname } = usePageContext()
+  // Falls back because Ladle and the unit suite render with no Vike provider.
+  const urlPathname = useOptionalPageContext()?.urlPathname ?? '/index'
   const t = useT()
 
   // Vike keeps the layout mounted across a client-side navigation and hands it

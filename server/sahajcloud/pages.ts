@@ -3,8 +3,8 @@
  */
 
 import { createPayloadClient } from './payload-client'
-import { withRetry } from '@/server/error-utils'
-import * as Sentry from '@sentry/cloudflare'
+import { warnOnce, withRetry } from '@/server/error-utils'
+import { readStatus } from '@/lib/errors/error-type'
 import type { Locale, Page, PageStatus } from '@/types/sahajcloud'
 import { DOCUMENT_READ_DEPTH } from './documents'
 import { LocalizedQueryOptions, withRetryUnlessPreview } from './query'
@@ -131,11 +131,13 @@ export async function getPageLocaleStatus(options: {
     )
   } catch (error) {
     console.warn(`[getPageLocaleStatus] no cluster for "${options.slug}":`, error)
-    Sentry.captureMessage('Per-locale publish state read failed; emitting no hreflang cluster', {
-      level: 'warning',
-      tags: { source: 'getPageLocaleStatus' },
-      extra: { slug: options.slug },
-    })
+    // Keyed on the status, never the slug: every page meets this read, and a
+    // slug signature would churn the memo one page at a time.
+    warnOnce(
+      String(readStatus(error) ?? 'unknown'),
+      'Per-locale publish state read failed; emitting no hreflang cluster',
+      { source: 'getPageLocaleStatus', extra: { slug: options.slug } },
+    )
 
     return {}
   }

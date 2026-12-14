@@ -1,8 +1,11 @@
 /**
- * Every SahajCloud read the site makes. Import from here, not from a file
- * inside: the files are how the reads are kept, not an API.
+ * Every SahajCloud read the site makes, and the two pieces a route needs to
+ * make one of its own. Import from here, not from a file inside: the files are
+ * how the reads are kept, not an API.
  */
 
+export type { SahajCloudEnv } from './context'
+export { createPayloadClient } from './payload-client'
 export { getAtlasSeo, getAtlasSitemapUrls } from './atlas'
 export { getPageBySlug, getPageLocaleStatus } from './pages'
 export { isDocumentCollection, documentReadArgs, getDocumentById } from './documents'

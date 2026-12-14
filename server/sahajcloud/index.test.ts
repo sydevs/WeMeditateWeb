@@ -326,6 +326,23 @@ describe('getPageLocaleStatus', () => {
     await expect(getPageLocaleStatus({ slug: 'about' })).resolves.toEqual({})
   })
 
+  it('reports a failed read once per status, and logs every one', async () => {
+    resetReadState()
+    vi.mocked(Sentry.captureMessage).mockClear()
+
+    const find = vi.fn().mockRejectedValue(new Error('SahajCloud unavailable'))
+
+    vi.mocked(createPayloadClient).mockReturnValue({ find } as never)
+
+    await getPageLocaleStatus({ slug: 'about' })
+    await getPageLocaleStatus({ slug: 'classes' })
+
+    // Every page meets this read, so a per-render event would spend the quota
+    // on one outage. The slug is not the signature for the same reason.
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
+    expect(console.warn).toHaveBeenCalledTimes(2)
+  })
+
   it('returns an empty map, never null, for a missing page', async () => {
     // `advertisedLocales` walks the map either way, so the caller never has
     // to distinguish "no page" from "no per-locale status".
