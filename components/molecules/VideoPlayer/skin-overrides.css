@@ -5,7 +5,7 @@
    `VideoPlayer.tsx` imports this once, for the whole player. */
 
 /* The clip window's three time controls replace the media's, in the skin's own row.
-   `.video-time-slider-group` is where `@videojs/react@10.9.0`'s video preset lays its position,
+   `.video-time-slider-group` is where `@videojs/react`'s video preset lays its position,
    time slider and duration out; neither that class nor this rule is part of its public API, so
    an upgrade re-checks both against `@videojs/react/video/skin.css`.
 
