@@ -91,10 +91,21 @@ describe('local/no-zod-refine', () => {
         code: 'const s = z.string().superRefine(() => {})',
         errors: [{ messageId: 'handWritten' }],
       },
+      {
+        code: 'const s = z.string().email()',
+        errors: [{ messageId: 'methodForm', data: { name: 'email', namespace: 'z' } }],
+      },
+      {
+        code: 'const s = z.string().datetime()',
+        errors: [{ messageId: 'methodForm', data: { name: 'datetime', namespace: 'z.iso' } }],
+      },
     ],
     valid: [
       // The built-ins the message names.
       'const s = z.string().min(1).max(4).regex(/a/)',
+      'const s = z.object({ a: z.email(), b: z.url(), c: z.iso.date() })',
+      // No top-level form trims first, so the method is the faithful spelling.
+      'const s = z.string().trim().email()',
       // Not a method call on anything: `refine` as a name of its own.
       'const s = refine(() => true)',
       // ⚠ A gap, not a licence: a computed member is a name the rule cannot
@@ -103,6 +114,26 @@ describe('local/no-zod-refine', () => {
       // A private name is never Zod's, and `callee.computed` is false here, so
       // the Identifier guard is the only thing excluding it.
       'class A { #refine() {} m() { return this.#refine(() => true) } }',
+    ],
+  })
+})
+
+describe('local/no-import-in-effect', () => {
+  ruleTester.run('no-import-in-effect', rules['no-import-in-effect'], {
+    invalid: [
+      {
+        code: "useEffect(() => { import('hls.js').then(start) }, [])",
+        errors: [{ messageId: 'bundled' }],
+      },
+      {
+        code: "useLayoutEffect(() => { const load = async () => (await import('x')).default }, [])",
+        errors: [{ messageId: 'bundled' }],
+      },
+    ],
+    valid: [
+      "const Lazy = React.lazy(() => import('./Impl'))",
+      "const onClick = () => import('./chunk')",
+      'useEffect(() => { start() }, [])',
     ],
   })
 })
@@ -148,5 +179,85 @@ describe('local/no-zod-refine, as the repo config wires it', () => {
     // An ignored path reports nothing at all, which would pass this vacuously.
     expect(await eslint.isPathIgnored('scripts/probe.ts')).toBe(false)
     expect(await faults(SCHEMA, 'scripts/probe.ts')).not.toContain('local/no-zod-refine')
+  })
+})
+
+describe('local/no-import-in-effect, as the repo config wires it', () => {
+  const EFFECT =
+    "import { useEffect } from 'react'\n\nexport const useProbe = () => useEffect(() => void import('x'), [])\n"
+
+  it.each([['components/organisms/Sample/Sample.tsx'], ['hooks/useProbe.ts']])(
+    'faults an import() in an effect in %s',
+    async (filePath) => {
+      expect(await faults(EFFECT, filePath)).toContain('local/no-import-in-effect')
+    },
+  )
+
+  it('leaves a spec alone', async () => {
+    expect(await faults(EFFECT, 'hooks/useProbe.test.ts')).not.toContain(
+      'local/no-import-in-effect',
+    )
+  })
+})
+
+// `OWNED` in `eslint.config.js` builds one block per owner, and flat config
+// replaces a rule's options per block, so what a file is linted with shows
+// only through ESLint.
+describe('an owned package, as the repo config wires it', () => {
+  const EMBLA =
+    "import useEmblaCarousel from 'embla-carousel-react'\n\nexport default useEmblaCarousel\n"
+  const VIDEO = "import { Slider } from '@videojs/react'\n\nexport default Slider\n"
+  const SDK = "import { PayloadSDK } from '@payloadcms/sdk'\n\nexport default PayloadSDK\n"
+  const SERVER = "import { getPage } from '@/server/sahajcloud'\n\nexport default getPage\n"
+  const BROWSER_SENTRY = "import * as Sentry from '@sentry/react'\n\nexport default Sentry\n"
+  const WORKER_SENTRY = "import * as Sentry from '@sentry/cloudflare'\n\nexport default Sentry\n"
+
+  const imports = async (code: string, filePath: string) =>
+    (await faults(code, filePath)).filter((ruleId) => ruleId === 'no-restricted-imports')
+
+  it.each([
+    [EMBLA, 'components/molecules/Sample/Sample.tsx'],
+    [VIDEO, 'components/organisms/Sample/Sample.tsx'],
+    [SDK, 'server/routes/api/probe/route.ts'],
+    [SDK, 'pages/probe/+data.ts'],
+    [BROWSER_SENTRY, 'server/probe.ts'],
+  ])('is refused at a call site', async (code, filePath) => {
+    expect(await imports(code, filePath)).toHaveLength(1)
+  })
+
+  it.each([
+    [EMBLA, 'hooks/useCarousel.ts'],
+    [VIDEO, 'components/molecules/VideoPlayer/probe.tsx'],
+    [SDK, 'server/sahajcloud/payload-client.ts'],
+    [WORKER_SENTRY, 'server/probe.ts'],
+    [BROWSER_SENTRY, 'layouts/Probe.tsx'],
+    // A spec or a story may import what its subject wraps.
+    [EMBLA, 'components/molecules/Sample/Sample.test.tsx'],
+    [VIDEO, 'components/organisms/Sample/Sample.stories.tsx'],
+  ])('passes where it is owned or out of scope', async (code, filePath) => {
+    expect(await imports(code, filePath)).toEqual([])
+  })
+
+  it('keeps every other ban in an owner', async () => {
+    expect(await imports(VIDEO, 'hooks/useCarousel.ts')).toHaveLength(1)
+    expect(await imports(SERVER, 'hooks/useCarousel.ts')).toHaveLength(1)
+    expect(await imports(SERVER, 'components/molecules/VideoPlayer/probe.tsx')).toHaveLength(1)
+    expect(await imports(BROWSER_SENTRY, 'server/sahajcloud/payload-client.ts')).toHaveLength(1)
+  })
+
+  it('still lets a server-side page file reach into server/', async () => {
+    expect(await imports(SERVER, 'pages/probe/+data.ts')).toEqual([])
+    expect(await imports(SERVER, 'pages/probe/+Page.tsx')).toHaveLength(1)
+  })
+})
+
+describe('navigator.clipboard, as the repo config wires it', () => {
+  const COPY = 'export const copy = (text: string) => navigator.clipboard.writeText(text)\n'
+
+  it('is refused outside useClipboard', async () => {
+    expect(await faults(COPY, 'components/molecules/Sample/Sample.tsx')).toContain(
+      'no-restricted-properties',
+    )
+    expect(await faults(COPY, 'hooks/useClipboard.ts')).not.toContain('no-restricted-properties')
   })
 })
