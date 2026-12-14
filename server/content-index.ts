@@ -15,9 +15,8 @@
  * block then renders nothing, instead of breaking the page.
  */
 
-import * as Sentry from '@sentry/cloudflare'
-import { sahajCloudFetch, SahajCloudResponseError } from './sahajcloud/fetch'
-import { warnOnce } from './error-utils'
+import { sahajCloudFetch } from './sahajcloud/fetch'
+import { degrade, warnOnce } from './error-utils'
 import type { Audience } from '@/types/payload/payload-types'
 import type { Locale } from '@/types/sahajcloud'
 import {
@@ -115,7 +114,9 @@ function stripQueryParam(endpoint: string, key: string): string {
 /**
  * Gets the live list for a content-index block, and returns its raw docs,
  * capped at the block `limit`. Degrades to `[]`, with a Sentry warning, on
- * any non-200, fetch error, or (for lectures) missing audience context.
+ * any non-200, fetch error, or a type this build has no query for. A
+ * `user-choices` block and a lectures block with no audience context degrade
+ * silently: neither is a gap anyone can fix.
  * Shared by the card and track resolvers.
  */
 async function fetchContentIndexDocs(
@@ -164,30 +165,27 @@ async function fetchContentIndexDocs(
   const audiencesParam = audiences.length > 0 ? `&audiences=${audiences.join(',')}` : ''
   const path = `${endpoint}${separator}${select}${populateParam}&depth=${depth}${localeParam}${audiencesParam}`
 
-  try {
-    // `sahajCloudFetch`, not `sahajCloudFetchOptional`: this endpoint is one SahajCloud computed
-    // for the block, so a 404 is a data gap rather than an answer.
-    const json = await sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
-      path,
-      `fetchContentIndexDocs(${type})`,
-    )
-    const docs = json.docs ?? []
-    const cap = typeof limit === 'number' ? limit : docs.length
+  return degrade(
+    async () => {
+      // `sahajCloudFetch`, not `sahajCloudFetchOptional`: this endpoint is one SahajCloud computed
+      // for the block, so a 404 is a data gap rather than an answer.
+      const json = await sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
+        path,
+        `fetchContentIndexDocs(${type})`,
+      )
+      const docs = json.docs ?? []
+      const cap = typeof limit === 'number' ? limit : docs.length
 
-    return docs.slice(0, cap)
-  } catch (error) {
-    Sentry.captureMessage('content-index fetch failed', {
-      level: 'warning',
-      tags: { source: 'fetchContentIndexDocs' },
-      extra: {
-        type,
-        status: error instanceof SahajCloudResponseError ? error.status : undefined,
-        error: error instanceof Error ? error.message : String(error),
-      },
-    })
-
-    return []
-  }
+      return docs.slice(0, cap)
+    },
+    {
+      source: 'fetchContentIndexDocs',
+      message: 'content-index fetch failed',
+      key: type,
+      fallback: [],
+      extra: { type },
+    },
+  )
 }
 
 /** Gets and maps a content-index block's list to cards (pages, lectures, meditations). */

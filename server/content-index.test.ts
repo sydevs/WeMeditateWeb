@@ -160,15 +160,23 @@ describe('resolveContentIndexItems', () => {
     expect(url).toContain('populate[user-choices][title]=true')
   })
 
-  it('degrades to [] on a non-200 (e.g. a malformed endpoint)', async () => {
+  it('degrades to [] on a non-200 (e.g. a malformed endpoint), reporting once per isolate', async () => {
+    forgetReportedWarnings()
+    vi.mocked(Sentry.captureMessage).mockClear()
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(errorResponse(400))
 
-    const items = await resolveContentIndexItems(
-      { type: 'lectures', limit: 100, apiEndpoint: '/api/lectures/for-audience?limit=100' },
-      { audiences: [1] },
-    )
+    const block: ContentIndexBlockFields = {
+      type: 'lectures',
+      limit: 100,
+      apiEndpoint: '/api/lectures/for-audience?limit=100',
+    }
 
-    expect(items).toEqual([])
+    expect(await resolveContentIndexItems(block, { audiences: [1] })).toEqual([])
+    expect(await resolveContentIndexItems(block, { audiences: [1] })).toEqual([])
+
+    // This read runs per render and nothing caches it, so an upstream failure
+    // that stands must not bill one Sentry event per page view.
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
   })
 
   it('degrades to [] without fetching when a lectures block has no audiences', async () => {
