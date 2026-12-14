@@ -10,13 +10,14 @@
  * fetches it, and attaches the resulting cards to the block. The renderer
  * can then display them synchronously during SSR.
  *
- * Anything this module cannot resolve (lectures with no audiences, a
- * failed fetch) degrades to an empty list. The block then renders nothing,
- * instead of breaking the page.
+ * Anything this module cannot resolve (lectures with no audiences, a type
+ * this build has no query for, a failed fetch) degrades to an empty list. The
+ * block then renders nothing, instead of breaking the page.
  */
 
 import * as Sentry from '@sentry/cloudflare'
 import { sahajCloudFetch, SahajCloudResponseError } from './sahajcloud/fetch'
+import { warnOnce } from './error-utils'
 import type { Audience } from '@/types/payload/payload-types'
 import type { Locale } from '@/types/sahajcloud'
 import {
@@ -138,6 +139,20 @@ async function fetchContentIndexDocs(
   const audiences = type === 'lectures' ? audienceIdList(options.audiences) : []
 
   if (type === 'lectures' && audiences.length === 0) {
+    return []
+  }
+  // A block's fields are cast from SahajCloud's JSON (`lib/content/blocks.ts`),
+  // so `type` is whatever was published, not the union it is typed as. Reading
+  // the lookup rather than a list of known types means a type added to
+  // `QUERY_BY_TYPE` later needs no second edit here. `Object.hasOwn`, because
+  // an inherited key such as `toString` resolves to a prototype method.
+  if (!Object.hasOwn(QUERY_BY_TYPE, type)) {
+    console.warn(`[fetchContentIndexDocs] no query for content-index type "${type}"`)
+    warnOnce(type, 'content-index block has no query for its type', {
+      source: 'fetchContentIndexDocs',
+      extra: { type },
+    })
+
     return []
   }
   const { select, populate, depth } = QUERY_BY_TYPE[type]
