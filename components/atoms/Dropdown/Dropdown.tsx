@@ -13,17 +13,9 @@ import {
   FloatingPortal,
   FloatingFocusManager,
   type Placement,
+  type Side,
 } from '@floating-ui/react'
 import { Link, type LinkProps } from '@/components/atoms/Link'
-
-/**
- * What the trigger must spread onto the control it renders: the reference, the
- * popup state and the click handler.
- */
-type DropdownTriggerProps = Record<string, unknown>
-
-/** Side of the trigger the panel opens on. */
-type DropdownSide = 'top' | 'bottom' | 'left' | 'right'
 
 /**
  * Alignment of the panel along the chosen side. `'left'`/`'right'` are kept as
@@ -49,7 +41,7 @@ export interface DropdownProps {
    * In `openOnFocus` mode the wrapper owns the reference instead, because
    * focus arrives at a child of the trigger, so the object is empty there.
    */
-  trigger: (props: DropdownTriggerProps) => ReactNode
+  trigger: (props: Record<string, unknown>) => ReactNode
   /** The content to display in the dropdown */
   children: ReactNode
   /**
@@ -57,7 +49,7 @@ export interface DropdownProps {
    * opposite side and shifts along the cross-axis to stay within the viewport.
    * @default 'bottom'
    */
-  side?: DropdownSide
+  side?: Side
   /**
    * Alignment of the panel along `side`. `'left'`/`'right'` are accepted as
    * aliases for `'start'`/`'end'`.
@@ -133,7 +125,7 @@ const sizeWidthStyles = {
 }
 
 /** Map the friendly `side` and `align` props to a Floating UI placement. */
-function toPlacement(side: DropdownSide, align: DropdownAlign): Placement {
+function toPlacement(side: Side, align: DropdownAlign): Placement {
   const alignment = align === 'left' ? 'start' : align === 'right' ? 'end' : align
 
   return alignment === 'center' ? side : (`${side}-${alignment}` as Placement)
