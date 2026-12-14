@@ -176,8 +176,8 @@ with a molecule lives with the atom, as the `Image` atom's lightbox context does
 
 | Level | Example components |
 | --- | --- |
-| Atoms | Button, Input, Label, Heading, Text, Link, Icon, Image, Divider, Checkbox, Radio, Select, Toggle. Also Spinner, SplashLoader, Badge, Tag, Container, Breadcrumbs, Countdown, LanguageFlag, SocialIcon, Logo, Avatar, PageTitle. |
-| Molecules | FormField, SearchBar, FormGroup, InputWithIcon, LocationSearch, NavItem, Dropdown, LanguageSelector, ContentCard, MediaCard, Stat, Quote, Alert, ContentGrid, MasonryGrid, AudioPlayer, VideoPlayer, Accordion, Tooltip |
+| Atoms | Button, Input, Label, Heading, Text, Link, Icon, Image, Divider, Checkbox, Radio, Select, Toggle. Also Spinner, SplashLoader, Badge, Tag, Container, Breadcrumbs, Countdown, LanguageFlag, SocialIcon, Logo, Avatar, PageTitle, Dropdown, Tooltip. |
+| Molecules | FormField, SearchBar, FormGroup, InputWithIcon, LocationSearch, NavItem, LanguageSelector, ContentCard, MediaCard, Stat, Quote, Alert, ContentGrid, MasonryGrid, AudioPlayer, VideoPlayer, Accordion |
 | Organisms | Header, Footer, Sidebar, MobileMenu, Hero, TechniqueCard, MeditationGrid, ArticleList, TestimonialCarousel, FeatureSection, CTASection, ContactForm, NewsletterSignup, SearchInterface, ArticleContent, AudioLibrary, VideoGallery, RelatedContent |
 | Templates | DefaultLayout, FullWidthLayout, ArticleLayout, GridLayout, SplitLayout |
 
@@ -344,7 +344,8 @@ PayloadCMS content arrives as a rich-text AST. Build one renderer per node type 
 
 Use the `Link` component from `components/atoms/Link` for internal navigation — it prefixes the
 locale automatically (`/meditation` becomes `/es/meditation` in Spanish). A custom component that
-needs the locale reads it from `usePageContext()` (`vike-react/usePageContext`).
+needs the locale reads it from `useLocale()` in `hooks/usePageContext.ts`: vike-react's own
+`usePageContext()` returns `undefined` in Ladle and the unit suite.
 
 ## State management
 
@@ -439,9 +440,8 @@ a call site that declares no box — including one forwarding a `sizes` of its o
 `undefined`, the spelling a lint selector reads as compliant (#206). A component that renders an
 `<Image>` it does not size therefore takes a `sizes` of its own and passes it on: `ContentCard`,
 `ContentGrid` and `ContentIndex` each do, and the length is chosen where the container width is.
-**`aspectRatio` stays a lint rule**, `local/img-loading`'s neighbour `local/image-aspect-ratio`
-in [eslint-rules/index.js](../eslint-rules/index.js), because the prop is optional by design — an
-`<Image>` whose src is not Cloudflare's needs no ratio, so no type can demand it.
+**`aspectRatio` is held by `local/image-aspect-ratio`**
+([eslint-rules/index.js](../eslint-rules/index.js)), which says why no type can.
 [tests/guards/image-variants.test.ts](../tests/guards/image-variants.test.ts) proves the rule is
 still wired to the component tree, and pins the raw `<img>` population it cannot reach: a
 hand-rolled one reds that spec until someone says whether its `src` reaches `getImageURL`.

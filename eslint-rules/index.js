@@ -115,7 +115,117 @@ const imageAspectRatio = {
   },
 }
 
+/** `z.string().<format>()`, each deprecated by Zod 4 for a top-level parser. */
+const TOP_LEVEL_FORMATS = new Set([
+  'base64',
+  'base64url',
+  'cuid',
+  'cuid2',
+  'e164',
+  'email',
+  'emoji',
+  'guid',
+  'ipv4',
+  'ipv6',
+  'jwt',
+  'nanoid',
+  'ulid',
+  'url',
+  'uuid',
+])
+
+/** The same, for the formats Zod 4 groups under `z.iso`. */
+const ISO_FORMATS = new Set(['date', 'datetime', 'duration', 'time'])
+
+/** Is `node` the call `<anything>.string()`? */
+const isStringSchema = (node) =>
+  node.type === 'CallExpression' &&
+  node.callee.type === 'MemberExpression' &&
+  !node.callee.computed &&
+  node.callee.property.name === 'string'
+
+/**
+ * Zod 4 ships a parser for most of what a `.refine()` would hand-write, and a
+ * predicate hides the constraint from the schema and from the type. It also
+ * deprecates a format method on `z.string()` for the top-level parser.
+ *
+ * ⚠ It reads the method name alone, so a non-Zod `.refine()` reports too. A
+ * format is read only directly on `.string()`: nothing top-level trims first.
+ *
+ * @type {import('eslint').Rule.RuleModule}
+ */
+const noZodRefine = {
+  create(context) {
+    return {
+      CallExpression(node) {
+        const { callee } = node
+
+        if (callee.type !== 'MemberExpression' || callee.computed) return
+        if (callee.property.type !== 'Identifier') return
+
+        const { name } = callee.property
+
+        if (name === 'refine' || name === 'superRefine') {
+          context.report({ node: callee.property, messageId: 'handWritten' })
+
+          return
+        }
+
+        if (!isStringSchema(callee.object)) return
+
+        const namespace = TOP_LEVEL_FORMATS.has(name) ? 'z' : ISO_FORMATS.has(name) ? 'z.iso' : null
+
+        if (namespace) {
+          context.report({
+            node: callee.property,
+            messageId: 'methodForm',
+            data: { name, namespace },
+          })
+        }
+      },
+    }
+  },
+  meta: {
+    docs: { description: 'prefer a built-in Zod parser over a .refine() predicate' },
+    messages: {
+      handWritten:
+        'Try a built-in first: .regex(), .min(), z.email(), z.url(), z.iso.date(). Keep .refine() only with an eslint-disable naming the reason.',
+      methodForm: 'Zod 4 deprecates z.string().{{name}}(): write {{namespace}}.{{name}}().',
+    },
+    schema: [],
+    type: 'suggestion',
+  },
+}
+
+/**
+ * Vike's SSR build bundles a dynamically imported module into `dist/server`
+ * even from an effect that never runs there: an in-effect `import('hls.js')`
+ * once left ~1.1 MB in the Worker (`components/AGENTS.md`).
+ *
+ * @type {import('eslint').Rule.RuleModule}
+ */
+const noImportInEffect = {
+  create(context) {
+    return {
+      'CallExpression[callee.name=/^use(Layout)?Effect$/] ImportExpression'(node) {
+        context.report({ node, messageId: 'bundled' })
+      },
+    }
+  },
+  meta: {
+    docs: { description: 'refuse a dynamic import() inside an effect' },
+    messages: {
+      bundled:
+        'An import() in an effect still lands in the Worker bundle: load it with ClientOnly + React.lazy in the directory index (components/AGENTS.md).',
+    },
+    schema: [],
+    type: 'problem',
+  },
+}
+
 export const rules = {
   'image-aspect-ratio': imageAspectRatio,
   'img-loading': imgLoading,
+  'no-import-in-effect': noImportInEffect,
+  'no-zod-refine': noZodRefine,
 }

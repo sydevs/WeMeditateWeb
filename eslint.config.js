@@ -19,11 +19,191 @@ const APP_FILES = ['**/*.{js,jsx,ts,tsx}']
  */
 const COMPONENT_FILES = ['components/**/*.tsx', 'layouts/**/*.tsx', 'pages/**/*.tsx']
 
+/** One object, because flat config refuses two different ones under `local`. */
+const LOCAL_PLUGIN = { local: { rules: localRules } }
+
 const ALIAS_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
+
+/**
+ * Where a Zod schema may appear. The same set as `ALIAS_FILES` today, spelled
+ * again on purpose: that one names the `@/` import concern, so borrowing it
+ * would let an edit there move this rule's scope silently.
+ */
+const SCHEMA_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
 const UP_A_FOLDER = {
   group: ['../*'],
   message: 'Import from outside this folder through `@/` (the repo root).',
 }
+
+const SERVER_ONLY = {
+  group: ['@/server', '@/server/*'],
+  message: 'server/ is server-only. Move what both sides need to lib/ or types/.',
+}
+
+const WORKER_SENTRY = {
+  group: ['@sentry/*', '!@sentry/cloudflare'],
+  message:
+    'server/ runs in the Worker: import Sentry from @sentry/cloudflare, which withSentry in server/entry.ts initialises per request.',
+}
+
+/**
+ * One owner per package: a call site imports the owner, never what it wraps
+ * (`docs/stack.md`). An owner is a file, or a directory as `dir/**`.
+ * ⚠ `import()` is not read, so a lazy barrel still loads its own implementation.
+ */
+const OWNED = [
+  {
+    rule: 'imports',
+    entry: {
+      group: ['@payloadcms/sdk'],
+      message: 'Read SahajCloud through @/server/sahajcloud (docs/stack.md).',
+    },
+    owners: ['server/sahajcloud/payload-client.ts'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['embla-carousel-react'],
+      message: 'A carousel is useCarousel in @/hooks/useCarousel (docs/stack.md).',
+    },
+    owners: ['hooks/useCarousel.ts'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['react-use-audio-player'],
+      message:
+        'The guided track plays through the @/hooks/audio players. A layer mixed under the voice is a bare <audio> (docs/stack.md).',
+    },
+    owners: ['hooks/audio/useAudioPlayer.ts'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['react-masonry-css'],
+      message: 'A masonry layout is the MasonryGrid or ContentGrid molecule (docs/stack.md).',
+    },
+    owners: [
+      'components/molecules/ContentGrid/ContentGrid.tsx',
+      'components/molecules/MasonryGrid/MasonryGrid.tsx',
+    ],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['jose'],
+      message: 'A JWT is verified in @/server/live-preview (docs/stack.md).',
+    },
+    owners: ['server/live-preview.ts', 'server/routes/api/_testing.ts'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['@unhead/schema-org'],
+      message: 'Structured data is built in @/lib/seo/head-html (docs/stack.md).',
+    },
+    owners: ['lib/seo/head-html.ts'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['yet-another-react-lightbox', 'yet-another-react-lightbox/*'],
+      message: 'Use the Lightbox molecule (docs/stack.md).',
+    },
+    owners: ['components/molecules/Lightbox/**'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['@videojs/*'],
+      message: 'Use the VideoPlayer molecule (docs/stack.md).',
+    },
+    owners: ['components/molecules/VideoPlayer/**'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['@marsidev/react-turnstile', 'react-hook-form'],
+      message: 'An authored form is the FormBuilder organism (docs/stack.md).',
+    },
+    owners: ['components/organisms/FormBuilder/FormBuilder.tsx'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['@mapbox/search-js-*'],
+      message: 'Place search is the LocationSearch molecule (docs/stack.md).',
+    },
+    owners: ['components/molecules/LocationSearch/**'],
+  },
+  {
+    rule: 'properties',
+    entry: {
+      object: 'navigator',
+      property: 'clipboard',
+      message: 'Copy through useClipboard in @/hooks/useClipboard (docs/stack.md).',
+    },
+    owners: ['hooks/useClipboard.ts'],
+  },
+]
+
+// Kept alike by hand in SahajAtlasWeb, WeMeditateWeb and SahajCloud: change all three.
+const owns = (owner, file) =>
+  owner === file || (owner.endsWith('/**') && file?.startsWith(owner.slice(0, -2)))
+
+// ⚠ Flat config REPLACES a rule's options per block, so every block restates each ban on its
+// files: `base`, then the `OWNED` rows `file` does not own. A severity with no options KEEPS
+// the earlier block's, hence `off` for an empty list.
+// ⚠ `no-restricted-imports` does not see `import()`.
+const ownedRules = (file, base = {}) => {
+  const live = (rule) => [
+    ...(base[rule] ?? []),
+    ...OWNED.filter((o) => o.rule === rule && !o.owners.some((glob) => owns(glob, file))).map(
+      ({ entry }) => entry,
+    ),
+  ]
+  const list = (entries) => (entries.length ? ['error', ...entries] : 'off')
+  const imports = live('imports')
+  const split = { paths: imports.filter((e) => e.name), patterns: imports.filter((e) => e.group) }
+
+  return {
+    'no-restricted-imports': list(imports.length ? [split] : []),
+    'no-restricted-globals': list(live('globals')),
+    'no-restricted-properties': list(live('properties')),
+  }
+}
+
+/** A tree's own import bans, under the owned ones. */
+const tree = (file, ...imports) => ownedRules(file, { imports: [UP_A_FOLDER, ...imports] })
+
+const SPECS = ['**/*.test.ts', '**/*.test.tsx']
+
+/** A spec or a story may import what its subject wraps. */
+const UNSHIPPED = [...SPECS, '**/*.stories.tsx']
+
+/** The hooks Vike runs on the server, and the data loaders they call. */
+const SERVER_SIDE_PAGES = ['pages/**/+data.ts', 'pages/**/+onBeforeRender.ts', 'pages/**/_*.ts']
+
+/** What a browser can load. */
+const CLIENT_FILES = [
+  'components/**',
+  'hooks/**',
+  'layouts/**',
+  'lib/**',
+  'types/**',
+  'pages/**',
+  '.ladle/**',
+]
+
+// A directory's block comes before a file's, so a file inside an owning
+// directory keeps both.
+const OWNER_BLOCKS = [...new Set(OWNED.flatMap(({ owners }) => owners))]
+  .sort((a, b) => b.endsWith('/**') - a.endsWith('/**'))
+  .map((owner) => ({
+    files: [owner],
+    ignores: UNSHIPPED,
+    rules: tree(owner, owner.startsWith('server/') ? WORKER_SENTRY : SERVER_ONLY),
+  }))
 
 // `name`, `value` and `id` also take strings, but those are identifiers rather
 // than copy, so they stay out. `alt` is handled on its own, below.
@@ -294,10 +474,10 @@ export default defineConfig([
     // A value these selectors cannot read — an identifier, or a call's return —
     // passes, so this bounds the spellings rather than proving intent.
     files: COMPONENT_FILES,
-    // `pages/sentry/**` is a developer's error-trigger page, not visitor copy.
-    // Scoping it out here rather than disabling the rule in the file keeps a
-    // later `no-restricted-syntax` rule enforced there — the shared-id problem
-    // the `local` rules below are named to escape.
+    // A tree that is not visitor copy at all goes here: `pages/sentry/**` is a
+    // developer's error-trigger page. Scoping it out, not disabling the rule in
+    // the file, keeps a later `no-restricted-syntax` rule enforced there — the
+    // shared-id problem the `local` rules below are named to escape.
     ignores: ['**/*.stories.tsx', '**/*.test.tsx', 'components/ladle/**', 'pages/sentry/**'],
     rules: {
       'no-restricted-syntax': [
@@ -332,11 +512,28 @@ export default defineConfig([
     files: COMPONENT_FILES,
     // Both supply their own fixture copy, as `sourceFiles` does for the guards.
     ignores: ['**/*.stories.tsx', '**/*.test.tsx'],
-    plugins: { local: { rules: localRules } },
+    plugins: LOCAL_PLUGIN,
     rules: {
       'local/image-aspect-ratio': 'error',
       'local/img-loading': 'error',
     },
+  },
+  {
+    // COMPONENT_FILES above reaches no `.ts` file and not `server/`, where
+    // every Zod schema lives today, so this rule carries its own scope. No
+    // `ignores`: a schema in a story or a spec is still a schema, and a
+    // `.refine()` worth keeping takes an `eslint-disable` naming why.
+    files: SCHEMA_FILES,
+    plugins: LOCAL_PLUGIN,
+    rules: { 'local/no-zod-refine': 'error' },
+  },
+  {
+    // Wherever an effect can be written. A story or a spec never reaches the
+    // Worker bundle, so neither is in scope.
+    files: [...COMPONENT_FILES, 'hooks/**/*.{ts,tsx}'],
+    ignores: ['**/*.stories.tsx', '**/*.test.ts', '**/*.test.tsx'],
+    plugins: LOCAL_PLUGIN,
+    rules: { 'local/no-import-in-effect': 'error' },
   },
   // Nothing in the next two blocks reaches a visitor's console. Naming the
   // exceptions rather than the covered tree is deliberate — a new top-level
@@ -368,35 +565,25 @@ export default defineConfig([
   // shared parts live in lib/ and types/. Only the hooks Vike runs on the
   // server, and the data loaders they call, may reach into it.
   {
-    files: [
-      'components/**',
-      'hooks/**',
-      'layouts/**',
-      'lib/**',
-      'types/**',
-      'pages/**',
-      '.ladle/**',
-    ],
-    ignores: [
-      'pages/**/+data.ts',
-      'pages/**/+onBeforeRender.ts',
-      'pages/**/_*.ts',
-      '**/*.test.ts',
-      '**/*.test.tsx',
-    ],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            UP_A_FOLDER,
-            {
-              group: ['@/server', '@/server/*'],
-              message: 'server/ is server-only. Move what both sides need to lib/ or types/.',
-            },
-          ],
-        },
-      ],
-    },
+    files: CLIENT_FILES,
+    ignores: [...SERVER_SIDE_PAGES, ...SPECS],
+    rules: { 'no-restricted-imports': ['error', { patterns: [UP_A_FOLDER, SERVER_ONLY] }] },
   },
+  // Shipped code, a tree at a time, each with the owned packages on top of its
+  // own bans. Then one block per owner.
+  {
+    files: CLIENT_FILES,
+    ignores: [...SERVER_SIDE_PAGES, ...UNSHIPPED],
+    rules: tree(undefined, SERVER_ONLY),
+  },
+  {
+    files: SERVER_SIDE_PAGES,
+    rules: tree(),
+  },
+  {
+    files: ['server/**'],
+    ignores: SPECS,
+    rules: tree(undefined, WORKER_SENTRY),
+  },
+  ...OWNER_BLOCKS,
 ])

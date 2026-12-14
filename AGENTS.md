@@ -79,10 +79,10 @@ These rules apply whether or not the matching rule file or skill is loaded.
 - **Never write a user-visible literal. Visible copy is SahajCloud-owned; screen-reader copy is
   ours.** Both are read through `useT()`. A site that cannot be fixed yet carries an
   `eslint-disable no-restricted-syntax` region whose reason names the blocker — never a bare one.
-  A tree that is not visitor copy at all goes in the `no-restricted-syntax` block's `ignores` in
-  [eslint.config.js](eslint.config.js) instead, beside the stories, Ladle and the Sentry trigger
-  page. A language's own name, a brand name, and a list separator are not translations: use
-  `Intl.DisplayNames`, the platform's own label, and `Intl.ListFormat`.
+  A tree that is not visitor copy at all joins that rule's `ignores` in
+  [eslint.config.js](eslint.config.js) instead. A language's own name, a brand name, and a list
+  separator are not translations: use `Intl.DisplayNames`, the platform's own label, and
+  `Intl.ListFormat`.
   - **A string a visitor sees is declared in [lib/i18n/schema.json](lib/i18n/schema.json), in the
     same PR as the `t()` that reads it.** This repo owns that list: the key, its English
     `default`, and a `description` saying where the words appear, which is the only note a
@@ -264,6 +264,8 @@ skill relevant.
   Cloudflare previews (the web Worker and the Ladle playground), and the preview smoke tests.
 - [docs/local-environment.md](docs/local-environment.md) — local SahajCloud key issues (a 403 is a
   stale key or a missing role, a 400 is a bad query) and `getWebConfig` caching.
+- [docs/stack.md](docs/stack.md) — which package or house module does each job. Read by the
+  loop's ladder and scout (sydevs/claude-workflow#372).
 
 ⚠ These links are **plain links, not `@`-imports**. `@DESIGN_SYSTEM.md`, `@STORYBOOK.md`, and
 `@MCP_USAGE.md` used to head this file. Claude Code's `@` syntax imports the full target file, so
