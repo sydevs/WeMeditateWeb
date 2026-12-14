@@ -8,10 +8,6 @@
  * intact, and a protected path to an attended write. Those ignores are load-bearing because
  * `pnpm lint` ends in `prettier --check .`: ESLint's prettier rule reaches only the files ESLint
  * lints, which leaves the CSS, the JSONC and the JSON this repo also formats unheld.
- *
- * `knip.json` keeps a third ignore list, for the same reason Prettier's exists: a file whose
- * writer is not a person here. It is held to the one shape that is safe — a `contractSync` path,
- * never a folder and never a file this repo authors.
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -66,6 +62,10 @@ describe('the lint script', () => {
   })
 })
 
+/**
+ * knip's ignore list exists for the reason Prettier's does — a file whose writer is not a person
+ * here — so it is held to the one shape that is safe.
+ */
 describe('knip', () => {
   const knip = JSON.parse(
     readFileSync(`${root}knip.json`, 'utf8').replace(/^\s*\/\/.*$/gm, ''),

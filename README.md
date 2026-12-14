@@ -30,6 +30,7 @@ Open `http://localhost:5173`.
 | `pnpm prod` | Build and run the production server locally with Wrangler. |
 | `pnpm deploy` | Build and deploy to Cloudflare. |
 | `pnpm lint` | Run ESLint across the codebase, then `prettier --check .`. Any warning fails it. |
+| `pnpm knip` | Report unused files, exports and dependencies. CI's `gate` job fails on any. |
 | `pnpm test` | Run tests in watch mode. |
 | `pnpm test:run` | Run tests once (CI style). |
 | `pnpm test:coverage` | Run tests once with V8 coverage, written to `coverage/` (local only, no thresholds). |
