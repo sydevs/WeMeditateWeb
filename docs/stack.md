@@ -32,7 +32,7 @@ except where the row names a guard.
 | Sentry in the Worker | `@sentry/cloudflare` | another `@sentry/*` package under `server/` | `server/error-utils.ts` |
 | A link | the `Link` atom | a raw `<a>` (`tests/guards/bare-anchors.test.ts`) | `components/atoms/Link/Link.tsx` |
 | An image's URL or `srcSet` | the `Image` atom, or `lib/media/cloudflare-images.ts` under it | a Cloudflare image URL built by hand, or a seventh raw `<img>` (`tests/guards/image-variants.test.ts`) | `components/atoms/Image/Image.tsx` |
-| The locale or the origin, in a component | `useLocale`, `useOrigin`, `useOptionalPageContext` | `usePageContext()` from `vike-react`, which is `undefined` in Ladle and the unit suite | `hooks/usePageContext.ts` |
+| The locale or the origin, in a component | `useLocale`, `useOrigin`, `useOptionalPageContext` | `usePageContext()` from `vike-react`, which is `undefined` under the unit suite, where no Vike provider is mounted | `hooks/usePageContext.ts` |
 | A cacheable response's `Cache-Control` | a constant from `server/cache-headers.ts` | a lifetime written at a route (`local/no-cache-lifetime`) | `server/routes/oembed/route.ts` |
 
 ## Only this table holds these

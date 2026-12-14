@@ -153,7 +153,7 @@ const OWNED = [
       name: 'vike-react/usePageContext',
       importNames: ['usePageContext'],
       message:
-        'It is undefined in Ladle and the unit suite: read the locale, the origin or the context through @/hooks/usePageContext (docs/stack.md).',
+        'It is undefined under the unit suite, which mounts no Vike provider: read the locale, the origin or the context through @/hooks/usePageContext (docs/stack.md).',
     },
     owners: ['hooks/usePageContext.ts'],
   },

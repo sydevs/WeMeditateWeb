@@ -43,7 +43,7 @@ export function useSiteNav(settings: WebConfig, activeSlug?: string): SiteNav {
   const knowledgePages = settings.knowledgePages ?? []
   const classPages = settings.classPages ?? []
   const featuredArticles = settings.featuredArticles ?? []
-  // Falls back because Ladle and the unit suite render with no Vike provider.
+  // Falls back because the unit suite renders this hook with no Vike provider.
   const urlPathname = useOptionalPageContext()?.urlPathname ?? '/'
   const t = useT()
 
