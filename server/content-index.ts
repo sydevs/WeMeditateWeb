@@ -10,9 +10,9 @@
  * fetches it, and attaches the resulting cards to the block. The renderer
  * can then display them synchronously during SSR.
  *
- * Anything this module cannot resolve (lectures with no audiences, a type
- * this build has no query for, a failed fetch) degrades to an empty list. The
- * block then renders nothing, instead of breaking the page.
+ * Anything it cannot resolve — an unknown type, a failed fetch, lectures
+ * with no audiences — degrades to an empty list, so the block renders
+ * nothing instead of breaking the page.
  */
 
 import { sahajCloudFetch } from './sahajcloud/fetch'
@@ -112,12 +112,10 @@ function stripQueryParam(endpoint: string, key: string): string {
 }
 
 /**
- * Gets the live list for a content-index block, and returns its raw docs,
- * capped at the block `limit`. Degrades to `[]`, with a Sentry warning, on
- * any non-200, fetch error, or a type this build has no query for. A
- * `user-choices` block and a lectures block with no audience context degrade
- * silently: neither is a gap anyone can fix.
- * Shared by the card and track resolvers.
+ * Gets a content-index block's live list, capped at the block `limit`, for
+ * both the card and the track resolver. Degrades to `[]` on a type this
+ * build has no query for and on a failed fetch, reporting each; and
+ * silently for `user-choices` and for lectures with no audiences.
  */
 async function fetchContentIndexDocs(
   fields: ContentIndexBlockFields,
@@ -144,9 +142,8 @@ async function fetchContentIndexDocs(
   }
   // A block's fields are cast from SahajCloud's JSON (`lib/content/blocks.ts`),
   // so `type` is whatever was published, not the union it is typed as. Reading
-  // the lookup rather than a list of known types means a type added to
-  // `QUERY_BY_TYPE` later needs no second edit here. `Object.hasOwn`, because
-  // an inherited key such as `toString` resolves to a prototype method.
+  // the lookup, not a list of known types, covers the next type too.
+  // `Object.hasOwn`: an inherited key such as `toString` would resolve.
   if (!Object.hasOwn(QUERY_BY_TYPE, type)) {
     console.warn(`[fetchContentIndexDocs] no query for content-index type "${type}"`)
     warnOnce(type, 'content-index block has no query for its type', {
