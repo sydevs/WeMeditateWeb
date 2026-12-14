@@ -1,1 +1,1 @@
-export { OrnateTextBox, type OrnateTextBoxProps } from './OrnateTextBox'
+export { OrnateTextBox } from './OrnateTextBox'

@@ -1,1 +1,1 @@
-export { Dropdown, DropdownItem, type DropdownProps, type DropdownItemProps } from './Dropdown'
+export { Dropdown, DropdownItem } from './Dropdown'

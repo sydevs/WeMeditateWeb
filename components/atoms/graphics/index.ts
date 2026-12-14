@@ -8,12 +8,7 @@
  */
 
 export { Logo } from './Logo'
-export type { LogoProps } from './Logo'
 
-export { LanguageFlag } from './LanguageFlag'
-export type { LanguageFlagProps } from './LanguageFlag'
 
-export { SocialIcon } from './SocialIcon'
-export type { SocialIconProps } from './SocialIcon'
 
 export * from './svgs'

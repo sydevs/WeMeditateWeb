@@ -1,2 +1,2 @@
 export { Icon } from './Icon'
-export type { IconProps, HeroIcon } from './Icon'
+export type { HeroIcon } from './Icon'

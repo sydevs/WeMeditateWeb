@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    // `pages/+config.ts` names the Hono entry as the plain string `'../server/entry.ts'`, and
+    // knip's Vike plugin reads `{pages,renderer}/**/+*` only, so nothing in the graph reaches it.
+    // Without this line the Worker's entry is held up by `server/entry.test.ts` alone.
+    "server/entry.ts"
+  ],
+  "ignore": [
+    // SahajCloud writes both of these, and the loop's contract sync replaces them wholesale on
+    // main (`contractSync` in sydevs/claude-workflow's loop-config.json). An export this repo
+    // does not read yet is the producer's to remove, and a finding here would redden the gate on
+    // a file no pull request may edit.
+    "types/payload/payload-types.ts",
+    "lib/live-preview/translation-preview.ts"
+  ]
+}

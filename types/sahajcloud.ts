@@ -51,11 +51,7 @@ export type EmbeddedFormSelect = { [K in Exclude<keyof EmbeddedForm, 'id'>]: tru
 // Re-exports the normalized Lecture view model and its pieces. This pure
 // module is shared by the server fetcher and the client live preview.
 // See lib/content/lecture-shape.ts.
-export type {
-  ResolvedLecture,
-  LectureMetadata,
-  LectureSubtitleTrack,
-} from '@/lib/content/lecture-shape'
+export type { ResolvedLecture } from '@/lib/content/lecture-shape'
 
 /**
  * A page as the site config populates it: a nav link's label and target, plus
