@@ -326,6 +326,27 @@ describe('getPageLocaleStatus', () => {
     await expect(getPageLocaleStatus({ slug: 'about' })).resolves.toEqual({})
   })
 
+  it('reports a standing failure once per isolate, whatever slug meets it', async () => {
+    resetReadState()
+    vi.mocked(Sentry.captureMessage).mockClear()
+
+    const find = vi.fn().mockRejectedValue(new Error('SahajCloud unavailable'))
+
+    vi.mocked(createPayloadClient).mockReturnValue({ find } as never)
+
+    await getPageLocaleStatus({ slug: 'about' })
+    await getPageLocaleStatus({ slug: 'contact' })
+
+    // Every page render asks for its cluster, and no key is passed, so one
+    // standing failure is one event for the source rather than one per view.
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
+
+    const [message, options] = vi.mocked(Sentry.captureMessage).mock.calls[0]
+
+    expect(message).toContain('hreflang cluster')
+    expect(options).toMatchObject({ level: 'warning', extra: { slug: 'about' } })
+  })
+
   it('returns an empty map, never null, for a missing page', async () => {
     // `advertisedLocales` walks the map either way, so the caller never has
     // to distinguish "no page" from "no per-locale status".

@@ -3,8 +3,7 @@
  */
 
 import { createPayloadClient } from './payload-client'
-import { withRetry } from '@/server/error-utils'
-import * as Sentry from '@sentry/cloudflare'
+import { degrade, withRetry } from '@/server/error-utils'
 import type { Locale, Page, PageStatus } from '@/types/sahajcloud'
 import { DOCUMENT_READ_DEPTH } from './documents'
 import { LocalizedQueryOptions, withRetryUnlessPreview } from './query'
@@ -109,34 +108,36 @@ export async function getPageBySlug(
 export async function getPageLocaleStatus(options: {
   slug: string
 }): Promise<Partial<Record<Locale, PageStatus>>> {
-  try {
-    return await withRetry(
-      async () => {
-        const client = createPayloadClient()
+  return degrade(
+    () =>
+      withRetry(
+        async () => {
+          const client = createPayloadClient()
 
-        const result = await client.find({
-          collection: 'pages',
-          where: { slug: { equals: options.slug } },
-          locale: 'all',
-          limit: 1,
-          depth: 0,
-          select: PAGE_STATUS_SELECT,
-        })
+          const result = await client.find({
+            collection: 'pages',
+            where: { slug: { equals: options.slug } },
+            locale: 'all',
+            limit: 1,
+            depth: 0,
+            select: PAGE_STATUS_SELECT,
+          })
 
-        return (result?.docs?.[0]?._status ?? {}) as Partial<Record<Locale, PageStatus>>
-      },
-      // The page content is already in hand when this read fails, so the
-      // default 3-attempt backoff would stall TTFB to decorate a `<head>`.
-      { maxAttempts: 1 },
-    )
-  } catch (error) {
-    console.warn(`[getPageLocaleStatus] no cluster for "${options.slug}":`, error)
-    Sentry.captureMessage('Per-locale publish state read failed; emitting no hreflang cluster', {
-      level: 'warning',
-      tags: { source: 'getPageLocaleStatus' },
+          return (result?.docs?.[0]?._status ?? {}) as Partial<Record<Locale, PageStatus>>
+        },
+        // The page content is already in hand when this read fails, so the
+        // default 3-attempt backoff would stall TTFB to decorate a `<head>`.
+        // `degrade` below is the one report of the failure.
+        { maxAttempts: 1, reportFailure: false },
+      ),
+    {
+      source: 'getPageLocaleStatus',
+      message: 'Per-locale publish state read failed; emitting no hreflang cluster',
+      // No key: a slug is a visitor's route, so each kind of failure is one
+      // event for the source, and the slug rides in `extra`.
+      subject: options.slug,
+      fallback: {},
       extra: { slug: options.slug },
-    })
-
-    return {}
-  }
+    },
+  )
 }
