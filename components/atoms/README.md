@@ -75,7 +75,8 @@ For token values, the full component architecture, and worked examples, see
 
 ## Add a new atom
 
-1. Follow the component template in [DESIGN_SYSTEM.md](../../docs/DESIGN_SYSTEM.md).
+1. Follow the component-directory layout in
+   [DESIGN_SYSTEM.md](../../docs/DESIGN_SYSTEM.md#component-architecture).
 2. Create the component directory, with `Component.tsx` and `index.ts`.
 3. Add a JSDoc comment with a usage example.
 4. Export the component from `atoms/index.ts`.
