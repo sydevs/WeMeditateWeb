@@ -14,11 +14,11 @@ classify a component, and [STORYBOOK.md](../STORYBOOK.md) before you write a sto
 [components/atoms/README.md](../../components/atoms/README.md) indexes the atoms.
 
 Two rules a check holds and this file does not restate: a component's first render must be visible
-(`tests/guards/ssr-visibility.test.ts`), and every hand-rolled `<img>` spells `loading`, because
-omitting it preloads the image. The `priority` prop's docs in
-[components/atoms/Image/Image.tsx](../../components/atoms/Image/Image.tsx) explain why, and
-`local/img-loading` ([eslint-rules/index.js](../../eslint-rules/index.js)) fails `pnpm lint` on a
-bare one.
+(`tests/guards/ssr-visibility.test.ts`), and every hand-rolled `<img>` under `components/`,
+`layouts/` or `pages/` spells `loading`, because omitting it preloads the image. The `priority`
+prop's docs in [components/atoms/Image/Image.tsx](../../components/atoms/Image/Image.tsx) explain
+why, and `local/img-loading` ([eslint-rules/index.js](../../eslint-rules/index.js)) fails `pnpm
+lint` on a bare one, stories excepted.
 
 **The keyboard walk-through**: [accessibility-walkthrough.md](../accessibility-walkthrough.md) is
 the script a person runs for the two things no automatic check can answer — a hit area and a focus
@@ -46,10 +46,11 @@ rest and sets no `displayName`. The five form atoms are the worked examples.
 `ref?: Ref<HTMLDivElement>` itself. [eslint.config.js](../../eslint.config.js) makes
 `no-forward-ref` and its neighbours errors, so `pnpm lint` stops a new one (#250).
 
-A few of those rules are judgements rather than renames, and every site here has had the call made
-once. A new one either changes the code or carries an `eslint-disable-next-line` saying why the
-rule is wrong there — at the site, never in a `files` block, which states one reason over every
-site in the file, the next one included, whose reason will differ.
+Three of them — `no-array-index-key`, `set-state-in-effect`, `exhaustive-deps` — are judgements
+rather than renames, and every site here has had the call made once. A new one either changes the
+code or carries an `eslint-disable-next-line` saying why the rule is wrong there — at the site,
+never in a `files` block, which states one reason over every site in the file, the next one
+included, whose reason will differ.
 
 **A ref that stops being *wired* is not always reported.** `pnpm lint` fails only for a `ref`
 destructured and never used, and a `ref` left out of the destructure still reaches the element
@@ -80,8 +81,8 @@ or an `overflow` ancestor. Grow the box there — the header's compact bar measu
 reachable while both its class lists read `touch-target-overlay` (#202). A class list is not a hit
 area; measure one with `document.elementFromPoint`.
 
-`touch-target` also sets a `min-width`, which on a flex item — and only there — floors the shrink
-at 44px instead of at the content.
+`touch-target` also sets a `min-width`, which on a flex item — and only there — floors the
+shrink at 44px instead of at the content.
 
 There is no documented exception to the 44px minimum. Measure the row first.
 
@@ -120,7 +121,7 @@ Three things not to undo:
   previous scroll position, and focusing `<main>` would scroll to the top.
 
 A component announcing something of its own — a form result, a loading state — uses its own live
-region (`FormBuilder`). This one is for navigation only.
+region (`FormBuilder`); this one is for navigation only.
 
 ## Common component patterns
 
@@ -147,16 +148,17 @@ Navigation** example is the worked one.
 ### Link
 
 `Link` is locale-aware, at `components/atoms/Link/`, and its size defaults to `inherit`. An
-`external` link opens a new tab and announces it, folded into the `aria-label` where the caller
-supplies one — a label replaces the accessible name, so anything inside the anchor goes unread.
+`external` link opens a new tab and announces it — as screen-reader-only text after the link's own
+words, or folded into the `aria-label` where the caller supplies one, since a label replaces the
+accessible name and the anchor's own goes unread.
 
 **`Link` is also the scheme gate for every href the site did not author.** It renders no `href`
 at all for anything outside the allowlist `isSafeLinkHref` owns in
 [lib/urls/urls.ts](../../lib/urls/urls.ts), so a `javascript:` value configured upstream cannot
 run in our origin. **No component opens its own `<a>`** —
 [tests/guards/bare-anchors.test.ts](../../tests/guards/bare-anchors.test.ts) holds that, and
-AGENTS.md owns the rest of the rule, including the one case where a call site gates a value it
-also passes to `Link`.
+AGENTS.md owns the rest, including the one case where a call site gates a value it also passes to
+`Link`.
 
 An atom that takes an `href` delegates to `Link`, typing that branch as
 `Omit<LinkProps, 'size' | 'variant'>` so the link props arrive from the atom rather than being
@@ -183,14 +185,14 @@ role on the panel, no popup named by the trigger, the APG disclosure pattern. An
 non-modal `dialog` named by `ariaLabel`. There is no `menu`: it promises arrow-key navigation the
 atom does not implement, and axe reports a `menu` holding links as `aria-required-children`.
 
-`openOnFocus` is the autocomplete mode: focus arrives at a child of the trigger, so the wrapper
-keeps the reference and the trigger gets an empty object.
+In `openOnFocus` mode focus arrives at a child of the trigger, so the wrapper keeps the reference
+and the trigger gets an empty object.
 
 ### Heading
 
 `level` is the outline; `styleAs` is the size. **`styleAs="none"` emits no type classes at all**,
 for a heading whose size its own `className` draws — without it `levelStyles` wins on source
-order, and a caller working around that owns the outline level too.
+order, and a caller working around that owns the level too.
 
 ### Divider
 
@@ -211,7 +213,7 @@ against the nearest `surface-light` / `surface-dark` ancestor. `:root` is light.
   field into a `Surface` once. `LayoutChrome` hands the header a band carrying it, which cannot be
   a wrapper: a wrapper is the sticky nav's containing block, and the nav stops pinning (#204).
 - **Never set a surface on an interactive element.** Its focus ring sits outside it, on the
-  surface around it. A filled `Button` draws its spinner in `border-current` instead.
+  surface around it.
 - **A colour that does not change with the surface names its scale step**, and owes its own 4.5:1
   against the label it carries; `tests/guards/text-contrast.test.ts` measures each pair a class
   string names.
@@ -241,9 +243,9 @@ Dark surfaces vary — `teal-900`, a brown gradient, a photographic splash — s
 not. The dark band stays because it gives that white ring its 3:1 against a white fill, and the
 band is per surface, not per variant.
 
-The form fields, `EmbedButton`'s textarea and `Alert`'s dismiss button carry their own
-treatments: a field marks focus on its border, not with an offset ring, so converting one is a
-design decision rather than a rename.
+The form fields, `EmbedButton`'s textarea and `Alert`'s dismiss button carry their own treatments:
+a field marks focus on its border, not with an offset ring, so converting one is a design
+decision, not a rename.
 
 ## Refactoring a custom className to a variant
 

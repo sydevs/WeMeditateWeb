@@ -54,10 +54,10 @@ nothing to list.
 
 Three rules still apply:
 
-- **Degrade on failure, through `degrade`** ([error-utils.ts](../error-utils.ts)), which owns
-  how a key is chosen. ⚠ Nothing in this repo caches a read; [CACHING.md](../CACHING.md) says
-  what does, so a read that degrades silently still needs `withRetry`, which the cache used to
-  supplied. `fetchContentIndexDocs` is the one still missing it (#128).
+- **Degrade on failure, through `degrade`** ([error-utils.ts](../error-utils.ts)), which owns how
+  a key is chosen. ⚠ Nothing in this repo caches a read; [CACHING.md](../CACHING.md) says what
+  does. A read that degrades silently still needs `withRetry`, which the cache used to supply, and
+  `fetchContentIndexDocs` is the one still missing it (#128).
 - **Never branch on a status. Pick the reader that matches the read.** `sahajCloudFetch` throws on
   every non-OK response. `sahajCloudFetchOptional` is the same read where a 404 is an answer — an
   unknown id, a stale inbound link — and resolves to `null`, so that case never spends the retry

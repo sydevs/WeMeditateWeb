@@ -5,21 +5,20 @@ Guidance for AI coding agents in this repository.
 > `CLAUDE.md` is a symlink to this file for Claude Code compatibility, as beside each nested
 > guide. Claude-specific features (hooks, skills, settings) stay in the `.claude/` folder.
 
-It holds only facts that apply everywhere and that the code does not show directly. Rules for one
-part of the tree, and steps for a procedure, load on demand — see
-[Where everything lives](#where-everything-lives).
+It holds only facts that apply everywhere and that the code does not show. Rules for one part of
+the tree, and steps for a procedure, load on demand — see [Where everything
+lives](#where-everything-lives).
 
 ## Debugging: confirm with evidence before concluding
 
-Pages render on the server from live PayloadCMS data, so source code alone does not show the
-real behavior. Confirm a root-cause hypothesis against the running system first: `curl` the
-deployed preview for the HTML it emits, query SahajCloud's REST API for which fields
-populate, and read the dev server's `[PayloadCMS] <method> <url> → <status>` log for the query the
-SDK really sent. Where two hypotheses both fit, run the experiment.
+Pages render on the server from live PayloadCMS data, so source alone does not show the real
+behavior. Confirm a root-cause hypothesis against the running system first: `curl` the preview for
+the HTML it emits, query SahajCloud's REST API for which fields populate, and read the dev
+server's `[PayloadCMS] <method> <url> → <status>` log for the query the SDK really sent. Where two
+hypotheses fit, run the experiment.
 
-Where local access is blocked, confirm through CI instead;
-[local-environment](docs/local-environment.md) tells a stale key from the atlas endpoints' missing
-role.
+Confirm through CI where local access is blocked; [local-environment](docs/local-environment.md)
+tells a stale key from a missing role.
 
 ## Commands package.json does not show
 
@@ -45,15 +44,15 @@ value comes from.
 
 The Worker holds no bindings and no persistent state.
 
-A second, assets-only Worker serves the Ladle playground — every PR preview, and
-`design.wemeditate.com` as a Workers Custom Domain (sydevs/SahajAtlasWeb#266). Its
+A second, assets-only Worker serves the Ladle playground, on `design.wemeditate.com`
+(sydevs/SahajAtlasWeb#266) and every PR preview. Its
 [wrangler.design.jsonc](wrangler.design.jsonc) is a filename wrangler does not auto-discover, so
-`pnpm deploy` keeps resolving `wrangler.toml` and `pnpm check:wrangler` is what reads the design
-config in CI. See [docs/cloudflare-previews-ci.md](docs/cloudflare-previews-ci.md).
+`pnpm deploy` keeps resolving `wrangler.toml` and `pnpm check:wrangler` is what reads it in CI.
+See [docs/cloudflare-previews-ci.md](docs/cloudflare-previews-ci.md).
 
-Content reads are cached by the **Cloudflare edge in front of SahajCloud**, never by anything in
-this repo. [server/CACHING.md](server/CACHING.md) owns the figures and what the edge does and does
-not guarantee — read it before you add a read.
+Content reads are cached by the **Cloudflare edge in front of SahajCloud**, never by anything
+here. [server/CACHING.md](server/CACHING.md) owns the figures and the guarantee — read it before
+you add a read.
 
 Keep browser-only libraries out of its bundle: [components/AGENTS.md](components/AGENTS.md).
 
@@ -64,22 +63,25 @@ These apply whether or not the matching rule or skill is loaded.
 - **A route-owned path needs a `[slug]` exclusion:** [pages/AGENTS.md](pages/AGENTS.md).
 - **Never write a user-visible literal. Visible copy is SahajCloud-owned; screen-reader copy is
   ours.** Both are read through `useT()`. [eslint.config.js](eslint.config.js) holds the
-  `no-restricted-syntax` rule and the trees it ignores; a region that cannot be fixed yet names
-  its blocker in the disable comment, never a bare one. A language's own name, a brand name and a
-  list separator are not translations: use `Intl.DisplayNames`, the platform's own label, and
+  `no-restricted-syntax` rule and its ignores; a region that cannot be fixed yet names its blocker
+  in the disable comment, never a bare one. A language's own name, a brand name and a list
+  separator are not translations: use `Intl.DisplayNames`, the platform's own label, and
   `Intl.ListFormat`.
   - **A string a visitor sees is declared in [lib/i18n/schema.json](lib/i18n/schema.json), in the
     same PR as the `t()` that reads it**. Its `description` is the only note a translator gets.
     `pnpm types:cms` does not reach this file, so a new key works the moment it is declared. A bot
     copies it to SahajCloud's `wm-web-translations` global on merge (sydevs/claude-workflow#335);
     never hand-edit the copy there.
-  - **A string only a screen reader speaks** lives in [lib/i18n/a11y/](lib/i18n/a11y/a11y.ts), is
-    read as `t('<tab>.a11y.<key>')`, and is machine-translated into every locale's file in the
-    same PR; `a11y.test.ts` holds what each file must carry. Translators never see these, and a
-    string that is both seen and spoken stays in SahajCloud instead.
-  - **A key nothing reads is removed from its declaration**, in either home;
-    `tests/guards/translation-keys.test.ts` holds every direction. SahajCloud keeps the stored
-    words for a key you re-declare.
+  - **A string only a screen reader speaks** lives in [lib/i18n/a11y/](lib/i18n/a11y/a11y.ts) and is
+    read as `t('<tab>.a11y.<key>')`. Add it to `en.json`, describe it in `context.json`, and
+    machine-translate it into every other locale's file in the same PR; `a11y.test.ts` holds what
+    each file must carry. Translators never see these, and a string that is both seen and spoken
+    stays in SahajCloud instead.
+  - **A key nothing reads is removed from its declaration** — from `schema.json`, where SahajCloud
+    keeps the stored words for a key you re-declare, or from `en.json`, `context.json` and **every
+    locale file**, which no upstream sweep covers. A key read only on a branch in flight takes a
+    `HELD` entry in `tests/guards/translation-keys.test.ts` instead, naming the work that lands
+    it; that guard holds every direction.
   - ⚠ **A rename that must keep its translations carries `"renamedFrom": "<old.key>"`** on the
     leaf. SahajCloud's boot reconcile reads `renamedFrom` and a plural key's object `default`
     (sydevs/SahajCloud#1324).
@@ -92,11 +94,11 @@ These apply whether or not the matching rule or skill is loaded.
   builds one `SeoDocument` through [lib/seo/content-seo.ts](lib/seo/content-seo.ts), and a route
   that builds none publishes no URL claim, keeping the `embed` routes and the error page bare.
   **The generator is declared once**, in `pages/+config.ts`: vike-react's `headHtmlEnd` is global
-  as well as cumulative, so a second declaration adds a second copy of the whole head to every
-  page (`tests/guards/content-head.test.tsx`). **Never a head hook in a component**: the content
-  templates are shared with the `embed` routes and the live preview. A URL advertises only the
-  locales its own document is published in — [lib/seo/hreflang.ts](lib/seo/hreflang.ts) owns that
-  derivation, and the site's `availableLocales` filters that set rather than being it.
+  and cumulative, so a second declaration adds a second head to every page
+  (`tests/guards/content-head.test.tsx`). **Never a head hook in a component**: the content
+  templates are shared with the `embed` routes and the live preview.
+  [lib/seo/hreflang.ts](lib/seo/hreflang.ts) owns which locales a URL advertises,
+  `availableLocales` filtering that set rather than being it.
 - **One geometry for the embedded player**, in
   [lib/media/embed-player.ts](lib/media/embed-player.ts); `documentEmbedHref` in
   [lib/urls/document-routes.ts](lib/urls/document-routes.ts) owns which URL it points at.
@@ -105,9 +107,10 @@ These apply whether or not the matching rule or skill is loaded.
   `absoluteHref`**, not an origin glued onto `localeHref`. A **scheme** is part of that spelling:
   any URL the site did not author itself passes one of the `isSafe*` gates there before it reaches
   an `href` or `window.location` — they are what stops a configured `javascript:` value running in
-  our origin. The destination picks the gate; each one's header says which. **The `Link` atom
+  our origin. Each gate's header says which destination it serves. **The `Link` atom
   applies the `href` gate itself**, so a call site adds nothing, and
-  `tests/guards/bare-anchors.test.ts` keeps every `<a>` inside the atom.
+  `tests/guards/bare-anchors.test.ts` keeps every `<a>` inside the atom, its allowlist the whole
+  exception list.
 
   **One exception, about what renders rather than about safety.** Where a refused URL must render
   **nothing**, the call site gates the value it also passes to `Link`: the atom renders the words
@@ -120,8 +123,8 @@ These apply whether or not the matching rule or skill is loaded.
   `normalizeContentPath`, and a request spelling `/index` itself 301s to its locale's home page.
 - **Two hooks write `pageContext.locale`, and only these two.** `pages/+onBeforeRoute.ts` sets it
   wherever routing runs; `pages/+onCreatePageContext.server.ts` covers the one path where routing
-  never happens, a thrown `render(<status>)`. Never guard a consumer against an undefined locale;
-  the type says `Locale` and those two make it true.
+  never happens, a thrown `render(<status>)`, and only when `locale` is still absent. Never guard a
+  consumer against an undefined locale; the type says `Locale` and those two make it true.
 - **UI must be mobile-first and meet WCAG 2.1 AA:** [design-system](docs/rules/design-system.md).
 - **Test a batch edit on one file before running it everywhere.** Pipe the substitution through
   `diff` against a single file, and run `perl -i` on the full set only once that output is right.
@@ -130,18 +133,18 @@ These apply whether or not the matching rule or skill is loaded.
 - **Mapbox is the preferred mapping provider.**
 - **The backend is called SahajCloud, not "the CMS"**, in files, symbols and prose.
   `PayloadCMS` and `@payloadcms/sdk` name the product instead, and the
-  `[PayloadCMS] <method> <url> → <status>` log prefix stays as it is. Three modules keep a
-  name that is neither, because they describe the product's field shapes
-  (`lib/content/payload-relationships.ts`), the upstream editor's blocks
-  (`lib/content/blocks.ts`), or paths on **our own** site (`lib/urls/document-routes.ts`).
+  `[PayloadCMS] <method> <url> → <status>` log prefix stays. Three modules keep a name that is
+  neither, naming the product's field shapes (`lib/content/payload-relationships.ts`), the
+  editor's blocks (`lib/content/blocks.ts`), or paths on **our own** site
+  (`lib/urls/document-routes.ts`).
 - **`@payloadcms/live-preview-react` is pinned exact, to SahajCloud's own `payload` version, not
   the newest published one.** Its semantics are the producer's rather than a standard's: it merges
   a `postMessage` SahajCloud mints, and a caret would let a fresh resolve carry the transport
   ahead of the CMS (#222 did; #248 restored the pin). Move it when SahajCloud moves, in one bump
   with the rest of the `@payloadcms/*` family, and **move `.node-version` too where the new
-  `engines` floor demands it**, as 3.94.2 did. `tests/guards/payload-pins.test.ts` holds the pin
-  and the family — never which version. SahajAtlasWeb's `docs/rules/data-layer.md` states the same
-  rule for the other consumer.
+  `engines` floor demands it**. `tests/guards/payload-pins.test.ts` holds the pin and the family,
+  never which version, and SahajAtlasWeb's `docs/rules/data-layer.md` states the same rule for the
+  other consumer.
 - **`public/` is shipped by both builds, so nothing site-wide goes in it.** A `robots.txt`,
   `_headers` or `_redirects` there applies to the app and the Ladle playground alike, which is why
   the playground's crawler refusal lives in `.ladle/static/`
@@ -155,13 +158,13 @@ Cloudflare preview builds.
 
 1. **Implement.** `/implement-ticket <n>` plans, branches, implements, tests, runs the lean local
    gate, then hands off to `/finalize-pr`.
-2. **Adjust.** On an **open PR**, commit each change locally as you go and do not push. This phase
-   overrides the usual "commit and push only when asked" default: commit without being asked, and
-   never push yourself. The user can say "hold off" to pause the committing.
+2. **Adjust.** On an **open PR**, commit each change locally and do not push. This overrides the
+   usual "commit and push only when asked" default: commit unasked, never push. The user can say
+   "hold off" to pause it.
 3. **Finalize.** `/finalize-pr` ships the batch, once the PR is ready for review or merge.
 
-Neither skill waits for CI. Skills come from the **`workflow` plugin** (`sydevs/claude-workflow`),
-so each exists in exactly one place and no parity spec needs syncing across repos.
+Neither waits for CI. Skills come from the **`workflow` plugin** (`sydevs/claude-workflow`), so
+each exists in one place with no parity spec to sync.
 
 **Commit and PR conventions**: Conventional Commits, with a scope already in
 `git log --oneline -50`. Do not invent a new one.
