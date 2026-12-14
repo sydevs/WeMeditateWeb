@@ -97,10 +97,8 @@ jobs:
       - if: ${{ steps.change.outputs.full == 'true' }}
         run: pnpm lint
 
-      # Unused files, exports and dependencies (#416). It sits beside `pnpm lint` because it is
-      # the same kind of check — a rule about the source, needing no build and no credential.
-      # knip reads the entry points from `pages/+config.ts`, `.ladle/config.mjs` and this
-      # workflow, so a script only CI runs counts as used.
+      # Unused files, exports and dependencies (#416). knip reads this workflow too, so a script
+      # only CI runs counts as used.
       - if: ${{ steps.change.outputs.full == 'true' }}
         run: pnpm knip
       - if: ${{ steps.change.outputs.full == 'true' }}

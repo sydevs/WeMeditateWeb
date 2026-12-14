@@ -10,8 +10,8 @@ import './story-overrides.css'
 
 // Ladle is not a Vike app. It has no runtime `pageContext` from vike-react and
 // no app-root <Suspense> boundary. Components that call `usePageContext()`, or
-// use the `ClientOnly` + `React.lazy` pattern (the Lightbox, VideoPlayer and
-// EmbedButton wrappers), need both. Without them, `ClientOnly` throws on
+// use the `ClientOnly` + `React.lazy` pattern (the Lightbox, VideoPlayer, and
+// LocationSearch wrappers), need both. Without them, `ClientOnly` throws on
 // `pageContext.isClientSide`, and a lazy child suspends with no boundary.
 // This code supplies a minimal client-side pageContext and a Suspense
 // boundary, to mirror what Vike provides at runtime.

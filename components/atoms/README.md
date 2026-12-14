@@ -77,6 +77,7 @@ For token values, the full component architecture, and worked examples, see
 1. Follow the component template in [DESIGN_SYSTEM.md](../../docs/DESIGN_SYSTEM.md).
 2. Create the component directory, with `Component.tsx` and `index.ts`.
 3. Add a JSDoc comment with a usage example.
-4. Export the component from `atoms/index.ts`.
+4. Export the component from `atoms/index.ts` once a caller imports it from there. `pnpm knip`
+   fails on a barrel line nothing reads.
 5. Add it to the component index table above.
 6. Test it across breakpoints, and check its accessibility.

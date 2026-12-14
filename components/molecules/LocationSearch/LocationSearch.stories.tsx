@@ -1,5 +1,8 @@
 import type { Story, StoryDefault } from '@ladle/react'
-import { LocationSearch } from './LocationSearch'
+// The ClientOnly wrapper, not the implementation: no page renders this component, so nothing
+// else reads the wrapper, and `pnpm knip` would read it as dead and take the SSR barrier with
+// it. `.ladle/components.tsx` supplies the pageContext and Suspense boundary it needs.
+import { LocationSearch } from '.'
 import { StoryWrapper, StorySection } from '@/components/ladle'
 
 export default {

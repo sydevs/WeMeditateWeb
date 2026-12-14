@@ -8,6 +8,10 @@
  * intact, and a protected path to an attended write. Those ignores are load-bearing because
  * `pnpm lint` ends in `prettier --check .`: ESLint's prettier rule reaches only the files ESLint
  * lints, which leaves the CSS, the JSONC and the JSON this repo also formats unheld.
+ *
+ * `knip.json` keeps a third ignore list, for the same reason Prettier's exists: a file whose
+ * writer is not a person here. It is held to the one shape that is safe — a `contractSync` path,
+ * never a folder and never a file this repo authors.
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -59,5 +63,26 @@ describe('the lint script', () => {
 
   it('still fails on a single ESLint warning', () => {
     expect(lint).toContain('--max-warnings 0')
+  })
+})
+
+describe('knip', () => {
+  const knip = JSON.parse(
+    readFileSync(`${root}knip.json`, 'utf8').replace(/^\s*\/\/.*$/gm, ''),
+  ) as { ignore?: string[] }
+
+  /** What `contractSync` in sydevs/claude-workflow's loop-config.json copies into this repo. */
+  const SYNCED = [
+    'types/payload/payload-types.ts',
+    'lib/live-preview/translation-preview.ts',
+    'lib/atlas/atlas-url-contract.json',
+  ]
+
+  it('ignores only a file another repo writes', () => {
+    for (const path of knip.ignore ?? []) expect(SYNCED).toContain(path)
+  })
+
+  it('ignores no folder, so a finding in our own code cannot hide behind one', () => {
+    for (const path of knip.ignore ?? []) expect(path).not.toMatch(/\*|\/$/)
   })
 })
