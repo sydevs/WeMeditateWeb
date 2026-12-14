@@ -15,8 +15,8 @@
  * instead of breaking the page.
  */
 
-import { warnOnce } from '@/server/error-utils'
-import { sahajCloudFetch, SahajCloudResponseError } from './sahajcloud/fetch'
+import { degrade } from '@/server/error-utils'
+import { sahajCloudFetch } from './sahajcloud/fetch'
 import type { Audience } from '@/types/payload/payload-types'
 import type { Locale } from '@/types/sahajcloud'
 import {
@@ -149,7 +149,7 @@ async function fetchContentIndexDocs(
   const audiencesParam = audiences.length > 0 ? `&audiences=${audiences.join(',')}` : ''
   const path = `${endpoint}${separator}${select}${populateParam}&depth=${depth}${localeParam}${audiencesParam}`
 
-  try {
+  const read = async () => {
     // `sahajCloudFetch`, not `sahajCloudFetchOptional`: this endpoint is one SahajCloud computed
     // for the block, so a 404 is a data gap rather than an answer.
     const json = await sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
@@ -160,21 +160,17 @@ async function fetchContentIndexDocs(
     const cap = typeof limit === 'number' ? limit : docs.length
 
     return docs.slice(0, cap)
-  } catch (error) {
-    const status = error instanceof SahajCloudResponseError ? error.status : undefined
-
-    console.warn(`[fetchContentIndexDocs] no ${type} list:`, error)
-    warnOnce(`${type}:${status ?? 'unknown'}`, 'content-index fetch failed', {
-      source: 'fetchContentIndexDocs',
-      extra: {
-        type,
-        status,
-        error: error instanceof Error ? error.message : String(error),
-      },
-    })
-
-    return []
   }
+
+  // Keyed on the block type: a visitor's route is not in the signature, and
+  // every page carrying the same block shares one event per kind of failure.
+  return degrade(read, {
+    source: 'fetchContentIndexDocs',
+    message: 'content-index fetch failed',
+    key: type,
+    fallback: [],
+    extra: { type },
+  })
 }
 
 /** Gets and maps a content-index block's list to cards (pages, lectures, meditations). */

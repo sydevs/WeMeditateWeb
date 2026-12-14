@@ -3,8 +3,7 @@
  */
 
 import { createPayloadClient } from './payload-client'
-import { warnOnce, withRetry } from '@/server/error-utils'
-import { readStatus } from '@/lib/errors/error-type'
+import { degrade, withRetry } from '@/server/error-utils'
 import type { Locale, Page, PageStatus } from '@/types/sahajcloud'
 import { DOCUMENT_READ_DEPTH } from './documents'
 import { LocalizedQueryOptions, withRetryUnlessPreview } from './query'
@@ -109,38 +108,33 @@ export async function getPageBySlug(
 export async function getPageLocaleStatus(options: {
   slug: string
 }): Promise<Partial<Record<Locale, PageStatus>>> {
-  try {
-    return await withRetry(
-      async () => {
-        const client = createPayloadClient()
+  const read = async () => {
+    const client = createPayloadClient()
 
-        const result = await client.find({
-          collection: 'pages',
-          where: { slug: { equals: options.slug } },
-          locale: 'all',
-          limit: 1,
-          depth: 0,
-          select: PAGE_STATUS_SELECT,
-        })
+    const result = await client.find({
+      collection: 'pages',
+      where: { slug: { equals: options.slug } },
+      locale: 'all',
+      limit: 1,
+      depth: 0,
+      select: PAGE_STATUS_SELECT,
+    })
 
-        return (result?.docs?.[0]?._status ?? {}) as Partial<Record<Locale, PageStatus>>
-      },
-      // The page content is already in hand when this read fails, so the
-      // default 3-attempt backoff would stall TTFB to decorate a `<head>`.
-      // The catch below reports, as every hand-rolled degrade does, and the
-      // ladder's own event would bill one per render on top of it.
-      { maxAttempts: 1, reportFailure: false },
-    )
-  } catch (error) {
-    console.warn(`[getPageLocaleStatus] no cluster for "${options.slug}":`, error)
-    // Keyed on the status, never the slug: every page meets this read, and a
-    // slug signature would churn the memo one page at a time.
-    warnOnce(
-      String(readStatus(error) ?? 'unknown'),
-      'Per-locale publish state read failed; emitting no hreflang cluster',
-      { source: 'getPageLocaleStatus', extra: { slug: options.slug } },
-    )
-
-    return {}
+    return (result?.docs?.[0]?._status ?? {}) as Partial<Record<Locale, PageStatus>>
   }
+  // Typed, so the union `degrade` answers collapses to the read's own shape.
+  const noCluster: Partial<Record<Locale, PageStatus>> = {}
+
+  // The page content is already in hand when this read fails, so the default
+  // 3-attempt backoff would stall TTFB to decorate a `<head>`.
+  return degrade(() => withRetry(read, { maxAttempts: 1, reportFailure: false }), {
+    source: 'getPageLocaleStatus',
+    message: 'Per-locale publish state read failed; emitting no hreflang cluster',
+    // No key: every page meets this read, and a slug signature would churn
+    // the memo one page at a time. The failure's kind and status are the
+    // whole signature, and the slug rides in `subject` and `extra`.
+    subject: options.slug,
+    fallback: noCluster,
+    extra: { slug: options.slug },
+  })
 }
