@@ -25,7 +25,7 @@ import {
  * The control-bar row the packaged skin lays its three time controls out in, and the attribute
  * that marks ours apart from them.
  *
- * The class is emitted by `@videojs/react@10.9.0`'s video preset and documented nowhere, so
+ * The class is emitted by `@videojs/react`'s video preset and documented nowhere, so
  * `VideoPlayer.test.tsx` reads the shipped stylesheet and fails when an upgrade drops it.
  * Upstream's own three controls are dropped by `skin-overrides.css`, so the row keeps its gap,
  * its padding and its container queries with ours in their place.
