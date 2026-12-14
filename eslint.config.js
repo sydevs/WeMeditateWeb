@@ -432,10 +432,10 @@ export default defineConfig([
     // A value these selectors cannot read — an identifier, or a call's return —
     // passes, so this bounds the spellings rather than proving intent.
     files: COMPONENT_FILES,
-    // `pages/sentry/**` is a developer's error-trigger page, not visitor copy.
-    // Scoping it out here rather than disabling the rule in the file keeps a
-    // later `no-restricted-syntax` rule enforced there — the shared-id problem
-    // the `local` rules below are named to escape.
+    // A tree that is not visitor copy at all goes here: `pages/sentry/**` is a
+    // developer's error-trigger page. Scoping it out, not disabling the rule in
+    // the file, keeps a later `no-restricted-syntax` rule enforced there — the
+    // shared-id problem the `local` rules below are named to escape.
     ignores: ['**/*.stories.tsx', '**/*.test.tsx', 'components/ladle/**', 'pages/sentry/**'],
     rules: {
       'no-restricted-syntax': [

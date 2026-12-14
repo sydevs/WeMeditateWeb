@@ -24,13 +24,10 @@ mobile-first breakpoints, the WCAG 2.1 AA accessibility rules, and the motion co
   [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md).
 - Keep every component's first render visible — see the Performance section in
   [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md). `tests/guards/ssr-visibility.test.ts` guards it.
-- Spell `loading` on every hand-rolled `<img>` under `components/`, `layouts/` or `pages/` —
-  omitting it preloads the image. See the Performance section in
-  [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) for the hero rule and the `<picture>` carve-out, and
-  the `priority` prop's own docs in
-  [components/atoms/Image/Image.tsx](../../components/atoms/Image/Image.tsx) for why dropping
-  `loading="lazy"` is what preloads. `pnpm lint` rejects it through `local/img-loading`
-  ([eslint-rules/index.js](../../eslint-rules/index.js)), stories excepted.
+- A hand-rolled `<img>` spells `loading`: `local/img-loading`
+  ([eslint-rules/index.js](../../eslint-rules/index.js)) rejects one that does not. The hero rule
+  and the `<picture>` carve-out are in the Performance section of
+  [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md).
 
 **The keyboard walk-through**: [accessibility-walkthrough.md](../accessibility-walkthrough.md) is the
 script a person runs for the two things no automatic check can answer — a hit area and a focus
@@ -59,14 +56,10 @@ rest and sets no `displayName`. The five form atoms are the worked examples.
 `ComponentProps<'input'>` already types it, so a component extending one needs nothing further.
 A component over a different element declares `ref?: Ref<HTMLDivElement>` itself.
 
-`no-forward-ref`, `no-use-context`, `no-context-provider`, `naming-convention-ref-name` and
-`use-state` are errors, so `pnpm lint` stops a new one (#250).
-
-`no-array-index-key`, `set-state-in-effect` and `exhaustive-deps` are errors too, and those three
-are judgements rather than renames. Every site in the repo has had the call made once, so a new one
-either changes the code or carries an `eslint-disable-next-line` stating why the rule is wrong
-there. Put that reason at the site, not in a `files` block — a block states one reason over every
-site in the file, including the next one, whose reason will differ.
+`pnpm lint` stops a new `forwardRef` and the four React 18 idioms beside it (#250).
+`no-array-index-key`, `set-state-in-effect` and `exhaustive-deps` are errors too, and judgements,
+not renames: change the code, or write an `eslint-disable-next-line` with the reason at the site.
+Never in a `files` block, which states one reason over every site in the file, the next included.
 
 **A ref that stops being *wired* is not always reported.** `forwardRef`'s absence was a type
 error; today `no-unused-vars` fails `pnpm lint` only for a `ref` destructured and never used, and a
