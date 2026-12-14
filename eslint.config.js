@@ -53,81 +53,128 @@ const WORKER_SENTRY = {
  */
 const OWNED = [
   {
-    group: ['@payloadcms/sdk'],
-    message: 'Read SahajCloud through @/server/sahajcloud (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['@payloadcms/sdk'],
+      message: 'Read SahajCloud through @/server/sahajcloud (docs/stack.md).',
+    },
     owners: ['server/sahajcloud/payload-client.ts'],
   },
   {
-    group: ['embla-carousel-react'],
-    message: 'A carousel is useCarousel in @/hooks/useCarousel (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['embla-carousel-react'],
+      message: 'A carousel is useCarousel in @/hooks/useCarousel (docs/stack.md).',
+    },
     owners: ['hooks/useCarousel.ts'],
   },
   {
-    group: ['react-use-audio-player'],
-    message:
-      'The guided track plays through the @/hooks/audio players. A layer mixed under the voice is a bare <audio> (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['react-use-audio-player'],
+      message:
+        'The guided track plays through the @/hooks/audio players. A layer mixed under the voice is a bare <audio> (docs/stack.md).',
+    },
     owners: ['hooks/audio/useAudioPlayer.ts'],
   },
   {
-    group: ['react-masonry-css'],
-    message: 'A masonry layout is the MasonryGrid or ContentGrid molecule (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['react-masonry-css'],
+      message: 'A masonry layout is the MasonryGrid or ContentGrid molecule (docs/stack.md).',
+    },
     owners: [
       'components/molecules/ContentGrid/ContentGrid.tsx',
       'components/molecules/MasonryGrid/MasonryGrid.tsx',
     ],
   },
   {
-    group: ['jose'],
-    message: 'A JWT is verified in @/server/live-preview (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['jose'],
+      message: 'A JWT is verified in @/server/live-preview (docs/stack.md).',
+    },
     owners: ['server/live-preview.ts', 'server/routes/api/_testing.ts'],
   },
   {
-    group: ['@unhead/schema-org'],
-    message: 'Structured data is built in @/lib/seo/head-html (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['@unhead/schema-org'],
+      message: 'Structured data is built in @/lib/seo/head-html (docs/stack.md).',
+    },
     owners: ['lib/seo/head-html.ts'],
   },
   {
-    group: ['yet-another-react-lightbox', 'yet-another-react-lightbox/*'],
-    message: 'Use the Lightbox molecule (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['yet-another-react-lightbox', 'yet-another-react-lightbox/*'],
+      message: 'Use the Lightbox molecule (docs/stack.md).',
+    },
     owners: ['components/molecules/Lightbox/**'],
   },
   {
-    group: ['@videojs/*'],
-    message: 'Use the VideoPlayer molecule (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['@videojs/*'],
+      message: 'Use the VideoPlayer molecule (docs/stack.md).',
+    },
     owners: ['components/molecules/VideoPlayer/**'],
   },
   {
-    group: ['@marsidev/react-turnstile', 'react-hook-form'],
-    message: 'An authored form is the FormBuilder organism (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['@marsidev/react-turnstile', 'react-hook-form'],
+      message: 'An authored form is the FormBuilder organism (docs/stack.md).',
+    },
     owners: ['components/organisms/FormBuilder/FormBuilder.tsx'],
   },
   {
-    group: ['@mapbox/search-js-*'],
-    message: 'Place search is the LocationSearch molecule (docs/stack.md).',
+    rule: 'imports',
+    entry: {
+      group: ['@mapbox/search-js-*'],
+      message: 'Place search is the LocationSearch molecule (docs/stack.md).',
+    },
     owners: ['components/molecules/LocationSearch/**'],
+  },
+  {
+    rule: 'properties',
+    entry: {
+      object: 'navigator',
+      property: 'clipboard',
+      message: 'Copy through useClipboard in @/hooks/useClipboard (docs/stack.md).',
+    },
+    owners: ['hooks/useClipboard.ts'],
   },
 ]
 
+// Kept alike by hand in SahajAtlasWeb, WeMeditateWeb and SahajCloud: change all three.
 const owns = (owner, file) =>
   owner === file || (owner.endsWith('/**') && file?.startsWith(owner.slice(0, -2)))
 
-/**
- * ⚠ Flat config REPLACES a rule's options per block, so every block naming
- * `no-restricted-imports` restates each ban that applies to its files.
- * `owner` is absent for a block that owns nothing.
- */
-const importBans = (extra, owner) => [
-  'error',
-  {
-    patterns: [
-      UP_A_FOLDER,
-      ...extra,
-      ...OWNED.filter(({ owners }) => !owners.some((glob) => owns(glob, owner))).map(
-        ({ group, message }) => ({ group, message }),
-      ),
-    ],
-  },
-]
+// ⚠ Flat config REPLACES a rule's options per block, so every block restates each ban on its
+// files: `base`, then the `OWNED` rows `file` does not own. A severity with no options KEEPS
+// the earlier block's, hence `off` for an empty list.
+// ⚠ `no-restricted-imports` does not see `import()`.
+const ownedRules = (file, base = {}) => {
+  const live = (rule) => [
+    ...(base[rule] ?? []),
+    ...OWNED.filter((o) => o.rule === rule && !o.owners.some((glob) => owns(glob, file))).map(
+      ({ entry }) => entry,
+    ),
+  ]
+  const list = (entries) => (entries.length ? ['error', ...entries] : 'off')
+  const imports = live('imports')
+  const split = { paths: imports.filter((e) => e.name), patterns: imports.filter((e) => e.group) }
+
+  return {
+    'no-restricted-imports': list(imports.length ? [split] : []),
+    'no-restricted-globals': list(live('globals')),
+    'no-restricted-properties': list(live('properties')),
+  }
+}
+
+/** A tree's own import bans, under the owned ones. */
+const tree = (file, ...imports) => ownedRules(file, { imports: [UP_A_FOLDER, ...imports] })
 
 const SPECS = ['**/*.test.ts', '**/*.test.tsx']
 
@@ -155,12 +202,7 @@ const OWNER_BLOCKS = [...new Set(OWNED.flatMap(({ owners }) => owners))]
   .map((owner) => ({
     files: [owner],
     ignores: UNSHIPPED,
-    rules: {
-      'no-restricted-imports': importBans(
-        owner.startsWith('server/') ? [WORKER_SENTRY] : [SERVER_ONLY],
-        owner,
-      ),
-    },
+    rules: tree(owner, owner.startsWith('server/') ? WORKER_SENTRY : SERVER_ONLY),
   }))
 
 // `name`, `value` and `id` also take strings, but those are identifiers rather
@@ -532,30 +574,16 @@ export default defineConfig([
   {
     files: CLIENT_FILES,
     ignores: [...SERVER_SIDE_PAGES, ...UNSHIPPED],
-    rules: { 'no-restricted-imports': importBans([SERVER_ONLY]) },
+    rules: tree(undefined, SERVER_ONLY),
   },
   {
     files: SERVER_SIDE_PAGES,
-    rules: { 'no-restricted-imports': importBans([]) },
+    rules: tree(),
   },
   {
     files: ['server/**'],
     ignores: SPECS,
-    rules: { 'no-restricted-imports': importBans([WORKER_SENTRY]) },
+    rules: tree(undefined, WORKER_SENTRY),
   },
   ...OWNER_BLOCKS,
-  {
-    files: ALIAS_FILES,
-    ignores: [...UNSHIPPED, 'tests/**', 'hooks/useClipboard.ts'],
-    rules: {
-      'no-restricted-properties': [
-        'error',
-        {
-          object: 'navigator',
-          property: 'clipboard',
-          message: 'Copy through useClipboard in @/hooks/useClipboard (docs/stack.md).',
-        },
-      ],
-    },
-  },
 ])
