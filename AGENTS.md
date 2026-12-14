@@ -164,8 +164,8 @@ These rules apply whether or not the matching rule file or skill is loaded.
   does not. Answer a finding one of three ways: **delete** the code, **drop the `export`
   keyword** where the name is used only inside its own file, or add an **`ignore` entry in
   [knip.json](knip.json) with the reason beside it** — and only for a file this repo does not own,
-  such as a `contractSync` copy from SahajCloud. Never ignore a folder, and never ignore a file
-  written here by hand.
+  such as a `contractSync` copy from SahajCloud. The shape an `ignore` entry may take is held by
+  `tests/guards/lint-scope.test.ts`.
   - **A module its own neighbouring `.test.ts` imports is never reported**, however dead it is
     everywhere else. The gate finds what nothing reaches, not what nothing uses.
   - **A component built but not yet rendered fails it, and that is the check working.** A barrel
