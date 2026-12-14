@@ -72,23 +72,23 @@ These apply whether or not the matching rule or skill is loaded.
     same PR as the `t()` that reads it**. Its `description` is the only note a translator gets.
     `pnpm types:cms` does not reach this file, so a new key works the moment it is declared. A bot
     copies it to SahajCloud's `wm-web-translations` global on merge (sydevs/claude-workflow#335);
-    never hand-edit the copy there.
-  - **A string only a screen reader speaks** lives in [lib/i18n/a11y/](lib/i18n/a11y/a11y.ts) and is
-    read as `t('<tab>.a11y.<key>')`. Add it to `en.json`, describe it in `context.json`, and
-    machine-translate it into every other locale's file in the same PR; `a11y.test.ts` holds what
-    each file must carry. Translators never see these, and a string that is both seen and spoken
-    stays in SahajCloud instead.
-  - **A key nothing reads is removed from its declaration** — from `schema.json`, where SahajCloud
-    keeps the stored words for a key you re-declare, or from `en.json`, `context.json` and **every
-    locale file**, which no upstream sweep covers. A key read only on a branch in flight takes a
-    `HELD` entry in `tests/guards/translation-keys.test.ts` instead, naming the work that lands
-    it; that guard holds every direction.
-  - ⚠ **A rename that must keep its translations carries `"renamedFrom": "<old.key>"`** on the
-    leaf. SahajCloud's boot reconcile reads `renamedFrom` and a plural key's object `default`
-    (sydevs/SahajCloud#1324).
-  - **Live wording is an editor's, in SahajCloud's admin.** The `default` here is the floor
-    `createT` renders for a locale that has no value for the key — so reword it to change that
-    floor, never to change what the site shows today.
+    never hand-edit that copy.
+    - **A key nothing reads is removed from the declaration.** SahajCloud keeps its words for a
+      re-declaration.
+    - ⚠ **A rename that must keep its translations carries `"renamedFrom": "<old.key>"`** on the
+      leaf. SahajCloud's boot reconcile reads `renamedFrom` and a plural key's object `default`
+      (sydevs/SahajCloud#1324).
+    - **Live wording is an editor's, in SahajCloud's admin.** The `default` here is only the floor
+      `createT` renders where a locale has no value — reword it to move that floor, not what the
+      site shows today.
+  - **A string only a screen reader speaks** lives in [lib/i18n/a11y/](lib/i18n/a11y/a11y.ts), read
+    as `t('<tab>.a11y.<key>')`. Add it to `en.json`, describe it in `context.json`, and
+    machine-translate every other locale's file in the same PR; `a11y.test.ts` holds what each must
+    carry. Translators never see these, and a string both seen and spoken stays in SahajCloud.
+    - **A key nothing reads is deleted from `en.json`, `context.json` and every locale file**,
+      which no upstream sweep covers. One read only on a branch in flight takes a `HELD` entry in
+      `tests/guards/translation-keys.test.ts` instead, naming the work that lands it. That guard
+      holds both directions, both homes.
 - **A string composed in English is still an English string.** `` `Mute ${label.toLowerCase()}` ``
   builds a sentence only English builds that way. Take the finished label as a prop or a key.
 - **An indexable content route builds its head in `+data.ts`, and that is its whole opt-in.** It
