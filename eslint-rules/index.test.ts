@@ -141,6 +141,10 @@ describe('local/no-cache-lifetime', () => {
       "const h = { 'Cache-Control': 'no-cache, private' }",
       // The header's own name is not its value.
       "c.header('Cache-Control', JSON_CACHE_CONTROL)",
+      // A selector matches a string value only, so neither of these is read
+      // as one.
+      'const ttl = 300',
+      'const pattern = /max-age/',
     ],
   })
 })

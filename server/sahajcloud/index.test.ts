@@ -364,7 +364,7 @@ describe('getPageLocaleStatus', () => {
 
     await getPageLocaleStatus({ slug: 'about' })
 
-    expect(retrySpy.mock.calls[0][0]).toMatchObject({ maxAttempts: 1 })
+    expect(retrySpy.mock.calls[0][0]).toMatchObject({ maxAttempts: 1, reportFailure: false })
   })
 })
 

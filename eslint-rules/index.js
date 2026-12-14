@@ -240,19 +240,11 @@ const CACHE_LIFETIME = /max-age|s-maxage|stale-while-revalidate/
  */
 const noCacheLifetime = {
   create(context) {
-    const held = (node, value) => {
-      if (typeof value === 'string' && CACHE_LIFETIME.test(value)) {
-        context.report({ node, messageId: 'handWritten' })
-      }
-    }
+    const report = (node) => context.report({ node, messageId: 'handWritten' })
 
     return {
-      Literal(node) {
-        held(node, node.value)
-      },
-      TemplateElement(node) {
-        held(node, node.value.raw)
-      },
+      [`Literal[value=/${CACHE_LIFETIME.source}/]`]: report,
+      [`TemplateElement[value.raw=/${CACHE_LIFETIME.source}/]`]: report,
     }
   },
   meta: {

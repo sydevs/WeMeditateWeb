@@ -113,9 +113,8 @@ function stripQueryParam(endpoint: string, key: string): string {
 
 /**
  * Gets the live list for a content-index block, and returns its raw docs,
- * capped at the block `limit`. Degrades to `[]`, with a logged and
- * `warnOnce`-bounded Sentry warning, on any non-200, fetch error, or (for
- * lectures) missing audience context.
+ * capped at the block `limit`. Degrades to `[]`, with a Sentry warning, on
+ * any non-200, fetch error, or (for lectures) missing audience context.
  * Shared by the card and track resolvers.
  */
 async function fetchContentIndexDocs(

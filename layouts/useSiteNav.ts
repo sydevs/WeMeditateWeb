@@ -44,7 +44,7 @@ export function useSiteNav(settings: WebConfig, activeSlug?: string): SiteNav {
   const classPages = settings.classPages ?? []
   const featuredArticles = settings.featuredArticles ?? []
   // Falls back because Ladle and the unit suite render with no Vike provider.
-  const urlPathname = useOptionalPageContext()?.urlPathname ?? '/index'
+  const urlPathname = useOptionalPageContext()?.urlPathname ?? '/'
   const t = useT()
 
   // Vike keeps the layout mounted across a client-side navigation and hands it

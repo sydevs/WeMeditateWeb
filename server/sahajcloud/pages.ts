@@ -127,7 +127,9 @@ export async function getPageLocaleStatus(options: {
       },
       // The page content is already in hand when this read fails, so the
       // default 3-attempt backoff would stall TTFB to decorate a `<head>`.
-      { maxAttempts: 1 },
+      // The catch below reports, as every hand-rolled degrade does, and the
+      // ladder's own event would bill one per render on top of it.
+      { maxAttempts: 1, reportFailure: false },
     )
   } catch (error) {
     console.warn(`[getPageLocaleStatus] no cluster for "${options.slug}":`, error)

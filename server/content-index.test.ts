@@ -170,7 +170,7 @@ describe('resolveContentIndexItems', () => {
     expect(items).toEqual([])
   })
 
-  it('bills one Sentry event per endpoint and status, and logs every failure', async () => {
+  it('bills one Sentry event per block type and status, and logs every failure', async () => {
     forgetReportedWarnings()
     vi.mocked(Sentry.captureMessage).mockClear()
 
