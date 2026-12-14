@@ -20,22 +20,22 @@ import { Link, type LinkProps } from '@/components/atoms/Link'
  * What the trigger must spread onto the control it renders: the reference, the
  * popup state and the click handler.
  */
-export type DropdownTriggerProps = Record<string, unknown>
+type DropdownTriggerProps = Record<string, unknown>
 
 /** Side of the trigger the panel opens on. */
-export type DropdownSide = 'top' | 'bottom' | 'left' | 'right'
+type DropdownSide = 'top' | 'bottom' | 'left' | 'right'
 
 /**
  * Alignment of the panel along the chosen side. `'left'`/`'right'` are kept as
  * aliases for `'start'`/`'end'`, so existing callers do not have to change.
  */
-export type DropdownAlign = 'start' | 'center' | 'end' | 'left' | 'right'
+type DropdownAlign = 'start' | 'center' | 'end' | 'left' | 'right'
 
 /**
  * What the panel is to assistive tech, and so what the trigger says it opens.
  * `'disclosure'` is a pattern, not an ARIA role: the panel takes none.
  */
-export type DropdownRole = 'disclosure' | 'dialog' | 'listbox'
+type DropdownRole = 'disclosure' | 'dialog' | 'listbox'
 
 /** Props for the Dropdown component */
 export interface DropdownProps {

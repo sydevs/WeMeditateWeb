@@ -5,7 +5,7 @@ import { SocialIcon } from '@/components/atoms/graphics/SocialIcon'
 import { FloralDividerSvg } from '@/components/atoms/graphics/svgs'
 
 /** A footer section with title and links */
-export interface FooterSection {
+interface FooterSection {
   /** Section title */
   title: string
   /** Array of links in this section */

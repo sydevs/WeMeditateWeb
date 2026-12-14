@@ -7,7 +7,7 @@ import { useT } from '@/hooks/useT'
 import { ASPECT_RATIO_VALUES, type AspectRatio } from '@/lib/media/cloudflare-images'
 
 /** Carousel size variant. */
-export type ContentCarouselSize = 'sm' | 'md' | 'lg'
+type ContentCarouselSize = 'sm' | 'md' | 'lg'
 
 /** Pixels per Tailwind spacing unit: `--spacing` is 0.25rem at a 16px root. */
 const SPACING_PX = 4

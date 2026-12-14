@@ -58,7 +58,7 @@ export const PAGE_TAG_KEYS = {
   'subtle-system': 'article.general.tag_subtle_system',
 } as const satisfies Record<PageTag, TranslationKey>
 
-export const PAGE_TAGS = Object.keys(PAGE_TAG_KEYS) as PageTag[]
+const PAGE_TAGS = Object.keys(PAGE_TAG_KEYS) as PageTag[]
 
 /** Visible label per page tag, resolved from SahajCloud by the caller. */
 export type PageTagLabels = Partial<Record<PageTag, string>>

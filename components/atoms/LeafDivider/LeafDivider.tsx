@@ -51,5 +51,3 @@ export const LeafDivider: React.FC<LeafDividerProps> = ({
     </div>
   )
 }
-
-export default LeafDivider

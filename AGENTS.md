@@ -159,6 +159,19 @@ These rules apply whether or not the matching rule file or skill is loaded.
 - **UI must be mobile-first and meet WCAG 2.1 AA.** See
   [design-system](docs/rules/design-system.md) for the full rules, including breakpoints and
   touch-target sizes.
+- **`pnpm knip` is part of the gate, beside `pnpm lint`.** It fails on a file nobody imports, an
+  export nobody reads and a dependency nobody needs. Answer a finding one of three ways: **delete**
+  the code, **drop the `export` keyword** where the name is used only inside its own file, or add
+  an **`ignore` entry in [knip.json](knip.json) with the reason beside it** — and only for a file
+  this repo does not own, such as a `contractSync` copy from SahajCloud. Never ignore a folder, and
+  never ignore a file written here by hand. Two things it cannot see: a module kept alive by its
+  own neighbouring `.test.ts`, which no page imports; and an entry a plugin does not follow, such
+  as the Hono server entry `pages/+config.ts` names as a plain string, which `entry` in that file
+  declares instead.
+  - **A component built but not yet rendered fails it, and that is the check working.**
+    The [component recipe](.claude/skills/component-development/SKILL.md) ends with a line in the
+    level's barrel; that line pays rent once a caller imports it, which the recipe's preferred
+    `@/components/<level>` import is. Land the component and its caller together.
 - **Test a batch edit on one file before running it everywhere.** Pipe the substitution through
   `diff` against a single file first. Run `perl -i` on the full set only after you confirm the
   `diff` output.

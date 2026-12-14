@@ -11,7 +11,6 @@
     // main (`contractSync` in sydevs/claude-workflow's loop-config.json). An export this repo
     // does not read yet is the producer's to remove, and a finding here would redden the gate on
     // a file no pull request may edit.
-    "types/payload/payload-types.ts",
     "lib/live-preview/translation-preview.ts"
   ]
 }

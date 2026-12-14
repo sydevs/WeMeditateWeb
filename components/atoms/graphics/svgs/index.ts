@@ -8,6 +8,4 @@ export { HeaderIllustrationSvg } from './HeaderIllustrationSvg'
 
 export { LotusDotsSvg } from './LotusDotsSvg'
 
-
 export { AnimatedLogoSvg } from './AnimatedLogoSvg'
-

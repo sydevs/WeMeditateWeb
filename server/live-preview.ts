@@ -170,9 +170,7 @@ export function loadLivePreview(pageContext: PageContextServer): Promise<LivePre
  * Never throws: a preview that cannot be verified is simply not a preview, and
  * the page renders published content as it would for anyone else.
  */
-export async function readLivePreviewState(
-  pageContext: PageContextServer,
-): Promise<LivePreviewSession> {
+async function readLivePreviewState(pageContext: PageContextServer): Promise<LivePreviewSession> {
   const search = pageContext.urlParsed?.search as Record<string, string | undefined> | undefined
   const token = search?.[LIVE_PREVIEW_PARAM]
 

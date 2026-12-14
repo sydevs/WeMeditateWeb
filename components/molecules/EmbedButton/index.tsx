@@ -10,7 +10,7 @@ const EmbedButtonLazy = React.lazy(() =>
  * Client-only wrapper around EmbedButton.
  *
  * The button reads `window.location.origin` and the Clipboard API. So,
- * like VideoPlayer and LocationSearch, the implementation loads only in
+ * like VideoPlayer and Lightbox, the implementation loads only in
  * the browser, through ClientOnly and React.lazy. It renders nothing
  * during SSR. It needs no fallback, because it is supplementary player
  * chrome, not content.

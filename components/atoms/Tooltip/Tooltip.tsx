@@ -14,7 +14,7 @@ import {
 } from '@floating-ui/react'
 
 /** Side of the trigger the tooltip prefers (it flips to stay on screen). */
-export type TooltipSide = 'top' | 'bottom' | 'left' | 'right'
+type TooltipSide = 'top' | 'bottom' | 'left' | 'right'
 
 export interface TooltipProps {
   /** The short text shown on hover or keyboard focus of the trigger. */

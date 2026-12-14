@@ -9,7 +9,7 @@ import {
 import { Icon, type HeroIcon } from '@/components/atoms/Icon'
 import { useT } from '@/hooks/useT'
 
-export type AlertVariant = 'info' | 'success' | 'warning' | 'error'
+type AlertVariant = 'info' | 'success' | 'warning' | 'error'
 
 export interface AlertProps extends Omit<ComponentProps<'div'>, 'title'> {
   /**

@@ -11,16 +11,14 @@ import type {
   Form,
   Page,
   Meditation,
-  Song,
   Image,
   Author,
   Video,
-  SongTag,
   Lecture,
   WmWebConfig,
 } from './payload/payload-types'
 
-export type { Page, Meditation, Song, Image, Author, Video, SongTag, Lecture }
+export type { Page, Meditation, Image, Author, Video, Lecture }
 
 /**
  * A form as an embedded relationship returns it: the fields `FormBuilder` renders

@@ -25,7 +25,7 @@ const PALETTE = new Map<string, string>(
  * The hex a colour name resolves to: a theme token by name, `white` and `black`
  * from Tailwind's own defaults, or a literal `#rrggbb` passed straight through.
  */
-export function hex(color: string): string {
+function hex(color: string): string {
   if (color.startsWith('#')) return color.toLowerCase()
   if (color === 'white') return '#ffffff'
   if (color === 'black') return '#000000'

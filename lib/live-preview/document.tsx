@@ -60,7 +60,7 @@ import { livePreviewToken } from './token-url'
  * initialData.id>`, or `globals/<the message's globalSlug>`. So the first
  * segment is the only part of it the message chose.
  */
-export function endpointSlug(endpoint: string): string | null {
+function endpointSlug(endpoint: string): string | null {
   const [first, second] = endpoint.split('/')
 
   if (first === 'globals') return second ? `globals/${second}` : null

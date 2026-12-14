@@ -101,5 +101,3 @@ export const HeroQuote: React.FC<HeroQuoteProps> = ({
     </blockquote>
   )
 }
-
-export default HeroQuote

@@ -10,7 +10,7 @@
  */
 
 /** The site's own identity, which `Organization` and `WebSite` claim. */
-export interface SeoSiteIdentity {
+interface SeoSiteIdentity {
   name: string
   description: string
   /** An absolute URL for the site's logo. */
