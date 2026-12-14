@@ -1,14 +1,15 @@
 import { ComponentProps } from 'react'
-import { useLocale } from '@/hooks/usePageContext'
+import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { isSafeLinkHref, localeHref } from '@/lib/urls/urls'
-import type { Locale } from '@/types/sahajcloud'
+import type { Locale, WebConfig } from '@/types/sahajcloud'
 
 export interface LinkProps extends Omit<ComponentProps<'a'>, 'href'> {
   /** Link destination (will be locale-prefixed automatically) */
   href: string
 
-  /** Locale for the link (defaults to current page locale) */
+  /** Locale for the link (defaults to the page's, when the site offers it) */
   locale?: Locale
 
   /**
@@ -75,7 +76,16 @@ export function Link({
   // `useLocale` owns the fallback for Ladle and a bare unit render, where
   // there is no `pageContext` at all and an href would become `/undefined/x`.
   const pageLocale = useLocale()
+  const offered = (useOptionalPageContext()?.data as { settings?: WebConfig } | undefined)?.settings
+    ?.availableLocales
   const t = useT()
+
+  // `/{locale}/map` answers in every locale SahajCloud defines, and every other
+  // route 404s one the site does not offer (`loadSiteContext`). So from a page
+  // in such a locale, a link leaves it for the default rather than lead to a
+  // dead end. A route whose data carries no settings keeps the page's locale.
+  const linkLocale =
+    locale ?? (offered && !offered.includes(pageLocale) ? DEFAULT_LOCALE : pageLocale)
 
   const safe = isSafeLinkHref(href)
 
@@ -128,7 +138,7 @@ export function Link({
     <a
       aria-label={label}
       className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
-      href={safe ? localeHref(locale ?? pageLocale, href) : undefined}
+      href={safe ? localeHref(linkLocale, href) : undefined}
       {...externalProps}
       {...props}
     >

@@ -5,9 +5,11 @@
  * The server owns the `<head>` and the widget owns the body: the widget never
  * writes to a host's head, so these tags are all a crawler or a scraper sees.
  *
- * ⚠ **Everything comes from the endpoint, the canonical included.** It is the
- * document's own `webUrl`, never recomputed: the ownership walk that produces
- * it lives upstream, and a second implementation would be free to disagree.
+ * ⚠ **Everything comes from the endpoint, the canonical and the hreflang
+ * cluster included.** Both are SahajCloud's answer for this page's language —
+ * `/fr/map/…` canonicalises to itself, or to the French page of the site that
+ * owns the region — never recomputed: the ownership walk that produces them
+ * lives upstream, and a second implementation would be free to disagree.
  *
  * This only adapts that answer to the {@link SeoDocument} every other route
  * builds, so one generator renders every head (`lib/seo/head-html.ts`).
@@ -29,8 +31,9 @@ export function atlasSeo(seo: AtlasSeoResponse): SeoDocument {
     // idempotent, so this only guarantees a raw Unicode slug (`webPath`'s
     // spelling) never reaches the HTML.
     canonical: seo.canonical ? encodeUrl(seo.canonical) : seo.canonical,
-    // The atlas cluster varies `?locale=`, not a path prefix, so it must never
-    // be merged with a content page's.
+    // SahajCloud's cluster: each language's own page for this route — the owning
+    // site's, else We Meditate's `/{locale}/map` (sydevs/SahajAtlasWeb#667). It
+    // can name another site's page, so it is never merged with a content page's.
     alternates: seo.alternates.map((alternate) => ({
       ...alternate,
       href: encodeUrl(alternate.href),

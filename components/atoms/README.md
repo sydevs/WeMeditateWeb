@@ -32,8 +32,7 @@ import { Button } from './Button'
 ```
 
 Those relative paths work inside `components/atoms/`, where `.` is the barrel and
-`./ComponentName` is a single component. From anywhere else, import through `@/components/atoms`:
-ESLint rejects a `../` import.
+`./ComponentName` is a single component. From anywhere else, import through `@/components/atoms`.
 
 ## Design principles
 

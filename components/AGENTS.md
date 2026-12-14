@@ -3,12 +3,9 @@
 ## Keep client-only heavy deps out of the Worker bundle
 
 Load browser-only libraries (for example `@videojs/react` and the `@videojs/hlsjs-video` engine
-it bundles) with **`ClientOnly` + `React.lazy` in a barrel**. Do not load them with a plain
-dynamic `import()` inside an effect.
-
-Vike's SSR build still bundles a dynamically imported module into `dist/server`. An in-effect
-`import('hls.js')` once left the ~1.1 MB library in the Worker, even though it never ran on the
-server.
+it bundles) with **`ClientOnly` + `React.lazy` in a barrel**.
+`local/no-import-in-effect` refuses the other spelling, an `import()` inside an effect: Vike's SSR
+build bundles it into `dist/server` all the same.
 
 This is about *browser-only* libraries, not about bundle size on its own. `FormBuilder` sits on
 the RichText path that every page renders, and it still server-renders: its fields are worth more

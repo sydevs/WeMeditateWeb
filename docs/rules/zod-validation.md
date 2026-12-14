@@ -75,5 +75,4 @@ rules would be a second copy to keep in step.
 ## Zod 4 syntax notes
 
 Zod 4 changes some syntax from Zod 3:
-- URL validation: use `z.url()`, not `z.string().url()`.
 - Error types: use a custom interface, not `z.ZodIssue`.

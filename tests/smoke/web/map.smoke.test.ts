@@ -21,4 +21,23 @@ describe('preview map', () => {
       expect((await fetchPage(path)).status, `${path} should 404`).toBe(404)
     }
   })
+
+  it('301s the world list spelled out to the bare /map, keeping the query', async () => {
+    const res = await fetchPage('/map/world?utm_source=smoke', { redirect: 'manual' })
+
+    expect(res.status, '/map/world is a second address of /map').toBe(301)
+    expect(res.location, '/map/world redirect should set a Location header').toBeTruthy()
+
+    const target = new URL(res.location!)
+
+    expect(target.pathname + target.search).toBe('/map?utm_source=smoke')
+  })
+
+  it('answers in every language folder, the pages SahajCloud links each language to', async () => {
+    // sydevs/SahajAtlasWeb#667: a language with no page on the owning site links here, at
+    // `/{locale}/map`, in SahajCloud's own casing.
+    for (const path of ['/fr/map', '/pt-BR/map/nl', '/kn/map']) {
+      expect((await fetchPage(path)).status, `${path} should render`).toBe(200)
+    }
+  })
 })

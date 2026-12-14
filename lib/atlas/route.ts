@@ -24,21 +24,26 @@
 /**
  * Words that never name a region, dropped wherever they appear.
  *
- * `search`, `calendar`, `filters`, `register`, `share`, `online`, `add`,
- * and `correct` are the widget's own routed views. `preview` is its
+ * `search`, `calendar`, `week`, `filters`, `register`, `share`, `online`,
+ * `add`, and `correct` are the widget's own routed views. `week` is the
+ * calendar's second view, so `/calendar/week` is the root as `/calendar` is. `preview` is its
  * live-preview boot route. Each is a view of the entity beside it, so
  * dropping it leaves the entity the page is actually about
  * (`/gb/london/1204/register` becomes event 1204, `/gb/london/add` becomes
  * london, and `/gb/london/1204/correct` becomes event 1204). `events`,
  * `areas`, `regions`, and `venues` are legacy Atlas URL prefixes with no
  * view of their own, so dropping them makes an old inbound link resolve to
- * the same document its modern route does.
+ * the same document its modern route does. `world` is the world list's own
+ * spelling, which is the root for a client with no home region.
  *
  * The same set as `RESERVED_SLUGS` in the widget, matched case-insensitively.
+ * ⚠ SahajCloud owns it: `route.test.ts` pins it to `reservedSegments` in the
+ * copied URL contract (`atlas-url-contract.json`), in both directions.
  */
-const RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
+export const ATLAS_RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
   'search',
   'calendar',
+  'week',
   'filters',
   'register',
   'share',
@@ -50,6 +55,7 @@ const RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
   'areas',
   'regions',
   'venues',
+  'world',
 ])
 
 /**
@@ -94,9 +100,8 @@ function safeDecode(segment: string): string {
  *
  * Vike hands `/map/bg/%D1%81...` over decoded (`decodePathname`, segment by
  * segment), SahajCloud's `webPath` is raw, and a caller may still hold the
- * encoded form. Decoding each segment here, once, means the two consumers of
- * the route (the `?route=` read upstream, which encodes it exactly once, and
- * the widget's `atlas=` parameter) can never double-encode or disagree. A
+ * encoded form. Decoding each segment here, once, means the `?route=` read
+ * upstream, which encodes it exactly once, can never double-encode. A
  * decoded `/` stays encoded, so a segment cannot split in two.
  *
  * ⚠ **Call this at the boundary only** — {@link matchMapRoute} is the one that
@@ -147,7 +152,7 @@ export function parseAtlasRoute(route: string): AtlasRouteTarget | null {
     return null
   }
 
-  const segments = raw.filter((segment) => !RESERVED_SEGMENTS.has(segment.toLowerCase()))
+  const segments = raw.filter((segment) => !ATLAS_RESERVED_SEGMENTS.has(segment.toLowerCase()))
 
   if (segments.length === 0) {
     return { kind: 'root' }

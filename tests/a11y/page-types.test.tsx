@@ -164,7 +164,7 @@ const TARGETS = [
     name: 'map',
     chrome: true,
     render: () => {
-      routeData.current = { settings: webConfig, atlas: atlasSeo, atlasRoute: null }
+      routeData.current = { settings: webConfig, atlas: atlasSeo }
 
       return (
         <LayoutMap>

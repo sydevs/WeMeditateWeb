@@ -116,34 +116,46 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
  *
  * A config read that fails still propagates — without it there is no
  * navigation and no home page, so the error page is the honest answer.
+ *
+ * `everyLocale` lifts the 404 for a route that answers in every locale
+ * SahajCloud defines, offered here or not: the atlas, whose other language
+ * pages SahajCloud links to `/{locale}/map` on this site
+ * (sydevs/SahajAtlasWeb#667).
  */
-export function loadSiteContext(pageContext: PageContextServer): Promise<SiteContext> {
-  return perRequest(contextCache, pageContext, () => load(pageContext))
-}
+export function loadSiteContext(
+  pageContext: PageContextServer,
+  { everyLocale = false }: { everyLocale?: boolean } = {},
+): Promise<SiteContext> {
+  // ⚠ The memo keys on the request alone, so the flag belongs to whichever
+  // caller asks first. Each route's `data()` is the only one today; a second
+  // caller in a map request would inherit the lift, and one added ahead of
+  // `data()` would take it away. Keying the memo on the flag instead would
+  // load the globals twice for the one request it is meant to load them once
+  // for.
+  return perRequest(contextCache, pageContext, async () => {
+    const locale = pageContext.locale
 
-async function load(pageContext: PageContextServer): Promise<SiteContext> {
-  const locale = pageContext.locale
+    const preview = await loadLivePreview(pageContext)
 
-  const preview = await loadLivePreview(pageContext)
+    const [settings, translations] = await Promise.all([
+      getWebConfig({ locale }),
+      loadTranslations(pageContext),
+    ])
 
-  const [settings, translations] = await Promise.all([
-    getWebConfig({ locale }),
-    loadTranslations(pageContext),
-  ])
+    // A locale prefix the site does not offer is not a page. 404 rather than
+    // rendering English under a French URL.
+    //
+    // ⚠ **Except under preview.** `availableLocales` is an operator's list, so
+    // a translator working in a locale nobody has added yet would 404 before
+    // rendering a single string — the one case they most need to see. The list
+    // exists to stop the PUBLIC meeting a half-translated site; an
+    // authenticated preview is precisely who it should not apply to.
+    if (!everyLocale && !preview.active && !settings.availableLocales.includes(locale)) {
+      throw render(404, `Locale "${locale}" is not available.`)
+    }
 
-  // A locale prefix the site does not offer is not a page. 404 rather than
-  // rendering English under a French URL.
-  //
-  // ⚠ **Except under preview.** `availableLocales` is an operator's list, so a
-  // translator working in a locale nobody has added yet would 404 before
-  // rendering a single string — the one case they most need to see. The list
-  // exists to stop the PUBLIC meeting a half-translated site; an authenticated
-  // preview is precisely who it should not apply to.
-  if (!preview.active && !settings.availableLocales.includes(locale)) {
-    throw render(404, `Locale "${locale}" is not available.`)
-  }
-
-  // `getT`, not `createT`: `useT()` builds the component tree's accessor the
-  // same way, so both sides of a render share one closure pair per request.
-  return { settings, translations, locale, t: getT(translations, locale) }
+    // `getT`, not `createT`: `useT()` builds the component tree's accessor the
+    // same way, so both sides of a render share one closure pair per request.
+    return { settings, translations, locale, t: getT(translations, locale) }
+  })
 }

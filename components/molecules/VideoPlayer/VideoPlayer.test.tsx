@@ -9,9 +9,10 @@ const require = createRequire(import.meta.url)
 // The player is wrapped in vike-react's ClientOnly: server-side it renders
 // only the poster fallback, because the implementation, Video.js and the
 // hls.js engine it bundles, is browser-only. Stub ClientOnly to its fallback,
-// to assert that SSR-and-CLS contract here. Ladle verifies the interactive
-// layer (controls, captions menu, clip timeline, teal theming) visually, not
-// at the markup level; `clip.test.ts` covers the window's own rules.
+// to assert that SSR-and-CLS contract here. Ladle verifies what needs drawing
+// — the captions menu, teal theming, hit areas — visually; `clip.test.ts`
+// covers the window's own rules, and `clip-window.test.tsx` mounts the player
+// to read what its three clip controls announce.
 vi.mock('vike-react/ClientOnly', () => ({
   ClientOnly: ({ fallback }: { fallback?: ReactNode }) => fallback ?? null,
 }))

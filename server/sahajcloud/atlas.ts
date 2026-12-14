@@ -55,10 +55,13 @@ import { encodeUrl } from '@/lib/urls/urls'
  * @param options.route - The atlas route as `matchMapRoute` spelled it: decoded,
  *   NFC, never percent-encoded, e.g. `/nl/amsterdam` or `/gb/london/1204`
  * @param options.locale - Locale for the answer's rendering
+ * @param options.page - The bare page asking, e.g. `https://wemeditate.com/fr/map` — never the
+ *   route under it. SahajCloud reads that page's home view off it (sydevs/SahajAtlasWeb#667).
  */
 export async function getAtlasSeo(options: {
   route: string
   locale: Locale
+  page?: string
 }): Promise<AtlasSeoResponse | null> {
   const target = parseAtlasRoute(options.route)
 
@@ -84,7 +87,8 @@ export async function getAtlasSeo(options: {
       () =>
         sahajCloudFetchOptional<AtlasSeoResponse>(
           `/api/atlas/seo?route=${encodeURIComponent(upstreamRoute)}` +
-            `&locale=${encodeURIComponent(options.locale)}`,
+            `&locale=${encodeURIComponent(options.locale)}` +
+            (options.page ? `&page=${encodeURIComponent(options.page)}` : ''),
           `getAtlasSeo(${upstreamRoute})`,
         ),
       { reportFailure: false },
