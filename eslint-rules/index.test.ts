@@ -118,6 +118,33 @@ describe('local/no-zod-refine', () => {
   })
 })
 
+describe('local/no-cache-lifetime', () => {
+  ruleTester.run('no-cache-lifetime', rules['no-cache-lifetime'], {
+    invalid: [
+      {
+        code: "const h = { 'Cache-Control': 'public, max-age=300' }",
+        errors: [{ messageId: 'handWritten' }],
+      },
+      {
+        code: "const h = 'public, s-maxage=60'",
+        errors: [{ messageId: 'handWritten' }],
+      },
+      // A composed one escapes a Literal-only rule.
+      {
+        code: 'const h = `public, max-age=${ttl}`',
+        errors: [{ messageId: 'handWritten' }],
+      },
+    ],
+    valid: [
+      // The directives that put nothing in a cache.
+      "const h = { 'Cache-Control': 'no-store' }",
+      "const h = { 'Cache-Control': 'no-cache, private' }",
+      // The header's own name is not its value.
+      "c.header('Cache-Control', JSON_CACHE_CONTROL)",
+    ],
+  })
+})
+
 describe('local/no-import-in-effect', () => {
   ruleTester.run('no-import-in-effect', rules['no-import-in-effect'], {
     invalid: [
@@ -211,6 +238,14 @@ describe('an owned package, as the repo config wires it', () => {
   const SERVER = "import { getPage } from '@/server/sahajcloud'\n\nexport default getPage\n"
   const BROWSER_SENTRY = "import * as Sentry from '@sentry/react'\n\nexport default Sentry\n"
   const WORKER_SENTRY = "import * as Sentry from '@sentry/cloudflare'\n\nexport default Sentry\n"
+  const DEEP =
+    "import { getPageBySlug } from '@/server/sahajcloud/pages'\n\nexport default getPageBySlug\n"
+  const CONTEXT =
+    "import { usePageContext } from 'vike-react/usePageContext'\n\nexport default usePageContext\n"
+  // The other export of the banned module: the provider Ladle and the
+  // interaction specs mount, which reads nothing.
+  const PROVIDER =
+    "import { VikeReactProviderPageContext as P } from 'vike-react/usePageContext'\n\nexport default P\n"
 
   const imports = async (code: string, filePath: string) =>
     (await faults(code, filePath)).filter((ruleId) => ruleId === 'no-restricted-imports')
@@ -221,6 +256,9 @@ describe('an owned package, as the repo config wires it', () => {
     [SDK, 'server/routes/api/probe/route.ts'],
     [SDK, 'pages/probe/+data.ts'],
     [BROWSER_SENTRY, 'server/probe.ts'],
+    [DEEP, 'server/routes/probe/route.ts'],
+    [CONTEXT, 'components/organisms/Sample/Sample.tsx'],
+    [CONTEXT, 'layouts/Probe.tsx'],
   ])('is refused at a call site', async (code, filePath) => {
     expect(await imports(code, filePath)).toHaveLength(1)
   })
@@ -234,6 +272,11 @@ describe('an owned package, as the repo config wires it', () => {
     // A spec or a story may import what its subject wraps.
     [EMBLA, 'components/molecules/Sample/Sample.test.tsx'],
     [VIDEO, 'components/organisms/Sample/Sample.stories.tsx'],
+    [SERVER, 'server/routes/probe/route.ts'],
+    [CONTEXT, 'hooks/usePageContext.ts'],
+    // Ladle needs no owner row, because the ban names the hook and not the
+    // module.
+    [PROVIDER, '.ladle/components.tsx'],
   ])('passes where it is owned or out of scope', async (code, filePath) => {
     expect(await imports(code, filePath)).toEqual([])
   })
@@ -251,6 +294,38 @@ describe('an owned package, as the repo config wires it', () => {
   })
 })
 
+describe('local/no-cache-lifetime, as the repo config wires it', () => {
+  const TTL = "export const h = { 'Cache-Control': 'public, max-age=300' }\n"
+
+  it('faults a lifetime written at a route', async () => {
+    expect(await faults(TTL, 'server/routes/probe/route.ts')).toContain('local/no-cache-lifetime')
+  })
+
+  it.each([['server/cache-headers.ts'], ['server/routes/probe/route.test.ts']])(
+    'leaves %s alone',
+    async (filePath) => {
+      expect(await faults(TTL, filePath)).not.toContain('local/no-cache-lifetime')
+    },
+  )
+})
+
+describe('dangerouslySetInnerHTML, as the repo config wires it', () => {
+  const HTML = 'export const S = ({ h }) => <div dangerouslySetInnerHTML={{ __html: h }} />\n'
+  const RULE = '@eslint-react/dom-no-dangerously-set-innerhtml'
+
+  // The rule arrives with the react plugin's recommended set, and
+  // `--max-warnings 0` makes its warning a failure. Nothing else holds this.
+  it('is refused in a component', async () => {
+    expect(await faults(HTML, 'pages/map/_components/AtlasContent.tsx')).toContain(RULE)
+  })
+
+  it('passes in the one file that injects an asset this repo ships', async () => {
+    expect(
+      await faults(HTML, 'components/organisms/SubtleSystem/SubtleSystemChart.tsx'),
+    ).not.toContain(RULE)
+  })
+})
+
 describe('navigator.clipboard, as the repo config wires it', () => {
   const COPY = 'export const copy = (text: string) => navigator.clipboard.writeText(text)\n'
 
@@ -259,5 +334,44 @@ describe('navigator.clipboard, as the repo config wires it', () => {
       'no-restricted-properties',
     )
     expect(await faults(COPY, 'hooks/useClipboard.ts')).not.toContain('no-restricted-properties')
+  })
+})
+
+describe('Sentry.captureMessage, as the repo config wires it', () => {
+  const CAPTURE =
+    "import * as Sentry from '@sentry/cloudflare'\n\nexport const go = () => Sentry.captureMessage('x')\n"
+
+  it('is refused at a read', async () => {
+    expect(await faults(CAPTURE, 'server/sahajcloud/probe.ts')).toContain(
+      'no-restricted-properties',
+    )
+  })
+
+  it.each([['server/error-utils.ts'], ['server/routes/api/_proxy-failure.ts']])(
+    'passes in %s',
+    async (filePath) => {
+      expect(await faults(CAPTURE, filePath)).not.toContain('no-restricted-properties')
+    },
+  )
+})
+
+describe('a bare fetch, as the repo config wires it', () => {
+  const FETCH = "export const go = () => fetch('/api/x')\n"
+
+  it.each([
+    ['components/organisms/Sample/Sample.tsx'],
+    ['server/probe.ts'],
+    ['pages/probe/+data.ts'],
+  ])('is refused in %s', async (filePath) => {
+    expect(await faults(FETCH, filePath)).toContain('no-restricted-globals')
+  })
+
+  it.each([
+    ['server/sahajcloud/fetch.ts'],
+    ['components/organisms/FormBuilder/FormBuilder.tsx'],
+    ['components/organisms/RelatedContent/RelatedContentLoader.tsx'],
+    ['lib/live-preview/document.tsx'],
+  ])('passes in %s, which owns one of the four calls', async (filePath) => {
+    expect(await faults(FETCH, filePath)).not.toContain('no-restricted-globals')
   })
 })

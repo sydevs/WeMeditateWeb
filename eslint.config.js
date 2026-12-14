@@ -145,6 +145,52 @@ const OWNED = [
     },
     owners: ['hooks/useClipboard.ts'],
   },
+  {
+    rule: 'imports',
+    // The hook only: `VikeReactProviderPageContext` from the same module is
+    // what Ladle and the interaction specs mount, and it reads nothing.
+    entry: {
+      name: 'vike-react/usePageContext',
+      importNames: ['usePageContext'],
+      message:
+        'It is undefined in Ladle and the unit suite: read the locale, the origin or the context through @/hooks/usePageContext (docs/stack.md).',
+    },
+    owners: ['hooks/usePageContext.ts'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['@/server/sahajcloud/*'],
+      message: 'A SahajCloud read comes from the @/server/sahajcloud barrel (docs/stack.md).',
+    },
+    // None: inside the folder the files reach each other as `./x`, which
+    // UP_A_FOLDER already holds to this folder.
+    owners: [],
+  },
+  {
+    rule: 'globals',
+    entry: {
+      name: 'fetch',
+      message:
+        'A SahajCloud call is bounded in @/server/sahajcloud/fetch; a browser call to our own /api is one of three named owners (docs/stack.md).',
+    },
+    owners: [
+      'server/sahajcloud/fetch.ts',
+      'components/organisms/FormBuilder/FormBuilder.tsx',
+      'components/organisms/RelatedContent/RelatedContentLoader.tsx',
+      'lib/live-preview/document.tsx',
+    ],
+  },
+  {
+    rule: 'properties',
+    entry: {
+      object: 'Sentry',
+      property: 'captureMessage',
+      message:
+        'A warning on a read bills one event per page view: send it through warnOnce in @/server/error-utils (docs/stack.md).',
+    },
+    owners: ['server/error-utils.ts', 'server/routes/api/_proxy-failure.ts'],
+  },
 ]
 
 // Kept alike by hand in SahajAtlasWeb, WeMeditateWeb and SahajCloud: change all three.
@@ -534,6 +580,14 @@ export default defineConfig([
     ignores: ['**/*.stories.tsx', '**/*.test.ts', '**/*.test.tsx'],
     plugins: LOCAL_PLUGIN,
     rules: { 'local/no-import-in-effect': 'error' },
+  },
+  {
+    // The Worker is the only side that stamps a response. `cache-headers.ts`
+    // owns the two values; a spec asserting one is pinning it, not writing it.
+    files: ['server/**'],
+    ignores: ['server/cache-headers.ts', ...SPECS],
+    plugins: LOCAL_PLUGIN,
+    rules: { 'local/no-cache-lifetime': 'error' },
   },
   // Nothing in the next two blocks reaches a visitor's console. Naming the
   // exceptions rather than the covered tree is deliberate — a new top-level

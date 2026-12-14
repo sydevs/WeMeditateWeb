@@ -223,9 +223,52 @@ const noImportInEffect = {
   },
 }
 
+/**
+ * The directives that put a response in a cache for a time. `no-store`,
+ * `no-cache` and `private` set no lifetime, so each stays the platform's own
+ * single token at the route that answers.
+ */
+const CACHE_LIFETIME = /max-age|s-maxage|stale-while-revalidate/
+
+/**
+ * A lifetime written at a route drifts from the two in
+ * `server/cache-headers.ts`, and `server/CACHING.md` owns the figures a reader
+ * checks against. The edge in front of SahajCloud, not this Worker, is what
+ * makes a short one affordable.
+ *
+ * @type {import('eslint').Rule.RuleModule}
+ */
+const noCacheLifetime = {
+  create(context) {
+    const held = (node, value) => {
+      if (typeof value === 'string' && CACHE_LIFETIME.test(value)) {
+        context.report({ node, messageId: 'handWritten' })
+      }
+    }
+
+    return {
+      Literal(node) {
+        held(node, node.value)
+      },
+      TemplateElement(node) {
+        held(node, node.value.raw)
+      },
+    }
+  },
+  meta: {
+    docs: { description: 'refuse a Cache-Control lifetime written outside server/cache-headers' },
+    messages: {
+      handWritten: 'A cache lifetime is a constant from @/server/cache-headers (docs/stack.md).',
+    },
+    schema: [],
+    type: 'problem',
+  },
+}
+
 export const rules = {
   'image-aspect-ratio': imageAspectRatio,
   'img-loading': imgLoading,
+  'no-cache-lifetime': noCacheLifetime,
   'no-import-in-effect': noImportInEffect,
   'no-zod-refine': noZodRefine,
 }
