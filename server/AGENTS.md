@@ -75,8 +75,6 @@ Two things about `form` and the visitor's IP that only show in production:
   event, and `SENTRY_TRACES_SAMPLE_RATE` in the Worker env can enable tracing with no code change.
   A new inbound credential header is covered only if `CREDENTIAL_HEADER_SNIPPETS` matches its name
   — check that it does.
-- Import Sentry from `@sentry/cloudflare`. `withSentry` in [entry.ts](entry.ts) initialises it
-  per request from the `SENTRY_DSN` secret.
 
 ## Memoise a per-request read with `perRequest`, never a bare `WeakMap`
 

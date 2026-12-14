@@ -211,7 +211,8 @@ PayloadCMS content arrives as a rich-text AST. Build one renderer per node type 
 ## Locale-aware components
 
 Use the `Link` atom for internal navigation. A component that needs the locale itself reads it
-from `usePageContext()` (`vike-react/usePageContext`).
+from `useLocale()` in `hooks/usePageContext.ts`: vike-react's own `usePageContext()` returns
+`undefined` in Ladle and the unit suite.
 
 ## State management
 
@@ -285,9 +286,8 @@ Each prop is held by what can hold it. **`sizes` is required by `ImageProps`**, 
 a call site that declares no box — including one forwarding its own `sizes` of `undefined`, the
 spelling a lint selector reads as compliant (#206). A component that renders an `<Image>` it does
 not size therefore takes a `sizes` of its own and passes it on, the length chosen where the
-container width is. **`aspectRatio` stays a lint rule**, `local/image-aspect-ratio` in
-[eslint-rules/index.js](../eslint-rules/index.js), because the prop is optional by design: an
-`<Image>` whose src is not Cloudflare's needs no ratio, so no type can demand it.
+container width is. **`aspectRatio` is held by `local/image-aspect-ratio`**
+([eslint-rules/index.js](../eslint-rules/index.js)), which says why no type can.
 [tests/guards/image-variants.test.ts](../tests/guards/image-variants.test.ts) proves the rule is
 still wired to the tree, and pins the raw `<img>` population it cannot reach.
 

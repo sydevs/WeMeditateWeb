@@ -64,7 +64,8 @@ These apply whether or not the matching rule or skill is loaded.
 - **Never write a user-visible literal. Visible copy is SahajCloud-owned; screen-reader copy is
   ours.** Both are read through `useT()`. [eslint.config.js](eslint.config.js) holds the
   `no-restricted-syntax` rule and its ignores; a region that cannot be fixed yet names its blocker
-  in the disable comment, never a bare one. A language's own name, a brand name and a list
+  in the disable comment, never a bare one, and a tree that is not visitor copy at all joins the
+  `ignores` instead. A language's own name, a brand name and a list
   separator are not translations: use `Intl.DisplayNames`, the platform's own label, and
   `Intl.ListFormat`.
   - **A string a visitor sees is declared in [lib/i18n/schema.json](lib/i18n/schema.json), in the
@@ -191,8 +192,10 @@ relevant.
 
 **Reference docs** are long-form: [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md),
 [STORYBOOK.md](docs/STORYBOOK.md), [MCP_USAGE.md](docs/MCP_USAGE.md),
-[docs/cloudflare-previews-ci.md](docs/cloudflare-previews-ci.md) and
-[docs/local-environment.md](docs/local-environment.md). Read one when a rule or skill cites it.
+[docs/cloudflare-previews-ci.md](docs/cloudflare-previews-ci.md),
+[docs/local-environment.md](docs/local-environment.md) and [docs/stack.md](docs/stack.md), the
+job-to-tool table the loop's ladder and scout read (sydevs/claude-workflow#372). Read one when a
+rule or skill cites it.
 
 ⚠ These stay **plain links, never `@`-imports**. The first three once headed this file that way,
 and because Claude Code's `@` syntax pulls in the whole target, it cost every session 3,256 lines
