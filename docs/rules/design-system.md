@@ -13,12 +13,12 @@ breakpoints, the accessibility rules and the motion convention; read it before y
 classify a component, and [STORYBOOK.md](../STORYBOOK.md) before you write a story.
 [components/atoms/README.md](../../components/atoms/README.md) indexes the atoms.
 
-Two rules a check holds and this file does not restate: a component's first render must be visible
-(`tests/guards/ssr-visibility.test.ts`), and every hand-rolled `<img>` under `components/`,
-`layouts/` or `pages/` spells `loading`, because omitting it preloads the image. The `priority`
-prop's docs in [components/atoms/Image/Image.tsx](../../components/atoms/Image/Image.tsx) explain
-why, and `local/img-loading` ([eslint-rules/index.js](../../eslint-rules/index.js)) fails `pnpm
-lint` on a bare one, stories excepted.
+Two rules a check holds: a component's first render must be visible
+(`tests/guards/ssr-visibility.test.ts`), and a hand-rolled `<img>` spells `loading`, because
+omitting it preloads the image — `local/img-loading`
+([eslint-rules/index.js](../../eslint-rules/index.js)) fails `pnpm lint` on a bare one, stories
+excepted. The hero rule and the `<picture>` carve-out are in the Performance section of
+[DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md).
 
 **The keyboard walk-through**: [accessibility-walkthrough.md](../accessibility-walkthrough.md) is
 the script a person runs for the two things no automatic check can answer — a hit area and a focus
