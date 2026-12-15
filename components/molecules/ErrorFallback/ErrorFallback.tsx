@@ -12,7 +12,7 @@
  * />
  */
 
-import { Link } from '@/components/atoms'
+import { Button, Link } from '@/components/atoms'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
 import { isSafeHttpUrl } from '@/lib/urls/urls'
 import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'
@@ -86,16 +86,14 @@ export function ErrorFallback({
       )}
       {/* eslint-enable no-restricted-syntax */}
 
-      <p>
-        <button type="button" onClick={resetError}>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Button color="primary" variant="flat" onClick={resetError}>
           {t('errors.general.try_again')}
-        </button>
-      </p>
-      <p>
-        <Link href="/" variant="unstyled">
+        </Button>
+        <Button href="/" variant="flat">
           {t('errors.general.back_to_home')}
-        </Link>
-      </p>
+        </Button>
+      </div>
     </div>
   )
 }
