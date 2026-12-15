@@ -84,8 +84,8 @@ function Breadcrumbs({ trail }: { trail: AtlasSeoBreadcrumb[] }) {
   }
 
   return (
-    <nav aria-label={t('common.a11y.breadcrumb')} className="mb-4 text-sm text-gray-700">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <nav aria-label={t('common.a11y.breadcrumb')}>
+      <ol>
         {trail.map((rung, index) => {
           const isCurrent = index === trail.length - 1
           // The current page is a span, so its canonical is never parsed.
@@ -93,17 +93,12 @@ function Breadcrumbs({ trail }: { trail: AtlasSeoBreadcrumb[] }) {
 
           return (
             // eslint-disable-next-line @eslint-react/no-array-index-key -- the route leads the key; the index only separates two rungs that share a name
-            <li key={`${rung.route ?? rung.name}-${index}`} className="flex items-center gap-x-2">
+            <li key={`${rung.route ?? rung.name}-${index}`}>
               {index > 0 && <span aria-hidden="true">/</span>}
               {isCurrent || !href ? (
                 <span aria-current={isCurrent ? 'page' : undefined}>{rung.name}</span>
               ) : (
-                <Link
-                  className="hover:text-teal-600 transition-colors duration-200"
-                  external={!isSitePath(href)}
-                  href={href}
-                  variant="unstyled"
-                >
+                <Link external={!isSitePath(href)} href={href} variant="unstyled">
                   {rung.name}
                 </Link>
               )}
@@ -122,28 +117,19 @@ function EventCard({ card }: { card: AtlasSeoEventCard }) {
   const href = atlasHref(card, origin)
 
   return (
-    <li className="border-t border-gray-200 py-4">
-      <h2 className="text-base font-medium text-gray-800 sm:text-lg">
+    <li>
+      <h2>
         {href ? (
-          <Link
-            className="hover:text-teal-600 transition-colors duration-200"
-            external={!isSitePath(href)}
-            href={href}
-            variant="unstyled"
-          >
+          <Link external={!isSitePath(href)} href={href} variant="unstyled">
             {card.title}
           </Link>
         ) : (
           card.title
         )}
       </h2>
-      {card.schedule && <p className="mt-1 text-sm text-gray-700">{card.schedule}</p>}
+      {card.schedule && <p>{card.schedule}</p>}
       {/* Empty for an online class, which says so instead. */}
-      {card.online ? (
-        <p className="mt-1 text-sm text-gray-700">{t('map.general.online')}</p>
-      ) : (
-        card.address && <p className="mt-1 text-sm text-gray-700">{card.address}</p>
-      )}
+      {card.online ? <p>{t('map.general.online')}</p> : card.address && <p>{card.address}</p>}
     </li>
   )
 }
@@ -162,16 +148,16 @@ function RegionContent({
   const events = content.events ?? []
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+    <div>
       <Breadcrumbs trail={breadcrumbs} />
 
-      <h1 className="text-2xl font-semibold text-gray-800 sm:text-3xl">{content.name}</h1>
-      {content.subtitle && <p className="mt-2 text-gray-700">{content.subtitle}</p>}
+      <h1>{content.name}</h1>
+      {content.subtitle && <p>{content.subtitle}</p>}
 
       {events.length > 0 ? (
-        <section className="mt-8">
+        <section>
           <h2 className="sr-only">{t('map.a11y.classes_heading')}</h2>
-          <ul className="list-none">
+          <ul>
             {events.map((card) => (
               <EventCard key={card.id} card={card} />
             ))}
@@ -179,7 +165,7 @@ function RegionContent({
           {/* The listing is capped upstream. `eventCount` is the true
               total, so a partial page never reads as a complete one. */}
           {content.eventCount > events.length && (
-            <p className="mt-4 text-sm text-gray-700">
+            <p>
               {t('map.general.classes_shown', {
                 shown: events.length,
                 count: content.eventCount,
@@ -188,7 +174,7 @@ function RegionContent({
           )}
         </section>
       ) : (
-        <p className="mt-8 text-gray-700">{t('map.general.no_classes')}</p>
+        <p>{t('map.general.no_classes')}</p>
       )}
     </div>
   )
@@ -216,12 +202,12 @@ function EventContent({
   const linkUrl = joinUrl ?? websiteUrl
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+    <div>
       <Breadcrumbs trail={breadcrumbs} />
 
-      <h1 className="text-2xl font-semibold text-gray-800 sm:text-3xl">{content.title}</h1>
+      <h1>{content.title}</h1>
 
-      <dl className="mt-4 flex flex-col gap-2 text-gray-700">
+      <dl>
         {content.schedule?.oneLine && (
           <div>
             <dt className="sr-only">{t('map.a11y.when')}</dt>
@@ -237,40 +223,31 @@ function EventContent({
         {languages.length > 0 && (
           <div>
             <dt className="sr-only">{t('map.a11y.languages')}</dt>
-            <dd className="text-sm text-gray-700">{formatList(languages, locale)}</dd>
+            <dd>{formatList(languages, locale)}</dd>
           </div>
         )}
       </dl>
 
-      {/* `sizes` is the column above measured inside its gutters — `max-w-3xl`
-          caps the padded box, so the image is 720px, never 768. Declaring the
-          cap instead costs a whole srcset tier at DPR 2. The wrapper carries
-          the margin because `className` reaches the <img>. */}
       {lead && (
-        <div className="mt-6">
-          <Image
-            alt={lead.alt ?? ''}
-            aspectRatio="video"
-            className="w-full"
-            forceAspectRatio={false}
-            sizes="(max-width: 40rem) calc(100vw - 2rem), (max-width: 48rem) calc(100vw - 3rem), 720px"
-            src={lead.url}
-          />
-        </div>
+        <Image
+          alt={lead.alt ?? ''}
+          aspectRatio="video"
+          forceAspectRatio={false}
+          sizes="100vw"
+          src={lead.url}
+        />
       )}
 
       {(content.paragraphs ?? []).map((paragraph, index) => (
         // eslint-disable-next-line @eslint-react/no-array-index-key -- paragraphs of one body of copy: position is identity, and nothing reorders them
-        <p key={index} className="mt-4 text-gray-700">
-          {paragraph}
-        </p>
+        <p key={index}>{paragraph}</p>
       ))}
 
       {linkUrl && (
-        <p className="mt-6">
+        <p>
           <Link
             external
-            className="text-teal-600 hover:text-teal-700 transition-colors duration-200"
+
             href={linkUrl}
             variant="unstyled"
           >
@@ -291,16 +268,14 @@ function EventContent({
  */
 function RootContent({ title, content }: { title: string; content: AtlasSeoRootContent }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-semibold text-gray-800 sm:text-3xl">{title}</h1>
+    <div>
+      <h1>{title}</h1>
 
       {/* `?? []`: the type is hand-mirrored, so a field that stops arriving
           must degrade rather than 500 the page. */}
       {(content.paragraphs ?? []).map((paragraph, index) => (
         // eslint-disable-next-line @eslint-react/no-array-index-key -- paragraphs of one body of copy: position is identity, and nothing reorders them
-        <p key={index} className="mt-4 text-gray-700">
-          {paragraph}
-        </p>
+        <p key={index}>{paragraph}</p>
       ))}
     </div>
   )

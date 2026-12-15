@@ -1,6 +1,5 @@
 import { useData } from 'vike-react/useData'
 import type { LecturePageData } from './+data'
-import { Heading } from '@/components/atoms'
 import { LectureTemplate } from '@/components/templates'
 import { useT } from '@/hooks/useT'
 import { resolveLecture } from '@/lib/content/lecture-shape'
@@ -45,11 +44,7 @@ function LectureBody({ lecture, locale }: { lecture: ResolvedLecture; locale: Lo
     <>
       {/* `LectureTemplate` draws the visible `<h1>` from the title. Without one
           the page would have no heading at all, so this stands in, unseen. */}
-      {lecture.title ? null : (
-        <Heading className="sr-only" level="h1">
-          {t('lecture.a11y.untitled_heading')}
-        </Heading>
-      )}
+      {lecture.title ? null : <h1 className="sr-only">{t('lecture.a11y.untitled_heading')}</h1>}
 
       <LectureTemplate showRelated lecture={lecture} locale={locale} />
     </>

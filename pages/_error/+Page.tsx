@@ -25,14 +25,12 @@ export default function Page() {
   const message = is404 ? 'Route aborted with 404' : 'Route aborted with a server error'
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white">
-      <ErrorFallback
-        error={new Error(message)}
-        errorType={errorType}
-        resetError={() => window.location.reload()}
-        showDetails={import.meta.env.DEV}
-        statusPageUrl={statusPageUrl}
-      />
-    </div>
+    <ErrorFallback
+      error={new Error(message)}
+      errorType={errorType}
+      resetError={() => window.location.reload()}
+      showDetails={import.meta.env.DEV}
+      statusPageUrl={statusPageUrl}
+    />
   )
 }

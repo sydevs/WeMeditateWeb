@@ -16,7 +16,6 @@
 
 import type { Locale, ResolvedLecture } from '@/types/sahajcloud'
 import { EmbedButton, VideoPlayer } from '@/components/molecules'
-import { Badge, PageTitle } from '@/components/atoms'
 import { RelatedContentLoader } from '@/components/organisms/RelatedContent'
 import { useT } from '@/hooks/useT'
 import type { TFunction } from '@/lib/i18n/i18n'
@@ -44,7 +43,7 @@ export function LecturePlayer({ lecture, locale, posterSizes, className }: Lectu
   const t = useT()
 
   if (!lecture.hlsUrl) {
-    return <p className="p-6 text-center text-gray-700">{t('lecture.general.missing_video')}</p>
+    return <p>{t('lecture.general.missing_video')}</p>
   }
 
   return (
@@ -111,36 +110,28 @@ export function LectureTemplate({
   // Degrade gracefully.
   if (!lecture.hlsUrl) {
     return (
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-          <h2 className="text-xl font-bold text-red-900 mb-2">{t('errors.general.heading')}</h2>
-          <p className="text-red-700">{t('lecture.general.missing_video')}</p>
-        </div>
-      </div>
+      <>
+        <h2>{t('errors.general.heading')}</h2>
+        <p>{t('lecture.general.missing_video')}</p>
+      </>
     )
   }
 
   return (
     <article className="max-w-4xl mx-auto">
-      {lecture.title ? <PageTitle title={lecture.title} /> : null}
+      {lecture.title ? <h1>{lecture.title}</h1> : null}
 
       <LecturePlayer className="mb-4" lecture={lecture} locale={locale} />
 
-      <div className="flex items-center gap-3">
-        {displaySeconds > 0 ? (
-          <Badge color="primary" shape="circular">
-            {formatLength(displaySeconds, t)}
-          </Badge>
-        ) : null}
-        {showEmbedButton ? (
-          <EmbedButton
-            className="ml-auto"
-            embedPath={documentEmbedHref('lectures', lecture.id) ?? ''}
-            locale={locale}
-            title={lecture.title ?? undefined}
-          />
-        ) : null}
-      </div>
+      {displaySeconds > 0 ? <p>{formatLength(displaySeconds, t)}</p> : null}
+
+      {showEmbedButton ? (
+        <EmbedButton
+          embedPath={documentEmbedHref('lectures', lecture.id) ?? ''}
+          locale={locale}
+          title={lecture.title ?? undefined}
+        />
+      ) : null}
 
       {/* Related meditations (a SahajCloud cross-type mirror), loaded
           client-side, so the slow ranking endpoint never blocks SSR. The
