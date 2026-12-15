@@ -243,9 +243,10 @@ Dark surfaces vary — `teal-900`, a brown gradient, a photographic splash — s
 not. The dark band stays because it gives that white ring its 3:1 against a white fill, and the
 band is per surface, not per variant.
 
-The form fields, `EmbedButton`'s textarea and `Alert`'s dismiss button carry their own treatments:
-a field marks focus on its border, not with an offset ring, so converting one is a design
-decision, not a rename.
+`local/no-focus-ring` ([eslint-rules/index.js](../../eslint-rules/index.js)) refuses a ring under a
+focus variant wherever a className is authored, stories included. `Input`, `Select` and `Textarea`
+sit outside it by drawing no ring at all: a field marks focus on its border, and a border tint is
+not a ring.
 
 ## Refactoring a custom className to a variant
 

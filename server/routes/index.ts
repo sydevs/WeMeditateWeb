@@ -12,7 +12,7 @@
  */
 
 import type { Hono } from 'hono'
-import type { SahajCloudEnv } from '@/server/sahajcloud/context'
+import type { SahajCloudEnv } from '@/server/sahajcloud'
 import { registerLivePreviewPopulate } from './api/live-preview/populate/route'
 import { registerRelatedLectures } from './api/related-lectures/route'
 import { registerRelatedMeditations } from './api/related-meditations/route'

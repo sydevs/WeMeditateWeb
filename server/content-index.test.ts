@@ -179,6 +179,28 @@ describe('resolveContentIndexItems', () => {
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
   })
 
+  it('bills one Sentry event per block type and status, and logs every failure', async () => {
+    forgetReportedWarnings()
+    vi.mocked(Sentry.captureMessage).mockClear()
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const block = {
+      type: 'lectures',
+      limit: 100,
+      apiEndpoint: '/api/lectures/for-audience?limit=100',
+    } as const
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(errorResponse(400))
+
+    await resolveContentIndexItems(block, { audiences: [1] })
+    await resolveContentIndexItems(block, { audiences: [1] })
+
+    // The block renders on every page view, so a bare capture bills one event
+    // per visitor for a single upstream fault.
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledTimes(2)
+  })
+
   it('degrades to [] without fetching when a lectures block has no audiences', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
 

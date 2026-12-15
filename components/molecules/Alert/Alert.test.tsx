@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { classFor } from '@/tests/_helpers/markup'
 import { Alert } from './Alert'
 
 describe('<Alert>', () => {
@@ -41,5 +42,13 @@ describe('<Alert>', () => {
     const withDismiss = renderToStaticMarkup(<Alert onDismiss={() => {}}>x</Alert>)
 
     expect(withDismiss).toContain('aria-label="Dismiss"')
+  })
+
+  it('draws `focus-ring` on the dismiss button, and no ring of its own', () => {
+    const html = renderToStaticMarkup(<Alert onDismiss={() => {}}>x</Alert>)
+    const dismiss = classFor(html, 'touch-target-overlay')
+
+    expect(dismiss.split(' ')).toContain('focus-ring')
+    expect(dismiss).not.toMatch(/\bring-/)
   })
 })

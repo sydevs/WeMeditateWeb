@@ -7,8 +7,7 @@ import { getT } from '@/lib/i18n/i18n'
 import { withA11yFor } from '@/lib/i18n/a11y/catalog'
 import { localeFromPath } from '@/lib/urls/urls'
 import { ROOT_FILE_CACHE_CONTROL } from '@/server/cache-headers'
-import { getWebTranslations } from '@/server/sahajcloud'
-import type { SahajCloudEnv } from '@/server/sahajcloud/context'
+import { getWebTranslations, type SahajCloudEnv } from '@/server/sahajcloud'
 import { buildWebManifest } from './manifest'
 
 const manifestHandler = async (c: Context<SahajCloudEnv>) => {
