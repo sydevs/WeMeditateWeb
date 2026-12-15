@@ -326,7 +326,7 @@ describe('getPageLocaleStatus', () => {
     await expect(getPageLocaleStatus({ slug: 'about' })).resolves.toEqual({})
   })
 
-  it('reports a failed read once per status, and logs every one', async () => {
+  it('reports a standing failure once per isolate, and logs every occurrence', async () => {
     resetReadState()
     vi.mocked(Sentry.captureMessage).mockClear()
 
@@ -335,12 +335,17 @@ describe('getPageLocaleStatus', () => {
     vi.mocked(createPayloadClient).mockReturnValue({ find } as never)
 
     await getPageLocaleStatus({ slug: 'about' })
-    await getPageLocaleStatus({ slug: 'classes' })
+    await getPageLocaleStatus({ slug: 'contact' })
 
-    // Every page meets this read, so a per-render event would spend the quota
-    // on one outage. The slug is not the signature for the same reason.
+    // Every page render asks for its cluster, and no key is passed, so one
+    // standing failure is one event for the source rather than one per view.
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
     expect(console.warn).toHaveBeenCalledTimes(2)
+
+    const [message, options] = vi.mocked(Sentry.captureMessage).mock.calls[0]
+
+    expect(message).toContain('hreflang cluster')
+    expect(options).toMatchObject({ level: 'warning', extra: { slug: 'about' } })
   })
 
   it('returns an empty map, never null, for a missing page', async () => {
