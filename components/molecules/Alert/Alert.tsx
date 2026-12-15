@@ -6,10 +6,10 @@ import {
   XCircleIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
-import { Icon, type HeroIcon } from '@/components/atoms/Icon'
+import { type HeroIcon, Icon } from '@/components/atoms'
 import { useT } from '@/hooks/useT'
 
-export type AlertVariant = 'info' | 'success' | 'warning' | 'error'
+type AlertVariant = 'info' | 'success' | 'warning' | 'error'
 
 export interface AlertProps extends Omit<ComponentProps<'div'>, 'title'> {
   /**

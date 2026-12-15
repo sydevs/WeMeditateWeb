@@ -73,8 +73,8 @@ export const BLOCK_SPACING = 'mx-auto my-6 clear-both'
  * spacing. `FULL_BLEED_SPLASH` drops it, so a lead splash sits flush under
  * the overlaid header.
  */
-export const FULL_BLEED_BLOCK = 'full-bleed my-6 clear-both'
-export const FULL_BLEED_SPLASH = 'full-bleed clear-both'
+const FULL_BLEED_BLOCK = 'full-bleed my-6 clear-both'
+const FULL_BLEED_SPLASH = 'full-bleed clear-both'
 
 /**
  * One card of the `content-index` grid, which renders inside the

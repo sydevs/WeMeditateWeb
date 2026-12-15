@@ -13,7 +13,7 @@ import type { Locale } from '@/types/sahajcloud'
  * set the site offers — that is `WebConfig.availableLocales`, which an
  * editor controls per project.
  */
-export const KNOWN_LOCALES: Record<Locale, true> = {
+const KNOWN_LOCALES: Record<Locale, true> = {
   en: true,
   es: true,
   de: true,

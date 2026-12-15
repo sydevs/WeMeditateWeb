@@ -11,16 +11,14 @@ import type {
   Form,
   Page,
   Meditation,
-  Song,
   Image,
   Author,
   Video,
-  SongTag,
   Lecture,
   WmWebConfig,
 } from './payload/payload-types'
 
-export type { Page, Meditation, Song, Image, Author, Video, SongTag, Lecture }
+export type { Page, Meditation, Image, Author, Video, Lecture }
 
 /**
  * A form as an embedded relationship returns it: the fields `FormBuilder` renders
@@ -48,14 +46,10 @@ export type EmbeddedForm = Pick<
 /** The `select` shape that returns exactly an {@link EmbeddedForm}. `id` always comes back. */
 export type EmbeddedFormSelect = { [K in Exclude<keyof EmbeddedForm, 'id'>]: true }
 
-// Re-exports the normalized Lecture view model and its pieces. This pure
-// module is shared by the server fetcher and the client live preview.
+// Re-exports the normalized Lecture view model. This pure module is shared
+// by the server fetcher and the client live preview.
 // See lib/content/lecture-shape.ts.
-export type {
-  ResolvedLecture,
-  LectureMetadata,
-  LectureSubtitleTrack,
-} from '@/lib/content/lecture-shape'
+export type { ResolvedLecture } from '@/lib/content/lecture-shape'
 
 /**
  * A page as the site config populates it: a nav link's label and target, plus

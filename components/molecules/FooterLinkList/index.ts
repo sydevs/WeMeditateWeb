@@ -1,1 +1,1 @@
-export { FooterLinkList, type FooterLinkListProps, type FooterLink } from './FooterLinkList'
+export { FooterLinkList, type FooterLink } from './FooterLinkList'

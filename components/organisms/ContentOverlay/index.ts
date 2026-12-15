@@ -1,1 +1,1 @@
-export { ContentOverlay, type ContentOverlayProps } from './ContentOverlay'
+export { ContentOverlay } from './ContentOverlay'

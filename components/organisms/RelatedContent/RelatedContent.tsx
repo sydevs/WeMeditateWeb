@@ -1,5 +1,5 @@
 import type { ResolvedCardItem } from '@/lib/content/blocks'
-import { ContentCarousel } from '@/components/molecules/blocks/ContentCarousel/ContentCarousel'
+import { ContentCarousel } from '@/components/molecules'
 
 export interface RelatedContentProps {
   /** Section heading, for example "Related meditations" or "Related lectures". */

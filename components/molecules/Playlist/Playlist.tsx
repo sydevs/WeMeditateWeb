@@ -1,7 +1,6 @@
 import { ComponentProps, useId } from 'react'
-import { Link, Button } from '@/components/atoms'
+import { Button, type HeroIcon, Link } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
-import type { HeroIcon } from '@/components/atoms/Icon/Icon'
 import { formatDuration } from '@/lib/media/duration'
 
 export interface MusicFilter {

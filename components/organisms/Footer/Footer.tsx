@@ -1,11 +1,14 @@
-import { FooterLinkList, FooterLink } from '@/components/molecules/FooterLinkList'
-import { LanguageDropdown, LanguageOption } from '@/components/molecules/LanguageDropdown'
+import {
+  FooterLink,
+  FooterLinkList,
+  LanguageDropdown,
+  LanguageOption,
+} from '@/components/molecules'
 import type { Locale } from '@/types/sahajcloud'
-import { SocialIcon } from '@/components/atoms/graphics/SocialIcon'
-import { FloralDividerSvg } from '@/components/atoms/graphics/svgs'
+import { FloralDividerSvg, SocialIcon } from '@/components/atoms'
 
 /** A footer section with title and links */
-export interface FooterSection {
+interface FooterSection {
   /** Section title */
   title: string
   /** Array of links in this section */

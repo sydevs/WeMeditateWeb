@@ -16,8 +16,7 @@ import {
   SpeakerXMarkIcon,
   ArrowPathRoundedSquareIcon,
 } from '@heroicons/react/24/solid'
-import { Avatar, Button, Dropdown, Link, Tooltip } from '@/components/atoms'
-import { SimpleLeafSvg } from '@/components/atoms/graphics/svgs/SimpleLeafSvg'
+import { Avatar, Button, Dropdown, Link, SimpleLeafSvg, Tooltip } from '@/components/atoms'
 import { useCircularProgress } from './useCircularProgress'
 import { pickRandomIndex, pickNextRandomIndex } from './musicSelection'
 import { useAudioPlayer } from '@/hooks/audio'
@@ -27,8 +26,6 @@ import founderImage from '@/assets/smnd.webp'
 import { getImageURL, getVariantName } from '@/lib/media/cloudflare-images'
 import { useT } from '@/hooks/useT'
 import { formatDuration } from '@/lib/media/duration'
-
-export type { Track } from '@/lib/media/audio'
 
 /**
  * The frame's own variant. Its box is 488px at the widest — `max-w-lg` less

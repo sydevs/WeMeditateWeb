@@ -15,7 +15,8 @@ CI runs on every PR through [.github/workflows/ci.yml](../.github/workflows/ci.y
   no check. Both jobs classify the change with sydevs/claude-workflow's `change-scope` action;
   `LIGHT_PATHS` in `ci.yml` is what decides, and says what it covers. (why: sydevs/claude-workflow
   [docs/why.md](https://github.com/sydevs/claude-workflow/blob/main/docs/why.md#a-docs-only-change-takes-the-light-lane))
-- **`gate`** — runs `pnpm lint` (ESLint, then `prettier --check .`), `pnpm typecheck`, and
+- **`gate`** — runs `pnpm lint` (ESLint, then `prettier --check .`), `pnpm knip` (unused
+  files, exports and dependencies), `pnpm typecheck`, and
   `pnpm test:run` (unit tests only — `vitest.config.ts` excludes the smoke specs), then writes the
   accessibility results to the job summary, then `pnpm ladle:build` and `pnpm check:wrangler`.
   **The accessibility gate is one of those unit specs** —

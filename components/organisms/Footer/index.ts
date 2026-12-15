@@ -1,1 +1,1 @@
-export { Footer, type FooterProps, type FooterSection, type SocialLink } from './Footer'
+export { Footer, type SocialLink } from './Footer'

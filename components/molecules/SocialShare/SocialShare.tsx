@@ -1,5 +1,5 @@
 import { ComponentProps } from 'react'
-import { SocialIcon, socialPlatformLabel } from '@/components/atoms/graphics/SocialIcon'
+import { SocialIcon, socialPlatformLabel } from '@/components/atoms'
 import { useT } from '@/hooks/useT'
 
 export interface SocialShareProps extends Omit<ComponentProps<'div'>, 'children'> {

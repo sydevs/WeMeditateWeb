@@ -21,7 +21,7 @@ export const ROUTE_ANNOUNCER_ID = 'route-announcer'
 export const MAIN_CONTENT_ID = 'main-content'
 
 /** The slice of `HTMLElement` this touches. */
-export interface AnnouncerElement {
+interface AnnouncerElement {
   textContent?: string | null
   focus?: (options?: { preventScroll?: boolean }) => void
 }

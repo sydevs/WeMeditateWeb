@@ -8,8 +8,8 @@
 
 import { useState } from 'react'
 import type { WebConfig } from '@/types/sahajcloud'
-import type { NavItem, SocialLink } from '@/components/organisms'
-import type { LanguageOption } from '@/components/molecules/LanguageDropdown'
+import { type NavItem, type SocialLink } from '@/components/organisms'
+import { type LanguageOption } from '@/components/molecules'
 import { pageToArticle, pageToLink, pickFeaturedArticles } from './headerDropdown'
 import { localeEndonym } from '@/lib/i18n/locale-names'
 import { SOCIAL_PROFILES } from '@/lib/seo/site-identity'

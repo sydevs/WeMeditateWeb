@@ -1,1 +1,1 @@
-export { Author, type AuthorProps } from './Author'
+export { Author } from './Author'

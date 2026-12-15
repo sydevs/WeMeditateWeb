@@ -1,7 +1,7 @@
-import { Header } from '@/components/organisms/Header'
+import { Header } from '@/components/organisms'
 import { useData } from 'vike-react/useData'
 import type { WebConfig } from '@/types/sahajcloud'
-import { SkipLink } from '@/components/atoms/SkipLink'
+import { SkipLink } from '@/components/atoms'
 import { useSiteNav } from './useSiteNav'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
 

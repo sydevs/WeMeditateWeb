@@ -17,12 +17,11 @@ import {
   FloatingFocusManager,
   FloatingOverlay,
 } from '@floating-ui/react'
-import { Button, Icon, Link, Logo } from '@/components/atoms'
-import { SocialIcon } from '@/components/atoms/graphics/SocialIcon'
+import { Button, Icon, Link, Logo, SocialIcon } from '@/components/atoms'
 import type { NavItem } from '@/components/organisms/Header'
 import { barRow, trailingIconInset } from '@/components/organisms/Header/bar'
 import type { SocialLink } from '@/components/organisms/Footer'
-import type { LanguageOption } from '@/components/molecules/LanguageDropdown'
+import { type LanguageOption } from '@/components/molecules'
 import { useLocale } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
 

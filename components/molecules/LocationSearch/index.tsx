@@ -16,4 +16,4 @@ export function LocationSearch(props: LocationSearchProps) {
   )
 }
 
-export type { LocationSearchProps, SelectedLocation } from './LocationSearch'
+export type { LocationSearchProps } from './LocationSearch'

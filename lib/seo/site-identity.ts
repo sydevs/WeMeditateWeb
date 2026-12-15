@@ -8,7 +8,7 @@
  * TODO: Configure the profiles from SahajCloud settings when the fields exist.
  */
 
-import type { SocialLink } from '@/components/organisms/Footer'
+import { type SocialLink } from '@/components/organisms'
 
 export const SOCIAL_PROFILES: readonly SocialLink[] = [
   { platform: 'facebook', href: 'https://facebook.com/wemeditate' },

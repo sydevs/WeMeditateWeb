@@ -1,2 +1,2 @@
 export { Playlist } from './Playlist'
-export type { PlaylistProps, MusicFilter } from './Playlist'
+export type { MusicFilter } from './Playlist'

@@ -1,1 +1,1 @@
-export { DiscoverMeditation, type DiscoverMeditationProps } from './DiscoverMeditation'
+export { DiscoverMeditation } from './DiscoverMeditation'

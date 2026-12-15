@@ -22,7 +22,8 @@ Typography patterns (sizing, weight, color) live in
 Use Tailwind utility classes directly for text styling instead.
 
 [surface.ts](surface.ts) is not a component. It maps a `Surface` value to its `surface-*` class,
-for the few components that paint one. Atoms never take one. See the `Surfaces` section of
+for the few components that paint one. Atoms never take one. The barrel carries it all the
+same, because the barrel is how anything outside `components/atoms/` reaches in. See the `Surfaces` section of
 [docs/rules/design-system.md](../../docs/rules/design-system.md).
 
 ## Import
@@ -78,6 +79,7 @@ For token values, the full component architecture, and worked examples, see
    [DESIGN_SYSTEM.md](../../docs/DESIGN_SYSTEM.md#component-architecture).
 2. Create the component directory, with `Component.tsx` and `index.ts`.
 3. Add a JSDoc comment with a usage example.
-4. Export the component from `atoms/index.ts`.
+4. Export the component from `atoms/index.ts` once a caller imports it from there. `pnpm knip`
+   fails on a barrel line nothing reads.
 5. Add it to the component index table above.
 6. Test it across breakpoints, and check its accessibility.

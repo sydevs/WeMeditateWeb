@@ -127,6 +127,21 @@ These apply whether or not the matching rule or skill is loaded.
   never happens, a thrown `render(<status>)`, and only when `locale` is still absent. Never guard a
   consumer against an undefined locale; the type says `Locale` and those two make it true.
 - **UI must be mobile-first and meet WCAG 2.1 AA:** [design-system](docs/rules/design-system.md).
+- **`pnpm knip` runs in CI's `gate` job, beside `pnpm lint`.** It fails on a file nobody imports,
+  an export nobody reads and a dependency nobody needs. Run it before you push: the lean gate
+  does not. Answer a finding one of three ways: **delete** the code, **drop the `export`
+  keyword** where the name is used only inside its own file, or add an **`ignore` entry in
+  [knip.json](knip.json) with the reason beside it** — and only for a file this repo does not own,
+  such as a `contractSync` copy from SahajCloud. The shape an `ignore` entry may take is held by
+  `tests/guards/lint-scope.test.ts`.
+  - **A module its own neighbouring `.test.ts` imports is never reported**, however dead it is
+    everywhere else. The gate finds what nothing reaches, not what nothing uses.
+  - **A component built but not yet rendered fails it, and that is the check working.** A barrel
+    line pays rent once a caller imports through the barrel, and a caller outside the level has no
+    other way in ([components/AGENTS.md](components/AGENTS.md)). Land the component and its caller
+    together, and add the `Props` re-export only once something outside the file reads it.
+    ⚠ The `component-development` skill still prescribes both lines unconditionally; it lives
+    under `.claude/`, so correcting it needs an attended run.
 - **Test a batch edit on one file before running it everywhere.** Pipe the substitution through
   `diff` against a single file, and run `perl -i` on the full set only once that output is right.
 - **Never stop a Chrome debugging process (port 9222), or any process you did not start.** Other

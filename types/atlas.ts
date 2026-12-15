@@ -10,7 +10,7 @@
  */
 
 /** One `<link rel="alternate" hreflang>` row. */
-export interface AtlasSeoAlternate {
+interface AtlasSeoAlternate {
   hreflang: string
   href: string
 }
@@ -23,7 +23,7 @@ export interface AtlasSeoAlternate {
  * knows what site it is. Every value is plain text and needs only
  * ordinary attribute escaping, which React does.
  */
-export type AtlasSeoOpenGraph = Record<string, string>
+type AtlasSeoOpenGraph = Record<string, string>
 
 /** One rung of the region ancestry, root first, ending at the page itself. */
 export interface AtlasSeoBreadcrumb {
@@ -35,7 +35,7 @@ export interface AtlasSeoBreadcrumb {
 }
 
 /** A postal address, plus the one-line rendering most hosts display. */
-export interface AtlasSeoAddress {
+interface AtlasSeoAddress {
   venueName: string | null
   street: string | null
   room: string | null
@@ -50,7 +50,7 @@ export interface AtlasSeoAddress {
 }
 
 /** When a class happens, in both renderable and machine-readable form. */
-export interface AtlasSeoSchedule {
+interface AtlasSeoSchedule {
   /** e.g. `Every week on Saturday at 9:26 AM`. Empty when there is no schedule. */
   oneLine: string
   /** ISO 8601 instant of the first occurrence, `null` for a dormant class. */
@@ -69,7 +69,7 @@ export interface AtlasSeoSchedule {
 }
 
 /** An image, ready for `og:image` or an `<img>`. */
-export interface AtlasSeoImage {
+interface AtlasSeoImage {
   url: string
   alt: string | null
 }
@@ -185,7 +185,7 @@ export type AtlasSeoResponse =
   | (AtlasSeoBase & { type: 'event'; id: number; content: AtlasSeoEventContent })
 
 /** One `<url>` row from `GET /api/atlas/sitemap`. */
-export interface AtlasSitemapUrl {
+interface AtlasSitemapUrl {
   /**
    * The canonical URL to publish, byte-identical to the `canonical` that
    * `GET /api/atlas/seo?route=…` returns for the `route` beside it. Both are

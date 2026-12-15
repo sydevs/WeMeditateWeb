@@ -1,6 +1,5 @@
 import { ReactNode } from 'react'
-import { Avatar } from '@/components/atoms/Avatar/Avatar'
-import { Link } from '@/components/atoms/Link'
+import { Avatar, Link } from '@/components/atoms'
 import { useT } from '@/hooks/useT'
 
 export interface AuthorProps {

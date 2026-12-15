@@ -2,8 +2,7 @@
 
 import { useState } from 'react'
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
-import { Heading } from '@/components/atoms/Heading'
-import { Icon } from '@/components/atoms/Icon'
+import { Heading, Icon } from '@/components/atoms'
 
 export interface AccordionItemData {
   /** Unique identifier for the accordion item */

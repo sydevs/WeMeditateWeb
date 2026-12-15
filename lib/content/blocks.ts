@@ -58,8 +58,6 @@ export const PAGE_TAG_KEYS = {
   'subtle-system': 'article.general.tag_subtle_system',
 } as const satisfies Record<PageTag, TranslationKey>
 
-export const PAGE_TAGS = Object.keys(PAGE_TAG_KEYS) as PageTag[]
-
 /** Visible label per page tag, resolved from SahajCloud by the caller. */
 export type PageTagLabels = Partial<Record<PageTag, string>>
 
@@ -390,7 +388,7 @@ function contentIndexCardTags(
   if (type === 'pages') {
     const raw = Array.isArray(doc.tags) ? doc.tags : []
     const facets = raw
-      .filter((t): t is PageTag => typeof t === 'string' && PAGE_TAGS.includes(t as PageTag))
+      .filter((t): t is PageTag => typeof t === 'string' && Object.hasOwn(PAGE_TAG_KEYS, t))
       // A label the caller did not supply falls back to the enum value, so
       // a SahajCloud gap shows the identifier instead of an empty pill.
       .map((t) => ({ id: t, label: pageTagLabels[t] ?? t }))

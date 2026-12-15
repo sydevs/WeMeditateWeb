@@ -1,5 +1,21 @@
 # Components (`components/`)
 
+## A level is entered through its barrel
+
+A file outside `components/<level>/` imports from `@/components/<level>`, never from a path inside
+it. The barrel then lists exactly what the rest of the repo renders, and that is what makes it
+predictable: `pnpm knip` fails a line no caller imports, and
+[tests/guards/atomic-imports.test.ts](../tests/guards/atomic-imports.test.ts) fails an import that
+goes around it. Drop either half and the barrel drifts back into a list of whatever someone
+happened to import through it (#430).
+
+Inside a level, keep the relative path. A component reaching the barrel for a sibling would import
+the file that imports it.
+
+A story and a spec are exempt, as they are from the owned-package bans in
+[eslint.config.js](../eslint.config.js): each reaches for the implementation its subject wraps. So
+an atom only a story renders has no barrel line, and gains one with its first caller.
+
 ## Keep client-only heavy deps out of the Worker bundle
 
 Load browser-only libraries (for example `@videojs/react` and the `@videojs/hlsjs-video` engine
@@ -47,7 +63,7 @@ reads for the "content everyone can reach" line. The rule above owns *why*
 | [molecules/VideoPlayer](molecules/VideoPlayer/index.tsx) | Video.js and the hls.js engine it bundles need browser media APIs | The poster, at the player's own box and the full srcset ladder. The video itself is unreachable |
 | [molecules/Lightbox](molecules/Lightbox/index.tsx) | `yet-another-react-lightbox` is browser-only | Nothing, and nothing is lost: it is an enlargement of an image already on the page |
 | [molecules/EmbedButton](molecules/EmbedButton/index.tsx) | It reads `window.location.origin` and the Clipboard API | Nothing. It offers a snippet for embedding this page elsewhere, which is not the page's content |
-| [molecules/LocationSearch](molecules/LocationSearch/index.tsx) | `@mapbox/search-js-react` needs `document` and `window` | Nothing — and **no page renders it today.** Only the `molecules` barrel and `.ladle/components.tsx` reach it. A page that adopts it owes a no-JavaScript path of its own, because an address field with nothing behind it is a dead end rather than a missing extra |
+| [molecules/LocationSearch](molecules/LocationSearch/index.tsx) | `@mapbox/search-js-react` needs `document` and `window` | Nothing — and **no page renders it today.** Only its own story and `.ladle/components.tsx` reach it. A page that adopts it owes a no-JavaScript path of its own, because an address field with nothing behind it is a dead end rather than a missing extra |
 | [organisms/SubtleSystem](organisms/SubtleSystem/SubtleSystem.tsx) | Weight, not the browser: the drawing is ~325 KB of markup, and a static import would put it in the RichText chunk every page loads. Only the drawing defers — the previews and their links still server-render | An empty box at the drawing's size, so nothing moves when it lands; a chunk that fails to load leaves the same box. Without JavaScript the drawing never opened a preview, so what is lost is the picture, not a link |
 
 A page's title, its body copy and its forms all server-render, so none of the

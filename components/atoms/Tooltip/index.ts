@@ -1,1 +1,1 @@
-export { Tooltip, type TooltipProps, type TooltipSide } from './Tooltip'
+export { Tooltip } from './Tooltip'

@@ -35,7 +35,7 @@ export const TURNSTILE_TOKEN_HEADER = 'x-turnstile-token'
 export const CLIENT_IP_HEADER = 'x-client-ip'
 
 /** One `[{ field, value }]` pair, as the collection stores it. */
-export interface SubmissionPair {
+interface SubmissionPair {
   field: string
   value: string
 }
