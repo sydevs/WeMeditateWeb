@@ -37,7 +37,6 @@
     "pause": "Names the same button during playback.",
     "previous_track": "Names the button that goes back to the previous track.",
     "next_track": "Names the button that skips to the next track.",
-    "toggle_shuffle": "Names the button that turns random order on or off.",
     "mute": "Names the button that silences the player.",
     "unmute": "Names the same button once the player is silenced.",
     "volume": "Names the player's volume slider.",

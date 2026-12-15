@@ -12,9 +12,9 @@
  *
  * The rule reads `<Image>` tags only, and a hand-rolled `<img>` is out of its
  * reach. Holding those to `getImageURL` would need exemptions: of the four raw
- * `<img>` the last test pins, two name the helper in the tag (the avatar and
- * the meditation player's frame), the atom's own `<img>` is the pipeline, and
- * the video poster reaches the helper a hop away. A measurement nothing
+ * `<img>` the last test pins, the meditation player's frame names the helper in
+ * its tag, the founder's portrait is a bundled asset, the atom's own `<img>` is
+ * the pipeline, and the video poster reaches the helper a hop away. A measurement nothing
  * checks is the defect this guard exists to catch, so the population is
  * pinned: a fifth is a red test and a decision, not a silent over-fetch.
  */
@@ -83,9 +83,9 @@ describe('every raw <img>', () => {
       .map((file) => relative(repoRoot, file))
 
     expect(sites.sort()).toEqual([
-      'components/atoms/Avatar/Avatar.tsx',
       'components/atoms/Image/Image.tsx',
       'components/molecules/VideoPlayer/index.tsx',
+      'components/organisms/MeditationPlayer/FounderPortrait.tsx',
       'components/organisms/MeditationPlayer/MeditationPlayer.tsx',
     ])
   })

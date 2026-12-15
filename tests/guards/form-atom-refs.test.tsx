@@ -25,7 +25,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { parse, readSource, repoRoot, walk } from './_source-scan'
 import { Checkbox } from '@/components/atoms/form/Checkbox/Checkbox'
 import { Input } from '@/components/atoms/form/Input/Input'
-import { Radio } from '@/components/atoms/form/Radio/Radio'
 import { Select } from '@/components/atoms/form/Select/Select'
 import { Textarea } from '@/components/atoms/form/Textarea/Textarea'
 
@@ -33,7 +32,6 @@ import { Textarea } from '@/components/atoms/form/Textarea/Textarea'
 const ATOMS = [
   { name: 'Checkbox', tag: 'input', file: 'components/atoms/form/Checkbox/Checkbox.tsx' },
   { name: 'Input', tag: 'input', file: 'components/atoms/form/Input/Input.tsx' },
-  { name: 'Radio', tag: 'input', file: 'components/atoms/form/Radio/Radio.tsx' },
   { name: 'Select', tag: 'select', file: 'components/atoms/form/Select/Select.tsx' },
   { name: 'Textarea', tag: 'textarea', file: 'components/atoms/form/Textarea/Textarea.tsx' },
 ]
@@ -90,7 +88,6 @@ describe('form atoms forward a ref', () => {
     const markup = [
       renderToStaticMarkup(<Checkbox ref={input} label="Agree" />),
       renderToStaticMarkup(<Input ref={input} type="search" />),
-      renderToStaticMarkup(<Radio ref={input} label="Five minutes" name="duration" />),
       renderToStaticMarkup(<Select ref={select} />),
       renderToStaticMarkup(<Textarea ref={textarea} />),
     ].join('')

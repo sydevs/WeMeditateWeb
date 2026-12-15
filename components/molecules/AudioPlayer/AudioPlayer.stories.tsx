@@ -1,9 +1,7 @@
 import type { Story, StoryDefault } from '@ladle/react'
-import { useState } from 'react'
-import { AudioPlayer, Track, AudioControl } from './AudioPlayer'
+import { AudioPlayer, Track } from './AudioPlayer'
 import { usePlaylistAudioPlayer } from '@/hooks/audio'
 import { StoryWrapper, StorySection } from '@/components/ladle'
-import { Checkbox } from '@/components/atoms'
 
 export default {
   title: 'Molecules',
@@ -45,98 +43,25 @@ const sampleTracks: Track[] = [
   },
 ]
 
-interface PlaylistPlayerProps {
-  tracks: Track[]
-  disabledControls?: AudioControl[]
-}
-
 /**
  * The wiring every consumer writes: the hook held by whichever component owns
  * the playing track. `AudioPlayer` itself only renders what the hook holds.
  */
-function PlaylistPlayer({ tracks, disabledControls }: PlaylistPlayerProps) {
+function PlaylistPlayer({ tracks }: { tracks: Track[] }) {
   const [state, controls] = usePlaylistAudioPlayer({ tracks })
 
-  return <AudioPlayer controls={controls} disabledControls={disabledControls} state={state} />
+  return <AudioPlayer controls={controls} state={state} />
 }
 
-/** AudioPlayer component showcasing audio playback controls and playlist management. */
-export const Default: Story = () => {
-  const [disabledControls, setDisabledControls] = useState<AudioControl[]>([])
-
-  const allControls: AudioControl[] = ['trackInfo', 'progress', 'skip', 'shuffle', 'volume']
-
-  const toggleControl = (control: AudioControl) => {
-    if (disabledControls.includes(control)) {
-      setDisabledControls(disabledControls.filter((c) => c !== control))
-    } else {
-      setDisabledControls([...disabledControls, control])
-    }
-  }
-
-  return (
-    <StoryWrapper>
-      <StorySection title="Basic">
-        <div className="max-w-md">
-          <PlaylistPlayer tracks={sampleTracks} />
-        </div>
-      </StorySection>
-
-      <StorySection
-        description="Toggle controls on and off to customize the player"
-        title="Configurable Controls"
-      >
-        <div className="flex flex-col md:flex-row gap-12 p-4">
-          {/* Control Checkboxes - stacks on mobile, column on desktop */}
-          <div className="flex flex-col gap-3 p-4">
-            {allControls.map((control) => (
-              <Checkbox
-                key={control}
-                checked={!disabledControls.includes(control)}
-                label={control.charAt(0).toUpperCase() + control.slice(1)}
-                onChange={() => toggleControl(control)}
-              />
-            ))}
-          </div>
-
-          {/* Live Audio Player */}
-          <div className="flex-1 max-w-md border-2 border-gray-200 rounded-lg p-4 self-center">
-            <PlaylistPlayer disabledControls={disabledControls} tracks={sampleTracks} />
-          </div>
-        </div>
-      </StorySection>
-
-      <StorySection inContext={true} title="Examples">
-        <div className="space-y-6">
-          <StorySection title="Podcast Player" variant="subsection">
-            <div className="max-w-lg mx-auto bg-white border-2 border-gray-200 rounded-lg p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-16 h-16 bg-teal-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">
-                  PM
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Peaceful Moments</h3>
-                  <p className="text-sm text-gray-700">Daily Meditation Podcast</p>
-                </div>
-              </div>
-              <PlaylistPlayer tracks={sampleTracks} />
-            </div>
-          </StorySection>
-
-          <StorySection title="Square Player" variant="subsection">
-            <div className="w-64 aspect-square mx-auto bg-white shadow-xl p-6 flex items-center justify-center">
-              <PlaylistPlayer
-                disabledControls={['trackInfo', 'progress', 'skip', 'shuffle']}
-                tracks={[sampleTracks[0]]}
-              />
-            </div>
-          </StorySection>
-        </div>
-      </StorySection>
-
-      <div />
-    </StoryWrapper>
-  )
-}
+/** AudioPlayer: the transport controls for a playlist. */
+export const Default: Story = () => (
+  <StoryWrapper>
+    <StorySection title="Basic Examples">
+      <div className="max-w-md">
+        <PlaylistPlayer tracks={sampleTracks} />
+      </div>
+    </StorySection>
+  </StoryWrapper>
+)
 
 Default.storyName = 'Audio Player'

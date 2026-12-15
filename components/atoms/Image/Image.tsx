@@ -1,10 +1,8 @@
 import { ComponentProps, useEffect, useMemo, useRef, useState } from 'react'
-import { Placeholder } from '@/components/atoms/Placeholder'
 import { Icon } from '@/components/atoms/Icon'
 import { ExclamationCircleIcon } from '@heroicons/react/24/outline'
 import {
   type AspectRatio,
-  type ImageSize,
   getImageSrcSet,
   getImageURL,
   getVariantName,
@@ -63,81 +61,30 @@ export interface ImageProps extends ComponentProps<'img'> {
   forceAspectRatio?: boolean
 
   /**
-   * Size tier used to pick a Cloudflare Images variant and generate srcset.
-   * Ignored for non-Cloudflare URLs.
-   * @default 'medium'
-   */
-  size?: ImageSize
-
-  /**
-   * Emit a responsive srcset for Cloudflare-hosted images.
-   * Has no effect on non-Cloudflare URLs.
-   * @default true
-   */
-  responsive?: boolean
-
-  /**
-   * Object fit for the image
-   * @default 'cover'
-   */
-  objectFit?: 'cover' | 'contain' | 'fill' | 'none'
-
-  /**
-   * Border radius style
-   * @default 'square'
-   */
-  rounded?: 'none' | 'square' | 'rounded' | 'circle'
-
-  /**
-   * Show loading state
-   * @default true
-   */
-  showLoading?: boolean
-
-  /**
-   * Mark this image as above the fold: `loading="eager"`,
-   * `fetchPriority="high"`, and a `<link rel="preload" as="image">` that React
-   * hoists into the document head.
-   *
-   * The preload comes from dropping `loading="lazy"`, not from
-   * `fetchPriority` — React hoists one for any `<img>` that is not lazy, and
-   * `fetchPriority` only ranks the links already hoisted, within a fixed-size
-   * high-priority set. So leave this `false` below the fold: setting it
-   * everywhere preloads every image on the page and prioritizes none.
-   *
-   * `loading` and `fetchPriority` passed directly still win, since the spread
-   * applies last.
-   * @default false
-   */
-  priority?: boolean
-
-  /**
-   * Color variant for the loading placeholder.
-   * This applies only when width and height are provided.
+   * Colour of the placeholder, shown while a new `src` loads and when an image
+   * is missing.
    * @default 'neutral'
    */
-  placeholderVariant?: 'primary' | 'secondary' | 'neutral'
+  placeholderVariant?: 'primary' | 'neutral'
+}
+
+const PLACEHOLDER_STYLES = {
+  primary: 'from-teal-100 to-teal-200 text-teal-600',
+  neutral: 'from-gray-100 to-gray-200 text-gray-700',
 }
 
 /**
- * Image renders with responsive sizing and loading states.
+ * An image with a reserved box, a shimmer while a new `src` loads, and an icon
+ * where one fails.
  *
- * It gives consistent image rendering with aspect ratio control, loading
- * states, and several object-fit options.
- *
- * When `src` is a Cloudflare Images URL (imagedelivery.net) and `aspectRatio` is
- * set, the component resolves it to a `width=<n>` variant and emits a
- * responsive srcset. The required `sizes` is what tells the browser which
- * rung of that srcset to take.
- *
- * When width and height are provided, the component uses a blurred
- * gradient placeholder, with a shimmer animation, to prevent layout shift
- * during loading.
+ * A Cloudflare Images `src` with an `aspectRatio` resolves to a `width=<n>`
+ * variant and a responsive srcset; the required `sizes` tells the browser which
+ * rung to take. It loads lazily. A hero passes `loading="eager"` and
+ * `fetchPriority="high"`: React hoists a preload for any `<img>` that is not
+ * lazy, so do that for one image a page at most.
  *
  * @example
  * <Image src="/banner.jpg" alt="Banner" aspectRatio="video" sizes="100vw" />
- * <Image src="/profile.jpg" alt="Profile" aspectRatio="square" rounded="circle" sizes="64px" />
- * <Image src="/hero.jpg" alt="Hero" aspectRatio="video" sizes="(min-width: 1024px) 800px, 100vw" />
  */
 export function Image({
   src,
@@ -146,12 +93,6 @@ export function Image({
   height,
   aspectRatio,
   forceAspectRatio = true,
-  size = 'medium',
-  responsive = true,
-  objectFit = 'cover',
-  rounded = 'square',
-  showLoading = true,
-  priority = false,
   placeholderVariant = 'neutral',
   className = '',
   sizes,
@@ -171,13 +112,12 @@ export function Image({
     if (!aspectRatio) {
       return { imageSrc: src, imageSrcSet: undefined as string | undefined }
     }
-    const srcSet = responsive ? getImageSrcSet(src, aspectRatio) : ''
 
     return {
-      imageSrc: getImageURL(src, getVariantName(aspectRatio, size)),
-      imageSrcSet: srcSet || undefined,
+      imageSrc: getImageURL(src, getVariantName(aspectRatio)),
+      imageSrcSet: getImageSrcSet(src, aspectRatio) || undefined,
     }
-  }, [src, aspectRatio, size, responsive])
+  }, [src, aspectRatio])
 
   // Reset loading and error state when the resolved src changes in place.
   // This happens for a persistent <Image> whose `src` prop mutates, for
@@ -218,20 +158,6 @@ export function Image({
   // still fetching an optimized variant.
   const boxed = Boolean(aspectRatio) && forceAspectRatio
 
-  const objectFitStyles = {
-    cover: 'object-cover',
-    contain: 'object-contain',
-    fill: 'object-fill',
-    none: 'object-none',
-  }[objectFit]
-
-  const roundedStyles = {
-    none: '',
-    square: 'rounded-xs',
-    rounded: 'rounded-lg',
-    circle: 'rounded-full',
-  }[rounded]
-
   const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
     setIsLoading(false)
     onLoad?.(e)
@@ -253,14 +179,14 @@ export function Image({
 
   const hasImg = !hasError && hasSrc
 
-  const showPlaceholder = showLoading && (isLoading || !hasImg)
+  const showPlaceholder = isLoading || !hasImg
 
   // The placeholder is `absolute inset-0`, so an unboxed container has no
   // height and the error icon is invisible (#212). Only while there is no
   // <img>: `overflow-hidden` below would clip a natural-flow <img> taller
   // than the box, loading or loaded.
   const aspectRatioStyles =
-    aspectRatio && (boxed || (showLoading && !hasImg))
+    aspectRatio && (boxed || !hasImg)
       ? {
           square: 'aspect-square',
           video: 'aspect-video',
@@ -270,25 +196,17 @@ export function Image({
         }[aspectRatio]
       : ''
 
-  // One literal for both cases: an empty `aspectRatioStyles` still leaves the
-  // separating space, so the unboxed container's class list is unaffected.
-  const containerClasses = `relative ${aspectRatioStyles} ${roundedStyles} overflow-hidden`
-
-  const imageClasses = `${objectFitStyles} ${
-    boxed ? 'absolute inset-0 w-full h-full' : ''
-  } transition-opacity duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'} ${className}`
-
-  const content = (
-    <>
-      {/* Loading and error overlay. This always positions `absolute
-          inset-0`, to fill the container the image occupies, so it must not
-          take explicit pixel dimensions. Passing the intrinsic width and
-          height here would size the overlay to the raw image and anchor it
-          top-left, overflowing or clipping instead of matching the rendered
-          image box. The <img>'s own width and height attributes reserve
-          layout space and prevent shift. */}
+  return (
+    <div className={`relative ${aspectRatioStyles} overflow-hidden`}>
       {showPlaceholder && (
-        <Placeholder animate={hasImg} className="absolute inset-0" variant={placeholderVariant}>
+        // `absolute inset-0` rather than the intrinsic width and height: those
+        // would size the overlay to the raw image, not to its rendered box.
+        <div
+          className={`absolute inset-0 flex items-center justify-center overflow-hidden bg-linear-to-br ${PLACEHOLDER_STYLES[placeholderVariant]}`}
+        >
+          {hasImg && (
+            <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
+          )}
           {hasError && (
             <>
               <Icon
@@ -301,17 +219,18 @@ export function Image({
               {alt && <span className="sr-only">{alt}</span>}
             </>
           )}
-        </Placeholder>
+        </div>
       )}
 
       {hasImg && (
         <img
           ref={imgRef}
           alt={alt}
-          className={imageClasses}
-          fetchPriority={priority ? 'high' : undefined}
+          className={`object-cover ${
+            boxed ? 'absolute inset-0 w-full h-full' : ''
+          } transition-opacity duration-300 ${isLoading ? 'opacity-0' : 'opacity-100'} ${className}`}
           height={height}
-          loading={priority ? 'eager' : 'lazy'}
+          loading="lazy"
           sizes={sizes}
           src={imageSrc}
           srcSet={imageSrcSet}
@@ -321,8 +240,6 @@ export function Image({
           {...props}
         />
       )}
-    </>
+    </div>
   )
-
-  return <div className={containerClasses}>{content}</div>
 }

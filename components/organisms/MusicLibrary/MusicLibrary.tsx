@@ -1,57 +1,33 @@
-import { ComponentProps, useState } from 'react'
+import { useState } from 'react'
 import { AudioPlayer, Playlist, Track, MusicFilter } from '@/components/molecules'
 import { usePlaylistAudioPlayer } from '@/hooks/audio'
 import { useT } from '@/hooks/useT'
 import { Image, Link } from '@/components/atoms'
 
-export interface MusicLibraryProps extends Omit<ComponentProps<'div'>, 'children'> {
+export interface MusicLibraryProps {
   /** Array of audio tracks */
   tracks: Track[]
 
   /** Array of filter categories */
   filters: MusicFilter[]
-
-  /** Callback when filter changes */
-  onFilterChange?: (filterId: string | null) => void
 }
 
 /**
- * MusicLibrary is an organism: a full music player interface with filters,
- * a playlist, and current track art.
- *
- * Layout:
- * - Mobile: Stacked (Filters → Track Art → Player → Playlist)
- * - Desktop: 2-column grid — left: Track Art and Player, right: Filters and Playlist
- *
- * Features:
- * - Icon-based filtering
- * - Current track thumbnail as album art
- * - Scrollable playlist with gradient background
- * - Integrated AudioPlayer
- * - Mobile-first responsive design
+ * A playlist with its player: the current track's art and the transport
+ * controls beside a filterable list, stacked on a narrow screen.
  */
-export function MusicLibrary({
-  tracks,
-  filters,
-  onFilterChange,
-  className = '',
-  ...props
-}: MusicLibraryProps) {
+export function MusicLibrary({ tracks, filters }: MusicLibraryProps) {
   const t = useT()
   const [selectedFilter, setSelectedFilter] = useState<string | null>(null)
   const [state, controls] = usePlaylistAudioPlayer({ tracks, shuffle: true })
 
-  const handleFilterClick = (filterId: string) => {
-    const newFilter = selectedFilter === filterId ? null : filterId
-
-    setSelectedFilter(newFilter)
-    onFilterChange?.(newFilter)
-  }
+  const handleFilterClick = (filterId: string) =>
+    setSelectedFilter(selectedFilter === filterId ? null : filterId)
 
   const currentTrack = state.currentTrack
 
   return (
-    <div className={`w-full max-w-7xl mx-auto p-4 sm:p-6 ${className}`} {...props}>
+    <div className="w-full max-w-7xl mx-auto p-4 sm:p-6">
       {/* Mobile-First: 2-Column Layout (stacks on mobile) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Left Column: Current Track Art + Player */}
@@ -89,11 +65,7 @@ export function MusicLibrary({
           </div>
 
           {/* Audio Player */}
-          <AudioPlayer
-            controls={controls}
-            disabledControls={['trackInfo', 'shuffle']}
-            state={state}
-          />
+          <AudioPlayer controls={controls} state={state} />
         </div>
 
         {/* Right Column: Playlist with Filters */}

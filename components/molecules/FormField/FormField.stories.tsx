@@ -4,7 +4,6 @@ import { Input } from '@/components/atoms/form/Input/Input'
 import { Select } from '@/components/atoms/form/Select/Select'
 import { Textarea } from '@/components/atoms/form/Textarea/Textarea'
 import { Checkbox } from '@/components/atoms/form/Checkbox/Checkbox'
-import { Radio } from '@/components/atoms/form/Radio/Radio'
 import {
   StoryWrapper,
   StorySection,
@@ -301,40 +300,6 @@ export const Default: Story = () => (
               <Checkbox id="interest-articles" label="Articles & Resources" />
               <Checkbox id="interest-events" label="Events & Workshops" />
               <Checkbox id="interest-newsletter" label="Newsletter Updates" />
-            </div>
-          </FormField>
-        </div>
-
-        {/* Radio Group Example */}
-        <div>
-          <h3 className="text-base font-semibold text-gray-900 mb-4">Radio Group</h3>
-          <FormField required id="example-experience" label="Meditation experience level">
-            <div className="flex flex-col gap-2">
-              <Radio
-                id="exp-beginner"
-                label="Beginner - Just starting out"
-                name="experience"
-                value="beginner"
-              />
-              <Radio
-                defaultChecked
-                id="exp-intermediate"
-                label="Intermediate - Regular practice"
-                name="experience"
-                value="intermediate"
-              />
-              <Radio
-                id="exp-advanced"
-                label="Advanced - Experienced practitioner"
-                name="experience"
-                value="advanced"
-              />
-              <Radio
-                id="exp-teacher"
-                label="Teacher - Teaching meditation"
-                name="experience"
-                value="teacher"
-              />
             </div>
           </FormField>
         </div>

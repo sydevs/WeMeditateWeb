@@ -46,15 +46,6 @@ describe('<Image> Cloudflare Images integration', () => {
     expect(html).not.toContain('srcSet=')
   })
 
-  it('respects responsive={false}: transforms src but suppresses srcSet', () => {
-    const html = renderToStaticMarkup(
-      <Image alt="test" aspectRatio="video" responsive={false} sizes="100vw" src={CF_URL} />,
-    )
-
-    expect(html).toContain(`src="${CF_URL}width=800"`)
-    expect(html).not.toContain('srcSet=')
-  })
-
   it('leaves src unchanged when aspectRatio is omitted', () => {
     const html = renderToStaticMarkup(<Image alt="test" sizes="100vw" src={CF_URL} />)
 
@@ -97,7 +88,7 @@ describe('<Image> blank src', () => {
     const html = renderToStaticMarkup(<Image alt="test" sizes="100vw" src="" />)
 
     // The placeholder's gradient, filling the container in the absence of an image.
-    expect(html).toContain('bg-gradient-to-br')
+    expect(html).toContain('bg-linear-to-br')
     expect(html).toContain('absolute inset-0')
   })
 })
@@ -130,7 +121,7 @@ describe('<Image> server render', () => {
       <Image alt="test" aspectRatio="video" sizes="100vw" src={CF_URL} />,
     )
 
-    expect(html).not.toContain('bg-gradient-to-br')
+    expect(html).not.toContain('bg-linear-to-br')
   })
 })
 
@@ -175,38 +166,9 @@ describe('<Image> forceAspectRatio', () => {
 
     expect(html).not.toContain('aspect-')
   })
-
-  it('reserves no box for a placeholder the caller suppressed', () => {
-    const html = renderToStaticMarkup(
-      <Image
-        alt="test"
-        aspectRatio="video"
-        forceAspectRatio={false}
-        showLoading={false}
-        sizes="100vw"
-        src=""
-      />,
-    )
-
-    expect(html).not.toContain('aspect-video')
-  })
 })
 
-describe('<Image> priority', () => {
-  // Two spelling traps: React emits `fetchPriority` camelCase, and with a
-  // srcSet the hoisted link carries imageSrcSet and imageSizes but no href.
-  // So these assertions match rel and as only.
-  it('emits eager loading, high fetchPriority, and a hoisted preload link', () => {
-    const html = renderToStaticMarkup(
-      <Image priority alt="test" aspectRatio="video" sizes="100vw" src={CF_URL} />,
-    )
-
-    expect(html).toContain('loading="eager"')
-    expect(html).toContain('fetchPriority="high"')
-    expect(html).toMatch(/<link[^>]*rel="preload"/)
-    expect(html).toMatch(/<link[^>]*as="image"/)
-  })
-
+describe('<Image> loading', () => {
   it('defaults to lazy loading with no preload link', () => {
     const html = renderToStaticMarkup(
       <Image alt="test" aspectRatio="video" sizes="100vw" src={CF_URL} />,
@@ -217,7 +179,7 @@ describe('<Image> priority', () => {
     expect(html).not.toMatch(/fetchpriority/i)
   })
 
-  it('still reaches the preload through {...props}, without priority', () => {
+  it('lets a hero opt into eager loading, and the preload React hoists for it', () => {
     const html = renderToStaticMarkup(
       <Image
         alt="test"
@@ -229,15 +191,7 @@ describe('<Image> priority', () => {
       />,
     )
 
+    expect(html).toContain('loading="eager"')
     expect(html).toMatch(/<link[^>]*rel="preload"/)
-  })
-
-  it('lets an explicit loading prop override priority', () => {
-    const html = renderToStaticMarkup(
-      <Image priority alt="test" aspectRatio="video" loading="lazy" sizes="100vw" src={CF_URL} />,
-    )
-
-    expect(html).toContain('loading="lazy"')
-    expect(html).not.toContain('rel="preload"')
   })
 })

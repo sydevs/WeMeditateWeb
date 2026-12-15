@@ -80,8 +80,7 @@ interface ButtonOwnProps {
  * A button is a `<button>` until it is given an href, and then it is whatever
  * `Link` is — `locale`, `external`, `target` and `rel` included, with no prop
  * of its own restating one. `disabled` and `type` stay on the button branch,
- * so neither can be passed beside an href and silently dropped. `Badge` and
- * `DropdownItem` take the same shape.
+ * so neither can be passed beside an href and silently dropped.
  */
 export type ButtonProps =
   | (ButtonOwnProps &
@@ -267,7 +266,7 @@ export function Button({
   const renderedIcon = icon && <Icon icon={icon} size={iconSizeMap[size]} />
 
   const content = isLoading ? (
-    <Spinner color="currentColor" size={spinnerSizeMap[size]} />
+    <Spinner size={spinnerSizeMap[size]} />
   ) : (
     <>
       {iconPosition === 'leading' && renderedIcon}

@@ -158,7 +158,6 @@ const CONVERTERS: JSXConverters = {
           aspectRatio={image.aspectRatio}
           forceAspectRatio={!(image.width && image.height)}
           height={image.height}
-          rounded="none"
           // Nothing constrains the column while the site carries no design
           // (#404), so a body image can be as wide as the window.
           sizes="100vw"

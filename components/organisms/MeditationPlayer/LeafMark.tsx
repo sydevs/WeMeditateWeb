@@ -1,20 +1,7 @@
-import { ComponentProps } from 'react'
-
-export interface SimpleLeafSvgProps extends ComponentProps<'svg'> {}
-
-/**
- * Simplified leaf ornament with white fill.
- * Features only the main central leaf without side decorations.
- */
-export function SimpleLeafSvg({ className = 'w-6 h-6', ...props }: SimpleLeafSvgProps) {
+/** The leaf that sits at the top of the progress circle, marking where a session starts. */
+export function LeafMark() {
   return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 13 20"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
+    <svg className="w-6 h-6" fill="none" viewBox="0 0 13 20" xmlns="http://www.w3.org/2000/svg">
       <path
         d="M6.49999 11.6311C4.61344 9.8711 1.97226 5.2071 6.49999 0.631104C8.38656 2.53777 11.0277 7.4071 6.49999 11.6311Z"
         fill="white"

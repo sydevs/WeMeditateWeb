@@ -16,14 +16,14 @@ import {
   SpeakerXMarkIcon,
   ArrowPathRoundedSquareIcon,
 } from '@heroicons/react/24/solid'
-import { Avatar, Button, Dropdown, Link, Tooltip } from '@/components/atoms'
-import { SimpleLeafSvg } from '@/components/atoms/graphics/svgs/SimpleLeafSvg'
+import { Button, Dropdown, Link, Tooltip } from '@/components/atoms'
+import { FounderPortrait } from './FounderPortrait'
+import { LeafMark } from './LeafMark'
 import { useCircularProgress } from './useCircularProgress'
 import { pickRandomIndex, pickNextRandomIndex } from './musicSelection'
 import { useAudioPlayer } from '@/hooks/audio'
 import type { Track } from '@/lib/media/audio'
 import type { MeditationSong } from '@/types/sahajcloud'
-import founderImage from '@/assets/smnd.webp'
 import { getImageURL, getVariantName } from '@/lib/media/cloudflare-images'
 import { useT } from '@/hooks/useT'
 import { formatDuration } from '@/lib/media/duration'
@@ -661,13 +661,7 @@ export function MeditationPlayer({
               </p>
             </div>
             <div className="flex flex-col items-end gap-2">
-              <Avatar
-                alt={t('meditation.general.founder_name')}
-                className="@4xl:w-32 @4xl:h-32"
-                shape="circle"
-                size="xl"
-                src={founderImage}
-              />
+              <FounderPortrait name={t('meditation.general.founder_name')} />
               <div className="text-right">
                 <p className="text-xs @4xl:text-sm font-medium text-gray-800">
                   {t('meditation.general.founder_name')}
@@ -774,9 +768,9 @@ export function MeditationPlayer({
                   />
                 </svg>
 
-                {/* SimpleLeafSvg at top of progress circle */}
+                {/* Leaf at top of progress circle */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 z-25 text-teal-700 pointer-events-none">
-                  <SimpleLeafSvg className="w-6 h-6" />
+                  <LeafMark />
                 </div>
 
                 <div
