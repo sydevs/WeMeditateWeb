@@ -183,7 +183,7 @@ export const WEB_CONFIG_SELECT = {
  * adding a key here without widening `NavPage` is a compile error, and so is
  * dropping one a consumer still reads.
  */
-export const NAV_PAGE_SELECT: NavPageSelect = {
+const NAV_PAGE_SELECT: NavPageSelect = {
   title: true,
   slug: true,
   meta: { title: true, image: true, description: true },

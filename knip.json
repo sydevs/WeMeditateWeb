@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    // knip's Vike plugin follows `{pages,renderer}/**/+*` only, and `pages/+config.ts` names the
+    // Hono entry as a plain string. Move this line when that one moves.
+    "server/entry.ts"
+  ],
+  "ignore": [
+    // A `contractSync` copy of SahajCloud's file: the loop replaces it wholesale on main, so an
+    // export this repo does not read yet is the producer's to remove, not ours.
+    "lib/live-preview/translation-preview.ts"
+  ]
+}

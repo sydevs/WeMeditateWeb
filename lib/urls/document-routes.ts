@@ -24,7 +24,7 @@
 import { isPopulated } from '@/lib/content/payload-relationships'
 
 /** PayloadCMS collection slugs that can be referenced from rich text. */
-export type RelationTo = 'pages' | 'meditations' | 'lectures' | 'albums' | 'app-cards' | 'forms'
+type RelationTo = 'pages' | 'meditations' | 'lectures' | 'albums' | 'app-cards' | 'forms'
 
 /**
  * A SahajCloud relationship value, which may be a fully populated document or a bare

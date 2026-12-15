@@ -13,7 +13,7 @@ import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { ErrorType } from '@/lib/errors/error-type'
 
 /** Resolved base URL of the preview (or fallback) to smoke-test against. */
-export function getBaseUrl(): string {
+function getBaseUrl(): string {
   const url = process.env.PREVIEW_URL
 
   if (!url) {
@@ -303,7 +303,7 @@ export function linkAttrs(html: string, rel: string): Record<string, string>[] {
 export type JsonLdNode = Record<string, unknown> & { '@type': string }
 
 /** Every JSON-LD block on the page, parsed. Throws on one that does not parse. */
-export function jsonLdBlocks(html: string): { '@graph'?: JsonLdNode[] }[] {
+function jsonLdBlocks(html: string): { '@graph'?: JsonLdNode[] }[] {
   return [...documentOf(html).querySelectorAll('script[type="application/ld+json"]')].map(
     (script) => JSON.parse(script.textContent ?? ''),
   )

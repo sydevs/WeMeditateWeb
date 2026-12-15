@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { Link } from '@/components/atoms/Link'
+import { Link } from '@/components/atoms'
 import type { ResolvedCardItem } from '@/lib/content/blocks'
 
 export interface RelatedContentProps {

@@ -1,6 +1,6 @@
 import { useData } from 'vike-react/useData'
 import type { WebConfig } from '@/types/sahajcloud'
-import { SkipLink } from '@/components/atoms/SkipLink'
+import { SkipLink } from '@/components/atoms'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
 import { SiteHeader } from './SiteMenu'
 import { useSiteNav } from './useSiteNav'

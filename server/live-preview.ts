@@ -158,36 +158,32 @@ export async function verifyLivePreviewToken(
  */
 const cache = new WeakMap<object, Promise<LivePreviewSession>>()
 
-export function loadLivePreview(pageContext: PageContextServer): Promise<LivePreviewSession> {
-  return perRequest(cache, pageContext, () =>
-    readLivePreviewState(pageContext).catch(() => LIVE_PREVIEW_OFF),
-  )
-}
-
 /**
- * The live-preview verdict for this request.
- *
  * Never throws: a preview that cannot be verified is simply not a preview, and
  * the page renders published content as it would for anyone else.
  */
-export async function readLivePreviewState(
-  pageContext: PageContextServer,
-): Promise<LivePreviewSession> {
-  const search = pageContext.urlParsed?.search as Record<string, string | undefined> | undefined
-  const token = search?.[LIVE_PREVIEW_PARAM]
+export function loadLivePreview(pageContext: PageContextServer): Promise<LivePreviewSession> {
+  return perRequest(cache, pageContext, async () => {
+    try {
+      const search = pageContext.urlParsed?.search as Record<string, string | undefined> | undefined
+      const token = search?.[LIVE_PREVIEW_PARAM]
 
-  if (!token) return LIVE_PREVIEW_OFF
+      if (!token) return LIVE_PREVIEW_OFF
 
-  const verified = await verifyLivePreviewToken(
-    token,
-    import.meta.env.PUBLIC__LIVE_PREVIEW_VERIFY_KEY,
-  )
+      const verified = await verifyLivePreviewToken(
+        token,
+        import.meta.env.PUBLIC__LIVE_PREVIEW_VERIFY_KEY,
+      )
 
-  if (!verified) return LIVE_PREVIEW_OFF
+      if (!verified) return LIVE_PREVIEW_OFF
 
-  return {
-    active: true,
-    scope: readLivePreviewScope(search?.[LIVE_PREVIEW_SCOPE_PARAM]),
-    token,
-  }
+      return {
+        active: true,
+        scope: readLivePreviewScope(search?.[LIVE_PREVIEW_SCOPE_PARAM]),
+        token,
+      }
+    } catch {
+      return LIVE_PREVIEW_OFF
+    }
+  })
 }

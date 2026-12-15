@@ -14,7 +14,7 @@
 
 import type { JSXConverters } from '@payloadcms/richtext-lexical/react'
 import { Music } from 'lucide-react'
-import { Link } from '@/components/atoms/Link'
+import { Link } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
 import type { ContentIndexBlockFields } from '@/lib/content/blocks'

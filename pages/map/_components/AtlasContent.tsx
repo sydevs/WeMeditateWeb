@@ -26,8 +26,7 @@ import { useT } from '@/hooks/useT'
 import { useLocale, useOrigin } from '@/hooks/usePageContext'
 import { formatList } from '@/lib/i18n/locale-names'
 import { isSafeHttpUrl, isSitePath, sitePathFromUrl } from '@/lib/urls/urls'
-import { Image } from '@/components/atoms/Image'
-import { Link } from '@/components/atoms/Link'
+import { Image, Link } from '@/components/atoms'
 
 /**
  * A URL as SahajCloud sent it, or `null` where it is absent or not http(s).

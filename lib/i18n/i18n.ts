@@ -36,7 +36,7 @@ export type { TranslationKey }
 export const EN_TRANSLATIONS = withA11y<WebTranslations>(EN_WEB_TRANSLATIONS, EN_A11Y)
 
 /** Values substituted into a string's `%{name}` placeholders. */
-export type TranslationParams = Record<string, string | number>
+type TranslationParams = Record<string, string | number>
 
 // --- createT ---
 

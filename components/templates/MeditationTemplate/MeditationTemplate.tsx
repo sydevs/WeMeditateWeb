@@ -16,11 +16,11 @@
 
 import type { Meditation, MeditationSong } from '@/types/sahajcloud'
 import {
-  MeditationPlayer,
   type MeditationFrame,
+  MeditationPlayer,
   type MeditationPlayerProps,
-} from '@/components/organisms/MeditationPlayer'
-import { RelatedContentLoader } from '@/components/organisms/RelatedContent'
+  RelatedContentLoader,
+} from '@/components/organisms'
 import { EmbedButton } from '@/components/molecules'
 import { populatedImageUrl } from '@/lib/content/payload-relationships'
 import { useT } from '@/hooks/useT'

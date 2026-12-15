@@ -96,6 +96,11 @@ jobs:
         uses: sydevs/claude-workflow/.github/actions/contract-check@main
       - if: ${{ steps.change.outputs.full == 'true' }}
         run: pnpm lint
+
+      # Unused files, exports and dependencies (#416). knip reads this workflow too, so a script
+      # only CI runs counts as used.
+      - if: ${{ steps.change.outputs.full == 'true' }}
+        run: pnpm knip
       - if: ${{ steps.change.outputs.full == 'true' }}
         run: pnpm typecheck
       - if: ${{ steps.change.outputs.full == 'true' }}

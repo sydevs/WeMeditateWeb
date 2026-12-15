@@ -12,7 +12,7 @@
  * />
  */
 
-import { Link } from '@/components/atoms/Link'
+import { Link } from '@/components/atoms'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
 import { isSafeHttpUrl } from '@/lib/urls/urls'
 import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'

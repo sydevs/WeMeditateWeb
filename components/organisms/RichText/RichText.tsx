@@ -4,8 +4,7 @@ import {
   defaultJSXConverters,
 } from '@payloadcms/richtext-lexical/react'
 import type { JSXConverters } from '@payloadcms/richtext-lexical/react'
-import { Image } from '@/components/atoms/Image'
-import { Link } from '@/components/atoms/Link'
+import { Image, Link } from '@/components/atoms'
 import { populatedImage } from '@/lib/content/blocks'
 import { FormBuilder } from '@/components/organisms/FormBuilder'
 import { documentHref, type RelationValue } from '@/lib/urls/document-routes'

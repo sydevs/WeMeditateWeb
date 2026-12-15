@@ -1,5 +1,5 @@
 import { ComponentProps, useId } from 'react'
-import { Link, Button } from '@/components/atoms'
+import { Button, Link } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
 import type { LucideIcon } from 'lucide-react'
 import { formatDuration } from '@/lib/media/duration'

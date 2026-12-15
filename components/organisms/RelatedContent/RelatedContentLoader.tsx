@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { ResolvedCardItem } from '@/lib/content/blocks'
 import type { Locale } from '@/types/sahajcloud'
-import { Spinner } from '@/components/atoms/Spinner/Spinner'
+import { Spinner } from '@/components/atoms'
 import { RelatedContent } from './RelatedContent'
 import { useT } from '@/hooks/useT'
 import { useLocale } from '@/hooks/usePageContext'

@@ -20,7 +20,7 @@ export interface SiteNavLink {
 }
 
 /** One offered language, linking to the current page in that language. */
-export interface SiteNavLanguage {
+interface SiteNavLanguage {
   code: Locale
   /** The language's own name for itself. */
   label: string

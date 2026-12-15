@@ -13,8 +13,8 @@
  */
 
 import type { Page, Author, Video } from '@/types/sahajcloud'
-import { RichText } from '@/components/organisms/RichText'
-import { VideoPlayer } from '@/components/molecules/VideoPlayer'
+import { RichText } from '@/components/organisms'
+import { VideoPlayer } from '@/components/molecules'
 import { isPopulated, populatedImageUrl } from '@/lib/content/payload-relationships'
 
 export interface PageTemplateProps {

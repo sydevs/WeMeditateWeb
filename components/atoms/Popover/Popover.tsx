@@ -4,7 +4,7 @@ import { tv } from '@/lib/styles/tv'
 
 const surface = tv({ base: 'z-50 rounded-lg border border-gray-200 bg-white shadow-xl' })
 
-export interface PopoverContentProps {
+interface PopoverContentProps {
   /** Names the panel, which is a non-modal `dialog`. */
   'aria-label': string
   /** The side of the trigger to open on. It flips when there is no room. */

@@ -1,17 +1,6 @@
-export { VideoPlayer } from './VideoPlayer'
-export type { VideoPlayerProps } from './VideoPlayer'
-export type { VideoSubtitleCue } from './VideoPlayer'
-
-export { FormField } from './FormField'
-export type { FormFieldProps } from './FormField'
-
-export { ErrorFallback } from './ErrorFallback'
-export type { ErrorFallbackProps } from './ErrorFallback'
-
-export { AudioPlayer } from './AudioPlayer'
-export type { AudioPlayerProps, Track } from './AudioPlayer'
-export { Playlist } from './Playlist'
-export type { PlaylistProps, MusicFilter } from './Playlist'
-
+export { AudioPlayer, type Track } from './AudioPlayer'
 export { EmbedButton } from './EmbedButton'
-export type { EmbedButtonProps } from './EmbedButton'
+export { ErrorFallback } from './ErrorFallback'
+export { FieldLabel, FormField, type FieldControlProps } from './FormField'
+export { Playlist, type MusicFilter } from './Playlist'
+export { VideoPlayer } from './VideoPlayer'

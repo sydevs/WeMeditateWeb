@@ -61,3 +61,28 @@ describe('the lint script', () => {
     expect(lint).toContain('--max-warnings 0')
   })
 })
+
+/**
+ * knip's ignore list exists for the reason Prettier's does — a file whose writer is not a person
+ * here — so it is held to the one shape that is safe.
+ */
+describe('knip', () => {
+  const knip = JSON.parse(
+    readFileSync(`${root}knip.json`, 'utf8').replace(/^\s*\/\/.*$/gm, ''),
+  ) as { ignore?: string[] }
+
+  /** What `contractSync` in sydevs/claude-workflow's loop-config.json copies into this repo. */
+  const SYNCED = [
+    'types/payload/payload-types.ts',
+    'lib/live-preview/translation-preview.ts',
+    'lib/atlas/atlas-url-contract.json',
+  ]
+
+  it('ignores only a file another repo writes', () => {
+    for (const path of knip.ignore ?? []) expect(SYNCED).toContain(path)
+  })
+
+  it('ignores no folder, so a finding in our own code cannot hide behind one', () => {
+    for (const path of knip.ignore ?? []) expect(path).not.toMatch(/\*|\/$/)
+  })
+})

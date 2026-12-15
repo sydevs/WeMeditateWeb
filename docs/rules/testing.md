@@ -77,22 +77,13 @@ instead:
 | --- | --- | --- |
 | `anchorFor(html, href)` | an href the test passed in | that link's opening `<a>` tag |
 | `openTag(html, tag)` | a tag name | that element's whole opening tag, for an attribute other than `class` |
-| `classFor(html, class)` | one class naming the element | that element's class list |
-| `classesWith(html, class)` | one class | every such list, so a count is assertable |
-| `classOf(html, marker)` | an opening tag (`'<nav'`) or the element's own text | that element's class list |
 
-Assert something positive about the result first: each answers the empty string, or no entries,
-when nothing matches, and `not.toContain` passes on that whatever it is given.
+Assert something positive about the result first: each answers the empty string when
+nothing matches, and `not.toContain` passes on that whatever it is given.
 
-**Name an element by one class, never by two sitting together.** Nothing in this repo fixes the
-order of a class list — there is no `prettier-plugin-tailwindcss` here, and `perfectionist` sorts
-JSX props rather than the classes inside one — so `max-w-3xl flex-1` pins an adjacency the next
-edit to that list breaks. Where no single class names the element, name the element: `classOf`
-takes its tag or its text, as `anchorFor` takes its href.
-
-**Split a class list before asserting membership.** These answer a space-separated string, so
-`toContain('order-1')` also passes on `order-10`, and `toContain('opacity-0')` on
-`after:opacity-0`. `expect(list.split(' ')).toContain('order-1')` matches the whole class.
+**Split a class list before asserting membership.** `toContain('order-1')` on the string also passes
+on `order-10`, and `toContain('opacity-0')` on `after:opacity-0`.
+`expect(list.split(' ')).toContain('order-1')` matches the whole class.
 
 **Attribute casing**: React 19 keeps most camelCase props as authored — `srcSet`,
 `fetchPriority`, `referrerPolicy` and `playsInline` all survive — and lowercases a few, such as

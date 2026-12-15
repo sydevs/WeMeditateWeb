@@ -11,7 +11,7 @@
  */
 
 import { useId } from 'react'
-import { Link } from '@/components/atoms/Link'
+import { Link } from '@/components/atoms'
 import { useT } from '@/hooks/useT'
 import type { SiteNav, SiteNavLink } from './useSiteNav'
 

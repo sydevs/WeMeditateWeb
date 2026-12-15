@@ -78,4 +78,3 @@ export function VideoPlayer(props: VideoPlayerProps) {
 }
 
 export type { VideoPlayerProps } from './VideoPlayer'
-export type { VideoSubtitleCue } from './subtitles'

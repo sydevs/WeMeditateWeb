@@ -22,8 +22,6 @@ import { getImageURL, getVariantName } from '@/lib/media/cloudflare-images'
 import { useT } from '@/hooks/useT'
 import { formatDuration } from '@/lib/media/duration'
 
-export type { Track } from '@/lib/media/audio'
-
 /**
  * The frame's own variant. Its box is 488px at the widest — `max-w-lg` less
  * `inset-2` and the 4px border — so 800px is a deliberate ~0.8x sample at 2x
