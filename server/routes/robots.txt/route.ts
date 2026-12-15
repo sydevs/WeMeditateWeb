@@ -7,7 +7,7 @@
 
 import type { Hono } from 'hono'
 import { ROOT_FILE_CACHE_CONTROL } from '@/server/cache-headers'
-import type { SahajCloudEnv } from '@/server/sahajcloud/context'
+import type { SahajCloudEnv } from '@/server/sahajcloud'
 import { buildRobotsTxt } from './robots'
 
 export function registerRobots(app: Hono<SahajCloudEnv>): void {

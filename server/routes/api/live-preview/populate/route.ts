@@ -39,10 +39,13 @@
  */
 
 import type { Hono } from 'hono'
-import type { SahajCloudEnv } from '@/server/sahajcloud/context'
-import { documentReadArgs, isDocumentCollection } from '@/server/sahajcloud'
+import {
+  createPayloadClient,
+  documentReadArgs,
+  isDocumentCollection,
+  type SahajCloudEnv,
+} from '@/server/sahajcloud'
 import { verifyLivePreviewToken } from '@/server/live-preview'
-import { createPayloadClient } from '@/server/sahajcloud/payload-client'
 import { idSchema } from '@/server/validation'
 import { LIVE_PREVIEW_POPULATE_PATH, LIVE_PREVIEW_TOKEN_HEADER } from '@/lib/live-preview/protocol'
 import { reportProxyFailure } from '@/server/routes/api/_proxy-failure'

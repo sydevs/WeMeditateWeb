@@ -6,7 +6,7 @@
  * the redesign decides what a menu looks like.
  */
 
-import { usePageContext } from 'vike-react/usePageContext'
+import { useOptionalPageContext } from '@/hooks/usePageContext'
 import type { Locale, NavPage, WebConfig } from '@/types/sahajcloud'
 import { localeEndonym } from '@/lib/i18n/locale-names'
 import { documentHref } from '@/lib/urls/document-routes'
@@ -53,7 +53,8 @@ export interface SiteNav {
  * @param currentSlug - Slug of the page being read, to mark its own link
  */
 export function useSiteNav(settings: WebConfig, currentSlug?: string): SiteNav {
-  const { urlPathname } = usePageContext()
+  // Falls back because the unit suite renders this hook with no Vike provider.
+  const urlPathname = useOptionalPageContext()?.urlPathname ?? '/'
 
   const toLink = (page: NavPage): SiteNavLink[] => {
     const href = documentHref('pages', page)

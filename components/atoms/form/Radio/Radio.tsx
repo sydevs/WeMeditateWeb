@@ -41,13 +41,13 @@ export function Radio({
   const inputId = id || generatedId
 
   const colorStyles = {
-    primary: 'accent-teal-600 focus:ring-teal-500',
-    secondary: 'accent-coral-600 focus:ring-coral-500',
+    primary: 'accent-teal-600',
+    secondary: 'accent-coral-600',
   }
 
-  const inputStyles = `w-4 h-4 bg-white border-gray-300 focus:ring-2 focus:ring-offset-1 transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${colorStyles[color]}`
+  const inputStyles = `w-4 h-4 bg-white border-gray-300 focus-ring transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${colorStyles[color]}`
 
-  const errorStyles = hasError ? 'border-error focus:ring-error' : ''
+  const errorStyles = hasError ? 'border-error' : ''
 
   const labelStyles = 'ml-2 text-sm font-sans text-gray-900 cursor-pointer select-none'
 

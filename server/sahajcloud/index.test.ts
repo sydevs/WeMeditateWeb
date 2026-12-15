@@ -326,7 +326,7 @@ describe('getPageLocaleStatus', () => {
     await expect(getPageLocaleStatus({ slug: 'about' })).resolves.toEqual({})
   })
 
-  it('reports a standing failure once per isolate, whatever slug meets it', async () => {
+  it('reports a standing failure once per isolate, and logs every occurrence', async () => {
     resetReadState()
     vi.mocked(Sentry.captureMessage).mockClear()
 
@@ -340,6 +340,7 @@ describe('getPageLocaleStatus', () => {
     // Every page render asks for its cluster, and no key is passed, so one
     // standing failure is one event for the source rather than one per view.
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
+    expect(console.warn).toHaveBeenCalledTimes(2)
 
     const [message, options] = vi.mocked(Sentry.captureMessage).mock.calls[0]
 
@@ -368,7 +369,7 @@ describe('getPageLocaleStatus', () => {
 
     await getPageLocaleStatus({ slug: 'about' })
 
-    expect(retrySpy.mock.calls[0][0]).toMatchObject({ maxAttempts: 1 })
+    expect(retrySpy.mock.calls[0][0]).toMatchObject({ maxAttempts: 1, reportFailure: false })
   })
 })
 

@@ -162,6 +162,8 @@ async function fetchContentIndexDocs(
   const audiencesParam = audiences.length > 0 ? `&audiences=${audiences.join(',')}` : ''
   const path = `${endpoint}${separator}${select}${populateParam}&depth=${depth}${localeParam}${audiencesParam}`
 
+  // Keyed on the block type: a visitor's route is not in the signature, and
+  // every page carrying the same block shares one event per kind of failure.
   return degrade(
     async () => {
       // `sahajCloudFetch`, not `sahajCloudFetchOptional`: this endpoint is one SahajCloud computed

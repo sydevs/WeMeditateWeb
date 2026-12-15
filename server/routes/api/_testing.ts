@@ -10,7 +10,7 @@ import type { Mock } from 'vitest'
 
 import { LIVE_PREVIEW_POPULATE_PATH, LIVE_PREVIEW_TOKEN_HEADER } from '@/lib/live-preview/protocol'
 import { SUBMISSION_PATH, TURNSTILE_TOKEN_HEADER } from '@/lib/forms/submissions'
-import type { SahajCloudEnv } from '@/server/sahajcloud/context'
+import type { SahajCloudEnv } from '@/server/sahajcloud'
 
 type App = Hono<SahajCloudEnv>
 
