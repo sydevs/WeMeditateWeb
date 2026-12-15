@@ -63,30 +63,11 @@ const OWNED = [
   {
     rule: 'imports',
     entry: {
-      group: ['embla-carousel-react'],
-      message: 'A carousel is useCarousel in @/hooks/useCarousel (docs/stack.md).',
-    },
-    owners: ['hooks/useCarousel.ts'],
-  },
-  {
-    rule: 'imports',
-    entry: {
       group: ['react-use-audio-player'],
       message:
         'The guided track plays through the @/hooks/audio players. A layer mixed under the voice is a bare <audio> (docs/stack.md).',
     },
     owners: ['hooks/audio/useAudioPlayer.ts'],
-  },
-  {
-    rule: 'imports',
-    entry: {
-      group: ['react-masonry-css'],
-      message: 'A masonry layout is the MasonryGrid or ContentGrid molecule (docs/stack.md).',
-    },
-    owners: [
-      'components/molecules/ContentGrid/ContentGrid.tsx',
-      'components/molecules/MasonryGrid/MasonryGrid.tsx',
-    ],
   },
   {
     rule: 'imports',
@@ -107,14 +88,6 @@ const OWNED = [
   {
     rule: 'imports',
     entry: {
-      group: ['yet-another-react-lightbox', 'yet-another-react-lightbox/*'],
-      message: 'Use the Lightbox molecule (docs/stack.md).',
-    },
-    owners: ['components/molecules/Lightbox/**'],
-  },
-  {
-    rule: 'imports',
-    entry: {
       group: ['@videojs/*'],
       message: 'Use the VideoPlayer molecule (docs/stack.md).',
     },
@@ -127,14 +100,6 @@ const OWNED = [
       message: 'An authored form is the FormBuilder organism (docs/stack.md).',
     },
     owners: ['components/organisms/FormBuilder/FormBuilder.tsx'],
-  },
-  {
-    rule: 'imports',
-    entry: {
-      group: ['@mapbox/search-js-*'],
-      message: 'Place search is the LocationSearch molecule (docs/stack.md).',
-    },
-    owners: ['components/molecules/LocationSearch/**'],
   },
   {
     rule: 'properties',
