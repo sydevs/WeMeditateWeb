@@ -95,7 +95,6 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
               isCurrentTrack ? 'text-teal-50 hover:text-white transition-colors duration-200' : ''
             }`}
             href={track.creditURL}
-            size="inherit"
             variant={isCurrentTrack ? 'unstyled' : 'primary'}
           >
             {track.credit}

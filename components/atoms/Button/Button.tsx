@@ -126,7 +126,7 @@ type ButtonOwnProps = VariantProps<typeof button> & {
 export type ButtonProps =
   | (ButtonOwnProps & Omit<ComponentProps<'button'>, 'color'> & { href?: never })
   | (ButtonOwnProps &
-      Omit<LinkProps, 'color' | 'size' | 'variant' | 'type'> & { disabled?: never; type?: never })
+      Omit<LinkProps, 'color' | 'variant' | 'type'> & { disabled?: never; type?: never })
 
 /** Beside a label the spinner is a step smaller than the button; alone, it fills the glyph's place. */
 const SPINNER_BESIDE_LABEL = { sm: 'sm', md: 'sm', lg: 'md' } as const

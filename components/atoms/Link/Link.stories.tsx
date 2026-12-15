@@ -6,7 +6,7 @@ export default {
   title: 'Atoms',
 } satisfies StoryDefault
 
-/** Link component showcasing all variants, sizes, and locale handling. */
+/** Link component showcasing all variants and locale handling. */
 export const Default: Story = () => (
   <StoryWrapper>
     <StorySection title="Variants">
@@ -22,16 +22,6 @@ export const Default: Story = () => (
           </Link>
         </div>
         <div>
-          <Link href="/contact" variant="secondary">
-            Secondary link (coral, medium weight)
-          </Link>
-        </div>
-        <div>
-          <Link href="/help" variant="neutral">
-            Neutral link (gray tones)
-          </Link>
-        </div>
-        <div>
           <Link className="text-purple-600 underline" href="/custom" variant="unstyled">
             Unstyled link with custom styling
           </Link>
@@ -39,56 +29,9 @@ export const Default: Story = () => (
       </div>
     </StorySection>
 
-    <StorySection title="Sizes">
-      <div className="flex flex-col gap-6">
-        <StorySection title="Explicit Sizes" variant="subsection">
-          <div className="flex flex-col gap-3">
-            <div>
-              <Link href="/small" size="sm">
-                Small link (text-sm)
-              </Link>
-            </div>
-            <div>
-              <Link href="/base" size="base">
-                Base size link (text-base)
-              </Link>
-            </div>
-            <div>
-              <Link href="/large" size="lg">
-                Large link (text-lg)
-              </Link>
-            </div>
-          </div>
-        </StorySection>
-
-        <StorySection title="Inherit Size" variant="subsection">
-          <div className="flex flex-col gap-3">
-            <div className="text-sm">
-              <span>Parent is text-sm: </span>
-              <Link href="/inherit-sm" size="inherit">
-                Link inherits small size
-              </Link>
-            </div>
-            <div className="text-base">
-              <span>Parent is text-base: </span>
-              <Link href="/inherit-base" size="inherit">
-                Link inherits base size
-              </Link>
-            </div>
-            <div className="text-2xl">
-              <span>Parent is text-2xl: </span>
-              <Link href="/inherit-2xl" size="inherit">
-                Link inherits 2xl size
-              </Link>
-            </div>
-          </div>
-        </StorySection>
-      </div>
-    </StorySection>
-
     <StorySection
       background="neutral"
-      description="Lightened colors (teal-300, coral-300, white) from the dark surface tokens for contrast on dark backgrounds"
+      description="Lightened colors (teal-300) from the dark surface tokens for contrast on dark backgrounds"
       surface="dark"
       title="Dark Theme"
     >
@@ -101,16 +44,6 @@ export const Default: Story = () => (
         <div>
           <Link href="/about" variant="primary">
             Primary link on dark background
-          </Link>
-        </div>
-        <div>
-          <Link href="/contact" variant="secondary">
-            Secondary link on dark background
-          </Link>
-        </div>
-        <div>
-          <Link href="/help" variant="neutral">
-            Neutral link on dark background
           </Link>
         </div>
       </div>
@@ -138,11 +71,6 @@ export const Default: Story = () => (
             (an aria-label replaces the accessible name, so the warning is folded into the label
             instead: &quot;Our GitHub (opens in new tab)&quot;)
           </span>
-        </div>
-        <div>
-          <Link external href="https://stackoverflow.com" variant="secondary">
-            External secondary link
-          </Link>
         </div>
       </div>
     </StorySection>

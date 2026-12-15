@@ -94,7 +94,7 @@ export interface DropdownProps {
 }
 
 /** Props for the DropdownItem component */
-export interface DropdownItemProps extends Omit<LinkProps, 'size' | 'variant'> {
+export interface DropdownItemProps extends Omit<LinkProps, 'variant'> {
   /** Size variant. Defaults to the parent Dropdown's size when omitted. */
   size?: 'sm' | 'md' | 'lg'
 }
