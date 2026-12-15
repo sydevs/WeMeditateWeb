@@ -1,7 +1,10 @@
-import type { CSSProperties } from 'react'
 import type { Story, StoryDefault } from '@ladle/react'
-import { VideoPlayer } from './VideoPlayer'
+import type { CSSProperties } from 'react'
+
 import { StoryWrapper, StorySection } from '@/components/ladle'
+
+// The raw player. The app wraps it in ClientOnly, so Video.js stays out of the Workers bundle.
+import { VideoPlayer } from './VideoPlayer'
 
 export default {
   title: 'Molecules',
@@ -42,43 +45,29 @@ const SUBTITLE_TRACKS = [
 ]
 
 /**
- * VideoPlayer is a client-only HLS player, built on Video.js 10 and its
- * packaged video skin: brand-teal (#61aaa0) through
- * `--media-accent-color`, touch-friendly controls with a captions menu and a
- * settings menu, over a native `<video>` that `HlsJsVideo` drives. It
- * supports a poster, an optional [startTime, stopTime] window, and subtitles
- * through either inline cues (Video collection) or per-locale external .vtt
- * URLs (Lectures).
- *
- * The control labels come from Video.js's own locale packs, so they read in
- * the visitor's language with nothing for this repo to translate. The
- * Languages section below is where that is checked.
- *
- * Note: these stories import the raw player. In the app it is wrapped in
- * ClientOnly, so Video.js stays out of the SSR/Workers bundle.
+ * VideoPlayer — a client-only HLS player on Video.js 10 and its packaged skin. It takes a poster,
+ * an optional [startTime, stopTime] window, and subtitles as inline cues (the Video collection) or
+ * as per-locale .vtt URLs (Lectures).
  */
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Player">
-      <div className="flex flex-col gap-8">
-        <StorySection title="Minimal" variant="subsection">
-          <div className="max-w-2xl">
-            <VideoPlayer hlsUrl={HLS_URL} />
-          </div>
-        </StorySection>
-
-        <StorySection title="Maximal" variant="subsection">
-          <div className="max-w-2xl">
-            <VideoPlayer
-              hlsUrl={HLS_URL}
-              poster={POSTER}
-              subtitleLang="en"
-              subtitles={SUBTITLES}
-              title="Guided breathing practice"
-            />
-          </div>
-        </StorySection>
-      </div>
+    <StorySection title="Variants">
+      <StorySection title="Minimal" variant="subsection">
+        <div className="max-w-2xl">
+          <VideoPlayer hlsUrl={HLS_URL} />
+        </div>
+      </StorySection>
+      <StorySection title="Maximal" variant="subsection">
+        <div className="max-w-2xl">
+          <VideoPlayer
+            hlsUrl={HLS_URL}
+            poster={POSTER}
+            subtitleLang="en"
+            subtitles={SUBTITLES}
+            title="Guided breathing practice"
+          />
+        </div>
+      </StorySection>
     </StorySection>
 
     <StorySection
@@ -133,16 +122,6 @@ export const Default: Story = () => (
           </StorySection>
         ))}
       </div>
-    </StorySection>
-
-    <StorySection inContext={true} title="Examples">
-      <article className="max-w-2xl">
-        <h1 className="mb-4 text-3xl font-semibold text-gray-700">A Featured Talk</h1>
-        <VideoPlayer className="mb-6" hlsUrl={HLS_URL} poster={POSTER} title="A Featured Talk" />
-        <p className="text-gray-700">
-          The video sits at the top of the article, above the body content.
-        </p>
-      </article>
     </StorySection>
 
     <div />

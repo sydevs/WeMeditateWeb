@@ -4,8 +4,6 @@ import type { PlaylistAudioPlayerState, PlaylistAudioPlayerControls } from '@/li
 import { useT } from '@/hooks/useT'
 import { formatDuration } from '@/lib/media/duration'
 
-export type { Track } from '@/lib/media/audio'
-
 export interface AudioPlayerProps {
   /** Player state, from `usePlaylistAudioPlayer` */
   state: PlaylistAudioPlayerState

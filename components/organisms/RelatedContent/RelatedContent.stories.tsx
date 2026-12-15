@@ -1,7 +1,9 @@
 import type { Story, StoryDefault } from '@ladle/react'
-import { RelatedContent } from './RelatedContent'
 import type { ResolvedCardItem } from '@/lib/content/blocks'
+
 import { StoryWrapper, StorySection } from '@/components/ladle'
+
+import { RelatedContent } from './RelatedContent'
 
 export default {
   title: 'Organisms',
@@ -36,29 +38,25 @@ const lectures: ResolvedCardItem[] = [
 ]
 
 /**
- * RelatedContent organism — a titled grid of related cards rendered below a
- * meditation or lecture player. The meditation route shows related lectures and
- * the lecture route shows related meditations (SahajCloud's cross-type mirror).
- * An empty list renders nothing at all.
+ * RelatedContent — the titled list under a player: related lectures below a meditation, related
+ * meditations below a lecture.
  */
 export const Default: Story = () => (
   <StoryWrapper>
     <StorySection
-      description="Shown below the lecture player, sourced from GET /api/lectures/:id/related-meditations."
-      title="Related meditations"
+      description="One component for both; the route picks the title and the items."
+      title="Variants"
     >
-      <RelatedContent items={meditations} title="Related meditations" />
+      <StorySection title="Below a lecture" variant="subsection">
+        <RelatedContent items={meditations} title="Related meditations" />
+      </StorySection>
+      <StorySection title="Below a meditation" variant="subsection">
+        <RelatedContent items={lectures} title="Related lectures" />
+      </StorySection>
     </StorySection>
 
     <StorySection
-      description="Shown below the meditation player, sourced from GET /api/meditations/:id/related-lectures."
-      title="Related lectures"
-    >
-      <RelatedContent items={lectures} title="Related lectures" />
-    </StorySection>
-
-    <StorySection
-      description="No matches (or a degraded/empty fetch, or a non-English locale) renders nothing — no bare heading."
+      description="No matches, or a failed read, renders nothing, not a bare heading (empty below)."
       title="Empty"
     >
       <RelatedContent items={[]} title="Related meditations" />

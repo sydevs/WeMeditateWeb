@@ -1,26 +1,29 @@
 import type { Story, StoryDefault } from '@ladle/react'
-import { Tooltip } from './Tooltip'
-import { Button } from '@/components/atoms/Button'
-import { StorySection, StoryWrapper } from '@/components/ladle'
+
 import { Repeat } from 'lucide-react'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
+import { Tooltip } from './Tooltip'
+
+import { Button } from '@/components/atoms/Button'
 
 export default {
   title: 'Atoms',
 } satisfies StoryDefault
 
 /**
- * Tooltip showing a short hint on hover or keyboard focus. Viewport-aware
- * (flips/shifts near edges) and portaled so it is never clipped.
+ * Tooltip — a short hint shown on mouse hover and on keyboard focus, on Radix. It flips or shifts
+ * to stay on screen.
  */
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Basic Examples">
-      <p className="mb-6 max-w-prose text-sm text-gray-700">
-        Hover (or tab to) the trigger to reveal the tooltip. It appears after a short delay on hover
-        and immediately on keyboard focus.
-      </p>
+    <StorySection
+      description="Hover the button, or Tab to it. It opens after a short delay on hover, and at once on focus."
+      title="Default"
+    >
       <Tooltip label="Change background music track">
-        <Button isIconOnly aria-label="Shuffle music track" radius="full" variant="ghost">
+        <Button isIconOnly aria-label="Change music" radius="full" variant="ghost">
           <Repeat className="size-5" />
         </Button>
       </Tooltip>

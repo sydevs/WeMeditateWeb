@@ -6,7 +6,6 @@ import { EN_TRANSLATIONS } from '@/lib/i18n/i18n'
 import '@/layouts/fonts.css'
 import '@/layouts/style.css'
 import '@/layouts/tailwind.css'
-import './story-overrides.css'
 
 // Ladle is not a Vike app. It has no runtime `pageContext` from vike-react and
 // no app-root <Suspense> boundary. Components that call `usePageContext()`, or

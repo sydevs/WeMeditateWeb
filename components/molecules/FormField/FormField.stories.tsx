@@ -1,10 +1,10 @@
 import type { Story, StoryDefault } from '@ladle/react'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
 import { FieldLabel, FormField } from './FormField'
-import { Checkbox } from '@/components/atoms/form/Checkbox'
-import { Input } from '@/components/atoms/form/Input'
-import { Select, SelectItem } from '@/components/atoms/form/Select'
-import { Textarea } from '@/components/atoms/form/Textarea'
-import { StorySection, StoryWrapper } from '@/components/ladle'
+
+import { Checkbox, Input, Select, SelectItem, Textarea } from '@/components/atoms'
 
 export default {
   title: 'Molecules',
@@ -18,52 +18,102 @@ const topics = (
 )
 
 /**
- * A label, a control, and its help or error. A required field is unmarked; one
- * that may be left empty says "(optional)".
+ * FormField — the shell every form shares: a label over the control, and help text under it that an
+ * error replaces while it shows.
  */
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Basic Examples">
-      <div className="flex max-w-md flex-col gap-6">
-        <FormField htmlFor="basic-name" label="Full name">
-          {(control) => <Input {...control} type="text" />}
+    <StorySection
+      description="The control is a function, which receives its id and its wiring to the help and the error."
+      title="Variants"
+    >
+      <StorySection title="Minimal" variant="subsection">
+        <div className="max-w-sm">
+          <FormField htmlFor="ff-name" label="Your name">
+            {(control) => <Input {...control} />}
+          </FormField>
+        </div>
+      </StorySection>
+      <StorySection title="Maximal" variant="subsection">
+        <div className="max-w-sm">
+          <FormField
+            optional
+            help="Only if you'd like a reply."
+            htmlFor="ff-email"
+            label="Email address"
+          >
+            {(control) => <Input {...control} type="email" />}
+          </FormField>
+        </div>
+      </StorySection>
+    </StorySection>
+
+    <StorySection
+      description="Every field is needed unless it says otherwise: a needed field carries no marker, and one that may be left empty says “(optional)” after its label."
+      title="Needed or optional"
+    >
+      <div className="flex max-w-sm flex-col gap-4">
+        <FormField htmlFor="ff-need-name" label="Your name">
+          {(control) => <Input {...control} />}
         </FormField>
-        <FormField optional htmlFor="basic-topic" label="Topic">
+        <FormField optional htmlFor="ff-need-question" label="Your question">
+          {(control) => <Textarea {...control} rows={2} />}
+        </FormField>
+      </div>
+    </StorySection>
+
+    <StorySection
+      description="Every control a form uses, each in its field. A checkbox carries its own label."
+      title="Form atoms"
+    >
+      <div className="flex max-w-sm flex-col gap-5">
+        <FormField htmlFor="kit-text" label="Text — Input">
+          {(control) => <Input {...control} />}
+        </FormField>
+        <FormField htmlFor="kit-long" label="Long text — Textarea">
+          {(control) => <Textarea {...control} rows={2} />}
+        </FormField>
+        <FormField htmlFor="kit-select" label="A list to pick from — Select">
           {(control) => (
-            <Select {...control} placeholder="Select an option">
+            <Select {...control} placeholder="Choose one">
               {topics}
             </Select>
           )}
         </FormField>
-        <FormField help="Tell us as much as you like." htmlFor="basic-message" label="Message">
-          {(control) => <Textarea {...control} rows={4} />}
-        </FormField>
-        <FormField optional htmlFor="basic-letter">
+        <FormField optional htmlFor="kit-check">
           {(control) => (
             <Checkbox {...control}>
-              <FieldLabel optional>Send me the monthly letter</FieldLabel>
+              <FieldLabel optional>Yes or no — Checkbox</FieldLabel>
             </Checkbox>
           )}
         </FormField>
       </div>
     </StorySection>
 
-    <StorySection title="States">
-      <div className="flex max-w-md flex-col gap-6">
-        <FormField error="Email is required" htmlFor="error-email" label="Email">
-          {(control) => <Input {...control} type="email" />}
+    <StorySection
+      description="An error replaces the help text while it shows, and marks its control invalid."
+      title="States"
+    >
+      <div className="flex max-w-sm flex-col gap-5">
+        <FormField
+          error="Enter a valid email address."
+          help="We send the joining details here."
+          htmlFor="ff-error-email"
+          label="Email address"
+        >
+          {(control) => <Input {...control} defaultValue="anna@" type="email" />}
         </FormField>
-        <FormField error="Topic is required" htmlFor="error-topic" label="Topic">
+        <FormField error="Write a message." htmlFor="ff-error-message" label="Message">
+          {(control) => <Textarea {...control} rows={2} />}
+        </FormField>
+        <FormField error="Choose a topic." htmlFor="ff-error-topic" label="Topic">
           {(control) => (
-            <Select {...control} placeholder="Select an option">
+            <Select {...control} placeholder="Choose one">
               {topics}
             </Select>
           )}
         </FormField>
-        <FormField error="Message is required" htmlFor="error-message" label="Message">
-          {(control) => <Textarea {...control} rows={3} />}
-        </FormField>
-        <FormField error="Please agree to continue" htmlFor="error-terms">
+        <FormField error="Please agree to continue." htmlFor="ff-error-terms">
           {(control) => <Checkbox {...control}>I agree to the terms</Checkbox>}
         </FormField>
       </div>

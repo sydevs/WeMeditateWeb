@@ -15,31 +15,21 @@ is a lightweight, Vite-powered alternative to Storybook.
 - Build the static library: `pnpm ladle:build`
 
 **Before you write a story**: read [STORYBOOK.md](../STORYBOOK.md) first. It documents the
-story utility components and the required structure.
-
-Common mistakes when a story skips STORYBOOK.md:
-- A raw HTML heading (`<h2>`, `<h3>`) instead of `<StorySection variant="subsection">`
-- A deprecated `StorySubsection` or `StoryExampleSection` component
-- A missing `inContext={true}` prop on an Examples section
-- A manual divider instead of the one `StorySection` renders automatically
+story utility components and the required structure. The format is the one SahajAtlasWeb's
+`STORYBOOK.md` sets, so a story reads the same in both libraries.
 
 Key requirements:
 - Create `ComponentName.stories.tsx` alongside the component.
-- Export a single `Default` story. Do not add a second story export.
-- Set a `title` category, for example `"Atoms / Form"` or `"Molecules / Layout"`.
-- Set `storyName` on the `Default` export for a human-readable name.
-- Use story utility components for all structure, never raw HTML:
-  - `<StorySection>` for a major section.
-  - `<StorySection variant="subsection">` for a nested subsection.
-  - `<StorySection inContext={true}>` for an Examples section.
-  - `StoryGrid` for a table layout showing multiple variants at once.
-- Follow the standard section order: Basic Examples → Variants → Colors → Shapes → States →
-  Sizes → Widths → Padding → Examples.
-- Use a horizontal subsection layout (`flex flex-wrap gap-8`) for a side-by-side comparison.
-
-See [STORYBOOK.md](../STORYBOOK.md) for the full reference: the utility component API, section
-naming conventions, Component Story Format examples, grid layouts, and Ladle configuration.
+- Export a single `Default` story, with no `args`. Do not add a second story export.
+- Set `title` to the atomic level, with at most one group: `'Atoms'`, `'Atoms / Inputs'`.
+- Set `Default.storyName` to the component's name in words: `'Form Field'`.
+- Open the story's JSDoc with `ComponentName — what it is.`
+- Use the story utility components for all structure, never a raw heading or a hand-rolled
+  wrapper. Explain a section in its `description`, never in a `<p>` inside it.
+- Use `StoryGrid` for an atom's matrix of two props. A molecule or an organism takes a section per
+  variant instead, with `Minimal` and `Maximal` subsections.
+- Follow the standard section order, and close with `<div />`.
 
 **Gold standard examples**:
-- [Button](../../components/atoms/Button/Button.stories.tsx) — a variant × color grid
-- [FormField](../../components/molecules/FormField/FormField.stories.tsx) — short sections, one control of each kind
+- [Button](../../components/atoms/Button/Button.stories.tsx) — a color × variant grid
+- [FormField](../../components/molecules/FormField/FormField.stories.tsx) — `Minimal` and `Maximal`, then one section per concern

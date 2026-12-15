@@ -1,189 +1,86 @@
 import type { Story, StoryDefault } from '@ladle/react'
-import { Playlist, MusicFilter } from './Playlist'
-import type { Track } from '@/lib/media/audio'
-import { StoryWrapper, StorySection } from '@/components/ladle'
-import { Music, Mic, Volume2 } from 'lucide-react'
+import type { PlaylistProps } from './Playlist'
+
 import { useState } from 'react'
+
+import { StoryWrapper, StorySection, sampleFilters, sampleTracks } from '@/components/ladle'
+
+import { Playlist } from './Playlist'
 
 export default {
   title: 'Molecules',
 } satisfies StoryDefault
 
-// Sample audio tracks
-const sampleTracks: Track[] = [
-  {
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-    title: 'Raga Malkauns',
-    credit: 'Koushik Aithal',
-    creditURL: '#',
-    thumbnailURL: 'https://picsum.photos/seed/track1/200/200',
-    duration: 196,
-    tags: [{ id: 'strings', label: 'Strings' }],
-  },
-  {
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-    title: 'Persian Vibes',
-    credit: 'Rishi Nair',
-    creditURL: '#',
-    thumbnailURL: 'https://picsum.photos/seed/track2/200/200',
-    duration: 242,
-    tags: [{ id: 'wind', label: 'Wind' }],
-  },
-  {
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
-    title: 'Peaceful Chants',
-    credit: 'Sarah Chen',
-    creditURL: '#',
-    thumbnailURL: 'https://picsum.photos/seed/track3/200/200',
-    duration: 318,
-    tags: [{ id: 'vocal', label: 'Vocal' }],
-  },
-  // Keeps the no-duration row visible beside real lengths.
-  {
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3',
-    title: 'Unmeasured Drone',
-    credit: 'Meera Joshi',
-    creditURL: '#',
-    thumbnailURL: 'https://picsum.photos/seed/track13/200/200',
-    duration: 0,
-    tags: [{ id: 'strings', label: 'Strings' }],
-  },
-  {
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',
-    title: 'Morning Melody',
-    credit: 'David Martinez',
-    creditURL: '#',
-    thumbnailURL: 'https://picsum.photos/seed/track4/200/200',
-    duration: 281,
-    tags: [{ id: 'strings', label: 'Strings' }],
-  },
-  {
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3',
-    title: 'Flute Meditation',
-    credit: 'Anna Schmidt',
-    creditURL: '#',
-    thumbnailURL: 'https://picsum.photos/seed/track5/200/200',
-    duration: 224,
-    tags: [{ id: 'wind', label: 'Wind' }],
-  },
-]
+const fewTracks = sampleTracks.slice(0, 4)
+const undatedTracks = fewTracks.map((track) => ({ ...track, duration: 0 }))
 
-// Extended tracks for scrollable example
-const extendedTracks: Track[] = [
-  ...sampleTracks,
-  {
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3',
-    title: 'Om Chanting',
-    credit: 'Rajesh Kumar',
-    creditURL: '#',
-    thumbnailURL: 'https://picsum.photos/seed/track6/200/200',
-    duration: 267,
-    tags: [{ id: 'vocal', label: 'Vocal' }],
-  },
-  {
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3',
-    title: 'Bamboo Wind',
-    credit: 'Li Wei',
-    creditURL: '#',
-    thumbnailURL: 'https://picsum.photos/seed/track7/200/200',
-    duration: 193,
-    tags: [{ id: 'wind', label: 'Wind' }],
-  },
-  {
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3',
-    title: 'String Symphony',
-    credit: 'Elena Popov',
-    creditURL: '#',
-    thumbnailURL: 'https://picsum.photos/seed/track8/200/200',
-    duration: 305,
-    tags: [{ id: 'strings', label: 'Strings' }],
-  },
-]
-
-// Sample filters
-const musicFilters: MusicFilter[] = [
-  {
-    id: 'strings',
-    label: 'Strings',
-    icon: Music,
-  },
-  {
-    id: 'vocal',
-    label: 'Vocal',
-    icon: Mic,
-  },
-  {
-    id: 'wind',
-    label: 'Wind',
-    icon: Volume2,
-  },
-]
-
-const undatedTracks: Track[] = sampleTracks.map((track) => ({ ...track, duration: 0 }))
-
-/** Playlist molecule showcasing track list with filters and current track highlighting. */
-export const Default: Story = () => {
-  const [currentTrack, setCurrentTrack] = useState(0)
-  const [selectedFilter, setSelectedFilter] = useState<string | null>(null)
-  const [scrollableCurrentTrack, setScrollableCurrentTrack] = useState(0)
+// The parent owns the playing track; this stands in for that parent.
+function Songs(props: Omit<PlaylistProps, 'currentTrackIndex' | 'onTrackClick' | 'title'>) {
+  const [current, setCurrent] = useState(0)
 
   return (
-    <StoryWrapper>
-      <StorySection title="Basic">
-        <div className="max-w-md">
-          <Playlist
-            currentTrackIndex={currentTrack}
-            filters={musicFilters}
-            selectedFilter={selectedFilter}
-            title="Meditation Music"
-            tracks={sampleTracks}
-            onFilterChange={setSelectedFilter}
-            onTrackClick={setCurrentTrack}
-          />
-        </div>
-      </StorySection>
-
-      <StorySection title="Scrollable">
-        <div className="max-w-md h-96">
-          <Playlist
-            currentTrackIndex={scrollableCurrentTrack}
-            title="Extended Collection"
-            tracks={extendedTracks}
-            onTrackClick={setScrollableCurrentTrack}
-          />
-        </div>
-      </StorySection>
-
-      <StorySection title="Without durations">
-        <div className="max-w-md">
-          <Playlist
-            currentTrackIndex={0}
-            title="Unmeasured Songs"
-            tracks={undatedTracks}
-            onTrackClick={() => {}}
-          />
-        </div>
-      </StorySection>
-
-      <StorySection inContext={true} title="Music Library">
-        <div className="bg-linear-to-br from-teal-50 to-blue-50 p-8">
-          <div className="max-w-lg mx-auto">
-            <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Guided Meditation Sessions
-            </h2>
-            <Playlist
-              currentTrackIndex={currentTrack}
-              title="Featured Tracks"
-              tracks={sampleTracks}
-              onTrackClick={setCurrentTrack}
-            />
-          </div>
-        </div>
-      </StorySection>
-
-      <div />
-    </StoryWrapper>
+    <Playlist
+      {...props}
+      currentTrackIndex={current}
+      title="Meditation music"
+      onTrackClick={setCurrent}
+    />
   )
 }
+
+function FilteredSongs() {
+  const [filter, setFilter] = useState<string | null>(null)
+
+  return (
+    <Songs
+      filters={sampleFilters}
+      selectedFilter={filter}
+      tracks={sampleTracks}
+      onFilterChange={(id) => setFilter(filter === id ? null : id)}
+    />
+  )
+}
+
+/** Playlist — the songs of a music library, with the playing one marked. Press a row to play it. */
+export const Default: Story = () => (
+  <StoryWrapper>
+    <StorySection title="Variants">
+      <StorySection title="Minimal" variant="subsection">
+        <div className="max-w-md">
+          <Songs tracks={fewTracks} />
+        </div>
+      </StorySection>
+      <StorySection
+        description="A filter narrows the list to one tag. Press it again to clear it."
+        title="Maximal"
+        variant="subsection"
+      >
+        <div className="max-w-md">
+          <FilteredSongs />
+        </div>
+      </StorySection>
+    </StorySection>
+
+    <StorySection
+      description="In a box shorter than its list, the rows scroll under the title."
+      title="Scrolling"
+    >
+      <div className="h-96 max-w-md">
+        <Songs tracks={sampleTracks} />
+      </div>
+    </StorySection>
+
+    <StorySection
+      description="A song whose length SahajCloud has not measured shows none."
+      title="Without durations"
+    >
+      <div className="max-w-md">
+        <Songs tracks={undatedTracks} />
+      </div>
+    </StorySection>
+
+    <div />
+  </StoryWrapper>
+)
 
 Default.storyName = 'Playlist'

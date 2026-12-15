@@ -1,24 +1,29 @@
 import type { Story, StoryDefault } from '@ladle/react'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
 import { Textarea } from './Textarea'
-import { StorySection, StoryWrapper } from '@/components/ladle'
 
 export default {
-  title: 'Atoms / Form',
+  title: 'Atoms / Inputs',
 } satisfies StoryDefault
 
-/** A native multi-line field on the chrome every form field shares. */
+/** Textarea — the multiline sibling of Input, on the same field chrome. */
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Basic Examples">
-      <div className="max-w-md">
-        <Textarea aria-label="Message" placeholder="Your message" rows={4} />
+    <StorySection description="A plain multiline input." title="Default">
+      <div className="max-w-sm">
+        <Textarea aria-label="Your message" placeholder="Your message" rows={4} />
       </div>
     </StorySection>
 
-    <StorySection title="States">
-      <div className="flex max-w-md flex-col gap-3">
+    <StorySection
+      description="`isInvalid` swaps to the error border and sets aria-invalid (pair it with an aria-describedby error message). `disabled` dims the field and blocks it."
+      title="States"
+    >
+      <div className="flex max-w-sm flex-col gap-3">
         <Textarea isInvalid aria-label="Invalid" defaultValue="Too short" rows={3} />
-        <Textarea disabled aria-label="Disabled" placeholder="Disabled" rows={3} />
+        <Textarea disabled aria-label="Disabled" defaultValue="Read only" rows={3} />
       </div>
     </StorySection>
 

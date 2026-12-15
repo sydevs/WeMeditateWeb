@@ -1,75 +1,87 @@
 import type { Story, StoryDefault } from '@ladle/react'
-import { ErrorFallback } from './ErrorFallback'
-import { StoryWrapper, StorySection } from '@/components/ladle'
+
+import { useState } from 'react'
 import * as Sentry from '@sentry/react'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
+import { ErrorFallback } from './ErrorFallback'
+
+import { Button } from '@/components/atoms'
+import { ErrorType } from '@/lib/errors/error-type'
 
 export default {
   title: 'Molecules',
 } satisfies StoryDefault
 
-/**
- * ErrorFallback molecule for displaying error states with retry functionality.
- * Used with Sentry.ErrorBoundary for graceful error handling.
- */
-export const Default: Story = () => {
-  // Mock error for demonstration
-  const mockError = new Error('Cannot read property "data" of undefined')
-  // eslint-disable-next-line no-console -- shows the story's viewer that the reset fired
-  const mockResetError = () => console.log('Error boundary reset')
+const error = new Error('Cannot read property "data" of undefined')
 
-  return (
-    <StoryWrapper>
-      <StorySection title="Basic">
-        <p className="text-sm text-gray-700 mb-4">
-          Fully configured ErrorFallback with error, resetError, and showDetails
-        </p>
-        <div className="border border-gray-200 rounded-lg">
-          <ErrorFallback error={mockError} resetError={mockResetError} showDetails={true} />
-        </div>
-      </StorySection>
+const cases: { type: ErrorType; note: string }[] = [
+  { type: ErrorType.CLIENT, note: 'A 404, or any other request the server refused.' },
+  {
+    type: ErrorType.SERVER,
+    note: 'SahajCloud answered with a 5xx. The only kind that links the status page, where one is configured.',
+  },
+  { type: ErrorType.NETWORK, note: 'No answer at all: offline, or a timeout.' },
+  { type: ErrorType.UNKNOWN, note: 'Anything thrown that matches none of the above.' },
+]
 
-      <StorySection inContext={true} title="Examples">
-        <p className="text-sm text-gray-700 mb-4">
-          Real-world usage wrapped in Sentry.ErrorBoundary
-        </p>
-        <div className="border border-gray-200 rounded-lg p-4">
-          <Sentry.ErrorBoundary
-            fallback={({ error, resetError }) => (
-              <ErrorFallback error={error as Error} resetError={resetError} showDetails={true} />
-            )}
-          >
-            <ThrowErrorButton />
-          </Sentry.ErrorBoundary>
-        </div>
-      </StorySection>
-
-      <div />
-    </StoryWrapper>
-  )
-}
-
-Default.storyName = 'Error Fallback'
-
-/** Helper component that throws an error when clicked */
+/** Throws while rendering once pressed, as a broken component would. */
 function ThrowErrorButton() {
-  const [shouldThrow, setShouldThrow] = React.useState(false)
+  const [shouldThrow, setShouldThrow] = useState(false)
 
   if (shouldThrow) {
     throw new Error('Test error thrown from component')
   }
 
-  return (
-    <div className="text-center p-8">
-      <p className="mb-4 text-gray-700">Click the button to trigger an error:</p>
-      <button
-        className="px-6 py-2 bg-red-500 text-white rounded hover:bg-red-600"
-        onClick={() => setShouldThrow(true)}
-      >
-        Throw Error
-      </button>
-    </div>
-  )
+  return <Button onClick={() => setShouldThrow(true)}>Throw an error</Button>
 }
 
-// Import React for useState
-import React from 'react'
+/**
+ * ErrorFallback — the screen that replaces a page which failed to load or to render. The error's
+ * kind picks the title and the sentence; the two actions are the same for all.
+ */
+export const Default: Story = () => (
+  <StoryWrapper>
+    <StorySection
+      description="One per kind of error. The kind is detected from the error, or named by the route that already knows it."
+      title="Variants"
+    >
+      {cases.map(({ type, note }) => (
+        <StorySection key={type} description={note} title={type} variant="subsection">
+          <ErrorFallback
+            error={error}
+            errorType={type}
+            resetError={() => {}}
+            statusPageUrl="https://status.example.com"
+          />
+        </StorySection>
+      ))}
+    </StorySection>
+
+    <StorySection
+      description="`showDetails` adds the thrown message, for a developer. Both call sites pass it in development only."
+      title="Technical details"
+    >
+      <ErrorFallback showDetails error={error} resetError={() => {}} />
+    </StorySection>
+
+    <StorySection
+      description="Inside an error boundary. Throw the error, then press Try Again to bring the component back."
+      inContext={true}
+      title="Examples"
+    >
+      <Sentry.ErrorBoundary
+        fallback={({ error: thrown, resetError }) => (
+          <ErrorFallback error={thrown as Error} resetError={resetError} />
+        )}
+      >
+        <ThrowErrorButton />
+      </Sentry.ErrorBoundary>
+    </StorySection>
+
+    <div />
+  </StoryWrapper>
+)
+
+Default.storyName = 'Error Fallback'

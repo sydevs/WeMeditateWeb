@@ -1,26 +1,34 @@
 import type { Story, StoryDefault } from '@ladle/react'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
 import { Input } from './Input'
-import { StorySection, StoryWrapper } from '@/components/ladle'
 
 export default {
-  title: 'Atoms / Form',
+  title: 'Atoms / Inputs',
 } satisfies StoryDefault
 
-/** A native text input on the chrome every form field shares. */
+/**
+ * Input — a native text input on the chrome every form field shares. Every example carries its own
+ * `aria-label`, because the atom takes its name from the caller.
+ */
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Basic Examples">
-      <div className="flex max-w-xs flex-col gap-3">
-        <Input aria-label="Text" placeholder="Text" type="text" />
-        <Input aria-label="Email" placeholder="Email" type="email" />
-        <Input aria-label="Number" placeholder="Number" type="number" />
+    <StorySection description="Native `type` variants all draw the same box." title="Variants">
+      <div className="flex max-w-sm flex-col gap-3">
+        <Input aria-label="Your name" placeholder="Your name" type="text" />
+        <Input aria-label="Email address" placeholder="Email address" type="email" />
+        <Input aria-label="How many people?" placeholder="How many people?" type="number" />
       </div>
     </StorySection>
 
-    <StorySection title="States">
-      <div className="flex max-w-xs flex-col gap-3">
-        <Input isInvalid aria-label="Invalid" defaultValue="invalid@email" type="email" />
-        <Input disabled aria-label="Disabled" placeholder="Disabled" type="text" />
+    <StorySection
+      description="`isInvalid` swaps to the error border and sets aria-invalid (pair it with an aria-describedby error message). `disabled` dims the field and blocks it."
+      title="States"
+    >
+      <div className="flex max-w-sm flex-col gap-3">
+        <Input isInvalid aria-label="Invalid" defaultValue="not-an-email" type="email" />
+        <Input disabled aria-label="Disabled" defaultValue="Read only" />
       </div>
     </StorySection>
 

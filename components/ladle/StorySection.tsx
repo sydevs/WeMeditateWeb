@@ -3,9 +3,6 @@ import type { ReactNode } from 'react'
 /**
  * Unified StorySection component for consistent story structure in Ladle.
  *
- * Replaces StorySection, StoryDarkSection, StorySubsection, and StoryExampleSection
- * with a single flexible component that handles all use cases.
- *
  * @param title - Section title (renders as h2 for sections, p for subsections)
  * @param description - Optional description text below the title
  * @param children - The section content

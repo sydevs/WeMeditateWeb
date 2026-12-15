@@ -1,8 +1,11 @@
 import type { Story, StoryDefault } from '@ladle/react'
-import { FormBuilder } from './FormBuilder'
-import { submissionBody } from '@/lib/forms/submissions'
-import { StoryWrapper, StorySection } from '@/components/ladle'
 import type { EmbeddedForm } from '@/types/sahajcloud'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
+import { FormBuilder } from './FormBuilder'
+
+import { submissionBody } from '@/lib/forms/submissions'
 
 export default {
   title: 'Organisms',
@@ -10,7 +13,7 @@ export default {
 
 /**
  * Cloudflare's published always-solves test site key. It never reaches a real
- * challenge, so the story can show the captcha gate without a configured site.
+ * challenge, so the story can show the captcha without a configured site.
  */
 const TEST_SITE_KEY = '1x00000000000000000000AA'
 
@@ -83,32 +86,41 @@ const everyFieldForm = {
 } satisfies EmbeddedForm
 
 /**
- * An authored form, rendered and wired to the unified intake.
+ * FormBuilder — a form an editor built in SahajCloud, rendered and wired to the submission route.
+ * RichText puts one in place of a `forms` reference.
  *
- * This is what the RichText renderer puts in place of a `forms` relationship
- * node. Submitting here posts to `/api/submissions`, which Ladle does not
- * serve — so these forms show the captcha gate and the error state, never the
- * confirmation.
- *
- * The first two forms pass Cloudflare's test key, so the captcha renders and
- * the submit button unlocks once it solves. The third passes none, which is
- * what an unconfigured site looks like: no captcha, an enabled button, and a
- * submission SahajCloud refuses.
+ * Submitting posts to `/api/submissions`, which Ladle does not serve, so these forms reach the
+ * error state, never the confirmation.
  */
 export const Default: Story = () => (
   <StoryWrapper>
     <StorySection
-      description="A contact form: the answers travel as text pairs, the email address as a column. The two 50% fields pair up from sm."
-      title="Basic Examples"
+      description="One renderer for both. The captcha uses Cloudflare's test key, which always solves."
+      title="Variants"
     >
-      <div className="max-w-2xl">
-        <FormBuilder form={contactForm} siteKey={TEST_SITE_KEY} />
-      </div>
+      <StorySection
+        description="Two fields at 50% share a row from sm."
+        title="Contact"
+        variant="subsection"
+      >
+        <div className="max-w-2xl">
+          <FormBuilder form={contactForm} siteKey={TEST_SITE_KEY} />
+        </div>
+      </StorySection>
+      <StorySection
+        description="Only its `actionType`, and so its delivery, differs."
+        title="Subscribe"
+        variant="subsection"
+      >
+        <div className="max-w-md">
+          <FormBuilder form={subscribeForm} siteKey={TEST_SITE_KEY} />
+        </div>
+      </StorySection>
     </StorySection>
 
     <StorySection
-      description="Submit it empty to see every error. A country posts its two-letter code."
-      title="Every Field Type"
+      description="The nine SahajCloud enables. Submit it empty to see every error."
+      title="Every field type"
     >
       <div className="max-w-2xl">
         <FormBuilder form={everyFieldForm} />
@@ -116,40 +128,33 @@ export const Default: Story = () => (
     </StorySection>
 
     <StorySection
-      description="A subscribe form is the same renderer. Only actionType, and so delivery, differs."
-      title="Variants"
-    >
-      <div className="max-w-md">
-        <FormBuilder form={subscribeForm} siteKey={TEST_SITE_KEY} />
-      </div>
-    </StorySection>
-
-    <StorySection
-      description="No site key: no captcha renders, and SahajCloud refuses the submission."
-      title="States"
+      description="An unconfigured site: no captcha renders, and SahajCloud refuses the submission."
+      title="Without a site key"
     >
       <div className="max-w-md">
         <FormBuilder form={subscribeForm} />
       </div>
     </StorySection>
 
-    <StorySection inContext={true} title="Examples">
-      <div className="max-w-2xl">
-        <h4 className="mb-2 text-sm font-semibold text-gray-900">Create body</h4>
-        <pre className="max-h-96 overflow-x-auto rounded bg-gray-900 p-4 text-xs text-gray-100">
-          {JSON.stringify(
-            submissionBody({
-              form: contactForm,
-              answers: { name: 'Ada', email: 'ada@example.org', message: 'Hello' },
-              locale: 'en',
-              path: '/contact',
-            }),
-            null,
-            2,
-          )}
-        </pre>
-      </div>
+    <StorySection
+      description="What the contact form posts: the answers as text pairs, the email address as its own column."
+      title="Submission body"
+    >
+      <pre className="max-w-2xl overflow-x-auto rounded-lg bg-gray-900 p-4 text-xs text-gray-100">
+        {JSON.stringify(
+          submissionBody({
+            form: contactForm,
+            answers: { name: 'Ada', email: 'ada@example.org', message: 'Hello' },
+            locale: 'en',
+            path: '/contact',
+          }),
+          null,
+          2,
+        )}
+      </pre>
     </StorySection>
+
+    <div />
   </StoryWrapper>
 )
 

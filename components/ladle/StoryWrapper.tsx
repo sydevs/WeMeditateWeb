@@ -13,7 +13,7 @@ export interface StoryWrapperProps {
  * ```tsx
  * export const Default: Story = () => (
  *   <StoryWrapper>
- *     <StorySection title="Basic Examples">
+ *     <StorySection title="Variants">
  *       ...
  *     </StorySection>
  *   </StoryWrapper>
@@ -21,7 +21,5 @@ export interface StoryWrapperProps {
  * ```
  */
 export function StoryWrapper({ children }: StoryWrapperProps) {
-  // The horizontal gutter lives here: Ladle's own `.ladle-main` horizontal
-  // padding is removed in .ladle/story-overrides.css.
-  return <div className="flex flex-col gap-8 px-12 py-2">{children}</div>
+  return <div className="flex flex-col gap-8 p-2">{children}</div>
 }

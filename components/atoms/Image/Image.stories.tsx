@@ -1,44 +1,51 @@
 import type { Story, StoryDefault } from '@ladle/react'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
 import { Image } from './Image'
-import { StorySection, StoryWrapper } from '@/components/ladle'
-
-// The grid is `max-w-4xl` with a 16px gap, so a cell caps at (896 - 32) / 3 = 288px.
-const THIRD_OF_4XL = '(min-width: 640px) 288px, 100vw'
-const MAX_W_SM = '(min-width: 384px) 384px, 100vw'
-
-const RATIOS = ['square', '4-3', '3-2', 'video', 'ultrawide'] as const
 
 export default {
   title: 'Atoms',
 } satisfies StoryDefault
 
-/** Image showcasing the aspect ratios and the placeholder states. */
+const ratios = ['square', '4-3', '3-2', 'video', 'ultrawide'] as const
+
+// The grid is `max-w-4xl` with a 16px gap, so a cell caps at (896 - 32) / 3 = 288px.
+const THIRD_OF_4XL = '(min-width: 640px) 288px, 100vw'
+
+/**
+ * Image — an image with a reserved box, a shimmer while a new `src` loads, and an icon where one
+ * fails.
+ */
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Aspect Ratios">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl">
-        {RATIOS.map((ratio) => (
-          <div key={ratio}>
-            <p className="text-sm text-gray-700 mb-2">{ratio}</p>
+    <StorySection
+      description="`aspectRatio` crops one 16:9 photograph to each ratio."
+      title="Shapes"
+    >
+      <div className="grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+        {ratios.map((ratio) => (
+          <StorySection key={ratio} title={ratio} variant="subsection">
             <Image
-              alt={`An image cropped to ${ratio}`}
+              alt={`A landscape cropped to ${ratio}`}
               aspectRatio={ratio}
               sizes={THIRD_OF_4XL}
-              src="https://picsum.photos/id/10/1600/900"
+              src="https://picsum.photos/seed/image-shapes/1600/900"
             />
-          </div>
+          </StorySection>
         ))}
       </div>
     </StorySection>
 
-    <StorySection title="States">
-      <StorySection
-        description="With no src the placeholder keeps the box, so the layout still holds."
-        title="No image"
-        variant="subsection"
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl">
+    <StorySection
+      description="With no `src`, or one that fails to load, the placeholder keeps the box, so the layout holds."
+      title="States"
+    >
+      <div className="grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+        <StorySection title="No image" variant="subsection">
           <Image alt="Neutral" aspectRatio="4-3" sizes={THIRD_OF_4XL} src="" />
+        </StorySection>
+        <StorySection title={'No image, placeholderVariant="primary"'} variant="subsection">
           <Image
             alt="Primary"
             aspectRatio="4-3"
@@ -46,25 +53,20 @@ export const Default: Story = () => (
             sizes={THIRD_OF_4XL}
             src=""
           />
-        </div>
-      </StorySection>
-
-      <StorySection
-        description="A natural-flow image (forceAspectRatio false) whose load fails falls back to its aspectRatio, so the error icon stays visible instead of collapsing to 0px."
-        title="Failed load"
-        variant="subsection"
-      >
-        <div className="max-w-sm">
+        </StorySection>
+        <StorySection title="Failed load, at its own ratio" variant="subsection">
           <Image
-            alt="A broken natural-flow image"
-            aspectRatio="video"
+            alt="Broken"
+            aspectRatio="4-3"
             forceAspectRatio={false}
-            sizes={MAX_W_SM}
+            sizes={THIRD_OF_4XL}
             src="/this-image-does-not-exist.jpg"
           />
-        </div>
-      </StorySection>
+        </StorySection>
+      </div>
     </StorySection>
+
+    <div />
   </StoryWrapper>
 )
 
