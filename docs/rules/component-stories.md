@@ -41,5 +41,5 @@ See [STORYBOOK.md](../STORYBOOK.md) for the full reference: the utility componen
 naming conventions, Component Story Format examples, grid layouts, and Ladle configuration.
 
 **Gold standard examples**:
-- [Button](../../components/atoms/Button/Button.stories.tsx) — a grid layout with subsections
-- [Checkbox](../../components/atoms/form/Checkbox/Checkbox.stories.tsx) — a grid combining color and state
+- [Button](../../components/atoms/Button/Button.stories.tsx) — a variant × color grid
+- [FormField](../../components/molecules/FormField/FormField.stories.tsx) — short sections, one control of each kind

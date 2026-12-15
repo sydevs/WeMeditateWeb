@@ -145,8 +145,7 @@ States → Widths → Padding → Examples
 | Category | Typical order |
 | --- | --- |
 | Form (Button, Checkbox, Input, Select) | Variants/Input Types → Sizes → Colors → States → Widths → Examples |
-| Media (Avatar, Image, Icon) | Sizes → Colors → Shapes → States → Examples |
-| Typography (Heading, Label) | Sizes → Weights → Colors → Examples |
+| Media (Image) | Sizes → Colors → Shapes → States → Examples |
 | Molecule | One section per major variant, each with Minimal/Maximal subsections → Examples |
 
 Use the standard section names: Variants, Basic Examples, Input Types, Colors, Shapes, States
@@ -171,9 +170,8 @@ states, like `LoggedOut` vs. `LoggedIn`.
 
 | Component | Pattern |
 | --- | --- |
-| [Button](../components/atoms/Button/Button.stories.tsx) | A two-axis grid (variant × shape), with subsections for sizes, states, and a 7-part Examples section |
-| [Checkbox](../components/atoms/form/Checkbox/Checkbox.stories.tsx), [Radio](../components/atoms/form/Radio/Radio.stories.tsx) | A clean color × state grid, minimal text |
-| [Badge](../components/atoms/Badge/Badge.stories.tsx) | A shape × color grid, plus separate Sizes and Examples sections |
+| [Button](../components/atoms/Button/Button.stories.tsx) | A two-axis grid (variant × color), with sections for sizes and states |
+| [FormField](../components/molecules/FormField/FormField.stories.tsx) | Short sections, one control of each kind |
 | [Spinner](../components/atoms/Spinner/Spinner.stories.tsx) | Heavy subsection use — 7 subsections across Sizes and Examples |
 
 ## Configuration

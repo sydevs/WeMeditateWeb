@@ -41,13 +41,13 @@ anything else.
   passes what it read down as props (`LayoutChrome`, `LayoutMap`).
 - **A function that returns a component counts as building one during render**, however far
   outside the component it is declared. Pick from a fixed set with a module-scope lookup table
-  (`Input`'s `DEFAULT_ICONS`); a `Map` does not satisfy the rule, because `.get()` is read as the
+  indexed by a prop; a `Map` does not satisfy the rule, because `.get()` is read as the
   call. Guard the index with `Object.hasOwn`, or `toString` resolves to a prototype method.
 
 ## A ref is an ordinary prop — never `forwardRef`
 
 React 19 passes `ref` through `props`, so a component that takes one destructures it beside the
-rest and sets no `displayName`. The five form atoms are the worked examples.
+rest and sets no `displayName`. The four form atoms are the worked examples.
 `ComponentProps<'input'>` already types it; a component over a different element declares
 `ref?: Ref<HTMLDivElement>` itself. [eslint.config.js](../../eslint.config.js) makes
 `no-forward-ref` and its neighbours errors, so `pnpm lint` stops a new one (#250).
@@ -60,7 +60,7 @@ included, whose reason will differ.
 
 **A ref that stops being *wired* is not always reported.** `pnpm lint` fails only for a `ref`
 destructured and never used, and a `ref` left out of the destructure still reaches the element
-through `{...props}`. `tests/guards/form-atom-refs.test.tsx` makes it a failing test for the five
+through `{...props}`. `tests/guards/form-atom-refs.test.tsx` makes it a failing test for the four
 atoms instead, reading the wiring from the source because a ref never attaches under
 `renderToStaticMarkup`.
 
@@ -135,9 +135,9 @@ A component's props file is the inventory. These are the rules its types cannot 
 
 ### Icon
 
-`Icon` wraps Heroicons and takes an **`icon` prop**, not `name`: `<Icon icon={HeartIcon} />`.
-Heroicons v2 renamed some v1 icons — the
-[v2 migration guide](https://github.com/tailwindlabs/heroicons/releases/tag/v2.0.0) has them.
+Import a glyph from `lucide-react` and render it as a child, sized with `size-4` or `size-5`. It is
+`aria-hidden` on its own, so an icon-only control takes its name from its own `aria-label`. One that
+carries meaning alone takes `role="img"` and an `aria-label`.
 
 ### Button
 
@@ -145,15 +145,20 @@ Heroicons v2 renamed some v1 icons — the
 one, and the link props arrive from `Link`. Never nest a `Link` inside a `Button`. Use `href` for
 navigation, `onClick` for a JavaScript action.
 
-`Button` guarantees the 44×44 minimum itself, at every size and in both forms, so never re-add a
-`min-h-11` at a call site. A button that has to *shrink* to that floor needs `truncate` and
-`size="xs"`: the label ellipsises, and `xs` is the one size whose padding fits inside 44px, while
-`sm` upwards carry 48px or more that no `min-width` shrinks. The `Button` story's **Carousel
-Navigation** example is the worked one.
+`Button` guarantees the 44×44 minimum itself, so never add a `min-h-11` at a call site. On a touch
+screen a labelled `sm` or `md` button is drawn 44px tall. An icon-only one keeps its drawn size and
+takes clicks over 44×44, so two of them need 44px between their centres.
+
+### Class variants
+
+A component with variants builds its classes with `tv()` from
+[lib/styles/tv.ts](../../lib/styles/tv.ts). It merges conflicting classes, so a caller's `px-6`
+replaces the recipe's `px-2` instead of racing it on stylesheet order. The text fields share one
+recipe, `components/atoms/form/field-chrome.ts`.
 
 ### Link
 
-`Link` is locale-aware, at `components/atoms/Link/`, and its size defaults to `inherit`. An
+`Link` is locale-aware, at `components/atoms/Link/`, and it takes its parent's font size. An
 `external` link opens a new tab and announces it — as screen-reader-only text after the link's own
 words, or folded into the `aria-label` where the caller supplies one, since a label replaces the
 accessible name and the anchor's own goes unread.
@@ -167,38 +172,27 @@ AGENTS.md owns the rest, including the one case where a call site gates a value 
 `Link`.
 
 An atom that takes an `href` delegates to `Link`, typing that branch as
-`Omit<LinkProps, 'size' | 'variant'>` so the link props arrive from the atom rather than being
+`Omit<LinkProps, 'variant'>` so the link props arrive from the atom rather than being
 restated, and casting nothing.
 
 **Only a variant that paints a colour carries `transition-colors`**, so `unstyled` carries no
 `transition-property`: a caller painting its own hover brings the matching transition. At equal
 specificity the atom's own would have won on source order.
 
-### Dropdown
+### Popover
 
-`trigger` is a function, and **the control it renders must spread the props it is handed**. They
-carry the reference, the ARIA state and the click handler, so the caller's own `<button>` is the
-single interactive element and the single tab stop. A wrapper carrying `role="button"` around a
-focusable control is axe `nested-interactive`, serious (#278), and the atom has none to fall back
-on — a trigger rendering a `<span>` is operable by nothing.
+`Popover.Trigger` and `Tooltip` wire the one control they are given, so it must pass its props and
+`ref` on, as `Button` does. The caller's own `<button>` stays the single interactive element: a
+wrapper carrying `role="button"` around it is axe `nested-interactive` (#278).
 
-```tsx
-<Dropdown trigger={(props) => <Button {...props}>Open</Button>}>
-```
+The panel is a non-modal `dialog`, named by its required `aria-label`, and focus moves into it. It is
+never a `menu`, which promises arrow-key navigation between its items.
 
-`role` says what the panel is. The default, `disclosure`, is a list of `DropdownItem` links: no
-role on the panel, no popup named by the trigger, the APG disclosure pattern. Anything else is a
-non-modal `dialog` named by `ariaLabel`. There is no `menu`: it promises arrow-key navigation the
-atom does not implement, and axe reports a `menu` holding links as `aria-required-children`.
+### Form fields
 
-In `openOnFocus` mode focus arrives at a child of the trigger, so the wrapper keeps the reference
-and the trigger gets an empty object.
-
-### Heading
-
-`level` is the outline; `styleAs` is the size. **`styleAs="none"` emits no type classes at all**,
-for a heading whose size its own `className` draws — without it `levelStyles` wins on source
-order, and a caller working around that owns the level too.
+`FormField` hands its control the id, the ARIA state and `isInvalid`: spread them. A required field is
+unmarked and one that may be left empty is `optional`, so pass `optional` wherever the form accepts
+an empty answer.
 
 ### Surfaces
 

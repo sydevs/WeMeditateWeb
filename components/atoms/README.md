@@ -7,12 +7,11 @@ functional piece — it cannot divide into smaller pieces without losing its mea
 
 | Category | Components |
 | --- | --- |
-| Content | Heading, PageTitle, Link |
-| Interactive | Button, Dropdown, Tooltip |
-| Form inputs | Input, Textarea, Checkbox, Radio, Select |
-| Media | Image, Icon, Avatar |
-| Brand and graphics | The SVGs in `graphics/svgs/` |
-| Feedback | Spinner, Placeholder, Badge |
+| Content | Link |
+| Interactive | Button, Popover, Tooltip |
+| Form inputs | Input, Textarea, Checkbox, Select |
+| Media | Image |
+| Feedback | Spinner |
 | Navigation | SkipLink |
 
 The site's design was removed ahead of a redesign (sydevs/WeMeditateWeb#404): these are the atoms
@@ -23,7 +22,7 @@ text component.
 
 Import from the barrel:
 ```tsx
-import { Button, Heading, Input, Image } from '.'
+import { Button, Input, Image } from '.'
 ```
 
 Or import a single component directly:

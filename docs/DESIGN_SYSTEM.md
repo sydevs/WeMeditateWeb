@@ -143,9 +143,8 @@ into — do not delete one for having no importer today (#412).
 
 ### SVG components
 
-Extract a standalone SVG into `components/atoms/graphics/svgs/` — a brand icon, an illustration,
-a decorative element. Keep an inline SVG only where it is specific to one component, and use
-`Icon` for a standard UI icon.
+A standard UI icon comes from `lucide-react`. Give any other SVG its own component file beside the one
+component that draws it, and move it to `components/atoms/` when a second one needs it.
 
 - Suffix the name with `Svg`, extend `ComponentProps<'svg'>`, and size through `className`, never
   a custom size prop.
@@ -166,7 +165,7 @@ better.
 | The styling is specific to one page | It repeats in 3 or more locations |
 | It is used in only 1–2 places | It composes several atoms |
 | It has no behavior | It needs many conditional styles or variants |
-| | It renders as different elements (a polymorphic `Heading`) |
+| | It renders as different elements |
 
 If a wrapper only repeats Tailwind classes with no logic, use the classes directly instead: the
 project removed its `Text` component for exactly that, and callers now write the classes
@@ -284,12 +283,8 @@ still wired to the tree, and pins the raw `<img>` population it cannot reach.
 
 ## Icons
 
-This project uses [Heroicons](https://heroicons.com/), imported from
-`@heroicons/react/24/outline` or `/solid` and passed to the `Icon` wrapper.
-
-An icon with no `aria-label` is decorative, and `Icon` marks it `aria-hidden`. Pass `aria-label`
-where the icon carries meaning on its own: the wrapper becomes `role="img"` so the name reaches
-the accessibility tree, because ARIA forbids naming the bare `<span>` it otherwise renders as.
+Icons come from [Lucide](https://lucide.dev/), imported from `lucide-react` and passed as children.
+The icon section of [rules/design-system.md](rules/design-system.md) has the naming rule.
 
 ## Component stories
 

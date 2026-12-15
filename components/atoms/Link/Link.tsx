@@ -100,7 +100,7 @@ export function Link({
   const externalProps = opensNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 
   // An `aria-label` replaces the accessible name outright, so a child the
-  // caller cannot see would never be read. `SocialShare` lost the whole
+  // caller cannot see would never be read. An icon link once lost the whole
   // announcement that way (#238). Both cases read the one suffix key after
   // the link's own name: children get it as an `sr-only` sibling, and a
   // label gets it joined on here, the same order a reader hears either way.

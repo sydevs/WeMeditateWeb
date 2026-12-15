@@ -100,7 +100,7 @@
  *
  * Two of these side by side closer than 44px apart will overlap, and the
  * later sibling wins the overlapping strip. Button puts one on every
- * icon-only button, `xs` (24px drawn) and `sm` (32px) included, so a row of
+ * icon-only button, `sm` (32px drawn) included, so a row of
  * those owes a gap its drawn size does not give. Prefer growing the box
  * wherever the layout can absorb it.
  *

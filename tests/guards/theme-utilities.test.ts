@@ -94,7 +94,7 @@ interface DeadUtility {
 /**
  * The two regions where a component writes CSS rather than classes. An inline
  * `<style>` block is a stylesheet, so `stroke-width` there is a property name;
- * `AnimatedLogoSvg` is the one such block. A `style` prop holds CSS values, and
+ * no component has one today. A `style` prop holds CSS values, and
  * `border-box`, `text-top` and `text-bottom` sit under watched roots — React
  * spells the keys beside them in camelCase, so no class can be in there.
  *
