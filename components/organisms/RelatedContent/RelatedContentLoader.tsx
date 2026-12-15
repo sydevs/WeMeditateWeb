@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { usePageContext } from 'vike-react/usePageContext'
 import type { ResolvedCardItem } from '@/lib/content/blocks'
 import type { Locale } from '@/types/sahajcloud'
 import { Spinner } from '@/components/atoms/Spinner/Spinner'
 import { RelatedContent } from './RelatedContent'
 import { useT } from '@/hooks/useT'
+import { useLocale } from '@/hooks/usePageContext'
 import type { TranslationKey } from '@/lib/i18n/i18n'
 
 /**
@@ -62,7 +62,7 @@ export interface RelatedContentLoaderProps {
  * there is no hydration mismatch.
  */
 export function RelatedContentLoader({ kind, anchorId, className }: RelatedContentLoaderProps) {
-  const { locale } = usePageContext()
+  const locale = useLocale()
 
   // Vike swaps one player page for the next under the same `<main>`, so React
   // reuses this instance across a client navigation and the loaded state would

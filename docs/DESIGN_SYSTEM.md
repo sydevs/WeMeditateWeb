@@ -212,7 +212,8 @@ PayloadCMS content arrives as a rich-text AST. Build one renderer per node type 
 
 Use the `Link` atom for internal navigation. A component that needs the locale itself reads it
 from `useLocale()` in `hooks/usePageContext.ts`: vike-react's own `usePageContext()` returns
-`undefined` in Ladle and the unit suite.
+`undefined` under the unit suite, which mounts no Vike provider. Ladle mounts one, so a story
+cannot show this.
 
 ## State management
 

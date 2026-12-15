@@ -11,10 +11,13 @@
 
 import type { Hono } from 'hono'
 import { ROOT_FILE_CACHE_CONTROL } from '@/server/cache-headers'
-import type { SahajCloudEnv } from '@/server/sahajcloud/context'
-import { createPayloadClient } from '@/server/sahajcloud/payload-client'
 import { degrade, warnOnce, withRetry } from '@/server/error-utils'
-import { getAtlasSitemapUrls, getWebConfig } from '@/server/sahajcloud'
+import {
+  createPayloadClient,
+  getAtlasSitemapUrls,
+  getWebConfig,
+  type SahajCloudEnv,
+} from '@/server/sahajcloud'
 import { buildSitemapXml, type SitemapUrl } from './sitemap'
 import { isCanonicalOrigin } from '@/lib/seo/canonical-origin'
 import { buildAlternates, advertisedLocales } from '@/lib/seo/hreflang'

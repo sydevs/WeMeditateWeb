@@ -16,7 +16,9 @@ except where the row names a guard.
 
 | Job | Use | Not | Example |
 | --- | --- | --- | --- |
-| A SahajCloud read | a read exported from `@/server/sahajcloud` | `@payloadcms/sdk` at a call site | `server/sahajcloud/index.ts` |
+| A SahajCloud read | a read exported from `@/server/sahajcloud` | `@payloadcms/sdk` at a call site, or a deep import of `@/server/sahajcloud/<file>` | `server/sahajcloud/index.ts` |
+| A call over the network | `sahajCloudFetch` or the SDK, under `server/sahajcloud/` | a bare `fetch` — the three browser calls to this site's own `/api` are named owners | `server/sahajcloud/fetch.ts` |
+| A warning on a read | `warnOnce` | `Sentry.captureMessage` where a render reaches it | `server/error-utils.ts` |
 | A carousel | the `useCarousel` hook | `useEmblaCarousel` at the call site | `hooks/useCarousel.ts` |
 | The guided audio track | the `hooks/audio` players | `react-use-audio-player` at a call site, or a second player beside them — a bare `<audio>` stays right for a layer mixed under the voice | `hooks/audio/useAudioPlayer.ts` |
 | A masonry column layout | `react-masonry-css`, through `ContentGrid` or `MasonryGrid` | a hand-rolled column split | `components/molecules/ContentGrid/ContentGrid.tsx` |
@@ -29,6 +31,10 @@ except where the row names a guard.
 | Copying to the clipboard | the `useClipboard` hook | `navigator.clipboard` | `hooks/useClipboard.ts` |
 | Sentry in the Worker | `@sentry/cloudflare` | another `@sentry/*` package under `server/` | `server/error-utils.ts` |
 | A link | the `Link` atom | a raw `<a>` (`tests/guards/bare-anchors.test.ts`) | `components/atoms/Link/Link.tsx` |
+| An image's URL or `srcSet` | the `Image` atom, or `lib/media/cloudflare-images.ts` under it | a Cloudflare image URL built by hand, or a seventh raw `<img>` (`tests/guards/image-variants.test.ts`) | `components/atoms/Image/Image.tsx` |
+| The locale or the origin, in a component | `useLocale`, `useOrigin`, `useOptionalPageContext` | `usePageContext()` from `vike-react`, which is `undefined` under the unit suite, where no Vike provider is mounted | `hooks/usePageContext.ts` |
+| A cacheable response's `Cache-Control` | a constant from `server/cache-headers.ts` | a lifetime written at a route (`local/no-cache-lifetime`) | `server/routes/oembed/route.ts` |
+| A focus indicator | the `focus-ring` utility | a ring under a focus variant (`local/no-focus-ring`) — a field marking focus on its border draws no ring | `layouts/tailwind.css` |
 
 ## Only this table holds these
 
@@ -37,9 +43,6 @@ except where the row names a guard.
 | A server route | `hono` | a bare `fetch` handler | `server/routes/robots.txt/route.ts` |
 | Positioning a new floating panel | `@floating-ui/react` | hand-written coordinate maths | `components/atoms/Dropdown/Dropdown.tsx` |
 | Retrying a read, or degrading one | `withRetry`, `degrade` | a hand-written loop or fallback | `server/sahajcloud/related.ts` |
-| A cacheable response's `Cache-Control` | a constant from `server/cache-headers.ts` | a `max-age` literal in a route | `server/routes/oembed/route.ts` |
-| An image's URL or `srcSet` | the `Image` atom, or `lib/media/cloudflare-images.ts` under it | a Cloudflare image URL built by hand | `components/atoms/Image/Image.tsx` |
-| The locale or the origin, in a component | `useLocale`, `useOrigin`, `useOptionalPageContext` | `usePageContext()` from `vike-react`, which is `undefined` in Ladle and the unit suite | `hooks/usePageContext.ts` |
 | A URL on this site | `lib/urls/urls.ts`, `lib/urls/document-routes.ts` | a path or an origin joined at the call site | `lib/urls/urls.ts` |
 | A slug or an anchor id | `slugify` | a second slugifier | `lib/urls/slugify.ts` |
 | A track's length as text | `formatDuration` | `padStart` at the call site | `lib/media/duration/index.ts` |

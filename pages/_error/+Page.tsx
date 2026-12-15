@@ -7,12 +7,12 @@
  * - SahajCloud unreachable after retries
  */
 
-import { usePageContext } from 'vike-react/usePageContext'
+import { useOptionalPageContext } from '@/hooks/usePageContext'
 import { ErrorFallback } from '@/components/molecules'
 import { ErrorType } from '@/lib/errors/error-type'
 
 export default function Page() {
-  const { is404 } = usePageContext()
+  const is404 = useOptionalPageContext()?.is404
   const statusPageUrl = import.meta.env.PUBLIC__STATUS_PAGE_URL
 
   const errorType = is404 ? ErrorType.CLIENT : ErrorType.SERVER

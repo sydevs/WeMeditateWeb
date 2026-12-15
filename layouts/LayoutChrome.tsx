@@ -1,7 +1,6 @@
 import { Header } from '@/components/organisms/Header'
 import { Footer } from '@/components/organisms/Footer'
 import { useData } from 'vike-react/useData'
-import { usePageContext } from 'vike-react/usePageContext'
 import type { WebConfig, Page } from '@/types/sahajcloud'
 import { leadSplashFromRouteData } from '@/lib/content/blocks'
 import { surface } from '@/components/atoms/surface'
@@ -10,6 +9,7 @@ import { useSiteNav } from './useSiteNav'
 import { activeFeaturedSlug } from '@/lib/content/featured-nav'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
 import { useT } from '@/hooks/useT'
+import { useLocale } from '@/hooks/usePageContext'
 
 interface RouteData {
   settings?: WebConfig
@@ -56,7 +56,7 @@ function Chrome({
   settings: WebConfig
   children: React.ReactNode
 }) {
-  const { locale } = usePageContext()
+  const locale = useLocale()
   const t = useT()
 
   // When the page leads with a Splash, overlay the header on it: transparent,

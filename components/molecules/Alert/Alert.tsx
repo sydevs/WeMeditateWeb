@@ -91,7 +91,7 @@ export function Alert({
         <button
           aria-label={t('common.a11y.dismiss')}
           // Overlay, not a grown box: the cross sits against the alert's text.
-          className="touch-target-overlay shrink-0 rounded transition-opacity hover:opacity-70 focus:outline-none focus:ring-2 focus:ring-current"
+          className="touch-target-overlay shrink-0 rounded transition-opacity hover:opacity-70 focus-ring"
           type="button"
           onClick={onDismiss}
         >

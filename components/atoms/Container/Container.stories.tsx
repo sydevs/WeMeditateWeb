@@ -108,7 +108,7 @@ export const Default: Story = () => (
                 <div>
                   <label className="block text-sm font-medium mb-1 text-gray-900">Name</label>
                   <input
-                    className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded focus-ring focus:border-teal-500"
                     placeholder="Your name"
                     type="text"
                   />
@@ -116,7 +116,7 @@ export const Default: Story = () => (
                 <div>
                   <label className="block text-sm font-medium mb-1 text-gray-900">Email</label>
                   <input
-                    className="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded focus-ring focus:border-teal-500"
                     placeholder="you@example.com"
                     type="email"
                   />
