@@ -10,7 +10,7 @@ import {
   useState,
 } from 'react'
 import { Play, Pause, Volume2, VolumeX, Repeat } from 'lucide-react'
-import { Button, Dropdown, Link, Tooltip } from '@/components/atoms'
+import { Button, Link, Popover, Tooltip } from '@/components/atoms'
 import { FounderPortrait } from './FounderPortrait'
 import { LeafMark } from './LeafMark'
 import { useCircularProgress } from './useCircularProgress'
@@ -235,7 +235,7 @@ interface AudioControlsProps {
 /**
  * A speaker button that opens a popover with independent Voice and Music
  * volume sliders, each with its own mute toggle, plus a shuffle button for
- * the music track. The shared Dropdown atom centers the popover above the
+ * the music track. The shared Popover atom centers the popover above the
  * trigger and keeps it on screen near viewport edges. The Music row hides
  * when no songs are available. The speaker icon reflects the voice mute state.
  */
@@ -256,66 +256,62 @@ function AudioControls({
   const t = useT()
 
   return (
-    <Dropdown
-      align="center"
-      ariaLabel={t('meditation.a11y.audio_settings')}
-      role="dialog"
-      side="top"
-      trigger={(props) => (
+    <Popover>
+      <Popover.Trigger>
         <Button
           isIconOnly
           aria-label={t('meditation.a11y.audio_settings')}
           radius="full"
           size="lg"
           variant="ghost"
-          {...props}
         >
           {voiceMuted ? <VolumeX className="size-6" /> : <Volume2 className="size-6" />}
         </Button>
-      )}
-    >
-      <div className="flex w-64 flex-col gap-4 p-4 text-left">
-        <VolumeRow
-          label={t('meditation.general.voice')}
-          muted={voiceMuted}
-          muteLabel={t('meditation.a11y.mute_voice')}
-          unmuteLabel={t('meditation.a11y.unmute_voice')}
-          volume={voiceVolume}
-          volumeLabel={t('meditation.a11y.voice_volume')}
-          onToggleMute={onToggleVoiceMute}
-          onVolumeChange={onVoiceVolumeChange}
-        />
-
-        {hasMusic && (
+      </Popover.Trigger>
+      <Popover.Content align="center" aria-label={t('meditation.a11y.audio_settings')} side="top">
+        <div className="flex w-64 flex-col gap-4 p-4 text-left">
           <VolumeRow
-            action={
-              canShuffle ? (
-                <Tooltip label={t('meditation.general.change_music')}>
-                  <Button
-                    isIconOnly
-                    aria-label={t('meditation.a11y.shuffle_music')}
-                    radius="full"
-                    variant="ghost"
-                    onClick={onShuffle}
-                  >
-                    <Repeat className="size-5" />
-                  </Button>
-                </Tooltip>
-              ) : undefined
-            }
-            label={t('meditation.general.music')}
-            muted={musicMuted}
-            muteLabel={t('meditation.a11y.mute_music')}
-            sublabel={musicTrackTitle}
-            unmuteLabel={t('meditation.a11y.unmute_music')}
-            volume={musicVolume}
-            volumeLabel={t('meditation.a11y.music_volume')}
-            onToggleMute={onToggleMusicMute}
-            onVolumeChange={onMusicVolumeChange}
+            label={t('meditation.general.voice')}
+            muted={voiceMuted}
+            muteLabel={t('meditation.a11y.mute_voice')}
+            unmuteLabel={t('meditation.a11y.unmute_voice')}
+            volume={voiceVolume}
+            volumeLabel={t('meditation.a11y.voice_volume')}
+            onToggleMute={onToggleVoiceMute}
+            onVolumeChange={onVoiceVolumeChange}
           />
-        )}
-      </div>
-    </Dropdown>
+
+          {hasMusic && (
+            <VolumeRow
+              action={
+                canShuffle ? (
+                  <Tooltip label={t('meditation.general.change_music')}>
+                    <Button
+                      isIconOnly
+                      aria-label={t('meditation.a11y.shuffle_music')}
+                      radius="full"
+                      variant="ghost"
+                      onClick={onShuffle}
+                    >
+                      <Repeat className="size-5" />
+                    </Button>
+                  </Tooltip>
+                ) : undefined
+              }
+              label={t('meditation.general.music')}
+              muted={musicMuted}
+              muteLabel={t('meditation.a11y.mute_music')}
+              sublabel={musicTrackTitle}
+              unmuteLabel={t('meditation.a11y.unmute_music')}
+              volume={musicVolume}
+              volumeLabel={t('meditation.a11y.music_volume')}
+              onToggleMute={onToggleMusicMute}
+              onVolumeChange={onMusicVolumeChange}
+            />
+          )}
+        </div>
+      </Popover.Content>
+    </Popover>
   )
 }
 

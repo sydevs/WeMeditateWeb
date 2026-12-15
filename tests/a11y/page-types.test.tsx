@@ -288,8 +288,8 @@ describe('accessibility · page types', () => {
     expect(CHROME_ONLY).toEqual(['region', 'bypass'])
   })
 
-  it('keeps the Dropdown atom on the path the gate walks', () => {
-    // `nested-interactive` is one of this gate's own lines, and the `Dropdown`
+  it('keeps the Popover atom on the path the gate walks', () => {
+    // `nested-interactive` is one of this gate's own lines, and the popover
     // atom is where that defect lived. The meditation player's audio settings
     // and the embed button are what render through it now, so without this the
     // rule could go on passing over a tree that no longer holds the element it

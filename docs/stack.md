@@ -27,6 +27,7 @@ except where the row names a guard.
 | Copying to the clipboard | the `useClipboard` hook | `navigator.clipboard` | `hooks/useClipboard.ts` |
 | Sentry in the Worker | `@sentry/cloudflare` | another `@sentry/*` package under `server/` | `server/error-utils.ts` |
 | A component's class variants | `tv()` from `lib/styles/tv.ts` | `tailwind-variants` or `tailwind-merge` at a call site | `components/atoms/Button/Button.tsx` |
+| A select, a popover or a tooltip | the `Select`, `Popover` and `Tooltip` atoms | `@radix-ui/*` at a call site, a native `<select>`, or a second floating library | `components/atoms/Popover/Popover.tsx` |
 | A link | the `Link` atom | a raw `<a>` (`tests/guards/bare-anchors.test.ts`) | `components/atoms/Link/Link.tsx` |
 | An image's URL or `srcSet` | the `Image` atom, or `lib/media/cloudflare-images.ts` under it | a Cloudflare image URL built by hand, or a seventh raw `<img>` (`tests/guards/image-variants.test.ts`) | `components/atoms/Image/Image.tsx` |
 | The locale or the origin, in a component | `useLocale`, `useOrigin`, `useOptionalPageContext` | `usePageContext()` from `vike-react`, which is `undefined` under the unit suite, where no Vike provider is mounted | `hooks/usePageContext.ts` |
@@ -38,7 +39,6 @@ except where the row names a guard.
 | Job | Use | Not | Example |
 | --- | --- | --- | --- |
 | A server route | `hono` | a bare `fetch` handler | `server/routes/robots.txt/route.ts` |
-| Positioning a new floating panel | `@floating-ui/react` | hand-written coordinate maths | `components/atoms/Dropdown/Dropdown.tsx` |
 | Retrying a read, or degrading one | `withRetry`, `degrade` | a hand-written loop or fallback | `server/sahajcloud/related.ts` |
 | A URL on this site | `lib/urls/urls.ts`, `lib/urls/document-routes.ts` | a path or an origin joined at the call site | `lib/urls/urls.ts` |
 | A slug or an anchor id | `slugify` | a second slugifier | `lib/urls/slugify.ts` |

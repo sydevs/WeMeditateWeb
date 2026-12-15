@@ -1,14 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
-
-/** Radix calls these on open, and jsdom implements none of them. */
-Element.prototype.scrollIntoView ??= () => undefined
-Element.prototype.hasPointerCapture ??= () => false
-Element.prototype.releasePointerCapture ??= () => undefined
-globalThis.ResizeObserver ??= class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
+import './radix-dom'
 
 /** Opens the named `Select` by keyboard, and hands back its trigger. Needs a jsdom test file. */
 export function openSelect(name: string | RegExp) {

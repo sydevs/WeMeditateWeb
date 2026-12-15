@@ -32,17 +32,10 @@ const FRAGMENT_UNDECIDABLE = ['color-contrast', 'target-size', 'region']
  * "needs review" for every `aria-controls` beside an `aria-haspopup`, even one
  * that resolves, so a caller asserts that reference directly instead.
  *
- * Floating UI's focus guards are left out. They are the library's markup, and
- * jsdom's `navigator.vendor` ("Apple Computer, Inc.") makes it take its Safari
- * branch, which gives each guard an unnamed `role="button"`.
- *
  * Violations come back as `<rule-id>: <targets>`, so a failure reads.
  */
 export async function axeViolations(context: Element = document.body): Promise<string[]> {
-  const result = await axe.run(
-    { include: [context], exclude: [['[data-floating-ui-focus-guard]']] },
-    axeOptions(FRAGMENT_UNDECIDABLE),
-  )
+  const result = await axe.run({ include: [context] }, axeOptions(FRAGMENT_UNDECIDABLE))
 
   return result.violations.map(
     (finding: Result) =>

@@ -111,6 +111,14 @@ const OWNED = [
     owners: ['lib/styles/tv.ts'],
   },
   {
+    rule: 'imports',
+    entry: {
+      group: ['@radix-ui/*'],
+      message: 'Use the Select, Popover and Tooltip atoms (docs/stack.md).',
+    },
+    owners: ['components/atoms/**'],
+  },
+  {
     rule: 'properties',
     entry: {
       object: 'navigator',
@@ -459,12 +467,7 @@ export default defineConfig([
     // Here a `javascript:` URL is the input under test: these files assert
     // that `Link`, and the atoms that delegate to it, refuse one. Flagging them
     // flags the proof that the gate works.
-    files: [
-      'components/atoms/Link/Link.test.tsx',
-      'components/atoms/Link/Link.stories.tsx',
-      'components/atoms/Badge/Badge.test.tsx',
-      'components/atoms/Dropdown/Dropdown.test.tsx',
-    ],
+    files: ['components/atoms/Link/Link.test.tsx', 'components/atoms/Link/Link.stories.tsx'],
     rules: { '@eslint-react/dom-no-script-url': 'off' },
   },
   {
