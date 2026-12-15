@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactElement } from 'react'
-import { MusicalNoteIcon } from '@heroicons/react/24/outline'
+import { Music } from 'lucide-react'
 import { blockConverters } from './blockConverters'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
 import type { Track } from '@/lib/media/audio'
@@ -98,7 +98,7 @@ describe('content-index block converter — dispatch', () => {
     expect(library.props.filters.map((f) => ({ id: f.id, label: f.label }))).toEqual([
       { id: 'vocals', label: 'Vocals' },
     ])
-    expect(library.props.filters[0].icon).toBe(MusicalNoteIcon)
+    expect(library.props.filters[0].icon).toBe(Music)
   })
 
   it('renders nothing for empty / unresolved lists', () => {

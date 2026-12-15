@@ -2,7 +2,7 @@ import type { Story, StoryDefault } from '@ladle/react'
 import { Tooltip } from './Tooltip'
 import { Button } from '@/components/atoms/Button'
 import { StorySection, StoryWrapper } from '@/components/ladle'
-import { ArrowPathRoundedSquareIcon } from '@heroicons/react/24/solid'
+import { Repeat } from 'lucide-react'
 
 export default {
   title: 'Atoms',
@@ -21,7 +21,7 @@ export const Default: Story = () => (
       </p>
       <Tooltip label="Change background music track">
         <Button isIconOnly aria-label="Shuffle music track" radius="full" variant="ghost">
-          <ArrowPathRoundedSquareIcon aria-hidden className="size-5" />
+          <Repeat className="size-5" />
         </Button>
       </Tooltip>
     </StorySection>

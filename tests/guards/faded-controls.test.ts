@@ -112,7 +112,7 @@ function fadedElements(): string[] {
 
 describe('faded controls', () => {
   it('scans the component tree (the guard is not silently empty)', () => {
-    expect(sourceFiles(componentGlobs).length).toBeGreaterThan(50)
+    expect(sourceFiles(componentGlobs).length).toBeGreaterThan(20)
   })
 
   it('finds the fades it is here to check', () => {

@@ -13,7 +13,7 @@
  */
 
 import type { JSXConverters } from '@payloadcms/richtext-lexical/react'
-import { MusicalNoteIcon } from '@heroicons/react/24/outline'
+import { Music } from 'lucide-react'
 import { Link } from '@/components/atoms/Link'
 import type { Track } from '@/lib/media/audio'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
@@ -25,7 +25,7 @@ export type BlockConverters = NonNullable<JSXConverters['blocks']>
 /**
  * Build MusicLibrary filters from the unique song-tag slugs across the tracks.
  * SongTag carries no icon, so every filter uses a single music glyph (the
- * shared MusicLibrary and Playlist API takes a Heroicon per filter).
+ * shared MusicLibrary and Playlist API takes an icon per filter).
  */
 function songMusicFilters(tracks: Track[]): MusicFilter[] {
   const seen = new Set<string>()
@@ -35,7 +35,7 @@ function songMusicFilters(tracks: Track[]): MusicFilter[] {
     for (const tag of track.tags ?? []) {
       if (!seen.has(tag.id)) {
         seen.add(tag.id)
-        filters.push({ id: tag.id, label: tag.label, icon: MusicalNoteIcon })
+        filters.push({ id: tag.id, label: tag.label, icon: Music })
       }
     }
   }

@@ -1,7 +1,7 @@
 import type { Story, StoryDefault } from '@ladle/react'
 import { MusicLibrary } from './MusicLibrary'
 import { Track, MusicFilter } from '@/components/molecules'
-import { MusicalNoteIcon, MicrophoneIcon, SpeakerWaveIcon } from '@heroicons/react/24/outline'
+import { Music, Mic, Volume2 } from 'lucide-react'
 
 export default {
   title: 'Organisms',
@@ -134,17 +134,17 @@ const musicFilters: MusicFilter[] = [
   {
     id: 'strings',
     label: 'Strings',
-    icon: MusicalNoteIcon,
+    icon: Music,
   },
   {
     id: 'vocal',
     label: 'Vocal',
-    icon: MicrophoneIcon,
+    icon: Mic,
   },
   {
     id: 'wind',
     label: 'Wind',
-    icon: SpeakerWaveIcon,
+    icon: Volume2,
   },
 ]
 

@@ -1,5 +1,5 @@
 import type { Story, StoryDefault } from '@ladle/react'
-import { PlayIcon } from '@heroicons/react/24/outline'
+import { Play } from 'lucide-react'
 import { Button } from './Button'
 import {
   StoryWrapper,
@@ -44,11 +44,11 @@ function VariantGrid() {
               <StoryGridCell key={color}>
                 <div className="flex items-center gap-4">
                   <Button color={color} variant={variant}>
-                    <PlayIcon aria-hidden className="size-5" />
+                    <Play className="size-5" />
                     Button
                   </Button>
                   <Button isIconOnly aria-label="Play" color={color} variant={variant}>
-                    <PlayIcon aria-hidden className="size-5" />
+                    <Play className="size-5" />
                   </Button>
                 </div>
               </StoryGridCell>
@@ -83,7 +83,7 @@ export const Default: Story = () => (
               radius {radius}
             </Button>
             <Button isIconOnly aria-label="Play" color="primary" radius={radius}>
-              <PlayIcon aria-hidden className="size-5" />
+              <Play className="size-5" />
             </Button>
           </div>
         ))}
@@ -99,7 +99,7 @@ export const Default: Story = () => (
           Loading
         </Button>
         <Button isIconOnly isLoading aria-label="Play" color="primary" radius="full">
-          <PlayIcon aria-hidden className="size-5" />
+          <Play className="size-5" />
         </Button>
         <Button color="primary" href="/meditations">
           A link
@@ -115,11 +115,11 @@ export const Default: Story = () => (
         {SIZES.map(({ size, icon }) => (
           <div key={size} className="flex items-center gap-4">
             <Button color="primary" size={size}>
-              <PlayIcon aria-hidden className={icon} />
+              <Play className={icon} />
               Size {size}
             </Button>
             <Button isIconOnly aria-label="Play" color="primary" size={size}>
-              <PlayIcon aria-hidden className={icon} />
+              <Play className={icon} />
             </Button>
           </div>
         ))}

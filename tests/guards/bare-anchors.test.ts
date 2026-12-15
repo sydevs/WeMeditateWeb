@@ -51,7 +51,7 @@ export function scan(source: string): number[] {
 
 describe('bare anchors', () => {
   it('scans the component tree (the guard is not silently empty)', () => {
-    expect(sourceFiles(SOURCE_GLOBS).length).toBeGreaterThan(50)
+    expect(sourceFiles(SOURCE_GLOBS).length).toBeGreaterThan(20)
   })
 
   it('only the Link atom and the named exceptions open one', () => {

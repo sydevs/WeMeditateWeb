@@ -1,7 +1,7 @@
 import { ComponentProps, useId } from 'react'
 import { Link, Button } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
-import type { HeroIcon } from '@/components/atoms/Icon/Icon'
+import type { LucideIcon } from 'lucide-react'
 import { formatDuration } from '@/lib/media/duration'
 
 export interface MusicFilter {
@@ -11,8 +11,7 @@ export interface MusicFilter {
   /** Display label for the filter */
   label: string
 
-  /** Icon component from Heroicons */
-  icon: HeroIcon
+  icon: LucideIcon
 }
 
 export interface PlaylistProps extends Omit<ComponentProps<'div'>, 'children'> {
@@ -159,7 +158,7 @@ export function Playlist({
                 variant={selectedFilter === filter.id ? 'solid' : 'ghost'}
                 onClick={() => onFilterChange?.(filter.id)}
               >
-                <filter.icon aria-hidden className="size-4" />
+                <filter.icon className="size-4" />
                 {filter.label}
               </Button>
             ))}

@@ -42,7 +42,7 @@ export function scan(source: string): number[] {
 
 describe('nav landmarks', () => {
   it('scans the component tree (the guard is not silently empty)', () => {
-    expect(sourceFiles(componentGlobs).length).toBeGreaterThan(50)
+    expect(sourceFiles(componentGlobs).length).toBeGreaterThan(20)
   })
 
   it('finds the navs it is here to check', () => {

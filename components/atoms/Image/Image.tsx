@@ -1,6 +1,5 @@
 import { ComponentProps, useEffect, useMemo, useRef, useState } from 'react'
-import { Icon } from '@/components/atoms/Icon'
-import { ExclamationCircleIcon } from '@heroicons/react/24/outline'
+import { CircleAlert } from 'lucide-react'
 import {
   type AspectRatio,
   getImageSrcSet,
@@ -209,11 +208,7 @@ export function Image({
           )}
           {hasError && (
             <>
-              <Icon
-                aria-label={t('errors.a11y.error_icon')}
-                icon={ExclamationCircleIcon}
-                size="lg"
-              />
+              <CircleAlert aria-label={t('errors.a11y.error_icon')} className="size-6" role="img" />
               {/* The failed <img> takes its `alt` out of the document with it,
                   so the only description of what is missing would be gone. */}
               {alt && <span className="sr-only">{alt}</span>}

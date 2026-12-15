@@ -1,16 +1,8 @@
 import type { Story, StoryDefault } from '@ladle/react'
 import { Dropdown, DropdownItem } from './Dropdown'
 import { Button } from '@/components/atoms/Button'
-import { Icon } from '@/components/atoms/Icon'
 import { StorySection, StoryWrapper } from '@/components/ladle'
-import {
-  GlobeAltIcon,
-  ChevronDownIcon,
-  UserIcon,
-  Cog6ToothIcon,
-  ArrowRightStartOnRectangleIcon,
-  EllipsisVerticalIcon,
-} from '@heroicons/react/24/outline'
+import { Globe, ChevronDown, User, Settings, LogOut, EllipsisVertical } from 'lucide-react'
 
 export default {
   title: 'Atoms',
@@ -113,7 +105,7 @@ export const Default: Story = () => (
                 className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 {...props}
               >
-                <Icon icon={GlobeAltIcon} size="sm" />
+                <Globe className="size-4" />
                 <span className="text-sm">Options</span>
               </button>
             )}
@@ -248,23 +240,23 @@ export const Default: Story = () => (
                 className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
                 {...props}
               >
-                <Icon icon={UserIcon} size="sm" />
+                <User className="size-4" />
                 <span className="text-sm">John Doe</span>
-                <Icon icon={ChevronDownIcon} size="xs" />
+                <ChevronDown className="size-3" />
               </button>
             )}
           >
             <DropdownItem className="flex items-center gap-2" href="#">
-              <Icon icon={UserIcon} size="sm" />
+              <User className="size-4" />
               Profile
             </DropdownItem>
             <DropdownItem className="flex items-center gap-2" href="#">
-              <Icon icon={Cog6ToothIcon} size="sm" />
+              <Settings className="size-4" />
               Settings
             </DropdownItem>
             <hr className="my-2" />
             <DropdownItem className="flex items-center gap-2 text-error" href="#">
-              <Icon icon={ArrowRightStartOnRectangleIcon} size="sm" />
+              <LogOut className="size-4" />
               Logout
             </DropdownItem>
           </Dropdown>
@@ -275,7 +267,7 @@ export const Default: Story = () => (
           <Dropdown
             trigger={(props) => (
               <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50" {...props}>
-                <Icon icon={EllipsisVerticalIcon} size="sm" />
+                <EllipsisVertical className="size-4" />
               </button>
             )}
           >

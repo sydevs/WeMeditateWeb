@@ -11,7 +11,6 @@ import {
   StoryGridRow,
   StoryGridCell,
 } from '@/components/ladle'
-import { HeartIcon } from '@heroicons/react/24/outline'
 
 export default {
   title: 'Atoms / Form',
@@ -29,19 +28,6 @@ export const Default: Story = () => (
         <Input placeholder="Website URL" type="url" />
         <Input placeholder="Search..." type="search" />
         <Input type="date" />
-      </div>
-    </StorySection>
-
-    <StorySection title="Icon Customization">
-      <div className="flex flex-col gap-3 max-w-xs">
-        <div>
-          <p className="text-sm text-gray-700 mb-1">Custom icon</p>
-          <Input icon={HeartIcon} placeholder="Search..." type="search" />
-        </div>
-        <div>
-          <p className="text-sm text-gray-700 mb-1">Icon disabled</p>
-          <Input icon={null} placeholder="Search..." type="search" />
-        </div>
       </div>
     </StorySection>
 

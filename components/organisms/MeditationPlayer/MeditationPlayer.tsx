@@ -9,13 +9,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import {
-  PlayIcon,
-  PauseIcon,
-  SpeakerWaveIcon,
-  SpeakerXMarkIcon,
-  ArrowPathRoundedSquareIcon,
-} from '@heroicons/react/24/solid'
+import { Play, Pause, Volume2, VolumeX, Repeat } from 'lucide-react'
 import { Button, Dropdown, Link, Tooltip } from '@/components/atoms'
 import { FounderPortrait } from './FounderPortrait'
 import { LeafMark } from './LeafMark'
@@ -201,11 +195,7 @@ function VolumeRow({
           variant="ghost"
           onClick={onToggleMute}
         >
-          {muted ? (
-            <SpeakerXMarkIcon aria-hidden className="size-5" />
-          ) : (
-            <SpeakerWaveIcon aria-hidden className="size-5" />
-          )}
+          {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
         </Button>
         <input
           aria-label={volumeLabel}
@@ -280,11 +270,7 @@ function AudioControls({
           variant="ghost"
           {...props}
         >
-          {voiceMuted ? (
-            <SpeakerXMarkIcon aria-hidden className="size-6" />
-          ) : (
-            <SpeakerWaveIcon aria-hidden className="size-6" />
-          )}
+          {voiceMuted ? <VolumeX className="size-6" /> : <Volume2 className="size-6" />}
         </Button>
       )}
     >
@@ -312,7 +298,7 @@ function AudioControls({
                     variant="ghost"
                     onClick={onShuffle}
                   >
-                    <ArrowPathRoundedSquareIcon aria-hidden className="size-5" />
+                    <Repeat className="size-5" />
                   </Button>
                 </Tooltip>
               ) : undefined
@@ -763,9 +749,9 @@ export function MeditationPlayer({
                       }}
                     >
                       {state.isPlaying ? (
-                        <PauseIcon aria-hidden className="size-6" />
+                        <Pause className="size-6 fill-current" />
                       ) : (
-                        <PlayIcon aria-hidden className="size-6" />
+                        <Play className="size-6 fill-current" />
                       )}
                     </Button>
                   </div>

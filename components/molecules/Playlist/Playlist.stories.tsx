@@ -2,7 +2,7 @@ import type { Story, StoryDefault } from '@ladle/react'
 import { Playlist, MusicFilter } from './Playlist'
 import type { Track } from '@/lib/media/audio'
 import { StoryWrapper, StorySection } from '@/components/ladle'
-import { MusicalNoteIcon, MicrophoneIcon, SpeakerWaveIcon } from '@heroicons/react/24/outline'
+import { Music, Mic, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 
 export default {
@@ -105,17 +105,17 @@ const musicFilters: MusicFilter[] = [
   {
     id: 'strings',
     label: 'Strings',
-    icon: MusicalNoteIcon,
+    icon: Music,
   },
   {
     id: 'vocal',
     label: 'Vocal',
-    icon: MicrophoneIcon,
+    icon: Mic,
   },
   {
     id: 'wind',
     label: 'Wind',
-    icon: SpeakerWaveIcon,
+    icon: Volume2,
   },
 ]
 

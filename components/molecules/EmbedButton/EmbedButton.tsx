@@ -1,4 +1,4 @@
-import { CheckIcon, ClipboardIcon, CodeBracketIcon } from '@heroicons/react/24/outline'
+import { Check, Clipboard, Code } from 'lucide-react'
 import { Button, Dropdown } from '@/components/atoms'
 import { useClipboard } from '@/hooks/useClipboard'
 import { useT } from '@/hooks/useT'
@@ -80,7 +80,7 @@ export function EmbedButton({
       size="lg"
       trigger={(props) => (
         <Button size="sm" variant="ghost" {...props}>
-          <CodeBracketIcon aria-hidden className="size-4" />
+          <Code className="size-4" />
           {t('media.general.embed')}
         </Button>
       )}
@@ -96,11 +96,7 @@ export function EmbedButton({
           onFocus={(event) => event.currentTarget.select()}
         />
         <Button color="primary" size="sm" onClick={() => void copy(snippet)}>
-          {copied ? (
-            <CheckIcon aria-hidden className="size-4" />
-          ) : (
-            <ClipboardIcon aria-hidden className="size-4" />
-          )}
+          {copied ? <Check className="size-4" /> : <Clipboard className="size-4" />}
           {copied ? t('media.general.copied') : t('media.general.copy')}
         </Button>
       </div>

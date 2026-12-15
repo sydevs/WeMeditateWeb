@@ -1,11 +1,4 @@
-import {
-  PlayIcon,
-  PauseIcon,
-  BackwardIcon,
-  ForwardIcon,
-  SpeakerWaveIcon,
-  SpeakerXMarkIcon,
-} from '@heroicons/react/24/outline'
+import { Play, Pause, Rewind, FastForward, Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/atoms'
 import type { PlaylistAudioPlayerState, PlaylistAudioPlayerControls } from '@/lib/media/audio'
 import { useT } from '@/hooks/useT'
@@ -62,7 +55,7 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
             variant="ghost"
             onClick={playerControls.previous}
           >
-            <BackwardIcon aria-hidden className="size-5" />
+            <Rewind className="size-5" />
           </Button>
 
           <Button
@@ -72,11 +65,7 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
             radius="full"
             onClick={playerControls.togglePlayPause}
           >
-            {state.isPlaying ? (
-              <PauseIcon aria-hidden className="size-5" />
-            ) : (
-              <PlayIcon aria-hidden className="size-5" />
-            )}
+            {state.isPlaying ? <Pause className="size-5" /> : <Play className="size-5" />}
           </Button>
 
           <Button
@@ -86,7 +75,7 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
             variant="ghost"
             onClick={playerControls.next}
           >
-            <ForwardIcon aria-hidden className="size-5" />
+            <FastForward className="size-5" />
           </Button>
         </div>
 
@@ -99,11 +88,7 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
             variant="ghost"
             onClick={playerControls.toggleMute}
           >
-            {state.isMuted ? (
-              <SpeakerXMarkIcon aria-hidden className="size-5" />
-            ) : (
-              <SpeakerWaveIcon aria-hidden className="size-5" />
-            )}
+            {state.isMuted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
           </Button>
           <input
             aria-label={t('media.a11y.volume')}
