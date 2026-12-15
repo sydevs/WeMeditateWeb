@@ -1,7 +1,5 @@
 import { ComponentProps, ReactNode } from 'react'
-import { LeafSvg } from '@/components/atoms/graphics/svgs'
-import { Link } from '@/components/atoms/Link'
-import { surface, type Surface } from '@/components/atoms/surface'
+import { LeafSvg, Link, surface, type Surface } from '@/components/atoms'
 import { isSafeLinkHref } from '@/lib/urls/urls'
 import {
   type AspectRatio,

@@ -1,6 +1,5 @@
 import { ComponentProps } from 'react'
-import { Link } from '@/components/atoms'
-import { LeafSvg } from '@/components/atoms/graphics/svgs'
+import { LeafSvg, Link } from '@/components/atoms'
 import type { NavPage } from '@/types/sahajcloud'
 import { useT } from '@/hooks/useT'
 import { documentHref } from '@/lib/urls/document-routes'

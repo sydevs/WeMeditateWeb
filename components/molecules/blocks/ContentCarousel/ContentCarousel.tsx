@@ -1,7 +1,7 @@
 import { ComponentProps } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/solid'
 import { ContentCard, ContentCardProps } from '@/components/molecules/ContentCard/ContentCard'
-import { Button } from '@/components/atoms/Button/Button'
+import { Button } from '@/components/atoms'
 import { useCarousel } from '@/hooks/useCarousel'
 import { useT } from '@/hooks/useT'
 import { ASPECT_RATIO_VALUES, type AspectRatio } from '@/lib/media/cloudflare-images'

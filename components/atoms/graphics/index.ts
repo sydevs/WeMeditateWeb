@@ -7,5 +7,7 @@
  */
 
 export { Logo } from './Logo'
+export { LanguageFlag } from './LanguageFlag'
+export { SocialIcon, socialPlatformLabel } from './SocialIcon'
 
 export * from './svgs'

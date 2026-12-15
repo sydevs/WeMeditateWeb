@@ -137,7 +137,8 @@ These apply whether or not the matching rule or skill is loaded.
   - **A module its own neighbouring `.test.ts` imports is never reported**, however dead it is
     everywhere else. The gate finds what nothing reaches, not what nothing uses.
   - **A component built but not yet rendered fails it, and that is the check working.** A barrel
-    line pays rent once a caller imports through the barrel. Land the component and its caller
+    line pays rent once a caller imports through the barrel, and a caller outside the level has no
+    other way in ([components/AGENTS.md](components/AGENTS.md)). Land the component and its caller
     together, and add the `Props` re-export only once something outside the file reads it.
     ⚠ The `component-development` skill still prescribes both lines unconditionally; it lives
     under `.claude/`, so correcting it needs an attended run.

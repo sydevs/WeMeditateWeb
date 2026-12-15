@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
-import { Button } from '@/components/atoms/Button'
+import { Button } from '@/components/atoms'
 import { Column, ColumnProps } from '@/components/molecules/Column'
 import { useCarousel } from '@/hooks/useCarousel'
 import { useT } from '@/hooks/useT'

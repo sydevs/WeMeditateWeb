@@ -1,9 +1,7 @@
-import { Dropdown, DropdownItem } from '@/components/atoms/Dropdown'
+import { Dropdown, DropdownItem, Icon, LanguageFlag } from '@/components/atoms'
 import type { Locale } from '@/types/sahajcloud'
 import { useT } from '@/hooks/useT'
-import { LanguageFlag } from '@/components/atoms/graphics/LanguageFlag'
 import { GlobeAltIcon, CheckIcon } from '@heroicons/react/24/outline'
-import { Icon } from '@/components/atoms/Icon'
 
 /** A single language option */
 export interface LanguageOption {

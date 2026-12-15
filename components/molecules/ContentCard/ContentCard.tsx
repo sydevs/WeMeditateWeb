@@ -1,12 +1,7 @@
 import { ComponentProps } from 'react'
 import { PlayIcon } from '@heroicons/react/24/solid'
-import { Image } from '@/components/atoms/Image/Image'
-import { Link } from '@/components/atoms/Link'
-import { Button } from '@/components/atoms/Button/Button'
-import { Badge } from '@/components/atoms/Badge/Badge'
+import { Badge, Button, Image, Link, Logo, Placeholder } from '@/components/atoms'
 import { useT } from '@/hooks/useT'
-import { Placeholder } from '@/components/atoms/Placeholder/Placeholder'
-import { Logo } from '@/components/atoms/graphics/Logo/Logo'
 import type { AspectRatio } from '@/lib/media/cloudflare-images'
 import type { Locale } from '@/types/sahajcloud'
 

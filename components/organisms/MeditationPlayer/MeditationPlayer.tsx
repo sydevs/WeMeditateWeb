@@ -16,8 +16,7 @@ import {
   SpeakerXMarkIcon,
   ArrowPathRoundedSquareIcon,
 } from '@heroicons/react/24/solid'
-import { Avatar, Button, Dropdown, Link, Tooltip } from '@/components/atoms'
-import { SimpleLeafSvg } from '@/components/atoms/graphics/svgs/SimpleLeafSvg'
+import { Avatar, Button, Dropdown, Link, SimpleLeafSvg, Tooltip } from '@/components/atoms'
 import { useCircularProgress } from './useCircularProgress'
 import { pickRandomIndex, pickNextRandomIndex } from './musicSelection'
 import { useAudioPlayer } from '@/hooks/audio'

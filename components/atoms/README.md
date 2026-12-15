@@ -22,7 +22,8 @@ Typography patterns (sizing, weight, color) live in
 Use Tailwind utility classes directly for text styling instead.
 
 [surface.ts](surface.ts) is not a component. It maps a `Surface` value to its `surface-*` class,
-for the few components that paint one. Atoms never take one. See the `Surfaces` section of
+for the few components that paint one. Atoms never take one. The barrel carries it all the
+same, because the barrel is how anything outside `components/atoms/` reaches in. See the `Surfaces` section of
 [docs/rules/design-system.md](../../docs/rules/design-system.md).
 
 ## Import

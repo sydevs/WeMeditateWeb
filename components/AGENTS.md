@@ -1,5 +1,21 @@
 # Components (`components/`)
 
+## A level is entered through its barrel
+
+A file outside `components/<level>/` imports from `@/components/<level>`, never from a path inside
+it. The barrel then lists exactly what the rest of the repo renders, and that is what makes it
+predictable: `pnpm knip` fails a line no caller imports, and
+[tests/guards/atomic-imports.test.ts](../tests/guards/atomic-imports.test.ts) fails an import that
+goes around it. Drop either half and the barrel drifts back into a list of whatever someone
+happened to import through it (#430).
+
+Inside a level, keep the relative path. A component reaching the barrel for a sibling would import
+the file that imports it.
+
+A story and a spec are exempt, as they are from the owned-package bans in
+[eslint.config.js](../eslint.config.js): each reaches for the implementation its subject wraps. So
+an atom only a story renders has no barrel line, and gains one with its first caller.
+
 ## Keep client-only heavy deps out of the Worker bundle
 
 Load browser-only libraries (for example `@videojs/react` and the `@videojs/hlsjs-video` engine

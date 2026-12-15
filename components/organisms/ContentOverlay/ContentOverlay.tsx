@@ -1,6 +1,5 @@
 import { ComponentProps } from 'react'
-import { Button, Container, Image } from '@/components/atoms'
-import { surface, type Surface } from '@/components/atoms/surface'
+import { Button, Container, Image, surface, type Surface } from '@/components/atoms'
 import { toParagraphs } from '@/lib/content/paragraphs'
 
 export interface ContentOverlayProps extends Omit<ComponentProps<'div'>, 'children'> {

@@ -1,5 +1,5 @@
 import React from 'react'
-import { LeafDivider } from '@/components/atoms/LeafDivider/LeafDivider'
+import { LeafDivider } from '@/components/atoms'
 import { useT } from '@/hooks/useT'
 
 export interface HeroQuoteProps {
