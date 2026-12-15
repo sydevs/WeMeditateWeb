@@ -34,6 +34,7 @@ except where the row names a guard.
 | An image's URL or `srcSet` | the `Image` atom, or `lib/media/cloudflare-images.ts` under it | a Cloudflare image URL built by hand, or a seventh raw `<img>` (`tests/guards/image-variants.test.ts`) | `components/atoms/Image/Image.tsx` |
 | The locale or the origin, in a component | `useLocale`, `useOrigin`, `useOptionalPageContext` | `usePageContext()` from `vike-react`, which is `undefined` under the unit suite, where no Vike provider is mounted | `hooks/usePageContext.ts` |
 | A cacheable response's `Cache-Control` | a constant from `server/cache-headers.ts` | a lifetime written at a route (`local/no-cache-lifetime`) | `server/routes/oembed/route.ts` |
+| A focus indicator | the `focus-ring` utility | a ring under a focus variant (`local/no-focus-ring`) — a field marking focus on its border draws no ring | `layouts/tailwind.css` |
 
 ## Only this table holds these
 

@@ -589,6 +589,15 @@ export default defineConfig([
     plugins: LOCAL_PLUGIN,
     rules: { 'local/no-cache-lifetime': 'error' },
   },
+  {
+    // Wherever a className is authored. The owner is a CSS utility, so no file
+    // here is one; a spec asserting a ring class is pinning it, not writing it.
+    // A story is in scope — it ships to design.wemeditate.com.
+    files: COMPONENT_FILES,
+    ignores: SPECS,
+    plugins: LOCAL_PLUGIN,
+    rules: { 'local/no-focus-ring': 'error' },
+  },
   // Nothing in the next two blocks reaches a visitor's console. Naming the
   // exceptions rather than the covered tree is deliberate — a new top-level
   // directory is covered the day it appears. Stories are not among them: they

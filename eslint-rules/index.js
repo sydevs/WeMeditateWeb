@@ -257,10 +257,47 @@ const noCacheLifetime = {
   },
 }
 
+/**
+ * The ring utilities under a focus variant. A border tint (`focus:border-*`) is
+ * a field's own treatment rather than a ring, and `focus:outline-none` alone is
+ * what those fields pair it with, so neither is here.
+ */
+const FOCUS_RING = /(?:focus|focus-visible):ring-/
+
+/**
+ * A focus ring spelled at a component. `focus-ring` resolves its colour and its
+ * offset band against the surrounding surface, so a per-variant colour drifts
+ * under the 3:1 of WCAG 2.1 SC 1.4.11 — `teal-500` measures 2.70 on white — and
+ * a ring width written without `ring-offset-<color>` draws a white band on a
+ * dark surface (#133).
+ *
+ * @type {import('eslint').Rule.RuleModule}
+ */
+const noFocusRing = {
+  create(context) {
+    const report = (node) => context.report({ node, messageId: 'handWritten' })
+
+    return {
+      [`Literal[value=/${FOCUS_RING.source}/]`]: report,
+      [`TemplateElement[value.raw=/${FOCUS_RING.source}/]`]: report,
+    }
+  },
+  meta: {
+    docs: { description: 'refuse a focus ring drawn outside the `focus-ring` utility' },
+    messages: {
+      handWritten:
+        'A focus ring is the `focus-ring` utility from layouts/tailwind.css (docs/stack.md).',
+    },
+    schema: [],
+    type: 'problem',
+  },
+}
+
 export const rules = {
   'image-aspect-ratio': imageAspectRatio,
   'img-loading': imgLoading,
   'no-cache-lifetime': noCacheLifetime,
+  'no-focus-ring': noFocusRing,
   'no-import-in-effect': noImportInEffect,
   'no-zod-refine': noZodRefine,
 }

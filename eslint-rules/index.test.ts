@@ -149,6 +149,39 @@ describe('local/no-cache-lifetime', () => {
   })
 })
 
+describe('local/no-focus-ring', () => {
+  ruleTester.run('no-focus-ring', rules['no-focus-ring'], {
+    invalid: [
+      {
+        code: "const c = 'focus:outline-none focus:ring-2 focus:ring-teal-500'",
+        errors: [{ messageId: 'handWritten' }],
+      },
+      {
+        code: "const c = 'focus-visible:ring-offset-1'",
+        errors: [{ messageId: 'handWritten' }],
+      },
+      // A variant in front of the one the regex names still draws the ring.
+      {
+        code: "const c = 'group-focus-visible:ring-2'",
+        errors: [{ messageId: 'handWritten' }],
+      },
+      {
+        code: 'const c = `w-4 focus:ring-2 ${colorStyles[color]}`',
+        errors: [{ messageId: 'handWritten' }],
+      },
+    ],
+    valid: [
+      // The utility that owns the ring, and the classes it is written beside.
+      "const c = 'touch-target-overlay shrink-0 focus-ring'",
+      // A field marks focus on its border, which is not a ring.
+      "const c = 'focus:outline-none focus:border-teal-500'",
+      // An always-on ring is not a focus indicator.
+      "const c = 'ring-2 ring-white'",
+      'const pattern = /focus:ring-/',
+    ],
+  })
+})
+
 describe('local/no-import-in-effect', () => {
   ruleTester.run('no-import-in-effect', rules['no-import-in-effect'], {
     invalid: [
@@ -309,6 +342,21 @@ describe('local/no-cache-lifetime, as the repo config wires it', () => {
     'leaves %s alone',
     async (filePath) => {
       expect(await faults(TTL, filePath)).not.toContain('local/no-cache-lifetime')
+    },
+  )
+})
+
+describe('local/no-focus-ring, as the repo config wires it', () => {
+  const RING = "export const c = 'focus:ring-2 focus:ring-teal-500'\n"
+
+  it('faults a ring drawn at a component', async () => {
+    expect(await faults(RING, 'components/atoms/Probe/Probe.tsx')).toContain('local/no-focus-ring')
+  })
+
+  it.each([['components/atoms/Probe/Probe.test.tsx'], ['server/routes/probe/route.ts']])(
+    'leaves %s alone',
+    async (filePath) => {
+      expect(await faults(RING, filePath)).not.toContain('local/no-focus-ring')
     },
   )
 })
