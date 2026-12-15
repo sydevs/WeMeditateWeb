@@ -6,6 +6,9 @@ export interface SpinnerProps {
 
   /** What is loading, for a screen reader. Defaults to a translated "Loading". */
   label?: string
+
+  /** Hides the spinner from a screen reader, inside a control that says it is busy itself. */
+  decorative?: boolean
 }
 
 const SIZES = {
@@ -15,16 +18,21 @@ const SIZES = {
 }
 
 /** A loading ring, drawn in the text colour around it. */
-export function Spinner({ size = 'md', label }: SpinnerProps) {
+export function Spinner({ size = 'md', label, decorative = false }: SpinnerProps) {
   const t = useT()
-  const resolvedLabel = label ?? t('common.general.loading')
+  const ring = (
+    <span
+      aria-hidden="true"
+      className={`block animate-spin rounded-full border-2 border-current border-t-transparent ${SIZES[size]}`}
+    />
+  )
+
+  if (decorative) return ring
 
   return (
-    <div aria-label={resolvedLabel} aria-live="polite" className="inline-block" role="status">
-      <div
-        className={`animate-spin rounded-full border-2 border-current border-t-transparent ${SIZES[size]}`}
-      />
-      <span className="sr-only">{resolvedLabel}</span>
+    <div aria-live="polite" className="inline-block" role="status">
+      {ring}
+      <span className="sr-only">{label ?? t('common.general.loading')}</span>
     </div>
   )
 }

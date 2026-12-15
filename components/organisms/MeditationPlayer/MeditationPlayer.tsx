@@ -195,15 +195,21 @@ function VolumeRow({
       </p>
       <div className="flex items-center gap-2">
         <Button
+          isIconOnly
           aria-label={muted ? unmuteLabel : muteLabel}
-          icon={muted ? SpeakerXMarkIcon : SpeakerWaveIcon}
-          size="md"
+          radius="full"
           variant="ghost"
           onClick={onToggleMute}
-        />
+        >
+          {muted ? (
+            <SpeakerXMarkIcon aria-hidden className="size-5" />
+          ) : (
+            <SpeakerWaveIcon aria-hidden className="size-5" />
+          )}
+        </Button>
         <input
           aria-label={volumeLabel}
-          className="h-1 flex-1 cursor-pointer appearance-none rounded-lg bg-gray-300 accent-teal-600"
+          className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-lg bg-gray-300 accent-teal-600"
           max="1"
           min="0"
           step="0.01"
@@ -267,12 +273,19 @@ function AudioControls({
       side="top"
       trigger={(props) => (
         <Button
+          isIconOnly
           aria-label={t('meditation.a11y.audio_settings')}
-          icon={voiceMuted ? SpeakerXMarkIcon : SpeakerWaveIcon}
+          radius="full"
           size="lg"
           variant="ghost"
           {...props}
-        />
+        >
+          {voiceMuted ? (
+            <SpeakerXMarkIcon aria-hidden className="size-6" />
+          ) : (
+            <SpeakerWaveIcon aria-hidden className="size-6" />
+          )}
+        </Button>
       )}
     >
       <div className="flex w-64 flex-col gap-4 p-4 text-left">
@@ -293,12 +306,14 @@ function AudioControls({
               canShuffle ? (
                 <Tooltip label={t('meditation.general.change_music')}>
                   <Button
+                    isIconOnly
                     aria-label={t('meditation.a11y.shuffle_music')}
-                    icon={ArrowPathRoundedSquareIcon}
-                    size="md"
+                    radius="full"
                     variant="ghost"
                     onClick={onShuffle}
-                  />
+                  >
+                    <ArrowPathRoundedSquareIcon aria-hidden className="size-5" />
+                  </Button>
                 </Tooltip>
               ) : undefined
             }
@@ -735,18 +750,24 @@ export function MeditationPlayer({
                     className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${!state.isPlaying || state.isLoading ? 'opacity-100' : 'opacity-0 pointer-events-none group-hover:opacity-100 focus-within:opacity-100 focus-within:pointer-events-auto'}`}
                   >
                     <Button
+                      isIconOnly
                       aria-label={state.isPlaying ? t('media.a11y.pause') : t('media.a11y.play')}
                       className="border-0 shadow-2xl"
-                      icon={state.isPlaying ? PauseIcon : PlayIcon}
                       isLoading={state.isLoading}
-                      shape="circular"
+                      radius="full"
                       size="lg"
-                      variant="neutral"
+                      variant="floating"
                       onClick={(event) => {
                         event.stopPropagation()
                         handlePlayPause()
                       }}
-                    />
+                    >
+                      {state.isPlaying ? (
+                        <PauseIcon aria-hidden className="size-6" />
+                      ) : (
+                        <PlayIcon aria-hidden className="size-6" />
+                      )}
+                    </Button>
                   </div>
                 </div>
 

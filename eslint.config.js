@@ -102,6 +102,15 @@ const OWNED = [
     owners: ['components/organisms/FormBuilder/FormBuilder.tsx'],
   },
   {
+    rule: 'imports',
+    entry: {
+      group: ['tailwind-variants', 'tailwind-variants/*', 'tailwind-merge'],
+      message:
+        'Build a recipe with tv() from @/lib/styles/tv, which merges conflicting classes (docs/stack.md).',
+    },
+    owners: ['lib/styles/tv.ts'],
+  },
+  {
     rule: 'properties',
     entry: {
       object: 'navigator',

@@ -26,6 +26,7 @@ except where the row names a guard.
 | An authored form and its captcha | the `FormBuilder` organism | `react-hook-form` or Turnstile at a call site | `components/organisms/FormBuilder/FormBuilder.tsx` |
 | Copying to the clipboard | the `useClipboard` hook | `navigator.clipboard` | `hooks/useClipboard.ts` |
 | Sentry in the Worker | `@sentry/cloudflare` | another `@sentry/*` package under `server/` | `server/error-utils.ts` |
+| A component's class variants | `tv()` from `lib/styles/tv.ts` | `tailwind-variants` or `tailwind-merge` at a call site | `components/atoms/Button/Button.tsx` |
 | A link | the `Link` atom | a raw `<a>` (`tests/guards/bare-anchors.test.ts`) | `components/atoms/Link/Link.tsx` |
 | An image's URL or `srcSet` | the `Image` atom, or `lib/media/cloudflare-images.ts` under it | a Cloudflare image URL built by hand, or a seventh raw `<img>` (`tests/guards/image-variants.test.ts`) | `components/atoms/Image/Image.tsx` |
 | The locale or the origin, in a component | `useLocale`, `useOrigin`, `useOptionalPageContext` | `usePageContext()` from `vike-react`, which is `undefined` under the unit suite, where no Vike provider is mounted | `hooks/usePageContext.ts` |

@@ -29,7 +29,7 @@ export const Default: Story = () => (
           <Dropdown
             size="sm"
             trigger={(props) => (
-              <Button variant="secondary" {...props}>
+              <Button variant="bordered" {...props}>
                 Small Dropdown
               </Button>
             )}
@@ -50,7 +50,7 @@ export const Default: Story = () => (
           <Dropdown
             size="md"
             trigger={(props) => (
-              <Button variant="secondary" {...props}>
+              <Button variant="bordered" {...props}>
                 Medium Dropdown
               </Button>
             )}
@@ -71,7 +71,7 @@ export const Default: Story = () => (
           <Dropdown
             size="lg"
             trigger={(props) => (
-              <Button variant="secondary" {...props}>
+              <Button variant="bordered" {...props}>
                 Large Dropdown
               </Button>
             )}
@@ -95,7 +95,7 @@ export const Default: Story = () => (
         <StorySection title="With Button Trigger" variant="subsection">
           <Dropdown
             trigger={(props) => (
-              <Button variant="secondary" {...props}>
+              <Button variant="bordered" {...props}>
                 Open Menu
               </Button>
             )}
@@ -148,7 +148,7 @@ export const Default: Story = () => (
           <Dropdown
             align="left"
             trigger={(props) => (
-              <Button variant="secondary" {...props}>
+              <Button variant="bordered" {...props}>
                 Left Aligned
               </Button>
             )}
@@ -163,7 +163,7 @@ export const Default: Story = () => (
             <Dropdown
               align="right"
               trigger={(props) => (
-                <Button variant="secondary" {...props}>
+                <Button variant="bordered" {...props}>
                   Right Aligned
                 </Button>
               )}
@@ -190,7 +190,7 @@ export const Default: Story = () => (
               align="center"
               side={side}
               trigger={(props) => (
-                <Button variant="secondary" {...props}>
+                <Button variant="bordered" {...props}>
                   Open {side}
                 </Button>
               )}
@@ -215,7 +215,7 @@ export const Default: Story = () => (
         role="dialog"
         side="top"
         trigger={(props) => (
-          <Button icon={Cog6ToothIcon} variant="secondary" {...props}>
+          <Button variant="bordered" {...props}>
             Settings
           </Button>
         )}

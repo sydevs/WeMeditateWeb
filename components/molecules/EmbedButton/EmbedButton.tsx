@@ -79,7 +79,8 @@ export function EmbedButton({
       role="dialog"
       size="lg"
       trigger={(props) => (
-        <Button icon={CodeBracketIcon} size="sm" variant="ghost" {...props}>
+        <Button size="sm" variant="ghost" {...props}>
+          <CodeBracketIcon aria-hidden className="size-4" />
           {t('media.general.embed')}
         </Button>
       )}
@@ -94,11 +95,12 @@ export function EmbedButton({
           value={snippet}
           onFocus={(event) => event.currentTarget.select()}
         />
-        <Button
-          icon={copied ? CheckIcon : ClipboardIcon}
-          size="sm"
-          onClick={() => void copy(snippet)}
-        >
+        <Button color="primary" size="sm" onClick={() => void copy(snippet)}>
+          {copied ? (
+            <CheckIcon aria-hidden className="size-4" />
+          ) : (
+            <ClipboardIcon aria-hidden className="size-4" />
+          )}
           {copied ? t('media.general.copied') : t('media.general.copy')}
         </Button>
       </div>

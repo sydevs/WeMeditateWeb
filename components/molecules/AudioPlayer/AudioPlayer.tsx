@@ -56,40 +56,55 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
         {/* Playback Controls */}
         <div className="flex items-center gap-2">
           <Button
+            isIconOnly
             aria-label={t('media.a11y.previous_track')}
-            icon={BackwardIcon}
-            size="md"
+            radius="full"
             variant="ghost"
             onClick={playerControls.previous}
-          />
+          >
+            <BackwardIcon aria-hidden className="size-5" />
+          </Button>
 
           <Button
+            isIconOnly
             aria-label={state.isPlaying ? t('media.a11y.pause') : t('media.a11y.play')}
-            icon={state.isPlaying ? PauseIcon : PlayIcon}
-            shape="circular"
-            size="md"
-            variant="primary"
+            color="primary"
+            radius="full"
             onClick={playerControls.togglePlayPause}
-          />
+          >
+            {state.isPlaying ? (
+              <PauseIcon aria-hidden className="size-5" />
+            ) : (
+              <PlayIcon aria-hidden className="size-5" />
+            )}
+          </Button>
 
           <Button
+            isIconOnly
             aria-label={t('media.a11y.next_track')}
-            icon={ForwardIcon}
-            size="md"
+            radius="full"
             variant="ghost"
             onClick={playerControls.next}
-          />
+          >
+            <ForwardIcon aria-hidden className="size-5" />
+          </Button>
         </div>
 
         {/* Volume Control */}
         <div className="flex items-center gap-2">
           <Button
+            isIconOnly
             aria-label={state.isMuted ? t('media.a11y.unmute') : t('media.a11y.mute')}
-            icon={state.isMuted ? SpeakerXMarkIcon : SpeakerWaveIcon}
-            size="md"
+            radius="full"
             variant="ghost"
             onClick={playerControls.toggleMute}
-          />
+          >
+            {state.isMuted ? (
+              <SpeakerXMarkIcon aria-hidden className="size-5" />
+            ) : (
+              <SpeakerWaveIcon aria-hidden className="size-5" />
+            )}
+          </Button>
           <input
             aria-label={t('media.a11y.volume')}
             className="w-20 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-teal-600"

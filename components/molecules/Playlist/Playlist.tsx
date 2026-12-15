@@ -153,12 +153,13 @@ export function Playlist({
               <Button
                 key={filter.id}
                 aria-pressed={selectedFilter === filter.id}
-                icon={filter.icon}
-                shape="circular"
-                size="xs"
-                variant={selectedFilter === filter.id ? 'primary' : 'ghost'}
+                color={selectedFilter === filter.id ? 'primary' : 'neutral'}
+                radius="full"
+                size="sm"
+                variant={selectedFilter === filter.id ? 'solid' : 'ghost'}
                 onClick={() => onFilterChange?.(filter.id)}
               >
+                <filter.icon aria-hidden className="size-4" />
                 {filter.label}
               </Button>
             ))}

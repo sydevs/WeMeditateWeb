@@ -408,13 +408,7 @@ export function FormBuilder({
         )}
 
         <div className={`mt-8 ${rowAlign}`}>
-          <Button
-            className="min-w-32"
-            disabled={isSubmitting}
-            isLoading={isSubmitting}
-            type="submit"
-            variant={variant === 'minimal' ? 'outline' : 'primary'}
-          >
+          <Button className="min-w-32" color="primary" isLoading={isSubmitting} type="submit">
             {form.submitButtonLabel || t('forms.general.submit')}
           </Button>
         </div>

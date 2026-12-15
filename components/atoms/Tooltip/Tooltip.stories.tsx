@@ -20,12 +20,9 @@ export const Default: Story = () => (
         and immediately on keyboard focus.
       </p>
       <Tooltip label="Change background music track">
-        <Button
-          aria-label="Shuffle music track"
-          icon={ArrowPathRoundedSquareIcon}
-          size="md"
-          variant="ghost"
-        />
+        <Button isIconOnly aria-label="Shuffle music track" radius="full" variant="ghost">
+          <ArrowPathRoundedSquareIcon aria-hidden className="size-5" />
+        </Button>
       </Tooltip>
     </StorySection>
 
@@ -34,7 +31,7 @@ export const Default: Story = () => (
         {(['top', 'bottom', 'left', 'right'] as const).map((side) => (
           <StorySection key={side} title={`side="${side}"`} variant="subsection">
             <Tooltip label={`Tooltip on the ${side}`} side={side}>
-              <Button variant="secondary">{side}</Button>
+              <Button variant="bordered">{side}</Button>
             </Tooltip>
           </StorySection>
         ))}

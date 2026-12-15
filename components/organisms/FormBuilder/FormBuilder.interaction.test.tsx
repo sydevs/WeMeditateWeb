@@ -109,10 +109,9 @@ describe('FormBuilder — a submission', () => {
     fillRequired()
     submit()
 
-    expect(await screen.findByRole('status')).toHaveProperty(
-      'textContent',
-      expect.stringContaining(enT('forms.general.thank_you')),
-    )
+    const thanks = await screen.findByText(enT('forms.general.thank_you'))
+
+    expect(thanks.closest('[role="status"]')).not.toBeNull()
 
     const { url, headers, body } = posted()
 
