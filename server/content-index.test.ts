@@ -7,11 +7,13 @@ vi.mock('./sahajcloud/context', () => ({
 }))
 vi.mock('@sentry/cloudflare', () => ({ captureMessage: vi.fn() }))
 
+import * as Sentry from '@sentry/cloudflare'
 import {
   resolveContentIndexItems,
   resolveContentIndexTracks,
   resolveContentIndexBlocks,
 } from './content-index'
+import { forgetReportedWarnings } from './error-utils'
 import type { ContentIndexBlockFields } from '@/lib/content/blocks'
 
 const jsonResponse = (docs: unknown[]) =>
@@ -28,6 +30,7 @@ beforeEach(() => {
   vi.restoreAllMocks()
   vi.spyOn(console, 'log').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 
 describe('resolveContentIndexItems', () => {
@@ -157,15 +160,23 @@ describe('resolveContentIndexItems', () => {
     expect(url).toContain('populate[user-choices][title]=true')
   })
 
-  it('degrades to [] on a non-200 (e.g. a malformed endpoint)', async () => {
+  it('degrades to [] on a non-200 (e.g. a malformed endpoint), reporting once per isolate', async () => {
+    forgetReportedWarnings()
+    vi.mocked(Sentry.captureMessage).mockClear()
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(errorResponse(400))
 
-    const items = await resolveContentIndexItems(
-      { type: 'lectures', limit: 100, apiEndpoint: '/api/lectures/for-audience?limit=100' },
-      { audiences: [1] },
-    )
+    const block: ContentIndexBlockFields = {
+      type: 'lectures',
+      limit: 100,
+      apiEndpoint: '/api/lectures/for-audience?limit=100',
+    }
 
-    expect(items).toEqual([])
+    expect(await resolveContentIndexItems(block, { audiences: [1] })).toEqual([])
+    expect(await resolveContentIndexItems(block, { audiences: [1] })).toEqual([])
+
+    // This read runs per render and nothing caches it, so an upstream failure
+    // that stands must not bill one Sentry event per page view.
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
   })
 
   it('degrades to [] without fetching when a lectures block has no audiences', async () => {
@@ -182,6 +193,49 @@ describe('resolveContentIndexItems', () => {
 
   it('returns [] when the block has no apiEndpoint', async () => {
     expect(await resolveContentIndexItems({ type: 'pages', limit: 10 }, {})).toEqual([])
+  })
+
+  it('leaves a user-choices block silent: it has no web route, which is not a gap to report', async () => {
+    forgetReportedWarnings()
+    vi.mocked(Sentry.captureMessage).mockClear()
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+
+    expect(
+      await resolveContentIndexItems(
+        { type: 'user-choices', limit: 10, apiEndpoint: '/api/user-choices?limit=10' },
+        {},
+      ),
+    ).toEqual([])
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(Sentry.captureMessage).not.toHaveBeenCalled()
+  })
+
+  it('degrades to [], once per type, on a type SahajCloud publishes and this build cannot query', async () => {
+    forgetReportedWarnings()
+    vi.mocked(Sentry.captureMessage).mockClear()
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const block = {
+      type: 'something-newer',
+      limit: 10,
+      apiEndpoint: '/api/something-newer?limit=10',
+    } as unknown as ContentIndexBlockFields
+
+    expect(await resolveContentIndexItems(block, { locale: 'en' })).toEqual([])
+    expect(await resolveContentIndexItems(block, { locale: 'en' })).toEqual([])
+    expect(fetchSpy).not.toHaveBeenCalled()
+
+    // Once per isolate per type: a type nobody has shipped stands until someone
+    // does, so an event per page view would bill the quota for the whole gap.
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
+
+    const [, options] = vi.mocked(Sentry.captureMessage).mock.calls[0]
+
+    expect(options).toMatchObject({
+      level: 'warning',
+      extra: { type: 'something-newer' },
+    })
   })
 })
 
@@ -296,6 +350,35 @@ describe('resolveContentIndexBlocks', () => {
     expect(fields.resolvedTracks).toHaveLength(1)
     expect(fields.resolvedTracks?.[0].url).toBe('https://cdn/a.mp3')
     expect(fields.resolvedItems).toBeUndefined()
+  })
+
+  it('resolves a block of an unknown type instead of failing the whole page render', async () => {
+    forgetReportedWarnings()
+
+    const content = {
+      root: {
+        children: [
+          {
+            type: 'block',
+            fields: {
+              blockType: 'content-index',
+              id: 'ci-newer',
+              type: 'something-newer',
+              limit: 10,
+              apiEndpoint: '/api/something-newer?limit=10',
+            },
+          },
+        ],
+      },
+    }
+
+    // `pages/[slug]/+data.ts` awaits this with no try, so a throw here is a 500
+    // on every page holding the block.
+    const resolved = await resolveContentIndexBlocks(content, { locale: 'en' })
+    const fields = (resolved as typeof content).root.children[0].fields as ContentIndexBlockFields
+
+    // `blockConverters` renders nothing for an empty list, so the page is whole.
+    expect(fields.resolvedItems).toEqual([])
   })
 
   it('returns the same content untouched when there are no content-index blocks', async () => {
