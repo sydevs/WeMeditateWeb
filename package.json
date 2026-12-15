@@ -28,6 +28,7 @@
     "@payloadcms/richtext-lexical": "3.94.2",
     "@payloadcms/sdk": "3.94.2",
     "@photonjs/hono": "^0.1.12",
+    "@radix-ui/react-select": "^2.4.4",
     "@sentry/cloudflare": "11.27.0",
     "@sentry/react": "11.27.0",
     "@unhead/schema-org": "3.4.3",

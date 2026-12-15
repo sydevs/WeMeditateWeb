@@ -29,8 +29,7 @@
     "languages": "Kielet"
   },
   "forms": {
-    "submitting": "Lähetetään lomaketta, odota hetki...",
-    "required_marker": "pakollinen"
+    "submitting": "Lähetetään lomaketta, odota hetki..."
   },
   "media": {
     "play": "Toista",

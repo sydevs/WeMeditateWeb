@@ -1,77 +1,30 @@
-import { ComponentProps, useId } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 export interface CheckboxProps extends Omit<ComponentProps<'input'>, 'type'> {
-  /** Checkbox label text */
-  label?: string
+  isInvalid?: boolean
 
-  /**
-   * Error state
-   * @default false
-   */
-  hasError?: boolean
-
-  /**
-   * Color variant
-   * @default 'primary'
-   */
-  color?: 'primary' | 'secondary'
+  /** The label, beside the box. Without one, pass an `aria-label`. */
+  children?: ReactNode
 }
 
-/**
- * Checkbox component for boolean selections.
- *
- * Provides consistent styling with optional label.
- * Can be used standalone or with external Label component.
- *
- * @example
- * <Checkbox label="I agree to the terms" />
- * <Checkbox id="newsletter" label="Subscribe to newsletter" />
- * <Checkbox hasError label="Required field" />
- */
-export function Checkbox({
-  label,
-  hasError = false,
-  color = 'primary',
-  className = '',
-  id,
-  ref,
-  ...props
-}: CheckboxProps) {
-  const generatedId = useId()
-  const inputId = id || generatedId
-
-  const colorStyles = {
-    primary: 'accent-teal-600',
-    secondary: 'accent-coral-600',
-  }
-
-  const inputStyles = `w-4 h-4 bg-white border-gray-300 rounded focus-ring transition-colors duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${colorStyles[color]}`
-
-  const errorStyles = hasError ? 'border-error' : ''
-
-  const labelStyles = 'ml-2 text-sm font-sans text-gray-900 cursor-pointer select-none'
-
-  const checkboxElement = (
+/** A native checkbox that labels itself. */
+export function Checkbox({ isInvalid, children, className = '', ref, ...props }: CheckboxProps) {
+  const box = (
     <input
       ref={ref}
-      aria-invalid={hasError}
-      className={`${inputStyles} ${errorStyles} ${className}`}
-      id={inputId}
+      aria-invalid={isInvalid || undefined}
+      className={`size-4 shrink-0 cursor-pointer accent-teal-600 focus-ring disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       type="checkbox"
       {...props}
     />
   )
 
-  if (label) {
-    return (
-      <div className="flex items-center">
-        {checkboxElement}
-        <label className={labelStyles} htmlFor={inputId}>
-          {label}
-        </label>
-      </div>
-    )
-  }
+  if (!children) return box
 
-  return checkboxElement
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-gray-900">
+      {box}
+      <span>{children}</span>
+    </label>
+  )
 }

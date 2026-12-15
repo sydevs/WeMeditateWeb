@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { FormBuilder } from './FormBuilder'
 import type { EmbeddedForm } from '@/types/sahajcloud'
-import { openTag } from '@/tests/_helpers/markup'
+import { enT } from '@/lib/i18n/i18n'
 
 /**
  * `useEffect` does not run under `renderToStaticMarkup`, so the captcha here
@@ -57,9 +57,7 @@ describe('FormBuilder', () => {
     expect(html).toContain('grid-cols-1')
   })
 
-  it('server-renders a select with no authored default on its placeholder', () => {
-    // Hydration starts from this selection. Without one the browser picks the
-    // first real option, which a required select then submits untouched.
+  it('server-renders a select on its placeholder', () => {
     const asking = {
       ...form,
       fields: [
@@ -67,15 +65,28 @@ describe('FormBuilder', () => {
           blockType: 'select',
           name: 'topic',
           label: 'Topic',
-          required: true,
           options: [{ label: 'Classes', value: 'classes' }],
         },
       ],
     } satisfies EmbeddedForm
-    const placeholder = openTag(renderToStaticMarkup(<FormBuilder form={asking} />), 'option')
 
-    expect(placeholder).toContain('value=""')
-    expect(placeholder).toContain('selected=""')
+    expect(renderToStaticMarkup(<FormBuilder form={asking} />)).toContain(
+      enT('forms.general.select_placeholder'),
+    )
+  })
+
+  it('marks the optional fields, a checkbox included, and no required one', () => {
+    const mixed = {
+      ...form,
+      fields: [
+        ...form.fields,
+        { blockType: 'state', name: 'state', label: 'State' },
+        { blockType: 'checkbox', name: 'letter', label: 'Send me the letter' },
+      ],
+    } satisfies EmbeddedForm
+    const html = renderToStaticMarkup(<FormBuilder form={mixed} />)
+
+    expect(html.split(enT('forms.general.optional'))).toHaveLength(3)
   })
 
   it('leaves submit enabled with an unsolved captcha, and with none', () => {

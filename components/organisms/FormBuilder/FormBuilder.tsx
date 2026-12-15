@@ -1,22 +1,29 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Turnstile } from '@marsidev/react-turnstile'
-import { useForm, type UseFormRegister } from 'react-hook-form'
+import { Controller, useForm, type Control, type UseFormRegister } from 'react-hook-form'
 import { Input } from '@/components/atoms/form/Input'
 import { Textarea } from '@/components/atoms/form/Textarea'
-import { Select } from '@/components/atoms/form/Select'
+import { Select, SelectItem } from '@/components/atoms/form/Select'
 import { Checkbox } from '@/components/atoms/form/Checkbox'
 import { Button } from '@/components/atoms/Button'
-import { FormField } from '@/components/molecules/FormField'
+import { FieldLabel, FormField, type FieldControlProps } from '@/components/molecules/FormField'
 import { RichText } from '@/components/organisms/RichText/RichText'
 import { useT } from '@/hooks/useT'
 import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
+import { countryOptions } from '@/lib/forms/countries'
 import { submissionBody, SUBMISSION_PATH, TURNSTILE_TOKEN_HEADER } from '@/lib/forms/submissions'
 import { isSafeNavigationUrl, normalizeContentPath } from '@/lib/urls/urls'
-import type { TFunction } from '@/lib/i18n/i18n'
 import type { EmbeddedForm } from '@/types/sahajcloud'
 
 /** One entry of the plugin's authored field list. */
 type AuthoredField = NonNullable<EmbeddedForm['fields']>[number]
+
+/** One that asks for an answer, which a `message` does not. */
+type AnswerField = Exclude<AuthoredField, { blockType: 'message' }>
+
+type SelectField = Extract<AnswerField, { blockType: 'select' | 'country' }>
+
+type Answers = Record<string, string | boolean | number>
 
 export interface FormBuilderProps {
   /** The authored `forms` document, populated by the page read. */
@@ -28,25 +35,6 @@ export interface FormBuilderProps {
    * @default import.meta.env.PUBLIC__TURNSTILE_SITE_KEY
    */
   siteKey?: string
-
-  /**
-   * Visual variant for the form
-   * - default: Standard form with labels and borders
-   * - minimal: Minimal form with placeholders and minimal styling
-   * @default 'default'
-   */
-  variant?: 'default' | 'minimal'
-
-  /**
-   * Form alignment
-   * - left: Left-aligned title and button (fields always left-aligned)
-   * - center: Centered title and button (fields always left-aligned)
-   * @default 'left'
-   */
-  align?: 'left' | 'center'
-
-  /** Additional CSS classes for the form wrapper */
-  className?: string
 }
 
 const FIELD_GRID_COLUMNS = 12
@@ -70,109 +58,122 @@ function fieldSpanClass(width?: number | null): string {
   return `sm:col-span-${Math.min(FIELD_GRID_COLUMNS, Math.max(1, span))}`
 }
 
-/**
- * The input type for an authored block.
- *
- * `country` and `state` render as text inputs. The plugin picks them from its
- * own bundled option lists, which this repo does not mirror and the API read
- * does not return; a typed answer still submits the pair the collection
- * expects, where rendering nothing would drop a required field and fail the
- * submission server-side.
- */
-function inputTypeOf(blockType: AuthoredField['blockType']): string {
-  switch (blockType) {
-    case 'country':
-    case 'state':
-      return 'text'
-    default:
-      return blockType
+/** The validation an authored field asks for, as react-hook-form takes it. */
+function useRules(field: AnswerField) {
+  const t = useT()
+
+  return {
+    required: field.required
+      ? t('forms.general.field_required', { field: field.label ?? field.name })
+      : false,
   }
 }
 
-/** Renders one authored field. */
-function renderField(
-  field: AuthoredField,
-  register: UseFormRegister<Record<string, unknown>>,
-  variant: 'default' | 'minimal',
-  // A plain function, not a component, so the accessor is passed in
-  // rather than read from a hook.
-  t: TFunction,
-  fieldError?: string,
-  // Only where no `FormField` wraps the control: that one links its own.
-  errorId?: string,
-) {
-  if (field.blockType === 'message') {
-    return (
-      <RichText
-        className="text-sm sm:text-base text-gray-700 leading-relaxed"
-        content={field.message}
-      />
-    )
-  }
+/**
+ * A `select`, or a `country` listed in the visitor's language. Radix owns the
+ * control, so react-hook-form holds it through a `Controller`.
+ */
+function SelectControl({
+  field,
+  control,
+  wiring,
+}: {
+  field: SelectField
+  control: Control<Answers>
+  wiring: FieldControlProps
+}) {
+  const t = useT()
+  const locale = useLocale()
+  const rules = useRules(field)
+  const authored = field.blockType === 'select' ? field : undefined
+  const options = useMemo(
+    // A live preview sends an option before its value is typed, and Radix
+    // throws on an empty one.
+    () =>
+      authored ? (authored.options ?? []).filter(({ value }) => value) : countryOptions(locale),
+    [authored, locale],
+  )
 
-  const label = field.label ?? field.name
-  const options = 'options' in field ? field.options : null
-  const placeholder = 'placeholder' in field ? field.placeholder : null
-  const defaultValue = 'defaultValue' in field ? field.defaultValue : null
-  const rules = {
-    required: field.required ? t('forms.general.field_required', { field: label }) : false,
-  }
-
-  if (field.blockType === 'checkbox') {
-    return (
-      <Checkbox
-        {...register(field.name, rules)}
-        aria-describedby={errorId}
-        aria-invalid={!!fieldError}
-        defaultChecked={defaultValue === true}
-        hasError={!!fieldError}
-        id={field.name}
-        label={label}
-      />
-    )
-  }
-
-  const commonProps = {
-    id: field.name,
-    placeholder: (variant === 'minimal' ? label : placeholder) ?? undefined,
-    defaultValue: typeof defaultValue === 'boolean' ? undefined : (defaultValue ?? undefined),
-    variant,
-    state: (fieldError ? 'error' : 'default') as 'default' | 'error',
-    'aria-invalid': !!fieldError,
-    'aria-describedby': errorId,
-    ...register(field.name, rules),
-  }
-
-  switch (field.blockType) {
-    case 'textarea':
-      return <Textarea {...commonProps} rows={4} />
-
-    case 'number':
-      return <Input {...commonProps} step="any" type="number" />
-
-    case 'select':
-      return (
+  return (
+    <Controller
+      control={control}
+      defaultValue={authored?.defaultValue ?? ''}
+      name={field.name}
+      render={({ field: { ref, value, onBlur, onChange } }) => (
         <Select
-          {...commonProps}
-          fullWidth
-          // Unset, the browser selects the first enabled option, so an
-          // untouched select submits it and `required` can never fail. The
-          // placeholder's own value is the one to start on.
-          defaultValue={commonProps.defaultValue ?? ''}
-          placeholder={
-            variant === 'minimal' ? label : placeholder || t('forms.general.select_placeholder')
-          }
+          {...wiring}
+          ref={ref}
+          placeholder={authored?.placeholder || t('forms.general.select_placeholder')}
+          value={String(value)}
+          onBlur={onBlur}
+          onValueChange={onChange}
         >
-          {options?.map((option) => (
-            <option key={option.value} value={option.value}>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
               {option.label}
-            </option>
+            </SelectItem>
           ))}
         </Select>
+      )}
+      rules={rules}
+    />
+  )
+}
+
+/** The control for one authored field. */
+function FieldControl({
+  field,
+  control,
+  register,
+  wiring,
+}: {
+  field: AnswerField
+  control: Control<Answers>
+  register: UseFormRegister<Answers>
+  wiring: FieldControlProps
+}) {
+  const rules = useRules(field)
+
+  switch (field.blockType) {
+    case 'select':
+    case 'country':
+      return <SelectControl control={control} field={field} wiring={wiring} />
+
+    case 'checkbox':
+      return (
+        <Checkbox
+          {...wiring}
+          {...register(field.name, rules)}
+          defaultChecked={field.defaultValue === true}
+        >
+          <FieldLabel optional={!field.required}>{field.label ?? field.name}</FieldLabel>
+        </Checkbox>
+      )
+
+    // The plugin's own list covers only the United States, so this stays typed.
+    case 'state':
+      return <Input {...wiring} {...register(field.name, rules)} type="text" />
+
+    case 'textarea':
+      return (
+        <Textarea
+          {...wiring}
+          {...register(field.name, rules)}
+          defaultValue={field.defaultValue ?? undefined}
+          rows={4}
+        />
       )
 
     default:
-      return <Input {...commonProps} type={inputTypeOf(field.blockType)} />
+      return (
+        <Input
+          {...wiring}
+          {...register(field.name, rules)}
+          defaultValue={('defaultValue' in field ? field.defaultValue : null) ?? undefined}
+          step={field.blockType === 'number' ? 'any' : undefined}
+          type={field.blockType}
+        />
+      )
   }
 }
 
@@ -202,9 +203,6 @@ function renderField(
 export function FormBuilder({
   form,
   siteKey = import.meta.env.PUBLIC__TURNSTILE_SITE_KEY,
-  variant = 'default',
-  align = 'left',
-  className = '',
 }: FormBuilderProps) {
   const t = useT()
   const locale = useLocale()
@@ -222,10 +220,11 @@ export function FormBuilder({
   const [attempt, setAttempt] = useState(0)
 
   const {
+    control,
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm({ mode: 'onSubmit' })
+  } = useForm<Answers>({ mode: 'onSubmit' })
 
   const fields = form.fields ?? []
 
@@ -245,7 +244,7 @@ export function FormBuilder({
     setFormError(t('forms.general.submit_error'))
   }
 
-  const onSubmit = async (answers: Record<string, string | boolean | number>) => {
+  const onSubmit = async (answers: Answers) => {
     setFormError('')
 
     let response: Response
@@ -285,7 +284,7 @@ export function FormBuilder({
     return (
       <div
         aria-live="polite"
-        className={`p-6 sm:p-8 bg-teal-50 rounded-lg text-center ${className}`}
+        className="p-6 sm:p-8 bg-teal-50 rounded-lg text-center"
         role="status"
       >
         <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">
@@ -303,16 +302,10 @@ export function FormBuilder({
     )
   }
 
-  // The captcha and the submit button share the title's alignment. The fields
-  // never centre: a centred label column is unreadable.
-  const rowAlign = align === 'center' ? 'flex justify-center' : ''
-
   return (
-    <div className={className}>
+    <div>
       {form.title && (
-        <h2
-          className={`text-xl sm:text-2xl font-semibold text-gray-900 mb-6 sm:mb-8 ${align === 'center' ? 'text-center' : 'text-left'}`}
-        >
+        <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 mb-6 sm:mb-8">
           {form.title}
         </h2>
       )}
@@ -332,50 +325,35 @@ export function FormBuilder({
             two fields side by side. */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-12">
           {fields.map((field) => {
-            // A message block carries no `name`, so the list key falls back to
-            // the block's own id.
-            const key = field.blockType === 'message' ? (field.id ?? 'message') : field.name
-            const fieldError =
-              field.blockType === 'message'
-                ? undefined
-                : (errors[field.name]?.message as string | undefined)
-            const span = fieldSpanClass('width' in field ? field.width : null)
-
             if (field.blockType === 'message') {
+              // A message block carries no `name`, so the list key is its own id.
               return (
-                <div key={key} className={span}>
-                  {renderField(field, register, variant, t)}
-                </div>
-              )
-            }
-
-            // Checkbox carries its own label, and the minimal variant uses
-            // placeholders, so neither wants the FormField wrapper.
-            if (field.blockType === 'checkbox' || variant === 'minimal') {
-              const errorId = fieldError ? `${field.name}-error` : undefined
-
-              return (
-                <div key={key} className={span}>
-                  {renderField(field, register, variant, t, fieldError, errorId)}
-                  {fieldError && (
-                    <p className="mt-1 text-sm text-error" id={errorId} role="alert">
-                      {fieldError}
-                    </p>
-                  )}
+                <div key={field.id ?? 'message'} className={fieldSpanClass()}>
+                  <RichText
+                    className="text-sm sm:text-base text-gray-700 leading-relaxed"
+                    content={field.message}
+                  />
                 </div>
               )
             }
 
             return (
-              <div key={key} className={span}>
+              <div key={field.name} className={fieldSpanClass(field.width)}>
                 <FormField
-                  disabled={isSubmitting}
-                  error={fieldError}
-                  id={field.name}
-                  label={field.label ?? field.name}
-                  required={field.required ?? undefined}
+                  error={errors[field.name]?.message}
+                  htmlFor={field.name}
+                  // A checkbox carries its own label.
+                  label={field.blockType === 'checkbox' ? undefined : (field.label ?? field.name)}
+                  optional={!field.required}
                 >
-                  {renderField(field, register, variant, t, fieldError)}
+                  {(wiring) => (
+                    <FieldControl
+                      control={control}
+                      field={field}
+                      register={register}
+                      wiring={wiring}
+                    />
+                  )}
                 </FormField>
               </div>
             )
@@ -383,7 +361,7 @@ export function FormBuilder({
         </div>
 
         {siteKey && (
-          <div className={`mt-6 ${rowAlign}`}>
+          <div className="mt-6">
             <Turnstile
               key={attempt}
               options={{ execution: 'render', theme: 'light', language: locale }}
@@ -407,7 +385,7 @@ export function FormBuilder({
           </div>
         )}
 
-        <div className={`mt-8 ${rowAlign}`}>
+        <div className="mt-8">
           <Button className="min-w-32" color="primary" isLoading={isSubmitting} type="submit">
             {form.submitButtonLabel || t('forms.general.submit')}
           </Button>

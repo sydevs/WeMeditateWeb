@@ -7,10 +7,6 @@
  * as an ordinary prop, and what is left reports a break only when the ref is
  * destructured and never used, as `no-unused-vars`.
  *
- * The branch that needs it most is the one no caller exercises: `Input`
- * renders a second `<input>` when it draws an icon, so a ref wired to the
- * plain branch alone looks correct everywhere a test renders it.
- *
  * A ref never attaches under `renderToStaticMarkup`, so the wiring is read
  * from the source the way `ssr-visibility.test.ts` reads one. The render below
  * is a compile-time claim instead: `tsc --noEmit` rejects it if an atom stops
@@ -32,7 +28,7 @@ import { Textarea } from '@/components/atoms/form/Textarea/Textarea'
 const ATOMS = [
   { name: 'Checkbox', tag: 'input', file: 'components/atoms/form/Checkbox/Checkbox.tsx' },
   { name: 'Input', tag: 'input', file: 'components/atoms/form/Input/Input.tsx' },
-  { name: 'Select', tag: 'select', file: 'components/atoms/form/Select/Select.tsx' },
+  { name: 'Select', tag: 'RadixSelect.Trigger', file: 'components/atoms/form/Select/Select.tsx' },
   { name: 'Textarea', tag: 'textarea', file: 'components/atoms/form/Textarea/Textarea.tsx' },
 ]
 
@@ -82,13 +78,13 @@ describe('form atoms forward a ref', () => {
 
   it('accepts a ref of its own element type, and keeps it out of the markup', () => {
     const input = createRef<HTMLInputElement>()
-    const select = createRef<HTMLSelectElement>()
+    const select = createRef<HTMLButtonElement>()
     const textarea = createRef<HTMLTextAreaElement>()
 
     const markup = [
-      renderToStaticMarkup(<Checkbox ref={input} label="Agree" />),
+      renderToStaticMarkup(<Checkbox ref={input}>Agree</Checkbox>),
       renderToStaticMarkup(<Input ref={input} type="search" />),
-      renderToStaticMarkup(<Select ref={select} />),
+      renderToStaticMarkup(<Select ref={select}>{null}</Select>),
       renderToStaticMarkup(<Textarea ref={textarea} />),
     ].join('')
 

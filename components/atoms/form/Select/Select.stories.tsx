@@ -1,189 +1,63 @@
 import type { Story, StoryDefault } from '@ladle/react'
-import { Select } from './Select'
-import {
-  StorySection,
-  StoryWrapper,
-  StoryGrid,
-  StoryGridHeader,
-  StoryGridHeaderRow,
-  StoryGridHeaderCell,
-  StoryGridBody,
-  StoryGridRow,
-  StoryGridCell,
-} from '@/components/ladle'
+import { Select, SelectItem } from './Select'
+import { StorySection, StoryWrapper } from '@/components/ladle'
+import { countryOptions } from '@/lib/forms/countries'
 
 export default {
   title: 'Atoms / Form',
 } satisfies StoryDefault
 
-/** Select component showcasing all options, optgroups, validation states, and usage in context. */
+const topics = (
+  <>
+    <SelectItem value="classes">Classes</SelectItem>
+    <SelectItem value="music">Music</SelectItem>
+    <SelectItem value="other">Something else</SelectItem>
+  </>
+)
+
+/** A Radix select on the chrome every form field shares. */
 export const Default: Story = () => (
   <StoryWrapper>
     <StorySection title="Basic Examples">
-      <div className="flex flex-col gap-6">
-        <StorySection title="Default" variant="subsection">
-          <Select>
-            <option value="">Choose an option...</option>
-            <option value="meditation">Meditation</option>
-            <option value="music">Music</option>
-            <option value="articles">Articles</option>
-            <option value="videos">Videos</option>
-          </Select>
-        </StorySection>
-
-        <StorySection title="With Optgroups" variant="subsection">
-          <Select>
-            <option value="">Select a technique...</option>
-            <optgroup label="Beginner">
-              <option value="breathing">Breathing Meditation</option>
-              <option value="body-scan">Body Scan</option>
-            </optgroup>
-            <optgroup label="Advanced">
-              <option value="chakra">Chakra Meditation</option>
-              <option value="kundalini">Kundalini</option>
-            </optgroup>
-          </Select>
-        </StorySection>
-
-        <StorySection title="With Default Value" variant="subsection">
-          <Select defaultValue="music">
-            <option value="meditation">Meditation</option>
-            <option value="music">Music</option>
-            <option value="articles">Articles</option>
-          </Select>
-        </StorySection>
+      <div className="flex max-w-xs flex-col gap-3">
+        <Select aria-label="Topic" placeholder="Select an option">
+          {topics}
+        </Select>
+        <Select aria-label="Topic, chosen" defaultValue="music">
+          {topics}
+        </Select>
       </div>
     </StorySection>
 
-    <StorySection title="States × Variants">
-      <StoryGrid>
-        <StoryGridHeader>
-          <StoryGridHeaderRow>
-            <StoryGridHeaderCell />
-            <StoryGridHeaderCell>Default</StoryGridHeaderCell>
-            <StoryGridHeaderCell>Minimal</StoryGridHeaderCell>
-          </StoryGridHeaderRow>
-        </StoryGridHeader>
-        <StoryGridBody>
-          <StoryGridRow>
-            <StoryGridCell isLabel>Default</StoryGridCell>
-            <StoryGridCell>
-              <Select>
-                <option value="">Choose...</option>
-                <option value="1">Option 1</option>
-                <option value="2">Option 2</option>
-              </Select>
-            </StoryGridCell>
-            <StoryGridCell>
-              <Select variant="minimal">
-                <option value="">Choose...</option>
-                <option value="1">Option 1</option>
-                <option value="2">Option 2</option>
-              </Select>
-            </StoryGridCell>
-          </StoryGridRow>
-
-          <StoryGridRow>
-            <StoryGridCell isLabel>Success</StoryGridCell>
-            <StoryGridCell>
-              <Select defaultValue="1" state="success">
-                <option value="1">Valid Selection</option>
-                <option value="2">Option 2</option>
-              </Select>
-            </StoryGridCell>
-            <StoryGridCell>
-              <Select defaultValue="1" state="success" variant="minimal">
-                <option value="1">Valid Selection</option>
-                <option value="2">Option 2</option>
-              </Select>
-            </StoryGridCell>
-          </StoryGridRow>
-
-          <StoryGridRow>
-            <StoryGridCell isLabel>Error</StoryGridCell>
-            <StoryGridCell>
-              <Select state="error">
-                <option value="">Please select an option</option>
-                <option value="1">Option 1</option>
-              </Select>
-            </StoryGridCell>
-            <StoryGridCell>
-              <Select state="error" variant="minimal">
-                <option value="">Please select an option</option>
-                <option value="1">Option 1</option>
-              </Select>
-            </StoryGridCell>
-          </StoryGridRow>
-
-          <StoryGridRow>
-            <StoryGridCell isLabel>Disabled</StoryGridCell>
-            <StoryGridCell>
-              <Select disabled>
-                <option value="">Disabled select</option>
-                <option value="1">Option 1</option>
-              </Select>
-            </StoryGridCell>
-            <StoryGridCell>
-              <Select disabled variant="minimal">
-                <option value="">Disabled select</option>
-                <option value="1">Option 1</option>
-              </Select>
-            </StoryGridCell>
-          </StoryGridRow>
-        </StoryGridBody>
-      </StoryGrid>
-    </StorySection>
-
-    <StorySection title="Widths">
-      <div className="flex flex-col gap-4">
-        <div>
-          <p className="text-sm text-gray-700 mb-1">Default (256px / w-64)</p>
-          <Select>
-            <option value="">Choose...</option>
-            <option value="1">Option 1</option>
-            <option value="2">Option 2</option>
-          </Select>
-        </div>
-        <div>
-          <p className="text-sm text-gray-700 mb-1">Full Width</p>
-          <Select fullWidth>
-            <option value="">Choose...</option>
-            <option value="1">Option 1</option>
-            <option value="2">Option 2</option>
-          </Select>
-        </div>
+    <StorySection title="States">
+      <div className="flex max-w-xs flex-col gap-3">
+        <Select isInvalid aria-label="Invalid" placeholder="Select an option">
+          {topics}
+        </Select>
+        <Select disabled aria-label="Disabled" placeholder="Select an option">
+          {topics}
+        </Select>
       </div>
     </StorySection>
 
     <StorySection inContext={true} title="Examples">
-      <div className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium mb-1 text-gray-900" htmlFor="country">
-            Country
-          </label>
-          <Select fullWidth id="country">
-            <option value="">Select your country...</option>
-            <option value="us">United States</option>
-            <option value="uk">United Kingdom</option>
-            <option value="ca">Canada</option>
-            <option value="au">Australia</option>
-            <option value="de">Germany</option>
-            <option value="fr">France</option>
+      <StorySection
+        description="The list a country field shows, named in French. Typing jumps to a name."
+        title="Countries"
+        variant="subsection"
+      >
+        <div className="max-w-xs">
+          <Select aria-label="Pays" placeholder="Choisissez un pays">
+            {countryOptions('fr').map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
           </Select>
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1 text-gray-900" htmlFor="language">
-            Preferred Language
-          </label>
-          <Select fullWidth defaultValue="en" id="language">
-            <option value="en">English</option>
-            <option value="es">Español</option>
-            <option value="de">Deutsch</option>
-            <option value="fr">Français</option>
-          </Select>
-        </div>
-      </div>
+      </StorySection>
     </StorySection>
   </StoryWrapper>
 )
+
 Default.storyName = 'Select'

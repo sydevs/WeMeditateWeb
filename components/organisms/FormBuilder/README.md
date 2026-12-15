@@ -6,14 +6,13 @@ using our atom components — no developer change needed per form.
 
 ## Features
 
-- Renders every field type the plugin supports: text, email, number, textarea, select, checkbox,
-  and message (display-only text).
-- Validates with native HTML5 validation, plus server-side error display.
+- Renders the nine field types SahajCloud enables, listed below.
+- Stops an empty required field in the browser, with its error beside it.
 - Submits to the unified `user-submissions` intake through the same-origin proxy, behind a
   Cloudflare Turnstile challenge, with a loading state.
 - Displays a confirmation message, or redirects, after a successful submission.
 - Meets WCAG 2.1 Level AA, with the right ARIA attributes.
-- Uses `react-hook-form` (^7.53.2) for form state, and `@marsidev/react-turnstile` for the
+- Uses `react-hook-form` for form state, and `@marsidev/react-turnstile` for the
   captcha. Both server-render: the fields arrive in the HTML, the challenge on hydration.
 
 ## Supported field types
@@ -21,12 +20,19 @@ using our atom components — no developer change needed per form.
 | Field type | Component | Description |
 | --- | --- | --- |
 | `text` | Input | Single-line text |
-| `email` | Input | Email, with validation |
-| `number` | Input | Numeric input |
+| `email` | Input | Email. Its answer becomes the `senderEmail` column |
+| `number` | Input | Any number, decimals included |
 | `textarea` | Textarea | Multi-line text |
-| `select` | Select | Dropdown |
-| `checkbox` | Checkbox | Boolean |
-| `message` | Text | Display-only text, no input |
+| `select` | Select | The author's options |
+| `country` | Select | Every country, named in the visitor's language; submits the two-letter code |
+| `state` | Input | Typed, because the plugin's own list covers only the United States |
+| `checkbox` | Checkbox | Submits `true` or `false` |
+| `message` | RichText | Text to read, no answer |
+
+The plugin also has radio, date, upload and payment fields. SahajCloud does not enable them, so
+nothing here renders them.
+
+A required field is unmarked, and one that may be left empty says "(optional)".
 
 ## Usage
 
@@ -37,7 +43,7 @@ nothing else needs to call it.
 ```tsx
 import { FormBuilder } from './FormBuilder'
 
-<FormBuilder form={page.form} className="my-8" />
+<FormBuilder form={page.form} />
 ```
 
 ⚠ **It server-renders, and that is a priced decision.** `RichText` renders on every page, so
@@ -51,9 +57,6 @@ the component behind `ClientOnly` and `React.lazy`.
 | --- | --- | --- | --- |
 | `form` | `EmbeddedForm` | Yes | The authored `forms` document, populated by the page read. |
 | `siteKey` | `string` | No | The Turnstile **site** key. Defaults to `PUBLIC__TURNSTILE_SITE_KEY`. Unset, no captcha renders and SahajCloud refuses the submission. |
-| `variant` | `'default' \| 'minimal'` | No | `default` displays labels and borders with the primary button. `minimal` displays placeholders instead of labels, with the outline button. |
-| `align` | `'left' \| 'center'` | No | Aligns the title and submit button. Fields stay left-aligned either way. Defaults to `left`. |
-| `className` | `string` | No | Extra classes for the form wrapper. |
 
 A form with no fields renders nothing, the way every other embedded document degrades.
 
@@ -71,9 +74,8 @@ local part, permanently.
 ## Field configuration
 
 Fields are the plugin's own blocks, typed as `EmbeddedForm['fields']` — there is no parallel
-interface here. `country` and `state` render as text inputs: the plugin picks them from bundled
-option lists this repo does not mirror and the read does not return, and a typed answer still
-submits the pair the collection expects.
+interface here. The read returns no country list, so `lib/forms/countries.ts` holds the codes and
+the platform names them.
 
 ## Field width
 
@@ -126,8 +128,6 @@ reader announces both. Every interactive element is keyboard-accessible.
 
 - The component is data-driven. A new form needs no code change.
 - Field labels and error messages come from PayloadCMS, already localized.
-- The caller fetches the form configuration and handles the actual API submission — this
-  component only renders and validates.
 
 ## Related components
 
@@ -136,6 +136,5 @@ reader announces both. Every interactive element is keyboard-accessible.
 - [Button](../../atoms/Button/Button.tsx) — the submit button
 - [FormField](../../molecules/FormField/FormField.tsx) — the field wrapper molecule
 
-See [FormBuilder.stories.tsx](FormBuilder.stories.tsx) for full examples: a contact form, a
-registration form with every field type, a newsletter signup, and a form displaying validation
-errors.
+See [FormBuilder.stories.tsx](FormBuilder.stories.tsx) for a contact form, every field type, a
+newsletter signup, and a form on an unconfigured site.

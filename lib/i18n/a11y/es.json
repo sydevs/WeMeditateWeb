@@ -29,8 +29,7 @@
     "languages": "Idiomas"
   },
   "forms": {
-    "submitting": "Enviando el formulario, espera…",
-    "required_marker": "obligatorio"
+    "submitting": "Enviando el formulario, espera…"
   },
   "media": {
     "play": "Reproducir",

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { FormBuilder } from './FormBuilder'
 import { enT } from '@/lib/i18n/i18n'
+import { openSelect, pickOption } from '@/tests/_helpers/select'
 import type { EmbeddedForm } from '@/types/sahajcloud'
 
 /**
@@ -239,13 +240,52 @@ describe('FormBuilder — a select', () => {
 
     renderForm(asking)
 
-    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: /Topic/ }).value).toBe('')
+    const topic = screen.getByRole('combobox', { name: 'Topic' })
+
+    expect(topic.textContent).toBe(enT('forms.general.select_placeholder'))
 
     fillRequired()
     submit()
 
     await screen.findByText(enT('forms.general.field_required', { field: 'Topic' }))
     expect(fetchMock).not.toHaveBeenCalled()
+    expect(topic.getAttribute('aria-invalid')).toBe('true')
+    // The one field in error, so focus has to reach it: the atom's ref is how.
+    expect(document.activeElement).toBe(topic)
+  })
+
+  it('posts the value of the option picked', async () => {
+    const asking = {
+      ...form,
+      fields: [...form.fields, { blockType: 'select', name: 'topic', label: 'Topic', options }],
+    } satisfies EmbeddedForm
+
+    renderForm(asking)
+    fillRequired()
+    pickOption(/Topic/, 'Something else')
+    submit()
+
+    await screen.findByText(enT('forms.general.thank_you'))
+    expect(posted().body.submissionData).toContainEqual({ field: 'topic', value: 'other' })
+  })
+
+  it('drops an option whose value is still blank in a live preview', () => {
+    const drafting = {
+      ...form,
+      fields: [
+        {
+          blockType: 'select',
+          name: 'topic',
+          label: 'Topic',
+          options: [...options, { label: 'New', value: '' }],
+        },
+      ],
+    } satisfies EmbeddedForm
+
+    renderForm(drafting)
+    openSelect(/Topic/)
+
+    expect(screen.getAllByRole('option')).toHaveLength(options.length)
   })
 
   it('keeps an authored default', async () => {
@@ -263,5 +303,25 @@ describe('FormBuilder — a select', () => {
 
     await screen.findByText(enT('forms.general.thank_you'))
     expect(posted().body.submissionData).toContainEqual({ field: 'topic', value: 'other' })
+  })
+})
+
+describe('FormBuilder — a country', () => {
+  it('lists countries by name, and posts the two-letter code', async () => {
+    const asking = {
+      ...form,
+      fields: [
+        ...form.fields,
+        { blockType: 'country', name: 'country', label: 'Country', required: true },
+      ],
+    } satisfies EmbeddedForm
+
+    renderForm(asking)
+    fillRequired()
+    pickOption('Country', 'Germany')
+    submit()
+
+    await screen.findByText(enT('forms.general.thank_you'))
+    expect(posted().body.submissionData).toContainEqual({ field: 'country', value: 'DE' })
   })
 })

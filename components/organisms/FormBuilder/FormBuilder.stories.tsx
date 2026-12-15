@@ -28,7 +28,7 @@ function lexical(text: string) {
   }
 }
 
-/** Both fixtures are `satisfies EmbeddedForm`, so they cannot drift from the read. */
+/** The fixtures are `satisfies EmbeddedForm`, so they cannot drift from the read. */
 const contactForm = {
   id: 1,
   title: 'Write to us',
@@ -53,6 +53,35 @@ const subscribeForm = {
   fields: [{ blockType: 'email', name: 'email', label: 'Email address', required: true }],
 } satisfies EmbeddedForm
 
+/** The nine field types SahajCloud enables. */
+const everyFieldForm = {
+  id: 3,
+  title: 'Every field type',
+  actionType: 'contact',
+  confirmationType: 'message',
+  fields: [
+    { blockType: 'text', name: 'name', label: 'Name', required: true, width: 50 },
+    { blockType: 'email', name: 'email', label: 'Email', required: true, width: 50 },
+    { blockType: 'country', name: 'country', label: 'Country', required: true, width: 50 },
+    { blockType: 'state', name: 'state', label: 'State', width: 50 },
+    {
+      blockType: 'select',
+      name: 'topic',
+      label: 'Topic',
+      required: true,
+      width: 50,
+      options: [
+        { label: 'Classes', value: 'classes' },
+        { label: 'Something else', value: 'other' },
+      ],
+    },
+    { blockType: 'number', name: 'people', label: 'How many people?', width: 50 },
+    { blockType: 'textarea', name: 'message', label: 'Message', required: true },
+    { blockType: 'message', id: 'terms', message: lexical('We only write back about this.') },
+    { blockType: 'checkbox', name: 'letter', label: 'Send me the monthly letter' },
+  ],
+} satisfies EmbeddedForm
+
 /**
  * An authored form, rendered and wired to the unified intake.
  *
@@ -74,6 +103,15 @@ export const Default: Story = () => (
     >
       <div className="max-w-2xl">
         <FormBuilder form={contactForm} siteKey={TEST_SITE_KEY} />
+      </div>
+    </StorySection>
+
+    <StorySection
+      description="Submit it empty to see every error. A country posts its two-letter code."
+      title="Every Field Type"
+    >
+      <div className="max-w-2xl">
+        <FormBuilder form={everyFieldForm} />
       </div>
     </StorySection>
 

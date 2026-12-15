@@ -29,8 +29,7 @@
     "languages": "Nyelvek"
   },
   "forms": {
-    "submitting": "Űrlap küldése, kérjük, várj...",
-    "required_marker": "kötelező"
+    "submitting": "Űrlap küldése, kérjük, várj..."
   },
   "media": {
     "play": "Lejátszás",

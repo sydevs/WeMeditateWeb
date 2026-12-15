@@ -29,8 +29,7 @@
     "languages": "Talen"
   },
   "forms": {
-    "submitting": "Formulier wordt verzonden, even geduld...",
-    "required_marker": "verplicht"
+    "submitting": "Formulier wordt verzonden, even geduld..."
   },
   "media": {
     "play": "Afspelen",

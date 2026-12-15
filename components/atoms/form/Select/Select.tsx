@@ -1,105 +1,106 @@
-import { ComponentProps } from 'react'
+import type { ReactNode, Ref } from 'react'
+import * as RadixSelect from '@radix-ui/react-select'
+import { ChevronDown } from 'lucide-react'
+import { fieldChrome } from '@/components/atoms/form/field-chrome'
 
-export interface SelectProps extends ComponentProps<'select'> {
-  /**
-   * Validation state
-   * @default 'default'
-   */
-  state?: 'default' | 'error' | 'success'
-
-  /**
-   * Visual variant
-   * @default 'default'
-   */
-  variant?: 'default' | 'minimal'
-
-  /**
-   * Full width select
-   * @default false
-   */
-  fullWidth?: boolean
-
-  /** Placeholder text shown when no value is selected */
+export interface SelectProps {
+  /** The trigger's id, for a `<label htmlFor>` to name it. */
+  id?: string
+  /** The empty string selects nothing, and shows the placeholder. */
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  onBlur?: () => void
+  disabled?: boolean
   placeholder?: string
+  'aria-label'?: string
+  'aria-describedby'?: string
+  'aria-required'?: boolean
+  isInvalid?: boolean
+  /** The `SelectItem`s. */
+  children: ReactNode
+  className?: string
+  /** Lands on the trigger: a form library moves focus to an invalid field through it. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 /**
- * Select component for dropdown selections.
- *
- * Provides consistent styling with validation states.
- * Supports all native select attributes.
+ * A select built on Radix. Pair it with react-hook-form's `Controller`.
  *
  * @example
- * <Select placeholder="Choose an option">
- *   <option value="1">Option 1</option>
- *   <option value="2">Option 2</option>
- * </Select>
- *
- * <Select state="error" fullWidth>
- *   <option value="">Select language</option>
- *   <option value="en">English</option>
- *   <option value="es">Español</option>
+ * <Select placeholder="Choose a topic" value={topic} onValueChange={setTopic}>
+ *   <SelectItem value="classes">Classes</SelectItem>
  * </Select>
  */
 export function Select({
-  state = 'default',
-  variant = 'default',
-  fullWidth = false,
+  id,
+  value,
+  defaultValue,
+  onValueChange,
+  onBlur,
+  disabled,
   placeholder,
-  className = '',
+  'aria-label': ariaLabel,
+  'aria-describedby': describedBy,
+  'aria-required': required,
+  isInvalid,
   children,
+  className,
   ref,
-  ...props
 }: SelectProps) {
-  const baseStyles =
-    'py-3 bg-transparent font-sans text-base transition-colors duration-200 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed appearance-none cursor-pointer'
-
-  const variantStyles = {
-    default: 'px-3 pr-10 border',
-    minimal: 'px-0 pr-8 border-0 border-b-2',
-  }
-
-  const stateStyles = {
-    default: 'text-gray-900 border-gray-300 hover:border-gray-400 focus:border-teal-500',
-    error: 'text-error border-error hover:border-error-dark focus:border-error',
-    success: 'text-gray-900 border-success hover:border-success focus:border-success',
-  }
-
-  const wrapperWidthStyles = fullWidth ? 'w-full' : 'inline-block'
-  const selectWidthStyles = fullWidth ? 'w-full' : 'w-64'
-
-  // Adjust chevron position based on variant
-  const chevronRightPosition = variant === 'default' ? 'right-3' : 'right-0'
-
   return (
-    <div className={`relative ${wrapperWidthStyles}`}>
-      <select
+    <RadixSelect.Root
+      defaultValue={defaultValue}
+      disabled={disabled}
+      value={value}
+      onValueChange={onValueChange}
+    >
+      <RadixSelect.Trigger
         ref={ref}
-        aria-invalid={state === 'error'}
-        className={`${baseStyles} ${variantStyles[variant]} ${stateStyles[state]} ${selectWidthStyles} ${className}`}
-        {...props}
+        aria-describedby={describedBy}
+        aria-invalid={isInvalid || undefined}
+        aria-label={ariaLabel}
+        aria-required={required}
+        className={fieldChrome({ isInvalid, trigger: true, className })}
+        id={id}
+        onBlur={onBlur}
       >
-        {placeholder && (
-          <option disabled value="">
-            {placeholder}
-          </option>
-        )}
-        {children}
-      </select>
-      {/* Dropdown arrow icon */}
-      <div
-        className={`pointer-events-none absolute inset-y-0 ${chevronRightPosition} flex items-center text-gray-700`}
-      >
-        <svg
-          aria-hidden="true"
-          className="h-4 w-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+        {/* `RadixSelect.Value` drops a `className`, so the truncation sits on a wrapper. */}
+        <span className="min-w-0 truncate">
+          <RadixSelect.Value placeholder={placeholder} />
+        </span>
+        <ChevronDown className="size-4 shrink-0 text-gray-700" />
+      </RadixSelect.Trigger>
+
+      <RadixSelect.Portal>
+        <RadixSelect.Content
+          className="z-50 flex max-h-72 w-(--radix-select-trigger-width) flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl"
+          collisionPadding={8}
+          position="popper"
+          sideOffset={4}
         >
-          <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
-        </svg>
-      </div>
-    </div>
+          <RadixSelect.Viewport className="min-h-0 flex-1 overflow-y-auto p-1">
+            {children}
+          </RadixSelect.Viewport>
+        </RadixSelect.Content>
+      </RadixSelect.Portal>
+    </RadixSelect.Root>
+  )
+}
+
+export interface SelectItemProps {
+  /** ⚠ Never empty: Radix throws on it, because it means "nothing selected". */
+  value: string
+  children: ReactNode
+}
+
+export function SelectItem({ value, children }: SelectItemProps) {
+  return (
+    <RadixSelect.Item
+      className="flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 text-base text-gray-900 outline-none select-none data-[highlighted]:bg-teal-50 data-[state=checked]:font-semibold"
+      value={value}
+    >
+      <RadixSelect.ItemText>{children}</RadixSelect.ItemText>
+    </RadixSelect.Item>
   )
 }

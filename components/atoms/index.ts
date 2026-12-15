@@ -8,8 +8,8 @@ export type { ButtonProps } from './Button'
 export type { DropdownProps, DropdownItemProps } from './Dropdown'
 export type { TooltipProps, TooltipSide } from './Tooltip'
 
-export { Input, Textarea, Checkbox, Select } from './form'
-export type { InputProps, TextareaProps, CheckboxProps, SelectProps } from './form'
+export { Input, Textarea, Checkbox, Select, SelectItem } from './form'
+export type { InputProps, TextareaProps, CheckboxProps, SelectProps, SelectItemProps } from './form'
 
 export { Image } from './Image'
 

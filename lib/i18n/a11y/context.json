@@ -29,8 +29,7 @@
     "languages": "Introduces the languages a class is taught in."
   },
   "forms": {
-    "submitting": "Announced while a form is being sent.",
-    "required_marker": "Replaces the asterisk marking a mandatory field. One word."
+    "submitting": "Announced while a form is being sent."
   },
   "media": {
     "play": "Names the button that starts playback.",

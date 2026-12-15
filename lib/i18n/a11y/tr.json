@@ -29,8 +29,7 @@
     "languages": "Diller"
   },
   "forms": {
-    "submitting": "Form gönderiliyor, lütfen bekleyin...",
-    "required_marker": "zorunlu"
+    "submitting": "Form gönderiliyor, lütfen bekleyin..."
   },
   "media": {
     "play": "Oynat",
