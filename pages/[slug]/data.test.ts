@@ -44,12 +44,9 @@ interface AbortError {
 }
 
 /**
- * A request for one slug. `urlParsed` and `urlPathname` are the two fields
- * the head document is built from — Vike sets both on every real request.
- *
- * `path` is the address that was asked for, which is the terminal slug's own
- * only at depth one. `+onBeforeRoute` has already stripped the locale from it
- * by the time `data()` runs, so it carries no prefix.
+ * A request for one slug. `path` is the address asked for, which is the
+ * terminal slug's own only at depth one, and carries no locale prefix:
+ * `+onBeforeRoute` strips it before `data()` runs.
  */
 function request(
   slug: string,

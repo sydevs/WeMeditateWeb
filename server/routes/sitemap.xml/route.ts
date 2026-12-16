@@ -193,11 +193,10 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
         lastmod: home ? lastmodOf(home) : null,
         alternates: cluster('/', home?._status),
       },
-      // Through the builder every link on the site goes through, so a row and
-      // an internal link cannot spell one page two ways — at the nested path,
-      // where the page answers 200. The flat `/${slug}` 302s there, and a
-      // sitemap listing a redirect would hand a crawler two URLs for one
-      // document, as would listing the home page twice.
+      // Through the builder every link goes through, so a row and an internal
+      // link cannot spell one page two ways — at the nested path, where it
+      // answers 200. Listing the flat spelling, which 302s there, would hand a
+      // crawler two URLs for one document, as would listing the home page twice.
       ...docs.pages
         .filter((doc) => doc !== home)
         .flatMap((doc) => {

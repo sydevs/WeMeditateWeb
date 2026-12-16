@@ -100,23 +100,18 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     throw render(404, 'Page not found.')
   }
 
-  // The route keys on the terminal slug alone, so `/kundalini` and
-  // `/wrong/kundalini` both reach the page at `/subtle-system/kundalini`; 302
-  // for the same reason the home redirect above is one.
-  //
-  // ⚠ Never for `index`, again: `/` serves whatever `homePage` names, and that
-  // document's own `path` is its slug, so redirecting to it would hand the
-  // front page to the branch above and loop.
-  //
-  // ⚠ Never while this read sees drafts. SahajCloud's preview panel composes
-  // its URL from the editor's unsaved `slug` and `parent`, while `path` is the
-  // last autosave's — one composer, two snapshots — so the redirect would
-  // bounce the iframe off the URL the panel just opened.
+  // `/kundalini` and `/wrong/kundalini` both reach the page at
+  // `/subtle-system/kundalini`; 302 for the reason the home redirect is one.
   const canonicalPath = documentHref('pages', page)
 
   if (
     canonicalPath &&
+    // ⚠ `/` serves whatever `homePage` names, so sending it to that document's
+    // own slug hands it to the branch above, and loops.
     slug !== 'index' &&
+    // ⚠ The preview panel composes its URL from the editor's unsaved `slug` and
+    // `parent` while `path` is the last autosave's, so this would bounce the
+    // iframe off the URL the panel just opened.
     !pageRead.preview &&
     normalizeContentPath(pageContext.urlPathname) !== canonicalPath
   ) {

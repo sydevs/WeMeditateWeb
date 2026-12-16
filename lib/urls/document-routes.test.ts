@@ -206,11 +206,9 @@ describe('matchPageRoute', () => {
     expect(matchPageRoute('/a/b/c/d/e/f/g')).toBe(false)
   })
 
-  // ⚠ The regression guard for #62's trap, now that the page matcher is
-  // greedy: `/map` and `/meditations/105` are matched by their own route
-  // functions AND by this one. Without a negative precedence, Vike resolves
-  // the pair in an order no file here states, and the loser renders the
-  // winner's "page not found" with a 200. Nothing errors.
+  // ⚠ #62's trap, now that the page matcher is greedy: these are matched by
+  // their own route functions AND by this one, and nothing but the negative
+  // precedence decides which renders. Nothing errors when it is wrong (#62).
   it.each(['/map', '/map/nl/amsterdam', '/meditations/105', '/lectures/45/embed'])(
     'claims %s but declares itself the loser',
     (pathname) => {

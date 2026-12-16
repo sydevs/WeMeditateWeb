@@ -25,9 +25,8 @@ import type { EmbeddedFormSelect, NavPageSelect } from '@/types/sahajcloud'
 // Upload note: to select an upload's `url`, also select `filename`.
 // Otherwise PayloadCMS returns `url: null`.
 //
-// Virtual-field note: `path` on a page is computed from `slug` and `parent`,
-// and naming it alone is enough — SahajCloud's `virtualFieldsPlugin` puts its
-// inputs back into the `select` before the hook runs (SahajCloud#1084).
+// Virtual-field note: naming a page's computed `path` alone is enough —
+// SahajCloud puts its inputs back into the `select` first (SahajCloud#1084).
 // ============================================================================
 
 /** Image fields needed wherever an Image relationship/upload is populated. */
