@@ -4,6 +4,7 @@
  */
 
 import { isPopulated } from '@/lib/content/payload-relationships'
+import { slugify } from '@/lib/urls/slugify'
 
 /** One Lexical node, as far as text extraction cares. */
 interface TextualNode {
@@ -17,7 +18,7 @@ interface TextualNode {
  * The heading converter builds an anchor id from one block's leaves and never
  * receives the raw text, so nothing is inserted between them.
  */
-export function getNodeText(nodes: unknown): string {
+function getNodeText(nodes: unknown): string {
   if (!Array.isArray(nodes)) {
     return ''
   }
@@ -34,6 +35,51 @@ export function getNodeText(nodes: unknown): string {
       return getNodeText(node.children)
     })
     .join('')
+}
+
+/** One top-level node, as far as heading numbering cares. */
+interface MaybeHeadingNode {
+  type?: unknown
+  children?: unknown
+}
+
+/** The anchor slug of a heading node, or `''` for a node that is not one. */
+function headingSlug(node: unknown): string {
+  return isPopulated<MaybeHeadingNode>(node) && node.type === 'heading'
+    ? slugify(getNodeText(node.children))
+    : ''
+}
+
+/**
+ * A heading's anchor id: its slugified text, with `-2`, `-3` appended to each
+ * later heading that slugifies the same way. Two alike headings otherwise share
+ * one id, and a browser jumps to the first of them.
+ *
+ * ⚠ Cross-repo contract: the suffix is SahajCloud's stored `occurrence` plus
+ * one, counted the same way — over the document's top-level headings, in order
+ * (`stampOccurrences`, sydevs/SahajCloud#1207). Change both together, or a
+ * stored table-of-contents entry resolves to the wrong heading.
+ */
+export function headingAnchorId(node: unknown, parent: unknown, childIndex: number): string {
+  const slug = headingSlug(node)
+
+  if (!slug) {
+    return ''
+  }
+
+  const siblings =
+    isPopulated<MaybeHeadingNode>(parent) && parent.type === 'root' ? parent.children : null
+  let occurrence = 0
+
+  if (Array.isArray(siblings)) {
+    for (let i = 0; i < childIndex; i++) {
+      if (headingSlug(siblings[i]) === slug) {
+        occurrence++
+      }
+    }
+  }
+
+  return occurrence === 0 ? slug : `${slug}-${occurrence + 1}`
 }
 
 /**

@@ -87,6 +87,35 @@ describe('<RichText>', () => {
     expect(html).toContain('<h3 id="café-société"')
   })
 
+  it('numbers headings that slugify alike, counting only top-level headings', () => {
+    const heading = (value: string) => ({
+      type: 'heading',
+      tag: 'h2',
+      children: [text(value)],
+      version: 1,
+    })
+    const html = renderToStaticMarkup(
+      <RichText
+        content={editorState([
+          heading('Benefits'),
+          paragraph([text('Body')]),
+          heading('Practice'),
+          block('splash', { title: 'Undrawn' }),
+          heading('   '),
+          heading('Benefits'),
+          heading('Benefits!'),
+        ])}
+      />,
+    )
+
+    // `-2`, `-3` is SahajCloud's stored `occurrence` plus one, so a stored
+    // table-of-contents entry resolves to the heading it was stamped against.
+    expect(html).toBe(
+      '<h2 id="benefits">Benefits</h2><p>Body</p><h2 id="practice">Practice</h2>' +
+        '<h2>   </h2><h2 id="benefits-2">Benefits</h2><h2 id="benefits-3">Benefits!</h2>',
+    )
+  })
+
   it('downgrades an h1 heading to h2 to avoid colliding with the page title', () => {
     const html = renderToStaticMarkup(
       <RichText

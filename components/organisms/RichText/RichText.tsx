@@ -10,8 +10,7 @@ import { FormBuilder } from '@/components/organisms/FormBuilder'
 import { documentHref, type RelationValue } from '@/lib/urls/document-routes'
 import { isPopulated } from '@/lib/content/payload-relationships'
 import type { EmbeddedForm } from '@/types/sahajcloud'
-import { getNodeText, relationshipLabel } from './lexical-helpers'
-import { slugify } from '@/lib/urls/slugify'
+import { headingAnchorId, relationshipLabel } from './lexical-helpers'
 import { blockConverters } from './blockConverters'
 
 /** The serialized-editor-state shape the underlying converter expects. */
@@ -67,12 +66,12 @@ const CONVERTERS: JSXConverters = {
   // Headings get a slugified anchor id so a table of contents can link to
   // them. An `h1` in the content is downgraded to `h2`: the page's title is
   // the one `<h1>`.
-  heading: ({ node, nodesToJSX }) => {
+  heading: ({ node, nodesToJSX, parent, childIndex }) => {
     const Tag =
       typeof node.tag === 'string' && /^h[2-6]$/.test(node.tag)
         ? (node.tag as 'h2' | 'h3' | 'h4' | 'h5' | 'h6')
         : 'h2'
-    const id = slugify(getNodeText(node.children))
+    const id = headingAnchorId(node, parent, childIndex)
 
     return <Tag id={id || undefined}>{nodesToJSX({ nodes: node.children })}</Tag>
   },
