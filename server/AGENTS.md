@@ -1,6 +1,6 @@
 # Server (`server/`)
 
-The Worker: [entry.ts](entry.ts), the routes it answers ahead of Vike, and the SahajCloud reads
+The Worker: [+server.ts](+server.ts), the routes it answers ahead of Vike, and the SahajCloud reads
 both they and the pages' server hooks make.
 
 ## A route is one folder at its own path
@@ -70,7 +70,7 @@ Two things about `form` and the visitor's IP that only show in production:
 
 - ⚠ **What Sentry may collect is declared in
   [../lib/sentry/data-collection.ts](../lib/sentry/data-collection.ts); what reaches an event
-  anyway is scrubbed in `entry.ts`, not where it is captured.** `scrubCredentials` there is the
+  anyway is scrubbed in `+server.ts`, not where it is captured.** `scrubCredentials` there is the
   backstop, run from `beforeSend` **and** `beforeSendTransaction` — a transaction is not an error
   event, and `SENTRY_TRACES_SAMPLE_RATE` in the Worker env can enable tracing with no code change.
   A new inbound credential header is covered only if `CREDENTIAL_HEADER_SNIPPETS` matches its name

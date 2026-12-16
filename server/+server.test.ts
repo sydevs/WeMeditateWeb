@@ -1,24 +1,32 @@
 /**
- * The server's Sentry options. Photon and the SDK are stubbed, so this reads
- * only what `entry.ts` hands `withSentry`.
+ * The server's Sentry options, and the registration order the Hono adapter requires. The
+ * adapter and the SDK are stubbed, so this reads only what `+server.ts` hands each of them.
  */
 
 import { describe, it, expect, vi } from 'vitest'
+import type { Hono } from 'hono'
 import type { CloudflareOptions, ErrorEvent, Event } from '@sentry/cloudflare'
 
-const { withSentry } = vi.hoisted(() => ({ withSentry: vi.fn() }))
+const { withSentry, methodsAtVike } = vi.hoisted(() => ({
+  withSentry: vi.fn(),
+  methodsAtVike: [] as string[],
+}))
 
-vi.mock('@photonjs/hono', () => ({ apply: () => {}, serve: () => ({}) }))
+// Inert, but it records what was registered by the time it ran. The real adapter's own check
+// is the one that throws; repeating that rule here would only give it a copy to drift from.
+vi.mock('@vikejs/hono', () => ({
+  default: (app: Hono) => methodsAtVike.push(...app.routes.map((route) => route.method)),
+}))
 vi.mock('@sentry/cloudflare', () => ({ withSentry }))
 
-await import('./entry')
+await import('./+server')
 
 // ⚠ Read at import time. Vitest clears every mock's recorded calls before each
-// test (`clearMocks`, on by default since 5.0), and `entry.ts` calls
+// test (`clearMocks`, on by default since 5.0), and `+server.ts` calls
 // `withSentry` once, as it loads.
 const optionsFor = withSentry.mock.calls[0][0] as (env: { SENTRY_DSN: string }) => CloudflareOptions
 
-/** The options `entry.ts` hands `withSentry`, for the given Worker env. */
+/** The options `+server.ts` hands `withSentry`, for the given Worker env. */
 function serverOptions(): CloudflareOptions {
   return optionsFor({
     SENTRY_DSN: 'https://k@sentry.test/1',
@@ -96,5 +104,14 @@ describe('server Sentry', () => {
     expect(event.request?.url).toBe('https://wemeditate.com/about?scope=pages')
     expect(JSON.stringify(event)).not.toContain('tok123')
     expect(JSON.stringify(event)).not.toContain('captcha456')
+  })
+})
+
+describe('server registration order', () => {
+  it('hands the adapter an app carrying no concrete route, which it requires', () => {
+    // `contextStorage()` and the live-preview header middleware are `ALL` wildcards, which the
+    // adapter exempts; every `server/routes/` path is concrete and so registers after it.
+    expect(methodsAtVike.length).toBeGreaterThan(0)
+    expect([...new Set(methodsAtVike)]).toEqual(['ALL'])
   })
 })

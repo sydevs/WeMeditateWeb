@@ -1,14 +1,13 @@
-import { apply, serve } from '@photonjs/hono'
+import vike from '@vikejs/hono'
 import { withSentry, type Event } from '@sentry/cloudflare'
 import { Hono } from 'hono'
 import { contextStorage } from 'hono/context-storage'
+import type { Server } from 'vike/types'
 import type { SahajCloudEnv } from './sahajcloud/context'
 import { registerRoutes } from './routes'
 import { LIVE_PREVIEW_PARAM } from '@/lib/live-preview/protocol'
 import { stripLivePreviewToken } from '@/lib/live-preview/token-url'
 import { sentryDataCollection } from '@/lib/sentry/data-collection'
-
-const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000
 
 /**
  * Header names whose value is a credential, matched as a lowercase substring so a header added
@@ -57,9 +56,9 @@ function scrubCredentials<E extends Event>(event: E): E {
   return event
 }
 
-// `serve()` returns `{ fetch, server }` and photon's Cloudflare entry spreads it
-// into the Worker export, so wrapping it here initialises Sentry for every
-// request. Every server-side `Sentry.capture*` depends on it.
+// ⚠ `withSentry` instruments the handler's own `fetch` in place, so the object handed to it
+// must already carry one — and vike keeps a `fetch` this export already has, filling in its
+// own only where there is none. Every server-side `Sentry.capture*` rides on that.
 export default withSentry(
   (env: SahajCloudEnv['Bindings']) => ({
     dsn: env.SENTRY_DSN,
@@ -77,7 +76,7 @@ export default withSentry(
   startServer(),
 )
 
-function startServer() {
+function startServer(): Server {
   const app = new Hono<SahajCloudEnv>()
 
   // Enable context storage for AsyncLocalStorage-based config access
@@ -108,12 +107,13 @@ function startServer() {
     c.header('Referrer-Policy', 'no-referrer')
   })
 
-  // Every route under server/routes/, before Vike's page catch-all.
+  // ⚠ **Before the routes, which the adapter requires.** `vike()` throws on a concrete route
+  // registered ahead of it; an `ALL` wildcard `use` above is exempt. It mounts the page
+  // handler on `app.notFound()`, so the routes below still win without being registered first.
+  vike(app)
+
+  // Every route under server/routes/.
   registerRoutes(app)
 
-  apply(app, [])
-
-  return serve(app, {
-    port,
-  })
+  return { fetch: app.fetch }
 }

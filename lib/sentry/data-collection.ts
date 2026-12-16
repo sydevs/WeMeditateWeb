@@ -13,7 +13,7 @@ const PII_KEY_SNIPPETS = ['forwarded', '-ip', 'remote-', 'via', '-user']
 
 /**
  * ⚠ Our own credential, which no Sentry deny-list knows. `urlQueryParams` is the only filter
- * reaching a span's `url.full` and `url.query`: `scrubCredentials` (server/entry.ts) cleans
+ * reaching a span's `url.full` and `url.query`: `scrubCredentials` (server/+server.ts) cleans
  * `event.request` and never `event.contexts.trace.data`. Tracing turns on from the Cloudflare
  * dashboard alone, so without this the first traced preview request carries its JWT into Sentry.
  */
