@@ -1,14 +1,14 @@
 /**
- * No component may ship content the server's HTML renders invisible. Three components gated an
- * element on `opacity-0` until a client load event fired, so their text and image arrived fully
- * transparent and never appeared with JavaScript off (#145, #149). Read from the source.
+ * No component may ship content the server's HTML renders invisible. Three gated an element on
+ * `opacity-0` until a client load event fired, so their text and image arrived fully transparent
+ * and never appeared with JavaScript off (#145, #149). Read from the source.
  *
- * **Two conditions, because neither alone discriminates.** A site is reported only when the first
- * render can select the `opacity-0` arm **and** the file wires a load event: every legitimate
- * reveal is also a flag that starts off before load, and an affordance never waits on one.
+ * **Two conditions, because neither alone discriminates:** the first render can select the
+ * `opacity-0` arm **and** the file wires a load event, which no affordance does.
  *
  * ⚠ The two shapes below are its whole coverage: `flag && 'opacity-0'` is not matched, and class
- * names inside an arm are read as text, so `md:opacity-0` is out of scope.
+ * names inside an arm are read as text, so `md:opacity-0` is out of scope. A pass means "neither
+ * covered shape", never proof that the server's markup is visible.
  */
 
 import ts from 'typescript'
@@ -40,7 +40,11 @@ type Arm = 'consequent' | 'alternate'
 const lineOf = (file: ts.SourceFile, position: number): number =>
   file.getLineAndCharacterOfPosition(position).line + 1
 
-/** Condition 2 — a load event wired anywhere in the file. */
+/**
+ * Condition 2 — a load event wired anywhere in the file, not paired with an element: a load event
+ * and the gate it drives often sit in different components of one file. No per-site exemption
+ * either, which would be one chance per affordance to wave a real bug through.
+ */
 function wiresLoadEvent(file: ts.SourceFile): boolean {
   let wired = false
 
@@ -183,8 +187,8 @@ function rootIdentifier(expression: ts.Expression): ts.Identifier | null {
 /**
  * The truth an initialiser carries. A read rooted outside the file is skipped: a hook's return is
  * not a fact about the line using it. Any other in-file expression may take either value, the
- * shape the guard exists for — the `useState(!hasImageSrc)` gate #153 removed. So an operand is
- * never resolved here, which would skip the one site the guard was written for.
+ * shape the guard exists for — the `useState(!hasImageSrc)` gate #153 removed. Resolving an
+ * operand would skip that site, so none is resolved here.
  */
 function initialTruth(initial: ts.Expression, at: ts.Node, seen: ReadonlySet<string>): Truth {
   const expression = unwrap(initial)
@@ -296,6 +300,8 @@ function scanTernaries(file: ts.SourceFile): Finding[] {
 
     const truth = firstRenderTruth(node.condition)
 
+    // #154 decision 3: a flag the file does not bind is skipped rather than reported, so the
+    // guard never asks an author to annotate correct code.
     if (truth === 'unknown') return
     if (!reachableArms(truth).some((which) => hidden[which])) return
 

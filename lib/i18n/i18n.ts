@@ -54,6 +54,7 @@ export interface TFunction {
  * would resource both under `en` and leave an English page with no floor. `Intl` reads the subtag
  * as English regardless, which makes the floor pick English's plural form.
  */
+// French selects `one` for 2, so without the subtag the floor would render "year" for two years.
 const FLOOR_LANGUAGE = 'en-x-declared'
 
 /**

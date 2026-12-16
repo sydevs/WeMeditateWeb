@@ -96,6 +96,8 @@ export function isSafeHttpUrl(url: string): boolean {
  * {@link isSitePath}'s limit, not a second view of one here.
  */
 export function isSafeNavigationUrl(url: string): boolean {
+  // `isSitePath` decides what counts as a path for all three gates, so `isSafeLinkHref` cannot
+  // answer the same string differently.
   return isSitePath(url) || isSafeHttpUrl(url)
 }
 

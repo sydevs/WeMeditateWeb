@@ -11,14 +11,15 @@
  */
 
 /**
- * Words that never name a region, dropped wherever they appear: each is a view of the entity
- * beside it, so dropping it leaves the entity the page is about, and the legacy Atlas prefixes
- * resolve an old inbound link to the same document its modern route does. `/calendar/week` is the
- * root as `/calendar` is.
+ * Words that never name a region, dropped wherever they appear. `search` through `correct` are the
+ * widget's own routed views and `preview` its live-preview boot route, so dropping one leaves the
+ * entity the page is about, and `/calendar/week` is the root as `/calendar` is. `events`, `areas`,
+ * `regions` and `venues` are legacy Atlas prefixes with no view of their own, so dropping them
+ * resolves an old inbound link to the document its modern route does, and `world` is the world
+ * list's own spelling, the root for a client with no home region.
  *
  * ⚠ SahajCloud owns the set: `route.test.ts` pins it to `reservedSegments` in the copied URL
- * contract (`atlas-url-contract.json`), in both directions, and the widget spells it
- * `RESERVED_SLUGS`.
+ * contract (`atlas-url-contract.json`), and the widget spells it `RESERVED_SLUGS`.
  */
 export const ATLAS_RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
   'search',

@@ -115,10 +115,10 @@ const READ = new Set<string>([...QUOTED.map(({ key }) => key), ...TABLED])
 const HELD: Record<string, string> = {}
 
 /**
- * Visible keys nothing reads since the design was removed ahead of the redesign (#404), kept
- * declared on purpose: a visible key's words live in SahajCloud, whose save hook drops a stored
- * value for a key the schema no longer declares (`onlyDeltas`, sydevs/SahajCloud#1377). The
- * second test below is the expiry.
+ * Visible keys nothing reads since the design was removed (#404), kept declared because their words
+ * live in SahajCloud, whose save hook drops a stored value for a key the schema no longer declares
+ * (`onlyDeltas`, sydevs/SahajCloud#1377). Each stays until the redesign (#403) reads it again or
+ * decides it is gone; the second test below is the expiry.
  */
 const HELD_DECLARED = new Set([
   'common.general.show_more',

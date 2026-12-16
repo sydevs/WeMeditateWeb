@@ -7,7 +7,7 @@
  *
  * ⚠ **The token is re-verified here, and nothing else guards this route.** The API key is attached
  * on our side, so a caller who reaches the forward has SahajCloud's unpublished content. A refusal
- * is a bare 403 with no body.
+ * is a bare 403, so a caller learns it was refused, never why, and never whether its document exists.
  */
 
 import type { Hono } from 'hono'

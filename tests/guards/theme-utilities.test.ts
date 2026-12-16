@@ -54,6 +54,8 @@ const WATCHED_PREFIXES = ((): string[] => {
  * an alphanumeric with nothing class-shaped after, which keeps `` `bg-teal-${step}` `` out, and a
  * `:` or `=` next excludes the 44 CSS property names under a root that compile to nothing.
  */
+// The leading lookbehind: a match preceded by `<word>-` is a slug, not a utility — `how-to-begin`
+// is not a gradient stop.
 const CANDIDATE = new RegExp(
   `(?<![a-z0-9-])(?:${[...WATCHED_PREFIXES]
     .sort((a, b) => b.length - a.length)
@@ -67,10 +69,10 @@ interface DeadUtility {
 }
 
 /**
- * The two regions where a component writes CSS rather than classes. An inline `<style>` block is a
- * stylesheet, so `stroke-width` there is a property name. A `style` prop holds CSS values, and
- * `border-box`, `text-top` and `text-bottom` sit under watched roots — React spells the keys
- * beside them in camelCase, so no class can be in there.
+ * The two regions where a component writes CSS rather than classes: in an inline `<style>` block
+ * `stroke-width` is a property name, and a `style` prop holds CSS values under watched roots, whose
+ * keys React spells in camelCase. Non-greedy to the first `}}`, which can only end the prop early —
+ * a `}}` the object does not close cannot exist before the one that does.
  */
 const CSS_REGIONS = [/<style\b[^>]*>[\s\S]*?<\/style>/g, /\bstyle=\{\{[\s\S]*?\}\}/g]
 
@@ -177,6 +179,8 @@ describe('theme utilities', () => {
    * anywhere in the file, so rename a parameter called `className` rather than widen the set.
    */
   it('scans every directory whose .ts/.tsx authors a className', () => {
+    // An exported SVG is outside the bound: it can carry Illustrator's `class="cls-N"` and style
+    // those itself, so it needs no `@source` line.
     const ignored = new Set(['node_modules', 'dist', 'build', '.git', '.claude'])
     const roots = readdirSync(repoRoot, { withFileTypes: true })
       .filter((entry) => !entry.isDirectory() || !ignored.has(entry.name))

@@ -114,6 +114,8 @@ const EMBEDDED_APP_CARD_SELECT = {
  * form's `recipient` is a relationship to `managers`, so omitting this entry serializes a manager's
  * record into the page's hydration payload. `EmbeddedFormSelect` ties the list to its type.
  */
+// `actionType` is what the submission's `type` comes from. Who a message is delivered to is
+// SahajCloud's business and never the browser's, which is why `recipient` is not here.
 const EMBEDDED_FORM_SELECT = {
   title: true,
   fields: true,

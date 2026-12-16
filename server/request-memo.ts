@@ -24,6 +24,8 @@ import type { PageContextServer } from 'vike/types'
  * included, so the memo would survive the fork an abort renders the error page with.
  */
 export function memoKey(pageContext: PageContextServer): object {
+  // Keying on the object is what makes the error page and the preview token re-verification fail
+  // closed.
   return pageContext.dangerouslyUseInternals?._originalObject ?? pageContext
 }
 
