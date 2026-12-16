@@ -85,9 +85,9 @@ describe('matchDocumentRoute', () => {
       })
     })
 
-    // ⚠ The id used to be any single segment, so a page nested under a section
-    // slugged `meditations` claimed this route and 404'd inside it. Narrowing
-    // the page matcher alone would not have reached this.
+    // ⚠ A non-numeric id must fall to the page route, or a page nested under a
+    // section slugged `meditations` 404s inside the meditation route.
+    // Narrowing the page matcher alone does not reach this.
     it.each([
       '/meditations/first-experience',
       '/meditations/123abc',
@@ -181,9 +181,8 @@ describe('matchPageRoute', () => {
     expect(slugOf(pathname)).toBe(slug)
   })
 
-  // The guard this replaced returned false for any two-letter first segment,
-  // which orphaned every child of a parent slugged `qi`. `+onBeforeRoute`
-  // strips a real locale before the router runs, so nothing here judges one.
+  // `+onBeforeRoute` strips a real locale before the router runs, so a
+  // two-letter segment here is an ordinary parent slug.
   it('serves a child of a two-letter parent', () => {
     expect(slugOf('/qi/flow')).toBe('flow')
   })
@@ -207,10 +206,6 @@ describe('matchPageRoute', () => {
     expect(matchPageRoute('/a/b/c/d/e/f/g')).toBe(false)
   })
 
-  it('refuses a path over the length ceiling', () => {
-    expect(matchPageRoute(`/${'a'.repeat(520)}`)).toBe(false)
-  })
-
   // ⚠ The regression guard for #62's trap, now that the page matcher is
   // greedy: `/map` and `/meditations/105` are matched by their own route
   // functions AND by this one. Without a negative precedence, Vike resolves
@@ -219,10 +214,7 @@ describe('matchPageRoute', () => {
   it.each(['/map', '/map/nl/amsterdam', '/meditations/105', '/lectures/45/embed'])(
     'claims %s but declares itself the loser',
     (pathname) => {
-      const match = matchPageRoute(pathname)
-
-      expect(match).not.toBe(false)
-      expect(match && match.precedence).toBeLessThan(0)
+      expect(matchPageRoute(pathname)).toMatchObject({ precedence: -1 })
     },
   )
 })

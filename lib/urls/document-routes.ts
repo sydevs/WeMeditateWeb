@@ -50,11 +50,6 @@ export function refId(value: RelationValue | null | undefined): string | null {
  * Extract a page's nested path — `subtle-system/kundalini`, no leading slash
  * and no locale — from a populated relationship value.
  *
- * SahajCloud composes it in `buildPagePath` and answers `null` for a page with
- * no slug yet or an ancestor chain it cannot resolve, and `''` for the home
- * page, which is served at the site root rather than at an address of its own.
- * Both come back here as `null`: neither is a path to link to.
- *
  * `path` and not `webPath`, its neighbour upstream: `webPath` carries the
  * locale prefix, and everything downstream of this adds its own through
  * `localeHref`. A prefixed value would arrive at `/fr/fr/kundalini`.
@@ -80,9 +75,6 @@ const ROUTE_BUILDERS: Record<
   RelationTo,
   (ref: { id: string | null; path: string | null }) => string | null
 > = {
-  // The nested address SahajCloud composes, never the bare slug: a page two
-  // segments deep that is linked at `/kundalini` is linked at a redirect, and
-  // every such link costs a hop the site can spell away.
   pages: ({ path }) => (path ? `/${path}` : null),
   meditations: ({ id }) => (id ? `/meditations/${id}` : null),
   // Lectures route by id, mirroring meditations (route: pages/lectures/[id]/(full)/).
@@ -148,12 +140,10 @@ export function documentEmbedHref(
  * - full:  `/meditations/:id`
  * - embed: `/meditations/:id/embed`
  *
- * ⚠ **The id is digits**, which is what leaves `/meditations/first-experience`
- * to the page route. Both routed collections key on a numeric id, and the
- * matcher used to take any single segment — so a page nested under a section
- * slugged `meditations` claimed this route and 404'd inside it. A single
- * segment is still what keeps the full matcher off the embed route, and the
- * embed matcher requires the trailing `/embed`.
+ * ⚠ **The id is digits**: both routed collections key on a numeric id, which
+ * leaves `/meditations/first-experience` to the page route. Still a single
+ * segment, so the full matcher never swallows the embed route, and the embed
+ * matcher requires the trailing `/embed`.
  *
  * ⚠ No locale prefix: Vike hands a route the path `+onBeforeRoute` left after
  * stripping a real one, so a prefix that still reaches here is not a locale.
@@ -190,59 +180,42 @@ function documentRoutePattern(collection: string, embed: boolean): RegExp {
 /**
  * Most segments a page path may hold.
  *
- * SahajCloud composes a path from at most `PAGE_ANCESTOR_LIMIT` ancestors plus
- * the page's own slug, and answers `null` for a deeper chain — so a seventh
- * segment names no page it could serve. The ceiling is what lets such a URL
- * fall through to the error page instead of spending a SahajCloud read to
- * learn the same thing.
+ * SahajCloud composes a path from at most five ancestors plus the page's own
+ * slug (`PAGE_ANCESTOR_LIMIT` in its `Pages/webPath.ts`) and answers `null`
+ * past that, so a seventh segment names no page and need not cost a read.
  */
 const MAX_PAGE_PATH_SEGMENTS = 6
 
-/** Longest page path this matcher will parse, for the same reason. */
-const MAX_PAGE_PATH_LENGTH = 512
-
 /**
- * Where the page route sits when another route function claims the same URL.
- *
- * Vike orders matches in `resolvePrecedence`: a route function with a positive
- * `precedence` first, then filesystem routes, then static route strings, then a
- * route function with none, and a negative `precedence` last. So one negative
- * value here puts the page route under every other route in the app, which is
- * the whole declaration — `/map/nl/amsterdam` and `/meditations/105` are
- * matched by their own route functions **and** by this one, because a page
- * path is any depth.
+ * Vike sorts a negative `precedence` below every other match, so this one value
+ * puts the page route — which matches any depth, `/map/nl/amsterdam` and
+ * `/meditations/105` included — under the route function that owns a URL. Every
+ * other route in the app wins by declaring nothing.
  *
  * ⚠ **The failure is silent.** With nothing declared, two matching route
  * functions resolve in an order no file here states, and the loser renders the
- * winner's "page not found" with a 200. That is #62's trap, which a
- * `RESERVED_SEGMENTS` list used to paper over one segment at a time.
+ * winner's "page not found" with a 200 (#62).
  */
 const PAGE_ROUTE_PRECEDENCE = -1
 
 /**
- * Matches an incoming URL against the page route — any depth of slugs, keyed
- * on the terminal one.
- *
- * ```
- * /about                    → about
- * /subtle-system/kundalini  → kundalini
- * ```
+ * Matches an incoming URL against the page route — any depth of slugs, keyed on
+ * the terminal one.
  *
  * **The terminal segment alone identifies the page**, because `pages.slug` is
  * unique across the collection and is not localized. Everything before it is
- * ancestry: the part of the address that goes stale when an editor moves a page
- * in the tree. `pages/[slug]/+data.ts` compares the requested path with the
- * page's own and redirects where they differ, so an old link resolves instead
- * of 404ing.
+ * ancestry, the part of an address that goes stale when an editor moves a page.
  *
  * ⚠ No locale prefix, and no guard against one: `+onBeforeRoute` strips a real
- * locale before the router runs, and a two-letter segment that survives it is
- * an ordinary slug. A matcher refusing one of its own would orphan every child
- * of a parent slugged `qi` or `om`.
+ * locale before the router runs, so a two-letter segment that survives it is an
+ * ordinary slug. A matcher refusing one of its own would orphan every child of
+ * a parent slugged `qi` or `om`.
  *
  * shortcut: a parent slugged with a code `lib/i18n/locales.ts` offers — `it`,
- * `fa`, `pl` — is stripped as a locale upstream of here and cannot be served.
- * Give the strip the published-locale set if an editor ever needs one.
+ * `fa`, `pl` — sends its children to that language. `/flow` under a section
+ * slugged `it` redirects to `/it/flow`, which the strip reads as locale `it`,
+ * and a second hop lands on `/it/it/flow` served in Italian. Refuse such a slug
+ * upstream, or give the strip the published-locale set, if an editor wants one.
  *
  * `/` never reaches here — `+onBeforeRoute` gives it the `/index` spelling,
  * which matches as the slug `index`.
@@ -250,10 +223,6 @@ const PAGE_ROUTE_PRECEDENCE = -1
 export function matchPageRoute(
   urlPathname: string,
 ): { routeParams: { slug: string }; precedence: number } | false {
-  if (urlPathname.length > MAX_PAGE_PATH_LENGTH) {
-    return false
-  }
-
   const segments = urlPathname.split('/').filter(Boolean)
 
   if (segments.length === 0 || segments.length > MAX_PAGE_PATH_SEGMENTS) {

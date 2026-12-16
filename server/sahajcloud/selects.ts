@@ -27,8 +27,7 @@ import type { EmbeddedFormSelect, NavPageSelect } from '@/types/sahajcloud'
 //
 // Virtual-field note: `path` on a page is computed from `slug` and `parent`,
 // and naming it alone is enough — SahajCloud's `virtualFieldsPlugin` puts its
-// inputs back into the `select` before the hook runs (SahajCloud#1084). A page
-// read that omits it gets `path: undefined` and loses the page's address.
+// inputs back into the `select` before the hook runs (SahajCloud#1084).
 // ============================================================================
 
 /** Image fields needed wherever an Image relationship/upload is populated. */
@@ -50,9 +49,6 @@ export const PAGE_SELECT = {
   title: true,
   content: true,
   slug: true,
-  // The address this page is canonical at. `pages/[slug]/+data.ts` compares it
-  // with the requested path and redirects where they differ, so a read that
-  // omits it serves every nested page at every path that ends in its slug.
   path: true,
   createdAt: true,
   // `dateModified` on an article, beside `datePublished` from `createdAt`.

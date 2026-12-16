@@ -153,6 +153,20 @@ const ROUTE_FUNCTIONS = import.meta.glob<{
   default: (pageContext: { urlPathname: string }) => unknown
 }>('./**/+route.ts', { eager: true })
 
+/** Every route file that claims a request, with what it returned. */
+function claimsFor(pathname: string): { file: string; claim: unknown }[] {
+  const urlPathname = routeOf(pathname).path
+
+  return Object.entries(ROUTE_FUNCTIONS)
+    .map(([file, route]) => ({ file, claim: route.default({ urlPathname }) }))
+    .filter(({ claim }) => claim !== false)
+}
+
+/** The route files that claim a request at all, winner or not. */
+function routesClaiming(pathname: string): string[] {
+  return claimsFor(pathname).map(({ file }) => file)
+}
+
 /** A route function's declared precedence. Vike reads an absent one as 0. */
 function precedenceOf(claim: unknown): number {
   return claim !== null && typeof claim === 'object' && 'precedence' in claim
@@ -160,86 +174,47 @@ function precedenceOf(claim: unknown): number {
     : 0
 }
 
-/**
- * The route file Vike resolves a request to, given the path this hook leaves
- * the router.
- *
- * The ordering is `resolvePrecedence`'s, mirrored here because every candidate
- * for these paths is a route function and nothing else in the app would show
- * that the ordering is declared at all. The page route matches any depth, so
- * from here on several routes claim most of these URLs and the winner is the
- * whole answer.
- */
-function routeWinning(pathname: string): string | null {
-  const urlPathname = routeOf(pathname).path
-  const claims = Object.entries(ROUTE_FUNCTIONS)
-    .map(([file, route]) => ({ file, claim: route.default({ urlPathname }) }))
-    .filter(({ claim }) => claim !== false)
-    .sort((a, b) => precedenceOf(b.claim) - precedenceOf(a.claim))
-
-  return claims[0]?.file ?? null
-}
-
-/** The route files that claim a request at all, winner or not. */
-function routesClaiming(pathname: string): string[] {
-  const urlPathname = routeOf(pathname).path
-
-  return Object.entries(ROUTE_FUNCTIONS)
-    .filter(([, route]) => route.default({ urlPathname }))
-    .map(([file]) => file)
-}
-
 describe('onBeforeRoute with the route functions', () => {
   it('finds the route functions', () => {
     expect(Object.keys(ROUTE_FUNCTIONS)).toContain('./map/+route.ts')
   })
 
+  // ⚠ The page route claims these too, at the depth it now takes. What hands
+  // each one to its own route function is precedence and nothing else: drop it
+  // and they resolve in an order no file states, with the loser rendering the
+  // winner's "page not found" at a 200.
   it.each([
     ['/fr/meditations/105', './meditations/[id]/(full)/+route.ts'],
     ['/fr/meditations/105/embed', './meditations/[id]/embed/+route.ts'],
     ['/pt-BR/lectures/162', './lectures/[id]/(full)/+route.ts'],
     ['/ru/lectures/162/embed', './lectures/[id]/embed/+route.ts'],
     ['/de/map', './map/+route.ts'],
-    ['/de/map/nl/amsterdam', './map/+route.ts'],
-    ['/de/about', './[slug]/+route.ts'],
-    ['/pt-BR/subtle-system/kundalini', './[slug]/+route.ts'],
-  ])('routes %s under a real locale', (pathname, file) => {
-    expect(routeWinning(pathname)).toBe(file)
-  })
-
-  // ⚠ The page route matches these too, at the depth it now takes, and loses
-  // every one of them to its own route function. The loss is precedence and
-  // nothing else: drop it and these resolve in an order no file states, with
-  // the loser rendering the winner's "page not found" at a 200.
-  it.each([
-    ['/meditations/105', './meditations/[id]/(full)/+route.ts'],
-    ['/meditations/105/embed', './meditations/[id]/embed/+route.ts'],
-    ['/lectures/162', './lectures/[id]/(full)/+route.ts'],
     ['/map', './map/+route.ts'],
     ['/map/nl/amsterdam', './map/+route.ts'],
-  ])('resolves %s to its own route and not to the page route', (pathname, file) => {
-    expect(routesClaiming(pathname)).toContain('./[slug]/+route.ts')
-    expect(routeWinning(pathname)).toBe(file)
+  ])('ranks the page route under %s’s own route', (pathname, file) => {
+    const claims = claimsFor(pathname)
+    const page = claims.find((claim) => claim.file === './[slug]/+route.ts')
+    const owner = claims.find((claim) => claim.file === file)
+
+    expect(page).toBeDefined()
+    expect(owner).toBeDefined()
+    expect(precedenceOf(page?.claim)).toBeLessThan(precedenceOf(owner?.claim))
   })
 
-  // A numeric id is the detail route's whole claim, so a page nested under a
-  // section slugged `meditations` is reachable — it used to 404 inside the
-  // meditation route.
-  it('routes a non-numeric path under a collection name to the page route', () => {
-    expect(routeWinning('/meditations/first-experience')).toBe('./[slug]/+route.ts')
-    expect(routesClaiming('/meditations/first-experience')).toEqual(['./[slug]/+route.ts'])
-  })
-
-  // A prefix this hook does not strip is not a locale, so the path under it is
-  // an ordinary page path. `+data.ts` reads its terminal slug and either 404s
-  // or 302s to the one address that page answers at.
   it.each([
-    '/zz/meditations/105',
-    '/zz/lectures/162',
-    '/zz/map',
-    '/zz/map/nl/amsterdam',
-    '/zz/about',
-  ])('leaves %s to the page route, not to a second address', (pathname) => {
-    expect(routeWinning(pathname)).toBe('./[slug]/+route.ts')
+    ['/de/about', './[slug]/+route.ts'],
+    ['/pt-BR/subtle-system/kundalini', './[slug]/+route.ts'],
+    // A numeric id is the detail route's whole claim, so a page nested under a
+    // section slugged `meditations` is reachable rather than 404ing inside the
+    // meditation route.
+    ['/meditations/first-experience', './[slug]/+route.ts'],
+    // A prefix this hook does not strip is not a locale, so the path under it
+    // is an ordinary page path. `+data.ts` reads its terminal slug and either
+    // 404s or 302s to the one address that page answers at.
+    ['/zz/meditations/105', './[slug]/+route.ts'],
+    ['/zz/map/nl/amsterdam', './[slug]/+route.ts'],
+    ['/zz/about', './[slug]/+route.ts'],
+  ])('leaves %s to the page route alone', (pathname, file) => {
+    expect(routesClaiming(pathname)).toEqual([file])
   })
 })

@@ -18,18 +18,12 @@ vi.mock('vike-react/usePageContext', () => ({
 /** `path` is the address a link is built from; `slug` only marks the current one. */
 const page = (id: number, title: string) => ({ id, slug: `page-${id}`, path: `page-${id}`, title })
 
-/** The same page, nested under a section, as SahajCloud composes its address. */
-const nested = (id: number, title: string, parent: string) => ({
-  ...page(id, title),
-  path: `${parent}/page-${id}`,
-})
-
 /** A config whose pages carry `titles`, under ids that stay put across locales. */
 const settings = (titles: string[]) =>
   ({
     featuredPages: titles.map((title, index) => page(index + 1, title)),
     classPages: [page(50, 'Classes'), page(51, 'Online classes')],
-    knowledgePages: [nested(100, titles[0], 'about-meditation')],
+    knowledgePages: [{ ...page(100, titles[0]), path: 'about-meditation/page-100' }],
     infoPages: [page(200, 'Privacy')],
     availableLocales: ['en', 'fr'],
   }) as unknown as WebConfig
@@ -51,8 +45,6 @@ describe('useSiteNav', () => {
     const { result } = renderHook(() => useSiteNav(settings(['History'])))
 
     expect(result.current.featured).toEqual([{ label: 'History', href: '/page-1', current: false }])
-    // Linked at its own depth, not at its slug: the flat spelling 302s there,
-    // and every menu link would be a redirect hop.
     expect(result.current.knowledge.map((link) => link.href)).toEqual([
       '/about-meditation/page-100',
     ])

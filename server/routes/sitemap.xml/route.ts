@@ -50,9 +50,9 @@ const MAX_CONTENT_PAGES = 3
  * its id regardless of the selection.
  */
 const PAGE_SITEMAP_SELECT = {
+  // `slug` stays beside `path` to find the home document, which
+  // `wm-web-config` names by slug.
   slug: true,
-  // The nested address, which is the URL to list. `slug` stays beside it to
-  // find the home document, which `wm-web-config` names by slug.
   path: true,
   updatedAt: true,
   _status: true,
@@ -193,16 +193,11 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
         lastmod: home ? lastmodOf(home) : null,
         alternates: cluster('/', home?._status),
       },
-      // Through the same builder every link on the site goes through, so a
-      // sitemap row and an internal link cannot spell one page two ways. It
-      // answers null for a page with no address — unpublished, or an ancestor
-      // chain SahajCloud could not resolve — which has no URL to list.
-      //
-      // That address is the nested path, which is where the page answers 200.
-      // The flat `/${slug}` spelling 302s there, and a sitemap listing a
-      // redirect would hand a crawler two URLs for one document — the
-      // duplicate-content shape this annotation exists to avoid, which is also
-      // why the home document is listed once, as `/`.
+      // Through the builder every link on the site goes through, so a row and
+      // an internal link cannot spell one page two ways — at the nested path,
+      // where the page answers 200. The flat `/${slug}` 302s there, and a
+      // sitemap listing a redirect would hand a crawler two URLs for one
+      // document, as would listing the home page twice.
       ...docs.pages
         .filter((doc) => doc !== home)
         .flatMap((doc) => {

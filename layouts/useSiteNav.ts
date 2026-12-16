@@ -59,9 +59,7 @@ export function useSiteNav(settings: WebConfig, currentSlug?: string): SiteNav {
   const toLink = (page: NavPage): SiteNavLink[] => {
     const href = documentHref('pages', page)
 
-    // A page SahajCloud composed no address for — no slug yet, or an ancestor
-    // chain it could not resolve — is left out rather than pointed at the home
-    // page.
+    // A page with no address is left out rather than pointed at the home page.
     return href ? [{ label: page.title, href, current: page.slug === currentSlug }] : []
   }
 

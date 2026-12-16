@@ -36,8 +36,6 @@ const fullSettings = {
     { title: 'Meditate', slug: 'meditate', path: 'meditate' },
     { title: 'Music', slug: 'music', path: 'music' },
   ],
-  // Nested, as the knowledge pages are: the menu links them at their own
-  // address rather than at a flat slug that 302s there.
   knowledgePages: [{ title: 'History', slug: 'history', path: 'about-meditation/history' }],
   classPages: [{ title: 'Classes near me', slug: 'classes', path: 'classes' }],
   infoPages: [{ title: 'Privacy', slug: 'privacy', path: 'privacy' }],

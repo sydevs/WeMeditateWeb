@@ -30,7 +30,7 @@ const preview = { active: false, scope: null, token: null }
 
 vi.mock('@/server/live-preview', () => ({
   loadLivePreview: async () => preview,
-  previewArgs: () => ({}),
+  previewArgs: () => ({ preview: preview.active }),
 }))
 vi.mock('@/server/content-index', () => ({
   resolveContentIndexBlocks: async (content: unknown) => content,
@@ -57,6 +57,7 @@ function request(
   options: { path?: string; search?: string } = {},
 ): PageContextServer {
   const path = options.path ?? (slug === 'index' ? '/index' : `/${slug}`)
+  const search = options.search ?? ''
 
   return {
     locale,
@@ -64,7 +65,8 @@ function request(
     urlPathname: path,
     urlParsed: {
       origin: 'https://wemeditate.com',
-      searchOriginal: options.search ?? null,
+      href: `https://wemeditate.com${path}${search}`,
+      searchOriginal: search || null,
     },
   } as unknown as PageContextServer
 }
@@ -82,7 +84,9 @@ async function redirectOf(
 
     if (!target) throw error
 
-    return { url: target.url, status: target.statusCode }
+    const { pathname, search } = new URL(target.url)
+
+    return { url: `${pathname}${search}`, status: target.statusCode }
   }
 
   return null
@@ -146,7 +150,17 @@ describe('Pages data', () => {
     // `/` routes as `index`, so a home document an editor slugged `index`
     // would match the self-redirect above and loop the site's front page.
     settings.homePage = { slug: 'index' }
-    getPageBySlug.mockResolvedValue({ id: 1, slug: 'index', content: [] })
+    getPageBySlug.mockResolvedValue({ id: 1, slug: 'index', path: 'index', content: [] })
+
+    expect(await redirectOf('index')).toBeNull()
+  })
+
+  it('serves `/` itself when the home document has a slug of its own', async () => {
+    // `/` reads whatever `homePage` names, so that document's `path` is its own
+    // slug. Sending `/` there would hand the request straight back to the
+    // self-redirect above, and the site's front page would answer a loop.
+    settings.homePage = { slug: 'welcome' }
+    getPageBySlug.mockResolvedValue({ id: 1, slug: 'welcome', path: 'welcome', content: [] })
 
     expect(await redirectOf('index')).toBeNull()
   })
@@ -158,8 +172,7 @@ describe('Pages data', () => {
   })
 
   // The route keys on the terminal slug alone, so a flat or wrong ancestry
-  // still finds the page. Temporary, because an editor moves a page and a
-  // cached 301 would outlive the move.
+  // still finds the page.
   it.each([
     ['a flat path', '/kundalini'],
     ['the wrong ancestry', '/wrong/kundalini'],
@@ -193,9 +206,8 @@ describe('Pages data', () => {
     })
   })
 
-  // ⚠ `path` is composed from the last save, so an unsaved parent change would
-  // bounce the editor's iframe off the URL the panel just opened — and the
-  // credential this read needs rides in that URL's query string.
+  // ⚠ The credential rides in the query string of the URL the panel opened —
+  // see `+data.ts`.
   it('never redirects the live-preview boot', async () => {
     preview.active = true
     getPageBySlug.mockResolvedValue({ id: 9, slug: 'kundalini', path: 'subtle-system/kundalini' })
@@ -219,7 +231,9 @@ describe('Pages data', () => {
 
     const result = await data(request('index', 'fr'))
 
-    expect(getPageBySlug).toHaveBeenLastCalledWith({ slug: '', locale: 'fr' })
+    expect(getPageBySlug).toHaveBeenLastCalledWith(
+      expect.objectContaining({ slug: '', locale: 'fr' }),
+    )
     expect(getPageLocaleStatus).toHaveBeenLastCalledWith({ slug: '' })
     expect(result.page).toMatchObject({ id: 1 })
   })

@@ -12,7 +12,9 @@ import { pageTagLabels } from '@/lib/content/page-tag-labels'
 import { resolveContentIndexBlocks } from '@/server/content-index'
 import { slugSchema } from '@/server/validation'
 import { localePath, normalizeContentPath } from '@/lib/urls/urls'
+import { documentHref } from '@/lib/urls/document-routes'
 import { redirect, render } from 'vike/abort'
+import { modifyUrl } from 'vike/modifyUrl'
 
 export interface PageData {
   page: Page
@@ -47,11 +49,14 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const preview = await loadLivePreview(pageContext)
   const site = loadSiteContext(pageContext)
 
-  // Both redirects below answer the same request, so both keep its query
-  // string: a `?utm_source` a visitor arrived with survives the hop, and under
-  // live preview the credential rides there too.
+  // Keeps the query string: a `?utm_source` survives the hop, and live
+  // preview's credential rides there.
   const redirectTo = (path: string) =>
-    `${localePath(locale, path)}${pageContext.urlParsed.searchOriginal ?? ''}`
+    modifyUrl(pageContext.urlParsed.href, { pathname: localePath(locale, path) })
+
+  // One answer to "does this request read drafts", shared by the page read and
+  // the canonical redirect below.
+  const pageRead = previewArgs(preview)
 
   // `/` (routed as "index" by +onBeforeRoute) serves the config's home page,
   // so its slug is known only once the config is in. It is then read, and
@@ -72,7 +77,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // would add a round trip to TTFB for a `<head>` annotation.
   const [{ settings, t }, page, status] = await Promise.all([
     site,
-    getPageBySlug({ slug: pageSlug, locale, ...previewArgs(preview) }),
+    getPageBySlug({ slug: pageSlug, locale, ...pageRead }),
     getPageLocaleStatus({ slug: pageSlug }),
   ])
 
@@ -96,23 +101,23 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   }
 
   // The route keys on the terminal slug alone, so `/kundalini` and
-  // `/wrong/kundalini` both reach the page served at
-  // `/subtle-system/kundalini`. Sending them on means an editor can move a page
-  // in the tree without breaking a link anyone has already shared.
+  // `/wrong/kundalini` both reach the page at `/subtle-system/kundalini`; 302
+  // for the same reason the home redirect above is one.
   //
-  // 302, not 301: `path` is the page's address as of its last save, and an
-  // editor moves a page. A cached permanent redirect would outlive the move
-  // that caused it.
+  // ⚠ Never for `index`, again: `/` serves whatever `homePage` names, and that
+  // document's own `path` is its slug, so redirecting to it would hand the
+  // front page to the branch above and loop.
   //
-  // ⚠ Never under live preview. `path` is composed from the last save, so an
-  // unsaved parent change would bounce the editor's iframe off the URL the
-  // panel just opened — and the credential this read needs rides in the query
-  // string of that URL.
-  const canonicalPath = page.path ? `/${page.path}` : null
+  // ⚠ Never while this read sees drafts. SahajCloud's preview panel composes
+  // its URL from the editor's unsaved `slug` and `parent`, while `path` is the
+  // last autosave's — one composer, two snapshots — so the redirect would
+  // bounce the iframe off the URL the panel just opened.
+  const canonicalPath = documentHref('pages', page)
 
   if (
     canonicalPath &&
-    !preview.active &&
+    slug !== 'index' &&
+    !pageRead.preview &&
     normalizeContentPath(pageContext.urlPathname) !== canonicalPath
   ) {
     throw redirect(redirectTo(canonicalPath), 302)

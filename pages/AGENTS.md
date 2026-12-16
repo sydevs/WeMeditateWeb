@@ -11,8 +11,6 @@
     an order nothing states; the loser renders the winner's "page not found" with a 200. There is
     no error. `onBeforeRoute.test.ts` resolves the real route files by precedence and names the
     winner, so a removal fails there.
-  - A `RESERVED_SEGMENTS` list used to do this one word at a time, and could only ever cover
-    the first segment.
 - **A page's address is its `path`, never its slug.** SahajCloud composes the nested,
   unprefixed `subtle-system/kundalini` and every link, sitemap row and canonical is built from
   it through `documentHref`. The route finds the page by its terminal slug alone and
