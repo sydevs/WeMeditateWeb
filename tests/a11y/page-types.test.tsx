@@ -127,12 +127,9 @@ const TARGETS = [
     name: 'music',
     chrome: true,
     render: () => {
-      routeData.current = {
-        settings: webConfig,
-        page: musicPage,
-        slug: musicPage.slug,
-        seo: seoFor(musicPage, `/${musicPage.slug}`),
-      }
+      // No `seo`, as the meditation and lecture targets do: the head is built
+      // outside the component tree, so nothing rendered here reads it.
+      routeData.current = { settings: webConfig, page: musicPage, slug: musicPage.slug }
 
       return (
         <LayoutChrome>
