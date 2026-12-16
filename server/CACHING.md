@@ -54,8 +54,9 @@ tests pin the call.
 
 This Worker stamps `Cache-Control` on its own JSON answers and root files alone
 ([cache-headers.ts](cache-headers.ts)); a rendered page carries none, so every request renders.
-`visitorTimeOfDay` ([content-index.ts](content-index.ts)) spends that on the one thing it buys:
-the mood list opens the meditation for the hour where the visitor is, from the first paint.
+The one `cf.timezone` read, in `resolveContentIndexBlocks`
+([content-index.ts](content-index.ts)), spends that on the one thing it buys: the mood list opens
+the meditation for the hour where the visitor is, from the first paint.
 
 ⚠ **Revisit it before caching HTML.** A cached page would serve one visitor's time of day to the
 next.

@@ -224,7 +224,7 @@ export interface Degradation<F> {
  *
  * Background music, related content, the atlas body, a sitemap half: none may
  * fail what it decorates, and each failure must stay visible. Every failure is
- * logged, and reported through {@link warnOnce}, because these reads run per
+ * logged and reported through {@link warnOnce}, because these reads run per
  * render and nothing caches them.
  *
  * Hand it the read already in `withRetry` with `reportFailure: false`: the

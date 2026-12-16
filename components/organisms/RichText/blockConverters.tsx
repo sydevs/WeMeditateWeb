@@ -65,7 +65,7 @@ export const blockConverters: BlockConverters = {
         ? (fields.resolvedMoods ?? []).flatMap(({ id, title, slots }) => {
             const href =
               (fields.resolvedSlot && slots[fields.resolvedSlot]) ??
-              ALL_TIMES_OF_DAY.map((key) => slots[key]).find((slot) => slot !== undefined)
+              ALL_TIMES_OF_DAY.map((key) => slots[key]).find((earliest) => earliest !== undefined)
 
             return href === undefined ? [] : [{ id, title, href }]
           })
