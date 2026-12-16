@@ -138,6 +138,16 @@ whose body is that component alone (#289). The gate's `music` target
 ([tests/a11y/page-types.test.tsx](../../tests/a11y/page-types.test.tsx)) is what catches the skip;
 axe reads the level, never the drawn size, and every heading here carries its own text size.
 
+**A repeated row is a list item, not a heading.** `Playlist`'s 27 tracks were headings standing in
+for structure they are not: a `<ul>`/`<li>` announces the count and each row's position, which
+heading navigation only imitates. The row's title still names its control through
+`aria-labelledby`, which resolves against any element. Reach for a heading where a section opens,
+and for a list where items repeat.
+
+⚠ **Spell `role="list"` on every `<ul>`.** Tailwind's preflight sets `list-style: none` on every
+list in the tree, styled or not, and VoiceOver then drops the semantics the markup exists for.
+`tests/guards/list-roles.test.ts` holds it, reading the source because jsdom computes no CSS.
+
 ## Common component patterns
 
 A component's props file is the inventory. These are the rules its types cannot state.
