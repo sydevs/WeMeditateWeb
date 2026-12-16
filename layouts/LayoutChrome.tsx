@@ -24,11 +24,8 @@ export default function LayoutChrome({ children }: { children: React.ReactNode }
   const data = useData<RouteData>()
   const settings = data?.settings
 
-  // SahajCloud-down or error-page fallback. When settings are unavailable (the
-  // _error page carries no data, or SahajCloud is unreachable), render the
-  // content with no chrome, instead of crashing on missing nav config. This
-  // is the only remaining use of the settings check. Vike config handles
-  // layout selection itself.
+  // The _error page carries no data, and SahajCloud can be unreachable, so render the content
+  // with no chrome rather than crash on missing nav config.
   if (!settings) {
     return <>{children}</>
   }
