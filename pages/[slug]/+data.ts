@@ -11,8 +11,10 @@ import type { SeoDocument } from '@/lib/seo/head'
 import { pageTagLabels } from '@/lib/content/page-tag-labels'
 import { resolveContentIndexBlocks } from '@/server/content-index'
 import { slugSchema } from '@/server/validation'
-import { localePath } from '@/lib/urls/urls'
+import { localePath, normalizeContentPath } from '@/lib/urls/urls'
+import { documentHref } from '@/lib/urls/document-routes'
 import { redirect, render } from 'vike/abort'
+import { modifyUrl } from 'vike/modifyUrl'
 
 export interface PageData {
   page: Page
@@ -44,12 +46,26 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const preview = await loadLivePreview(pageContext)
   const site = loadSiteContext(pageContext)
 
-  // `/` (routed as "index" by +onBeforeRoute) serves the config's home page,
-  // so its slug is known only once the config is in. It is then read, and
-  // advertises its locales, exactly as the page at its own slug would.
+  // Keeps the query string: a `?utm_source` survives the hop, and live
+  // preview's credential rides there.
+  const redirectTo = (path: string) =>
+    modifyUrl(pageContext.urlParsed.href, { pathname: localePath(locale, path) })
+
+  // One answer to "does this request read drafts", shared by the page read and
+  // the canonical redirect below.
+  const pageRead = previewArgs(preview)
+
+  // ⚠ From the path, not from `slug`: the 301 away from a requested `/index`
+  // anchors on the whole pathname, so `/anything/index` arrives with the
+  // terminal slug `index` and is not the root.
+  const isHome = normalizeContentPath(pageContext.urlPathname) === '/'
+
+  // `/` serves the config's home page, so its slug is known only once the
+  // config is in. It is then read, and advertises its locales, exactly as the
+  // page at its own slug would.
   let pageSlug = slug
 
-  if (slug === 'index') {
+  if (isHome) {
     const { homePage } = (await site).settings
 
     if (!homePage) {
@@ -63,21 +79,39 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // would add a round trip to TTFB for a `<head>` annotation.
   const [{ settings, t }, page, status] = await Promise.all([
     site,
-    getPageBySlug({ slug: pageSlug, locale, ...previewArgs(preview) }),
+    getPageBySlug({ slug: pageSlug, locale, ...pageRead }),
     getPageLocaleStatus({ slug: pageSlug }),
   ])
 
   // `homePage` is served at `/`, so its own slug is a second URL for one document. A 302, not
   // `/index`'s 301: an editor's slug is not permanent, and a cached 301 would outlive a change.
-  // ⚠ Never for `index`, which is `/` itself after `+onBeforeRoute` — a home page an editor
-  // slugged `index` would redirect `/` to `/`, leaving the front page a redirect loop.
-  if (slug !== 'index' && settings.homePage?.slug && slug === settings.homePage.slug) {
-    throw redirect(localePath(locale, '/'), 302)
+  // ⚠ Never at `/` itself — a home page an editor slugged `index` would redirect `/` to `/`,
+  // leaving the front page a redirect loop.
+  if (!isHome && settings.homePage?.slug && slug === settings.homePage.slug) {
+    throw redirect(redirectTo('/'), 302)
   }
 
   if (!page) {
     // Page not found. This is a valid 404 state, not an error.
     throw render(404, 'Page not found.')
+  }
+
+  // `/kundalini` and `/wrong/kundalini` both reach the page at
+  // `/subtle-system/kundalini`; 302 for the reason the home redirect is one.
+  const canonicalPath = documentHref('pages', page)
+
+  if (
+    canonicalPath &&
+    // ⚠ `/` serves whatever `homePage` names, so sending it to that document's
+    // own slug hands it to the branch above, and loops.
+    !isHome &&
+    // ⚠ The preview panel composes its URL from the editor's unsaved `slug` and
+    // `parent` while `path` is the last autosave's, so this would bounce the
+    // iframe off the URL the panel just opened.
+    !pageRead.preview &&
+    normalizeContentPath(pageContext.urlPathname) !== canonicalPath
+  ) {
+    throw redirect(redirectTo(canonicalPath), 302)
   }
   // Resolve any content-index blocks' live lists for SSR.
   const content = await resolveContentIndexBlocks(page.content, {

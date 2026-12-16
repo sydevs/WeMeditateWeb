@@ -153,13 +153,25 @@ const ROUTE_FUNCTIONS = import.meta.glob<{
   default: (pageContext: { urlPathname: string }) => unknown
 }>('./**/+route.ts', { eager: true })
 
-/** The route files that claim a request, given the path this hook leaves the router. */
-function routesClaiming(pathname: string): string[] {
+/** Every route file that claims a request, with what it returned. */
+function claimsFor(pathname: string): { file: string; claim: unknown }[] {
   const urlPathname = routeOf(pathname).path
 
   return Object.entries(ROUTE_FUNCTIONS)
-    .filter(([, route]) => route.default({ urlPathname }))
-    .map(([file]) => file)
+    .map(([file, route]) => ({ file, claim: route.default({ urlPathname }) }))
+    .filter(({ claim }) => claim !== false)
+}
+
+/** The route files that claim a request at all, winner or not. */
+function routesClaiming(pathname: string): string[] {
+  return claimsFor(pathname).map(({ file }) => file)
+}
+
+/** A route function's declared precedence. Vike reads an absent one as 0. */
+function precedenceOf(claim: unknown): number {
+  return claim !== null && typeof claim === 'object' && 'precedence' in claim
+    ? Number(claim.precedence)
+    : 0
 }
 
 describe('onBeforeRoute with the route functions', () => {
@@ -167,30 +179,42 @@ describe('onBeforeRoute with the route functions', () => {
     expect(Object.keys(ROUTE_FUNCTIONS)).toContain('./map/+route.ts')
   })
 
+  // ⚠ The page route claims these too, at the depth it now takes. What hands
+  // each one to its own route function is precedence and nothing else: drop it
+  // and they resolve in an order no file states, with the loser rendering the
+  // winner's "page not found" at a 200.
   it.each([
     ['/fr/meditations/105', './meditations/[id]/(full)/+route.ts'],
     ['/fr/meditations/105/embed', './meditations/[id]/embed/+route.ts'],
     ['/pt-BR/lectures/162', './lectures/[id]/(full)/+route.ts'],
     ['/ru/lectures/162/embed', './lectures/[id]/embed/+route.ts'],
     ['/de/map', './map/+route.ts'],
-    ['/de/map/nl/amsterdam', './map/+route.ts'],
-  ])('routes %s under a real locale', (pathname, file) => {
-    expect(routesClaiming(pathname)).toEqual([file])
+    ['/map', './map/+route.ts'],
+    ['/map/nl/amsterdam', './map/+route.ts'],
+  ])('ranks the page route under %s’s own route', (pathname, file) => {
+    const claims = claimsFor(pathname)
+    const page = claims.find((claim) => claim.file === './[slug]/+route.ts')
+    const owner = claims.find((claim) => claim.file === file)
+
+    expect(page).toBeDefined()
+    expect(owner).toBeDefined()
+    expect(precedenceOf(page?.claim)).toBeLessThan(precedenceOf(owner?.claim))
   })
 
-  // A prefix this hook does not strip is not a locale, so no route may take
-  // the path under it: each would be a second address of a real page.
   it.each([
-    '/zz/meditations',
-    '/zz/meditations/105',
-    '/zz/meditations/105/embed',
-    '/zz/lectures',
-    '/zz/lectures/162',
-    '/zz/lectures/162/embed',
-    '/zz/map',
-    '/zz/map/nl/amsterdam',
-    '/zz/about',
-  ])('routes nothing for %s', (pathname) => {
-    expect(routesClaiming(pathname)).toEqual([])
+    ['/de/about', './[slug]/+route.ts'],
+    ['/pt-BR/subtle-system/kundalini', './[slug]/+route.ts'],
+    // A numeric id is the detail route's whole claim, so a page nested under a
+    // section slugged `meditations` is reachable rather than 404ing inside the
+    // meditation route.
+    ['/meditations/first-experience', './[slug]/+route.ts'],
+    // A prefix this hook does not strip is not a locale, so the path under it
+    // is an ordinary page path. `+data.ts` reads its terminal slug and either
+    // 404s or 302s to the one address that page answers at.
+    ['/zz/meditations/105', './[slug]/+route.ts'],
+    ['/zz/map/nl/amsterdam', './[slug]/+route.ts'],
+    ['/zz/about', './[slug]/+route.ts'],
+  ])('leaves %s to the page route alone', (pathname, file) => {
+    expect(routesClaiming(pathname)).toEqual([file])
   })
 })

@@ -16,7 +16,7 @@ const ctx: { locale: string } = { locale: 'en' }
 
 const settings = {
   availableLocales: ['en', 'fr'],
-  featuredPages: [{ title: 'About', slug: 'about' }],
+  featuredPages: [{ title: 'About', slug: 'about', path: 'about' }],
   knowledgePages: [],
   featuredArticles: [],
   classPages: [],

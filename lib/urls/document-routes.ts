@@ -19,7 +19,7 @@ type RelationTo = 'pages' | 'meditations' | 'lectures' | 'albums' | 'app-cards' 
  * A SahajCloud relationship value, which may be a fully populated document or a bare
  * id (number/string) depending on the read depth and publish state.
  */
-export type RelationValue = number | string | { id?: number | string; slug?: string | null }
+export type RelationValue = number | string | { id?: number | string; path?: string | null }
 
 /** Extract a document id from a relationship value (populated object or bare id). */
 export function refId(value: RelationValue | null | undefined): string | null {
@@ -33,10 +33,19 @@ export function refId(value: RelationValue | null | undefined): string | null {
   return null
 }
 
-/** Extract a non-empty slug from a populated relationship value. */
-export function refSlug(value: RelationValue | null | undefined): string | null {
-  if (isPopulated(value) && typeof value.slug === 'string' && value.slug.length > 0) {
-    return value.slug
+/**
+ * Extract a page's nested path — `subtle-system/kundalini`, no leading slash
+ * and no locale — from a populated relationship value.
+ *
+ * `path` and not `webPath`: that one carries the locale prefix, which
+ * `localeHref` adds downstream, so it would arrive at `/fr/fr/kundalini`.
+ *
+ * ⚠ The field is virtual, so a read must name it in `select`. Omitting it makes
+ * a link vanish rather than point somewhere wrong.
+ */
+export function refPath(value: RelationValue | null | undefined): string | null {
+  if (isPopulated(value) && typeof value.path === 'string' && value.path.length > 0) {
+    return value.path
   }
 
   return null
@@ -48,9 +57,9 @@ export function refSlug(value: RelationValue | null | undefined): string | null 
  */
 const ROUTE_BUILDERS: Record<
   RelationTo,
-  (ref: { id: string | null; slug: string | null }) => string | null
+  (ref: { id: string | null; path: string | null }) => string | null
 > = {
-  pages: ({ slug }) => (slug ? `/${slug}` : null),
+  pages: ({ path }) => (path ? `/${path}` : null),
   meditations: ({ id }) => (id ? `/meditations/${id}` : null),
   // Lectures route by id, mirroring meditations (route: pages/lectures/[id]/(full)/).
   lectures: ({ id }) => (id ? `/lectures/${id}` : null),
@@ -80,7 +89,7 @@ export function documentHref(
     return null
   }
 
-  return builder({ id: refId(value), slug: refSlug(value) })
+  return builder({ id: refId(value), path: refPath(value) })
 }
 
 /**
@@ -112,6 +121,7 @@ export function documentEmbedHref(
  * embed `/meditations/:id/embed` routes, so both path shapes live in one tested place. The id is a
  * single path segment, so the full matcher never swallows the embed route.
  *
+ * ⚠ **The id is digits**, leaving `/meditations/first-experience` to the page route.
  * ⚠ No locale prefix: Vike hands a route the path `+onBeforeRoute` left after stripping a real
  * one, so a prefix reaching here is not a locale, and tolerating one would serve
  * `/zz/meditations/105` as a second address of the page.
@@ -137,9 +147,50 @@ function documentRoutePattern(collection: string, embed: boolean): RegExp {
   let pattern = DOCUMENT_ROUTE_PATTERNS.get(key)
 
   if (!pattern) {
-    pattern = new RegExp(`^/${collection}/([^/]+)${suffix}/?$`)
+    pattern = new RegExp(`^/${collection}/(\\d+)${suffix}/?$`)
     DOCUMENT_ROUTE_PATTERNS.set(key, pattern)
   }
 
   return pattern
+}
+
+/**
+ * Most segments a page path may hold.
+ *
+ * SahajCloud composes a path from at most five ancestors plus the page's own
+ * slug (`PAGE_ANCESTOR_LIMIT` in its `Pages/webPath.ts`) and answers `null`
+ * past that, so a seventh segment names no page and need not cost a read.
+ */
+const MAX_PAGE_PATH_SEGMENTS = 6
+
+/**
+ * Matches any depth of page slugs, keyed on the terminal one — which identifies
+ * the page alone, because `pages.slug` is unique and not localized. Everything
+ * before it is ancestry, the part that goes stale when a page moves. `/`
+ * arrives as `+onBeforeRoute`'s `/index` spelling.
+ *
+ * shortcut: a parent slugged with a code `lib/i18n/locales.ts` offers sends its
+ * children to that language — `/flow` under a section slugged `it` hops to
+ * `/it/flow` and then `/it/it/flow`, in Italian. Refuse such a slug upstream.
+ */
+export function matchPageRoute(
+  urlPathname: string,
+): { routeParams: { slug: string }; precedence: number } | false {
+  // ⚠ No guard against a locale prefix: `+onBeforeRoute` strips a real one
+  // first, so a surviving two-letter segment is an ordinary slug, and refusing
+  // it would orphan every child of a parent slugged `qi`.
+  const segments = urlPathname.split('/').filter(Boolean)
+
+  if (segments.length === 0 || segments.length > MAX_PAGE_PATH_SEGMENTS) {
+    return false
+  }
+
+  return {
+    routeParams: { slug: segments[segments.length - 1] },
+    // Vike sorts a negative value last, so the page route — which also matches
+    // `/map/nl/amsterdam` and `/meditations/105` — loses to every other route, each
+    // of which wins by declaring nothing. ⚠ **The failure is silent**: with none
+    // declared, the loser renders the winner's not-found at a 200 (#62).
+    precedence: -1,
+  }
 }

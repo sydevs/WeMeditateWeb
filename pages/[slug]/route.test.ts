@@ -1,4 +1,9 @@
 /**
+ * That the route file Vike loads delegates to `matchPageRoute`, whose own rules
+ * — the ceiling, the terminal-segment key, the precedence value — are pinned in
+ * `lib/urls/document-routes.test.ts`, and the resolution against the app's
+ * other route files in `pages/onBeforeRoute.test.ts`.
+ *
  * Named without the `+` its subject carries. Vike loads every `+`-prefixed
  * file under `pages/` as a config file, and rejects one that exports no
  * `route` and no `default`. That failure shows up in the build, not the
@@ -10,45 +15,15 @@ import route from './+route'
 /** Vike calls the matcher with the (locale-normalized) pathname. */
 const match = (urlPathname: string) => route({ urlPathname })
 
-describe('the [slug] page matcher', () => {
-  it.each([
-    ['/about', 'about'],
-    ['/contact', 'contact'],
-    ['/about/', 'about'],
-  ])('matches %s as the page slug %s', (pathname, slug) => {
-    expect(match(pathname)).toEqual({ routeParams: { slug } })
+describe('the page route', () => {
+  it('passes the pathname through, keyed on the terminal slug', () => {
+    expect(match('/subtle-system/kundalini')).toMatchObject({
+      routeParams: { slug: 'kundalini' },
+      precedence: -1,
+    })
   })
 
-  // SahajCloud keeps a slug's native letters, and Vike hands `urlPathname`
-  // over decoded (`decodePathname`, segment by segment), so the matcher sees
-  // `/über-uns` and never an escape to undo.
-  it.each([
-    ['/über-uns', 'über-uns'],
-    ['/софия', 'софия'],
-  ])('matches the native-letter path %s as the page slug %s', (pathname, slug) => {
-    expect(match(pathname)).toEqual({ routeParams: { slug } })
-  })
-
-  it.each([
-    ['the homepage', '/'],
-    ['a locale-prefixed path', '/de/about'],
-    ['a compound-locale-prefixed path', '/pt-BR/about'],
-    ['an en-AU-prefixed path', '/en-AU/about'],
-    ['a nested path', '/meditations/142'],
-  ])('does not match %s', (_label, pathname) => {
-    expect(match(pathname)).toBe(false)
-  })
-
-  // ⚠ Regression guard for the trap in #62. This matcher takes any single
-  // segment. Before the exclusion, `/map` resolved to the Pages renderer
-  // and rendered "page not found" for a route that exists. Nothing errors.
-  // The wrong page just renders, with no warning.
-  it('leaves /map to the atlas route function', () => {
-    expect(match('/map')).toBe(false)
-    expect(match('/map/')).toBe(false)
-  })
-
-  it('still matches a page whose slug merely starts with "map"', () => {
-    expect(match('/maps')).toEqual({ routeParams: { slug: 'maps' } })
+  it('does not match the homepage', () => {
+    expect(match('/')).toBe(false)
   })
 })

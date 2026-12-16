@@ -121,9 +121,12 @@ beforeEach(() => {
 })
 
 describe('/sitemap.xml', () => {
-  it('lists pages by slug and documents by id, plus the homepage', async () => {
+  it('lists pages at their nested path and documents by id, plus the homepage', async () => {
     stubCollections({
-      pages: [{ id: 1, slug: 'about', updatedAt: '2026-08-01T00:00:00.000Z' }],
+      pages: [
+        { id: 1, slug: 'about', path: 'about', updatedAt: '2026-08-01T00:00:00.000Z' },
+        { id: 4, slug: 'kundalini', path: 'subtle-system/kundalini' },
+      ],
       meditations: [{ id: 142, updatedAt: '2026-08-02T00:00:00.000Z' }],
       lectures: [{ id: 163, updatedAt: null }],
     })
@@ -132,6 +135,10 @@ describe('/sitemap.xml', () => {
 
     expect(xml).toContain('<loc>https://wemeditate.com/</loc>')
     expect(xml).toContain('<loc>https://wemeditate.com/about</loc>')
+    // The address the page answers 200 at. Its flat spelling 302s there, and a
+    // sitemap listing a redirect hands a crawler two URLs for one document.
+    expect(xml).toContain('<loc>https://wemeditate.com/subtle-system/kundalini</loc>')
+    expect(xml).not.toContain('<loc>https://wemeditate.com/kundalini</loc>')
     expect(xml).toContain('<loc>https://wemeditate.com/meditations/142</loc>')
     expect(xml).toContain('<loc>https://wemeditate.com/lectures/163</loc>')
     expect(xml).toContain('<lastmod>2026-08-01T00:00:00.000Z</lastmod>')
@@ -143,12 +150,13 @@ describe('/sitemap.xml', () => {
     expect(response.headers.get('Content-Type')).toContain('application/xml')
   })
 
-  it('skips a page with no slug rather than listing a URL that 404s', async () => {
-    // An unpublished page comes back without one.
+  it('skips a page with no address rather than listing a URL that 404s', async () => {
+    // An unpublished page comes back without a slug, so SahajCloud composes no
+    // path for it; nor for one whose ancestor chain it could not resolve.
     stubCollections({
       pages: [
-        { id: 2, slug: null },
-        { id: 3, slug: 'contact' },
+        { id: 2, slug: null, path: null },
+        { id: 3, slug: 'contact', path: 'contact' },
       ],
     })
 
@@ -172,7 +180,9 @@ describe('/sitemap.xml', () => {
     it('annotates a page with the locales it is published in', async () => {
       stubConfig({ availableLocales: ['en', 'fr', 'de'] })
       stubCollections({
-        pages: [{ id: 1, slug: 'about', _status: { en: 'published', fr: 'published' } }],
+        pages: [
+          { id: 1, slug: 'about', path: 'about', _status: { en: 'published', fr: 'published' } },
+        ],
       })
 
       const xml = await (await get('/sitemap.xml')).text()
@@ -188,7 +198,7 @@ describe('/sitemap.xml', () => {
       // not exist, and Google drops the cluster.
       stubConfig({ availableLocales: ['en', 'fr', 'de'] })
       stubCollections({
-        pages: [{ id: 1, slug: 'about', _status: { en: 'published', fr: 'draft' } }],
+        pages: [{ id: 1, slug: 'about', path: 'about', _status: { en: 'published', fr: 'draft' } }],
       })
 
       const xml = await (await get('/sitemap.xml')).text()
@@ -199,7 +209,9 @@ describe('/sitemap.xml', () => {
 
     it('reads the whole status map in the page list read, adding no query', async () => {
       stubConfig({ availableLocales: ['en', 'fr'] })
-      stubCollections({ pages: [{ id: 1, slug: 'about', _status: { en: 'published' } }] })
+      stubCollections({
+        pages: [{ id: 1, slug: 'about', path: 'about', _status: { en: 'published' } }],
+      })
 
       await (await get('/sitemap.xml')).text()
 
@@ -222,7 +234,9 @@ describe('/sitemap.xml', () => {
         homePage: { id: 9, slug: 'home', title: 'Home' },
       })
       stubCollections({
-        pages: [{ id: 9, slug: 'home', _status: { en: 'published', fr: 'published' } }],
+        pages: [
+          { id: 9, slug: 'home', path: 'home', _status: { en: 'published', fr: 'published' } },
+        ],
       })
 
       const xml = await (await get('/sitemap.xml')).text()
@@ -245,10 +259,11 @@ describe('/sitemap.xml', () => {
           {
             id: 9,
             slug: 'home',
+            path: 'home',
             updatedAt: '2026-08-03T00:00:00.000Z',
             _status: { en: 'published', fr: 'published' },
           },
-          { id: 1, slug: 'about', _status: { en: 'published' } },
+          { id: 1, slug: 'about', path: 'about', _status: { en: 'published' } },
         ],
       })
 
@@ -279,7 +294,9 @@ describe('/sitemap.xml', () => {
 
     it('still lists the home page when the config read fails', async () => {
       findGlobal.mockRejectedValue(new Error('SahajCloud unavailable'))
-      stubCollections({ pages: [{ id: 1, slug: 'about', _status: { en: 'published' } }] })
+      stubCollections({
+        pages: [{ id: 1, slug: 'about', path: 'about', _status: { en: 'published' } }],
+      })
 
       const xml = await (await get('/sitemap.xml')).text()
 
@@ -336,7 +353,14 @@ describe('/sitemap.xml', () => {
     it('encodes a page slug and its alternates, which a <loc> may not carry raw', async () => {
       stubConfig({ availableLocales: ['en', 'de'] })
       stubCollections({
-        pages: [{ id: 1, slug: 'über-uns', _status: { en: 'published', de: 'published' } }],
+        pages: [
+          {
+            id: 1,
+            slug: 'über-uns',
+            path: 'über-uns',
+            _status: { en: 'published', de: 'published' },
+          },
+        ],
       })
 
       const xml = await (await get('/sitemap.xml')).text()
@@ -375,7 +399,7 @@ describe('/sitemap.xml', () => {
     it('still serves the content half when the atlas read is refused', async () => {
       // Exactly what a client without the `sahaj-atlas-client` role gets.
       stubAtlas([], 403)
-      stubCollections({ pages: [{ id: 1, slug: 'about', updatedAt: null }] })
+      stubCollections({ pages: [{ id: 1, slug: 'about', path: 'about', updatedAt: null }] })
 
       const response = await get('/sitemap.xml')
 
@@ -460,7 +484,11 @@ describe('/sitemap.xml', () => {
       let next = 0
 
       find.mockImplementation(async () => ({
-        docs: Array.from({ length: 500 }, () => ({ id: ++next, slug: `page-${next}` })),
+        docs: Array.from({ length: 500 }, () => {
+          const id = ++next
+
+          return { id, slug: `page-${id}`, path: `page-${id}` }
+        }),
         hasNextPage: true,
       }))
 

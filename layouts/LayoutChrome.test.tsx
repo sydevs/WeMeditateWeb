@@ -33,12 +33,12 @@ vi.mock('vike-react/usePageContext', () => ({
 const fullSettings = {
   availableLocales: ['en', 'fr'],
   featuredPages: [
-    { title: 'Meditate', slug: 'meditate' },
-    { title: 'Music', slug: 'music' },
+    { title: 'Meditate', slug: 'meditate', path: 'meditate' },
+    { title: 'Music', slug: 'music', path: 'music' },
   ],
-  knowledgePages: [{ title: 'History', slug: 'history' }],
-  classPages: [{ title: 'Classes near me', slug: 'classes' }],
-  infoPages: [{ title: 'Privacy', slug: 'privacy' }],
+  knowledgePages: [{ title: 'History', slug: 'history', path: 'about-meditation/history' }],
+  classPages: [{ title: 'Classes near me', slug: 'classes', path: 'classes' }],
+  infoPages: [{ title: 'Privacy', slug: 'privacy', path: 'privacy' }],
 }
 
 const render = () => renderToStaticMarkup(<LayoutChrome>page content</LayoutChrome>)
@@ -92,11 +92,11 @@ describe('LayoutChrome', () => {
 
     expect(header.match(/<nav/g)).toHaveLength(1)
     expect(header).toContain('aria-label="Main menu"')
-    for (const href of ['/', '/meditate', '/music', '/history', '/classes']) {
+    for (const href of ['/', '/meditate', '/music', '/about-meditation/history', '/classes']) {
       expect(header).toContain(`href="${href}"`)
     }
     // The knowledge pages sit under their group's label, in a list of their own.
-    expect(header).toMatch(/<li>About Meditation<ul><li><a [^>]*href="\/history"/)
+    expect(header).toMatch(/<li>About Meditation<ul><li><a [^>]*href="\/about-meditation\/history"/)
   })
 
   it('leaves the knowledge group out when there are no knowledge pages', () => {

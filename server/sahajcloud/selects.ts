@@ -36,6 +36,8 @@ export const PAGE_SELECT = {
   title: true,
   content: true,
   slug: true,
+  // Virtual, and naming it alone is enough: SahajCloud puts its inputs back first (SahajCloud#1084).
+  path: true,
   createdAt: true,
   // `dateModified` on an article, beside `datePublished` from `createdAt`.
   updatedAt: true,
@@ -81,6 +83,7 @@ const VIDEO_POPULATE = {
 const EMBEDDED_PAGE_SELECT = {
   title: true,
   slug: true,
+  path: true,
   meta: { image: true, description: true },
 } satisfies PagesSelect<true>
 
@@ -171,6 +174,7 @@ export const WEB_CONFIG_SELECT = {
 const NAV_PAGE_SELECT: NavPageSelect = {
   title: true,
   slug: true,
+  path: true,
   meta: { title: true, image: true, description: true },
 } satisfies PagesSelect<true>
 
