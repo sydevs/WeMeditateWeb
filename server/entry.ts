@@ -84,6 +84,16 @@ function startServer() {
   // This MUST be registered before other middleware
   app.use(contextStorage())
 
+  // Hono answers a HEAD by re-dispatching it as a GET, but hands the handlers the original
+  // request, and vike-photon registers its page handler for GET alone — so every page fell through
+  // to Hono's own 404 (#436). The method is all the universal router inside that catch-all reads.
+  // shortcut: a HEAD still renders the page; drop it once @photonjs/hono's adapter falls back to GET
+  app.use('*', async (c, next) => {
+    if (c.req.raw.method === 'HEAD') c.req.raw = new Request(c.req.raw, { method: 'GET' })
+
+    await next()
+  })
+
   // A live-preview response must never be stored or indexed, and without `Referrer-Policy` the
   // token would ride the `Referer` of every subresource the preview page requests.
 

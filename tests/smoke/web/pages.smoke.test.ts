@@ -176,4 +176,29 @@ describe('web preview pages', () => {
     // the _error route must never render with site chrome.
     expectNoChrome(res, '/__smoke_does_not_exist__')
   })
+
+  it('answers a HEAD the way it answers a GET, which monitors and link checkers send', async () => {
+    // vike-photon registers its page handler for GET alone, so a regression here is the whole
+    // site at once (#436) — a page, the error page, and a server/routes/ path as the control.
+    for (const path of ['/', '/map']) {
+      const head = await fetchPage(path, { method: 'HEAD' })
+      const get = await fetchPage(path)
+
+      expect(head.status, `HEAD ${path} should answer as GET does`).toBe(get.status)
+      expect(head.status, `HEAD ${path} should return 200`).toBe(200)
+      expect(head.contentType, `HEAD ${path} should be HTML`).toContain('text/html')
+      expect(head.html, `HEAD ${path} should carry no body`).toBe('')
+    }
+
+    const missing = await fetchPage('/__smoke_does_not_exist__', { method: 'HEAD' })
+
+    expect(missing.status, 'HEAD on an unknown path should 404').toBe(404)
+    expect(missing.contentType, 'HEAD on an unknown path should render the error page').toContain(
+      'text/html',
+    )
+
+    const sitemap = await fetchPage('/sitemap.xml', { method: 'HEAD' })
+
+    expect(sitemap.status, 'HEAD /sitemap.xml should still return 200').toBe(200)
+  })
 })
