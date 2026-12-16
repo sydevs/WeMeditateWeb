@@ -7,6 +7,11 @@
   ([lib/urls/document-routes.ts](../lib/urls/document-routes.ts)) returns a negative
   `precedence`, which Vike sorts below every other kind of match. **A new route under
   `pages/` needs nothing**: it wins by default.
+  - **A URL no route owns now costs a SahajCloud read.** The matcher claims any path of one to
+    six segments, so `/blog/2020/some-post` reaches `+data.ts` and spends the config, page and
+    status reads before its 404, where it used to match nothing. `slugSchema` still refuses a
+    segment with a dot, an upper-case letter or an underscore, so a scan for `/wp-admin/setup.php`
+    costs nothing. Watch the 404 rate if inbound junk grows.
   - ⚠ **The failure is silent.** Drop that value and two matching route functions resolve in
     an order nothing states; the loser renders the winner's "page not found" with a 200. There is
     no error. `onBeforeRoute.test.ts` resolves the real route files by precedence and names the
