@@ -79,6 +79,10 @@ export function headingAnchorId(node: unknown, parent: unknown, childIndex: numb
     }
   }
 
+  // shortcut: a heading whose own words slugify to `<slug>-2` still collides with
+  // the second heading of `<slug>`. Upgrade when an editor reports it — the id
+  // would then have to avoid every other heading's slug, and `stampOccurrences`
+  // upstream would have to agree.
   return occurrence === 0 ? slug : `${slug}-${occurrence + 1}`
 }
 
