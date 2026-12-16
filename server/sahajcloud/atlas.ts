@@ -9,6 +9,9 @@
  * beside this file owns the rule), and need its `sahaj-atlas-client` role, which the LOCAL client
  * lacks — so they 403 in local dev and work on the deploy (SahajCloud #646). A 403 must degrade
  * rather than 500: an atlas page still renders its widget and its own `<head>`.
+ *
+ * That identity also picks the bare `/map` document: `route=/` answers the asking service's own
+ * home view, so `.env.example` carries what to confirm before the key changes.
  */
 
 import { sahajCloudFetch, sahajCloudFetchOptional } from './fetch'
