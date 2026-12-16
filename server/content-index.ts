@@ -13,7 +13,7 @@ import { sahajCloudFetch } from './sahajcloud/fetch'
 import { tryGetContext } from './sahajcloud/context'
 import { degrade, warnOnce, withRetry } from './error-utils'
 import { meditationCardsFromChoices, moodsFromChoices, SLOT_FIELDS } from './user-choices'
-import { timeOfDaySlot, type TimeOfDay } from '@/lib/content/time-of-day'
+import { timeOfDaySlot } from '@/lib/content/time-of-day'
 import type { Audience } from '@/types/payload/payload-types'
 import type { Locale } from '@/types/sahajcloud'
 import {
@@ -213,24 +213,6 @@ export async function resolveContentIndexItems(
     .filter((card): card is ResolvedCardItem => card !== null)
 }
 
-/**
- * The slot it is where the visitor is, from the zone Cloudflare resolved for their request, or
- * `null` where there is none to read.
- *
- * ⚠ **The only `cf.timezone` read in the app**, and it needs an uncached page render
- * ([CACHING.md](CACHING.md)).
- */
-function visitorTimeOfDay(): TimeOfDay | null {
-  // `cf` is the Workers runtime's own property on the request, which the DOM `Request` type does
-  // not declare. `tryGetContext` answers undefined where there is no request at all: a unit
-  // render, Ladle, or `pnpm dev` outside the Workers runtime.
-  const request = tryGetContext()?.req.raw as
-    (Request & { cf?: { timezone?: unknown } }) | undefined
-  const zone = request?.cf?.timezone
-
-  return timeOfDaySlot(typeof zone === 'string' ? zone : undefined, new Date())
-}
-
 /** Gets and maps a `songs` content-index block's list to playable tracks. */
 export async function resolveContentIndexTracks(
   fields: ContentIndexBlockFields,
@@ -261,7 +243,12 @@ export async function resolveContentIndexBlocks<T>(
   const cloned = structuredClone(content)
   const targets = contentIndexBlocks(cloned)
   // Read once for the whole request: the hour cannot differ between two blocks of one page.
-  const slot = visitorTimeOfDay()
+  // ⚠ The only `cf.timezone` read in the app, and it needs an uncached render (CACHING.md).
+  // `cf` is the Workers runtime's own property, which the DOM `Request` type does not declare;
+  // outside that runtime `tryGetContext` answers undefined and the slot is null.
+  const cf = (tryGetContext()?.req.raw as (Request & { cf?: { timezone?: unknown } }) | undefined)
+    ?.cf
+  const slot = timeOfDaySlot(typeof cf?.timezone === 'string' ? cf.timezone : undefined, new Date())
 
   await Promise.all(
     targets.map(async (fields) => {
