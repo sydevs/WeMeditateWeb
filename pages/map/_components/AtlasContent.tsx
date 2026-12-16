@@ -73,7 +73,7 @@ function Breadcrumbs({ trail }: { trail: AtlasSeoBreadcrumb[] }) {
 
   return (
     <nav aria-label={t('common.a11y.breadcrumb')}>
-      <ol>
+      <ol role="list">
         {trail.map((rung, index) => {
           const isCurrent = index === trail.length - 1
           // The current page is a span, so its canonical is never parsed.
@@ -145,7 +145,7 @@ function RegionContent({
       {events.length > 0 ? (
         <section>
           <h2 className="sr-only">{t('map.a11y.classes_heading')}</h2>
-          <ul>
+          <ul role="list">
             {events.map((card) => (
               <EventCard key={card.id} card={card} />
             ))}

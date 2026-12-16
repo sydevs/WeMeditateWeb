@@ -12,11 +12,18 @@ import type { ReactNode } from 'react'
 import type { Page } from '@/types/sahajcloud'
 import { renderToStaticMarkup } from 'react-dom/server'
 import axe, { type Result } from 'axe-core'
-import { EN_TRANSLATIONS, enT } from '@/lib/i18n/i18n'
-import { pageSeo } from '@/lib/seo/content-seo'
+import { EN_TRANSLATIONS } from '@/lib/i18n/i18n'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
 import { AXE_TAGS, axeOptions } from '@/tests/_helpers/axe'
-import { articlePage, atlasSeo, homePage, lecture, meditation, webConfig } from './fixtures'
+import {
+  articlePage,
+  atlasSeo,
+  homePage,
+  lecture,
+  meditation,
+  musicPage,
+  webConfig,
+} from './fixtures'
 
 /** Route data, swapped per target before the render. */
 const routeData: { current: unknown } = { current: {} }
@@ -66,55 +73,29 @@ const CHROME_ONLY = ['region', 'bypass']
 const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]'
 
 /**
- * The `seo` document the route's `+data.ts` hands a content page, so a target
- * carries the same route data a request does.
+ * A target on the `[slug]` route, which every SahajCloud page is served by. It
+ * carries no `seo`: that document is built in `+data.ts` and read by
+ * `headHtmlEnd`, outside the tree a target renders.
  */
-const seoFor = (page: Page, path: string) =>
-  pageSeo({
-    page,
-    settings: webConfig,
-    locales: [],
-    route: { origin: 'https://wemeditate.com', path, locale: 'en', t: enT },
-  })
+const pageTarget = (name: string, page: Page) => ({
+  name,
+  chrome: true,
+  render: () => {
+    routeData.current = { settings: webConfig, page, slug: page.slug }
+
+    return (
+      <LayoutChrome>
+        <HomeOrArticlePage />
+      </LayoutChrome>
+    )
+  },
+})
 
 /** Every target, as the gate's own output names them. */
 const TARGETS = [
-  {
-    name: 'home',
-    chrome: true,
-    render: () => {
-      routeData.current = {
-        settings: webConfig,
-        page: homePage,
-        slug: 'index',
-        seo: seoFor(homePage, '/'),
-      }
-
-      return (
-        <LayoutChrome>
-          <HomeOrArticlePage />
-        </LayoutChrome>
-      )
-    },
-  },
-  {
-    name: 'article',
-    chrome: true,
-    render: () => {
-      routeData.current = {
-        settings: webConfig,
-        page: articlePage,
-        slug: articlePage.slug,
-        seo: seoFor(articlePage, `/${articlePage.slug}`),
-      }
-
-      return (
-        <LayoutChrome>
-          <HomeOrArticlePage />
-        </LayoutChrome>
-      )
-    },
-  },
+  pageTarget('home', homePage),
+  pageTarget('article', articlePage),
+  pageTarget('music', musicPage),
   {
     name: 'meditation',
     chrome: true,

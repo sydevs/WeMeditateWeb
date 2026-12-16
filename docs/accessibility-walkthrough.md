@@ -22,7 +22,8 @@ sydevs/WeMeditateWeb#162, not a gap.
 ## The script, per page type
 
 Run all of it on each of: **the home page**, **an article page**, **a meditation
-page** (`/meditations/<id>`), and **the classes map** (`/map`).
+page** (`/meditations/<id>`), **the music page** (`/music-for-meditation`), and
+**the classes map** (`/map`).
 
 1. **Reload, then press Tab once.** The first stop is the skip link, and it is
    drawn on screen — it is invisible until it takes focus. Press Enter: focus
@@ -55,6 +56,8 @@ page** (`/meditations/<id>`), and **the classes map** (`/map`).
 5. **Operate everything from the keyboard, with no mouse at all:**
    - follow a link in the menu, and a language link in the footer;
    - on a meditation page, play and pause, and open the audio settings;
+   - on the music page, Tab into a playlist row: the track button comes first
+     and its credit link second, which the drawn row cannot show you;
    - send a form, where the page has one.
    Escape closes whatever opened, and focus returns to the control that opened
    it.

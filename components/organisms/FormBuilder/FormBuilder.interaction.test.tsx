@@ -118,6 +118,24 @@ describe('FormBuilder — a submission', () => {
     expect(body.submissionData).toContainEqual({ field: 'message', value: 'Hello' })
   })
 
+  it('thanks the visitor at the level the title it replaced held', async () => {
+    // The panel replaces the form whole, so a deeper heading skips a level on
+    // a page whose body is the form.
+    renderForm(form)
+
+    const titleLevel = screen.getByRole('heading', { name: form.title }).tagName
+
+    fillRequired()
+    submit()
+
+    const thanks = await screen.findByRole('heading', {
+      name: enT('forms.general.thank_you'),
+    })
+
+    expect(screen.queryByRole('heading', { name: form.title })).toBeNull()
+    expect(thanks.tagName).toBe(titleLevel)
+  })
+
   it('shows one message on a refusal, and re-challenges rather than resend a spent token', async () => {
     answer(403, { ok: false, code: 'captcha_failed' })
     renderForm(form)
