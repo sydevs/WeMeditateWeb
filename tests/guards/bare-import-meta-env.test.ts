@@ -50,11 +50,6 @@ export function scan(source: string): number[] {
   return lines
 }
 
-/** The file as Vike reads it: comments and all. */
-function raw(file: string): string {
-  return readFileSync(file, 'utf8')
-}
-
 describe('bare import.meta.env', () => {
   it('scans the transformed tree (the guard is not silently empty)', () => {
     expect(sourceFiles(SOURCE_GLOBS).length).toBeGreaterThan(100)
@@ -64,7 +59,9 @@ describe('bare import.meta.env', () => {
     const findings = sourceFiles(SOURCE_GLOBS).flatMap((file) => {
       const path = relative(repoRoot, file)
 
-      return path in ALLOWED ? [] : scan(raw(file)).map((line) => `${path}:${line}`)
+      return path in ALLOWED
+        ? []
+        : scan(readFileSync(file, 'utf8')).map((line) => `${path}:${line}`)
     })
 
     expect(findings).toEqual([])
@@ -74,7 +71,7 @@ describe('bare import.meta.env', () => {
     // An entry kept after its mention is gone exempts the whole file from the
     // next one, silently.
     for (const path of Object.keys(ALLOWED)) {
-      expect(scan(raw(`${repoRoot}/${path}`))).not.toEqual([])
+      expect(scan(readFileSync(`${repoRoot}/${path}`, 'utf8'))).not.toEqual([])
     }
   })
 
