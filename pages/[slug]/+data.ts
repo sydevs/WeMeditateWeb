@@ -58,11 +58,9 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // the canonical redirect below.
   const pageRead = previewArgs(preview)
 
-  // ⚠ Read from the path, not from `slug`. `+onBeforeRoute` routes `/` as
-  // `/index`, but its 301 away from a requested `/index` anchors on the whole
-  // pathname — so `/anything/index` reaches here with the terminal slug
-  // `index` and is not the root. Keying on the slug served the home page at
-  // every such URL.
+  // ⚠ From the path, not from `slug`: the 301 away from a requested `/index`
+  // anchors on the whole pathname, so `/anything/index` arrives with the
+  // terminal slug `index` and is not the root.
   const isHome = normalizeContentPath(pageContext.urlPathname) === '/'
 
   // `/` serves the config's home page, so its slug is known only once the
