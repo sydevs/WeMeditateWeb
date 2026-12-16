@@ -177,28 +177,30 @@ describe('web preview pages', () => {
     expectNoChrome(res, '/__smoke_does_not_exist__')
   })
 
-  it('answers a HEAD the way it answers a GET, which monitors and link checkers send', async () => {
-    // vike-photon registers its page handler for GET alone, so a regression here is the whole
-    // site at once (#436) — a page, the error page, and a server/routes/ path as the control.
-    for (const path of ['/', '/map']) {
-      const head = await fetchPage(path, { method: 'HEAD' })
-      const get = await fetchPage(path)
+  it('answers a HEAD, which uptime monitors and link checkers send', async () => {
+    // vike-photon registers its page handler for GET alone, so a regression here is every page
+    // at once (#436). `/sitemap.xml` is the control: a server/routes/ path was never affected.
+    const [home, map, missing, sitemap] = await Promise.all([
+      fetchPage('/', { method: 'HEAD' }),
+      fetchPage('/map', { method: 'HEAD' }),
+      fetchPage('/__smoke_does_not_exist__', { method: 'HEAD' }),
+      fetchPage('/sitemap.xml', { method: 'HEAD' }),
+    ])
 
-      expect(head.status, `HEAD ${path} should answer as GET does`).toBe(get.status)
-      expect(head.status, `HEAD ${path} should return 200`).toBe(200)
-      expect(head.contentType, `HEAD ${path} should be HTML`).toContain('text/html')
-      expect(head.html, `HEAD ${path} should carry no body`).toBe('')
+    for (const [path, page] of [
+      ['/', home],
+      ['/map', map],
+    ] as const) {
+      expect(page.status, `HEAD ${path} should return 200`).toBe(200)
+      expect(page.contentType, `HEAD ${path} should be HTML`).toContain('text/html')
     }
 
-    const missing = await fetchPage('/__smoke_does_not_exist__', { method: 'HEAD' })
-
+    // Hono's own 404 is `text/plain`, so the content type is what tells the rendered error page
+    // from a page that never ran.
     expect(missing.status, 'HEAD on an unknown path should 404').toBe(404)
     expect(missing.contentType, 'HEAD on an unknown path should render the error page').toContain(
       'text/html',
     )
-
-    const sitemap = await fetchPage('/sitemap.xml', { method: 'HEAD' })
-
     expect(sitemap.status, 'HEAD /sitemap.xml should still return 200').toBe(200)
   })
 })

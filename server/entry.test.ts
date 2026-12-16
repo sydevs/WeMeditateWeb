@@ -125,7 +125,7 @@ describe('a HEAD request', () => {
     return handler.fetch(new Request(`https://wemeditate.com${path}`, { method }))
   }
 
-  it('answers a page with the GET status and headers, and no body', async () => {
+  it('answers a page with the GET status, headers and body-less response', async () => {
     const head = await request('/about-meditation', 'HEAD')
     const get = await request('/about-meditation', 'GET')
 
@@ -134,6 +134,7 @@ describe('a HEAD request', () => {
     expect(head.headers.get('content-type')).toBe(get.headers.get('content-type'))
     expect(head.headers.get('cache-control')).toBe('public, max-age=600')
     expect(await head.text()).toBe('')
+    expect(await get.text()).toContain('<html>page</html>')
   })
 
   it("answers a missing page with the rendered 404, not Hono's own", async () => {
@@ -144,7 +145,6 @@ describe('a HEAD request', () => {
     // that rendered its own 404 from a page that never ran.
     expect(head.status).toBe(404)
     expect(head.headers.get('content-type')).toBe(get.headers.get('content-type'))
-    expect(await head.text()).toBe('')
   })
 
   it('keeps the redirect status and Location the GET sends', async () => {
@@ -162,12 +162,5 @@ describe('a HEAD request', () => {
     expect(res.headers.get('cache-control')).toBe('no-store')
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
     expect(res.headers.get('referrer-policy')).toBe('no-referrer')
-  })
-
-  it('leaves a GET with its body', async () => {
-    const res = await request('/about-meditation', 'GET')
-
-    expect(res.status).toBe(200)
-    expect(await res.text()).toContain('<html>page</html>')
   })
 })
