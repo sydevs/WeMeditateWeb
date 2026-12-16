@@ -129,6 +129,16 @@ Three things not to undo:
 A component announcing something of its own — a form result, a loading state — uses its own live
 region (`FormBuilder`); this one is for navigation only.
 
+## A component's own heading is an `h2`
+
+The page's title is the one `<h1>` (`PageTemplate`, `LectureTemplate`, the meditation route), and
+`RichText` downgrades an authored `h1` to `h2` for the same reason. So a component that titles a
+section of a page opens at `h2` and nests from there — `FormBuilder`, `MusicLibrary`, `Playlist`,
+`RelatedContent`, the footer and the atlas content all do, and a deeper one skips a level on a page
+whose body is that component alone (#289). The gate's `music` target
+([tests/a11y/page-types.test.tsx](../../tests/a11y/page-types.test.tsx)) is what catches the skip;
+axe reads the level, never the drawn size, and every heading here carries its own text size.
+
 ## Common component patterns
 
 A component's props file is the inventory. These are the rules its types cannot state.

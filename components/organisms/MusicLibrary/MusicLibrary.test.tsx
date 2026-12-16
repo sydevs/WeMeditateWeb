@@ -88,8 +88,6 @@ describe('MusicLibrary — the playing track has one owner', () => {
 
     expect(lastLoad()).toEqual({ url: tracks[4].url, autoplay: true })
     expect(highlighted()).toEqual(['Flute Meditation'])
-    // The now-playing panel's own heading, a peer of the playlist's. The row
-    // carries the same words one level down, so the level is what tells them apart.
     expect(screen.getByRole('heading', { level: 2, name: 'Flute Meditation' })).toBeTruthy()
   })
 

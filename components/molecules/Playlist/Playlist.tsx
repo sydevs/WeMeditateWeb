@@ -138,9 +138,8 @@ export function Playlist({
 }: PlaylistProps) {
   return (
     <div className={`relative h-full flex flex-col ${className}`} {...props}>
-      {/* The list is a section of the page, not of whatever sits beside it, so
-          its heading is an `h2` and a row's an `h3`. A level below that skipped
-          one on `/music-for-meditation`, whose body is this list alone (#289). */}
+      {/* `/music-for-meditation`'s body is this list alone, so a level below
+          `h2` here skips one after the page's `h1` (#289). */}
       <div className="relative mb-4">
         <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
       </div>

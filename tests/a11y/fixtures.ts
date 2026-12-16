@@ -123,13 +123,10 @@ export const articlePage = {
  * page really carries, with its list resolved as `server/content-index.ts`
  * hands it over.
  *
- * **Pre-mortem.** Read from the live page on 2026-12-16
- * (`/api/pages?where[slug][equals]=music-for-meditation`): its body holds that
- * block and nothing else. The tracks are the shape `contentIndexTrack` in
- * `lib/content/blocks.ts` returns — the tag `id` is the SongTag slug and the
- * `label` its title, and `creditURL` is the album's `artistUrl`, which 14 of
- * the page's 27 songs leave empty. Both shapes are here, because an empty
- * href is the one `Link` refuses, so only a credited one is a second tab stop.
+ * **Pre-mortem.** The track shape is `contentIndexTrack`'s in
+ * `lib/content/blocks.ts`. One track is credited and one is not, because an
+ * empty `creditURL` is the href `Link` refuses — so only a credited row is a
+ * second tab stop, and most of the page's songs have none.
  */
 export const musicPage = {
   ...page('music-for-meditation', 'Music for Meditation'),
@@ -154,15 +151,6 @@ export const musicPage = {
           thumbnailURL: IMAGE.url,
           duration: 137,
           tags: [{ id: 'vocals', label: 'Vocals' }],
-        },
-        {
-          url: 'https://assets.sydevelopers.com/raga-malkauns.mp3',
-          title: 'Raga Malkauns',
-          credit: 'Koushik Aithal',
-          creditURL: 'https://sahajsongs.bandcamp.com/album/music-and-meditation',
-          thumbnailURL: IMAGE.url,
-          duration: 0,
-          tags: [{ id: 'flute', label: 'Flute' }],
         },
       ],
     }),
