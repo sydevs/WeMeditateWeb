@@ -222,6 +222,17 @@ describe('Pages data', () => {
     expect(await redirectOf('kundalini', 'en', { path: '/wrong/kundalini' })).toBeNull()
   })
 
+  // ⚠ `+onBeforeRoute`'s 301 away from a requested `/index` anchors on the
+  // whole pathname, so this arrives with the terminal slug `index` and is not
+  // the root. Keying the home page on that slug served it at every such URL.
+  it('does not serve the home page at a deeper path ending in `index`', async () => {
+    settings.homePage = { slug: 'welcome' }
+    getPageBySlug.mockResolvedValue(null)
+
+    await expect(data(request('index', 'en', { path: '/anything/index' }))).rejects.toThrow()
+    expect(getPageBySlug).toHaveBeenLastCalledWith(expect.objectContaining({ slug: 'index' }))
+  })
+
   it('reads `/` through the same page read as any slug, not from the config', async () => {
     settings.homePage = { slug: '' }
     getPageBySlug.mockResolvedValue({ id: 1, slug: '', content: [] })

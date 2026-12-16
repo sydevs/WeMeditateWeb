@@ -58,12 +58,19 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // the canonical redirect below.
   const pageRead = previewArgs(preview)
 
-  // `/` (routed as "index" by +onBeforeRoute) serves the config's home page,
-  // so its slug is known only once the config is in. It is then read, and
-  // advertises its locales, exactly as the page at its own slug would.
+  // ⚠ Read from the path, not from `slug`. `+onBeforeRoute` routes `/` as
+  // `/index`, but its 301 away from a requested `/index` anchors on the whole
+  // pathname — so `/anything/index` reaches here with the terminal slug
+  // `index` and is not the root. Keying on the slug served the home page at
+  // every such URL.
+  const isHome = normalizeContentPath(pageContext.urlPathname) === '/'
+
+  // `/` serves the config's home page, so its slug is known only once the
+  // config is in. It is then read, and advertises its locales, exactly as the
+  // page at its own slug would.
   let pageSlug = slug
 
-  if (slug === 'index') {
+  if (isHome) {
     const { homePage } = (await site).settings
 
     if (!homePage) {
@@ -88,10 +95,10 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // 302, not `/index`'s 301: a routing spelling is permanent, an editor's
   // slug is not, and a cached 301 would outlive a `homePage` change.
   //
-  // ⚠ Never for `index`, which is `/` itself after `+onBeforeRoute`. A home
-  // page an editor slugged `index` would otherwise redirect `/` to `/`, and
-  // the site's front page would answer only a redirect loop.
-  if (slug !== 'index' && settings.homePage?.slug && slug === settings.homePage.slug) {
+  // ⚠ Never at `/` itself. A home page an editor slugged `index` would
+  // otherwise redirect `/` to `/`, and the site's front page would answer only
+  // a redirect loop.
+  if (!isHome && settings.homePage?.slug && slug === settings.homePage.slug) {
     throw redirect(redirectTo('/'), 302)
   }
 
@@ -108,7 +115,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     canonicalPath &&
     // ⚠ `/` serves whatever `homePage` names, so sending it to that document's
     // own slug hands it to the branch above, and loops.
-    slug !== 'index' &&
+    !isHome &&
     // ⚠ The preview panel composes its URL from the editor's unsaved `slug` and
     // `parent` while `path` is the last autosave's, so this would bounce the
     // iframe off the URL the panel just opened.
