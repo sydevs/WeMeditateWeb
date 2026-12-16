@@ -57,11 +57,12 @@ describe('preview map', () => {
       matchMapRoute(localeFromPath(new URL(loc).pathname).pathWithoutLocale),
     )
 
-    // Off the canonical origin the route answers an empty document by design, so asserting that
-    // keeps this spec live on every preview. Only the indexable host can show the #443 defect: a
-    // key naming a client that owns no atlas subtree, whose answer is a valid empty list.
+    // Off the canonical origin the route publishes nothing at all, so this asserts the whole
+    // document is empty rather than only its atlas half — a preview that started listing URLs
+    // would invite the indexing `robots.txt` just refused. Only the indexable host can show the
+    // #443 defect: a key naming a client that owns no atlas subtree answers a valid empty list.
     if (!isCanonicalOrigin(origin)) {
-      expect(atlas, `${origin} publishes no sitemap, by design`).toEqual([])
+      expect(sitemapLocs(sitemap.html), `${origin} should publish no sitemap`).toEqual([])
 
       return
     }
