@@ -167,16 +167,22 @@ describe('meditationCardsFromChoices', () => {
     ])
   })
 
-  it('names a card by the meditation title, never by the internal label', async () => {
+  it('drops a meditation with no public title rather than listing it under the internal label', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      meditations([{ id: 105, title: 'Feel Calm', label: 'morning-med-5', _status: 'published' }]),
+      meditations([
+        { id: 105, title: 'Feel Calm', label: 'morning-med-5', _status: 'published' },
+        // `title` is a virtual upstream fallback and can be null; `label` is SahajCloud's
+        // internal name, which a visitor must never be shown.
+        { id: 106, title: null, label: 'evening-med-10', _status: 'published' },
+      ]),
     )
 
-    const [card] = await meditationCardsFromChoices([
-      { id: 25, title: '5 min', morningMeditation: 105 },
+    const cards = await meditationCardsFromChoices([
+      { id: 25, title: '5 min', morningMeditation: 105, eveningMeditation: 106 },
     ])
 
-    expect(card.title).toBe('Feel Calm')
+    expect(cards.map((card) => card.title)).toEqual(['Feel Calm'])
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
   })
 
   it('skips a choice with no id or no title', async () => {
