@@ -80,7 +80,10 @@ describe('useSiteNav', () => {
     // whose ancestor chain it could not resolve.
     const { result } = renderHook(() =>
       useSiteNav({
-        featuredPages: [{ id: 1, title: 'Draft' }, { id: 2, title: 'Orphan', path: null }],
+        featuredPages: [
+          { id: 1, title: 'Draft' },
+          { id: 2, title: 'Orphan', path: null },
+        ],
       } as unknown as WebConfig),
     )
 
