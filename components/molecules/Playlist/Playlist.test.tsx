@@ -7,6 +7,7 @@ import axe from 'axe-core'
 import { Playlist, visibleTracks, type MusicFilter } from './Playlist'
 import type { Track } from '@/lib/media/audio'
 import { Music } from 'lucide-react'
+import { openTag } from '@/tests/_helpers/markup'
 
 // `tags[].id` is the SongTag slug, which is also the `MusicFilter.id` a pill reports — checked
 // against `contentIndexTrack` in lib/content/blocks.ts and `songMusicFilters` in
@@ -73,17 +74,16 @@ interface Row {
 
 /**
  * The track rows in render order, each with whether `aria-current` marks it as
- * the playing one. A filter pill is a `<button>` too, so rows are the ones
- * carrying a track title.
+ * the playing one. A row's title is the element naming its play button, not a
+ * heading, so it is read off the one `id` in the row (#289).
  */
 function trackRows(html: string): Row[] {
   return html
-    .split('<button')
+    .split('<li')
     .slice(1)
-    .filter((chunk) => chunk.includes('<h3'))
     .map((chunk) => ({
-      title: chunk.match(/<h3[^>]*>([^<]*)<\/h3>/)?.[1] ?? '',
-      playing: chunk.slice(0, chunk.indexOf('>')).includes('aria-current="true"'),
+      title: chunk.match(/<span[^>]*\sid="[^"]*"[^>]*>([^<]*)<\/span>/)?.[1] ?? '',
+      playing: openTag(chunk, 'button').includes('aria-current="true"'),
     }))
 }
 
@@ -156,6 +156,33 @@ describe('Playlist highlighting under a filter', () => {
   it('highlights the same track with and without a filter', () => {
     expect(playingTitles(render(null, 4))).toEqual(['Flute Meditation'])
     expect(playingTitles(render('wind', 4))).toEqual(['Flute Meditation'])
+  })
+})
+
+describe('Playlist rows — the list semantics', () => {
+  it('renders every visible row as an item of one list', () => {
+    renderInDom(
+      <Playlist
+        currentTrackIndex={0}
+        filters={filters}
+        selectedFilter="wind"
+        title="Meditation Music"
+        tracks={tracks}
+        onTrackClick={() => {}}
+      />,
+    )
+
+    expect(screen.getAllByRole('list')).toHaveLength(1)
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+    // jsdom reads the role off the tag, so only the markup shows the explicit one.
+    expect(openTag(markup('wind', 0), 'ul')).toContain('role="list"')
+  })
+
+  it('names each row from its title without publishing a heading', () => {
+    const html = markup(null, 0)
+
+    expect(trackRows(html).map((row) => row.title)).toEqual(tracks.map((track) => track.title))
+    expect(html).not.toContain('<h3')
   })
 })
 

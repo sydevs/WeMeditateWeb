@@ -100,7 +100,7 @@ describe('MusicLibrary — the playing track has one owner', () => {
 
     toggleWind()
 
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(tracks.length)
+    expect(screen.getAllByRole('listitem')).toHaveLength(tracks.length)
     expect(highlighted()).toEqual(['Flute Meditation'])
     expect(player.load.mock.calls.length).toBe(loads)
   })
