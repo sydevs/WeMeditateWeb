@@ -88,7 +88,9 @@ describe('MusicLibrary — the playing track has one owner', () => {
 
     expect(lastLoad()).toEqual({ url: tracks[4].url, autoplay: true })
     expect(highlighted()).toEqual(['Flute Meditation'])
-    expect(screen.getByRole('heading', { level: 3, name: 'Flute Meditation' })).toBeTruthy()
+    // The now-playing panel's own heading, a peer of the playlist's. The row
+    // carries the same words one level down, so the level is what tells them apart.
+    expect(screen.getByRole('heading', { level: 2, name: 'Flute Meditation' })).toBeTruthy()
   })
 
   it('keeps the playing track when the filter is cleared', () => {
@@ -100,7 +102,7 @@ describe('MusicLibrary — the playing track has one owner', () => {
 
     toggleWind()
 
-    expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(tracks.length)
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(tracks.length)
     expect(highlighted()).toEqual(['Flute Meditation'])
     expect(player.load.mock.calls.length).toBe(loads)
   })

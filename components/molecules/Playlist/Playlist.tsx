@@ -86,9 +86,9 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
       />
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0 flex flex-col justify-center">
-          <h4 className="text-sm font-medium truncate" id={titleId}>
+          <h3 className="text-sm font-medium truncate" id={titleId}>
             {track.title}
-          </h4>
+          </h3>
           <Link
             external
             className={`relative text-xs truncate self-start mt-1 ${
@@ -138,9 +138,11 @@ export function Playlist({
 }: PlaylistProps) {
   return (
     <div className={`relative h-full flex flex-col ${className}`} {...props}>
-      {/* Playlist header */}
+      {/* The list is a section of the page, not of whatever sits beside it, so
+          its heading is an `h2` and a row's an `h3`. A level below that skipped
+          one on `/music-for-meditation`, whose body is this list alone (#289). */}
       <div className="relative mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+        <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
       </div>
 
       {/* Filters row (if provided) */}

@@ -16,7 +16,15 @@ import { EN_TRANSLATIONS, enT } from '@/lib/i18n/i18n'
 import { pageSeo } from '@/lib/seo/content-seo'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
 import { AXE_TAGS, axeOptions } from '@/tests/_helpers/axe'
-import { articlePage, atlasSeo, homePage, lecture, meditation, webConfig } from './fixtures'
+import {
+  articlePage,
+  atlasSeo,
+  homePage,
+  lecture,
+  meditation,
+  musicPage,
+  webConfig,
+} from './fixtures'
 
 /** Route data, swapped per target before the render. */
 const routeData: { current: unknown } = { current: {} }
@@ -106,6 +114,24 @@ const TARGETS = [
         page: articlePage,
         slug: articlePage.slug,
         seo: seoFor(articlePage, `/${articlePage.slug}`),
+      }
+
+      return (
+        <LayoutChrome>
+          <HomeOrArticlePage />
+        </LayoutChrome>
+      )
+    },
+  },
+  {
+    name: 'music',
+    chrome: true,
+    render: () => {
+      routeData.current = {
+        settings: webConfig,
+        page: musicPage,
+        slug: musicPage.slug,
+        seo: seoFor(musicPage, `/${musicPage.slug}`),
       }
 
       return (

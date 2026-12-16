@@ -80,9 +80,9 @@ function trackRows(html: string): Row[] {
   return html
     .split('<button')
     .slice(1)
-    .filter((chunk) => chunk.includes('<h4'))
+    .filter((chunk) => chunk.includes('<h3'))
     .map((chunk) => ({
-      title: chunk.match(/<h4[^>]*>([^<]*)<\/h4>/)?.[1] ?? '',
+      title: chunk.match(/<h3[^>]*>([^<]*)<\/h3>/)?.[1] ?? '',
       playing: chunk.slice(0, chunk.indexOf('>')).includes('aria-current="true"'),
     }))
 }

@@ -50,9 +50,9 @@ export function MusicLibrary({ tracks, filters }: MusicLibraryProps) {
             <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
             {/* Track Info Overlay */}
             <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
-              <h3 className="text-lg sm:text-xl font-semibold text-white truncate">
+              <h2 className="text-lg sm:text-xl font-semibold text-white truncate">
                 {currentTrack.title}
-              </h3>
+              </h2>
               <Link
                 external
                 className="text-sm text-white/90 hover:text-white truncate block mt-1 transition-colors duration-200"

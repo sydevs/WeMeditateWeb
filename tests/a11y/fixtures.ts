@@ -118,6 +118,60 @@ export const articlePage = {
   meta: { title: 'The Best Time To Meditate', description: 'When to sit, and why.', image: null },
 } as unknown as Page
 
+/**
+ * `/music-for-meditation`: the one `content-index` block of type `songs` that
+ * page really carries, with its list resolved as `server/content-index.ts`
+ * hands it over.
+ *
+ * **Pre-mortem.** Read from the live page on 2026-12-16
+ * (`/api/pages?where[slug][equals]=music-for-meditation`): its body holds that
+ * block and nothing else. The tracks are the shape `contentIndexTrack` in
+ * `lib/content/blocks.ts` returns — the tag `id` is the SongTag slug and the
+ * `label` its title, and `creditURL` is the album's `artistUrl`, which 14 of
+ * the page's 27 songs leave empty. Both shapes are here, because an empty
+ * href is the one `Link` refuses, so only a credited one is a second tab stop.
+ */
+export const musicPage = {
+  ...page('music-for-meditation', 'Music for Meditation'),
+  content: root([
+    block('content-index', {
+      type: 'songs',
+      resolvedTracks: [
+        {
+          url: 'https://assets.sydevelopers.com/bhairavi.mp3',
+          title: 'Bhairavi',
+          credit: 'Shakthidhar Iyer',
+          creditURL: 'https://www.shakthidhar.com/',
+          thumbnailURL: IMAGE.url,
+          duration: 412,
+          tags: [{ id: 'strings', label: 'Strings' }],
+        },
+        {
+          url: 'https://assets.sydevelopers.com/shlokas-agya.mp3',
+          title: 'Shlokas | Agya',
+          credit: 'Nicki Wells',
+          creditURL: '',
+          thumbnailURL: IMAGE.url,
+          duration: 137,
+          tags: [{ id: 'vocals', label: 'Vocals' }],
+        },
+        {
+          url: 'https://assets.sydevelopers.com/raga-malkauns.mp3',
+          title: 'Raga Malkauns',
+          credit: 'Koushik Aithal',
+          creditURL: 'https://sahajsongs.bandcamp.com/album/music-and-meditation',
+          thumbnailURL: IMAGE.url,
+          duration: 0,
+          tags: [{ id: 'flute', label: 'Flute' }],
+        },
+      ],
+    }),
+  ]),
+  author: null,
+  featuredVideo: null,
+  meta: null,
+} as unknown as Page
+
 export const meditation = {
   id: 105,
   title: 'Letting The Day Settle',
