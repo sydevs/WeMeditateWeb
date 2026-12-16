@@ -8,10 +8,10 @@ const POSTER_VARIANT = getVariantName('video', 'large')
 
 /**
  * The poster's box wherever a layout bounds it: `max-w-4xl` in
- * `LectureTemplate`, and 32px narrower inside `PageTemplate`'s `Container`,
- * which picks the same rung off the video ladder. A route that renders the
- * player unbounded passes its own — `/lectures/:id/embed` sets no Layout, so
- * the iframe's width is the box.
+ * `LectureTemplate`. A route that renders the player unbounded passes its own
+ * — `/lectures/:id/embed` sets no Layout, so the iframe's width is the box.
+ * The bare `PageTemplate` bounds nothing either until the redesign (#404) and
+ * keeps this default, so past 896px its poster is upscaled from the top rung.
  */
 export const BOUNDED_POSTER_SIZES = '(min-width: 896px) 896px, 100vw'
 

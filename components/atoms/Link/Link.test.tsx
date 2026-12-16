@@ -169,7 +169,7 @@ describe('<Link> transition', () => {
   })
 
   it('transitions the colour on every variant that paints one', () => {
-    for (const variant of ['default', 'primary', 'secondary', 'neutral'] as const) {
+    for (const variant of ['default', 'primary'] as const) {
       const html = renderToStaticMarkup(
         <Link href="/about" variant={variant}>
           About
@@ -185,7 +185,7 @@ describe('<Link> surface', () => {
   // A link on a dark surface lightens because its colours are surface
   // tokens, not because a caller remembered a `theme` prop.
   it('colours every variant from surface tokens, never a scale step', () => {
-    for (const variant of ['default', 'primary', 'secondary', 'neutral'] as const) {
+    for (const variant of ['default', 'primary'] as const) {
       const html = renderToStaticMarkup(
         <Link href="/about" variant={variant}>
           About
@@ -193,7 +193,7 @@ describe('<Link> surface', () => {
       )
 
       expect(html).not.toMatch(/\btext-(white|gray|teal|coral)\b/)
-      expect(html).toMatch(/\btext-(primary|secondary|fg-muted)\b/)
+      expect(html).toMatch(/\btext-primary\b/)
     }
   })
 

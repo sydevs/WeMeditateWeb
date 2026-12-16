@@ -49,7 +49,7 @@ describe('the key mark on a translated string', () => {
   })
 
   it('leaves a string only a screen reader speaks as it is', () => {
-    expect(t('common.a11y.dismiss')).toBe('Dismiss')
+    expect(t('common.a11y.breadcrumb')).toBe('Breadcrumb')
   })
 })
 

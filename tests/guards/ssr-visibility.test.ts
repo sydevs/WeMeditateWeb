@@ -31,8 +31,8 @@
  *
  * Condition 2 is read per file, not per element: a load event and the gate it
  * drives often sit in different components of one file, and pairing them by
- * element would miss that. Give `HeaderDropdown` or `Accordion` a load event
- * for some unrelated reason and its existing reveal is reported. The verdict on
+ * element would miss that. Give a file that already reveals something on a flag
+ * a load event for some unrelated reason and its existing reveal is reported. The verdict on
  * that site is then this guard's to change, never an exemption's.
  *
  * One gap is deliberate: a flag whose initial value the file does not bind —

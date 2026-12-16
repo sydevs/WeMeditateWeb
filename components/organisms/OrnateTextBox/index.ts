@@ -1,1 +1,0 @@
-export { OrnateTextBox } from './OrnateTextBox'

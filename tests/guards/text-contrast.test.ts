@@ -9,33 +9,26 @@
  * read against white — `--color-bg-warm` is declared with no call site, which
  * `blockConverters.test.tsx` asserts, so white is the only light background.
  *
- * It reads class strings rather than rendered components, because the pair that
- * matters is a fill and a label *of one variant*, which only the variant map
- * puts side by side. #179 moved the pairings that failed here.
- *
- * Its reach is one line: a `className` run is written on one, so a background
- * named two elements up is invisible to it. That is the blind spot, and it is
- * why `Button`'s maps are read on their own above.
+ * `Button` is rendered, because only its merged class list puts a fill beside
+ * the label of one variant. Everything else is read from the source, one line
+ * at a time: a `className` run is written on one, so a background named two
+ * elements up is invisible here. #179 moved the pairings that failed.
  */
 
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, it, expect } from 'vitest'
 
+import { Button } from '@/components/atoms/Button'
 import { contrast, isColor } from '@/tests/_helpers/contrast'
 import { repoRoot, readSource, sourceFiles } from './_source-scan'
 
-const BUTTON = readSource(`${repoRoot}/components/atoms/Button/Button.tsx`)
-
 /**
- * Pairings this guard does not measure, as `<path>:<text step>`: what SC 1.4.3
- * exempts, and the one deviation the reviewer took outright.
+ * Pairings this guard does not measure, as `<path>:<text step>`: the one
+ * deviation the reviewer took outright. What SC 1.4.3 exempts (a logotype,
+ * pure decoration) belongs here too, when a component draws one.
  */
 const EXEMPT = new Map([
-  // A brand mark, not text: the `square` and `circle` variants render only
-  // `LogoSvg`, and a logotype carries no contrast requirement.
-  ['components/atoms/graphics/Logo/Logo.tsx:white', 'logotype'],
-  // A sequence numeral the cards' own order already conveys, so it carries no
-  // information of its own: pure decoration, which SC 1.4.3 exempts.
-  ['components/organisms/TechniqueCard/TechniqueCard.tsx:gray-400', 'decorative'],
   // Not an exemption: a placeholder is text, and this fails 1.4.3 at 2.33:1.
   // Darkening it to the bar makes an empty field read as filled in, and #199
   // took that trade. Every call site pairs the field with a visible `<label
@@ -45,23 +38,28 @@ const EXEMPT = new Map([
 ])
 
 /**
- * Every `<variant>: '<classes>'` row of `Button`'s two variant maps, as the
- * fill, label and hover steps it names. A `bg-transparent` or a surface-token
- * label belongs to the surface specs, so a row missing either side is skipped.
+ * Every fill step each of `Button`'s variant and colour pairs draws, beside the
+ * label it draws there. Rendered, because only the merged class list holds a
+ * fill and its label together. A pair whose label is a surface token belongs to
+ * the surface specs, so it is skipped.
  */
-function filledVariants(): { variant: string; fill: string; label: string }[] {
-  const rows: { variant: string; fill: string; label: string }[] = []
+function filledVariants(): { name: string; fill: string; label: string }[] {
+  const colors = ['primary', 'secondary', 'neutral'] as const
+  const variants = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
 
-  for (const [, variant, classes] of BUTTON.matchAll(/^\s{4}(\w+):\s*'([^']*)',$/gm)) {
-    const label = classes.match(/\btext-(gray-\d+|white)\b/)?.[1]
-    const fills = [...classes.matchAll(/(?:^|\s)(?:hover:|active:)?(?:after:)?bg-([a-z]+-\d+)\b/g)]
+  return colors.flatMap((color) =>
+    variants.flatMap((variant) => {
+      const classes = renderToStaticMarkup(createElement(Button, { color, variant }, 'x'))
+      const label = classes.match(/(?:^|[\s"])text-((?:gray|teal|coral)-\d+|white)(?=[\s"])/)?.[1]
+      const fills = classes.matchAll(
+        /(?:^|[\s"])(?:hover:|active:)?bg-([a-z]+-\d+|white)(?=[\s"])/g,
+      )
 
-    if (!label || fills.length === 0) continue
-
-    for (const [, fill] of fills) rows.push({ variant, fill, label })
-  }
-
-  return rows
+      return label
+        ? [...fills].map(([, fill]) => ({ name: `${color} ${variant}`, fill, label }))
+        : []
+    }),
+  )
 }
 
 /** `bg-teal-700`, and the `hover:` or `after:` form, but never `bg-teal-700/40`. */
@@ -120,15 +118,21 @@ const VARIANTS = filledVariants()
 describe('text contrast', () => {
   // `it.each` over an empty list creates no test and reports nothing, so the
   // count is what makes a parse failure visible.
-  it('reads both of Button’s variant maps', () => {
-    expect(VARIANTS.map(({ variant }) => variant)).toEqual(
-      expect.arrayContaining(['primary', 'secondary']),
-    )
-    // Two maps, three fill steps each for primary and secondary.
-    expect(VARIANTS.length).toBeGreaterThanOrEqual(12)
+  it('reads a fill and a label off every filled variant', () => {
+    expect([...new Set(VARIANTS.map(({ name }) => name))].sort()).toEqual([
+      'neutral flat',
+      'neutral floating',
+      'neutral solid',
+      'primary flat',
+      'primary floating',
+      'primary solid',
+      'secondary flat',
+      'secondary floating',
+      'secondary solid',
+    ])
   })
 
-  it.each(VARIANTS)('clears 4.5:1 for a $variant label ($label on $fill)', ({ fill, label }) => {
+  it.each(VARIANTS)('clears 4.5:1 for a $name button ($label on $fill)', ({ fill, label }) => {
     expect(contrast(label, fill)).toBeGreaterThanOrEqual(4.5)
   })
 

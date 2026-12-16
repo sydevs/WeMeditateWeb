@@ -19,7 +19,7 @@ export function readRefusalFile(fileName: (typeof REFUSAL_FILES)[number]): strin
  * Two shorter routes do not work. `public/` is copied into the Vike app's build as well, where
  * `Disallow: /` would answer on wemeditate.com. And Vite takes one `publicDir`, so pointing it
  * at `.ladle/static` would replace `public/` for Ladle — which needs it, for the Raleway and
- * Futura faces `layouts/fonts.css` fetches and the background `DiscoverMeditation` renders.
+ * Futura faces `layouts/fonts.css` fetches.
  *
  * Emitting rather than copying keeps this working wherever Ladle points `outDir`, and under a
  * bare `ladle build` as much as under `pnpm ladle:build` — the Worker's build command is set in

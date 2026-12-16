@@ -14,6 +14,12 @@ export const StoryGrid = ({ children }: StoryGridProps) => (
   </div>
 )
 
+/**
+ * ⚠ The looser padding on a touch screen is the 44px tap floor, not spacing
+ * taste: packed tighter, a matrix's demo controls overlap each other's tap areas.
+ */
+const cellPadding = 'px-2 sm:px-3 py-1.5 sm:py-2 pointer-coarse:px-3 pointer-coarse:py-3'
+
 /** StoryGridHeader component for table headers. */
 export interface StoryGridHeaderProps {
   children: ReactNode
@@ -45,11 +51,15 @@ export const StoryGridHeaderCell = ({
 }: StoryGridHeaderCellProps) => {
   const className =
     size === 'primary'
-      ? 'px-2 sm:px-3 py-1.5 sm:py-2 text-center text-sm sm:text-base font-semibold opacity-60'
-      : 'px-2 sm:px-3 py-1.5 sm:py-2 text-center text-xs sm:text-sm font-medium opacity-40'
+      ? `${cellPadding} text-center text-sm sm:text-base font-semibold text-fg-muted`
+      : `${cellPadding} text-center text-xs sm:text-sm font-medium text-fg-muted`
+
+  // The corner above a column of row labels names nothing, and a screen reader
+  // announces an empty header cell as a header with no name.
+  if (children == null) return <td className={className} colSpan={colSpan} />
 
   return (
-    <th className={className} colSpan={colSpan}>
+    <th className={className} colSpan={colSpan} scope="col">
       {children}
     </th>
   )
@@ -84,8 +94,8 @@ export interface StoryGridCellProps {
 
 export const StoryGridCell = ({ children, isLabel = false }: StoryGridCellProps) => {
   const className = isLabel
-    ? 'block sm:table-cell px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold sm:font-medium opacity-60'
-    : 'block sm:table-cell px-2 sm:px-3 py-1.5 sm:py-2 text-left sm:text-center'
+    ? `block sm:table-cell ${cellPadding} text-xs sm:text-sm font-semibold sm:font-medium text-fg-muted`
+    : `block sm:table-cell ${cellPadding} text-start sm:text-center`
 
   return (
     <td className={className}>

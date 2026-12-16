@@ -75,7 +75,7 @@ describe('<EmbedButton>', () => {
   })
 
   it('keeps the snippet collapsed until the popover is opened (closed by default)', () => {
-    // The Dropdown renders its children only when open, so the iframe snippet is
+    // The Popover renders its children only when open, so the iframe snippet is
     // absent from the initial markup — opening is verified visually in Ladle.
     const html = renderToStaticMarkup(
       <EmbedButton

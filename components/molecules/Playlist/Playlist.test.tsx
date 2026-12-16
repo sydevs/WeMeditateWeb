@@ -6,7 +6,7 @@ import { render as renderInDom, screen, fireEvent } from '@testing-library/react
 import axe from 'axe-core'
 import { Playlist, visibleTracks, type MusicFilter } from './Playlist'
 import type { Track } from '@/lib/media/audio'
-import { MusicalNoteIcon } from '@heroicons/react/24/outline'
+import { Music } from 'lucide-react'
 
 // `tags[].id` is the SongTag slug, which is also the `MusicFilter.id` a pill
 // reports — verified against `contentIndexTrack` in lib/content/blocks.ts and
@@ -62,9 +62,9 @@ const tracks: Track[] = [
 ]
 
 const filters: MusicFilter[] = [
-  { id: 'strings', label: 'Strings', icon: MusicalNoteIcon },
-  { id: 'vocal', label: 'Vocal', icon: MusicalNoteIcon },
-  { id: 'wind', label: 'Wind', icon: MusicalNoteIcon },
+  { id: 'strings', label: 'Strings', icon: Music },
+  { id: 'vocal', label: 'Vocal', icon: Music },
+  { id: 'wind', label: 'Wind', icon: Music },
 ]
 
 interface Row {

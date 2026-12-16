@@ -1,1 +1,0 @@
-export { DiscoverMeditation } from './DiscoverMeditation'

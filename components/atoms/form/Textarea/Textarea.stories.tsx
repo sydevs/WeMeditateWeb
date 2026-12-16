@@ -1,100 +1,34 @@
 import type { Story, StoryDefault } from '@ladle/react'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
 import { Textarea } from './Textarea'
-import {
-  StorySection,
-  StoryWrapper,
-  StoryGrid,
-  StoryGridHeader,
-  StoryGridHeaderRow,
-  StoryGridHeaderCell,
-  StoryGridBody,
-  StoryGridRow,
-  StoryGridCell,
-} from '@/components/ladle'
 
 export default {
-  title: 'Atoms / Form',
+  title: 'Atoms / Inputs',
 } satisfies StoryDefault
 
-/**
- * Textarea component showcasing all sizes, auto-resize, validation states, and usage in context.
- */
+/** Textarea — the multiline sibling of Input, on the same field chrome. */
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Basic Examples">
-      <div className="flex flex-col gap-6 max-w-md">
-        <StorySection title="Default" variant="subsection">
-          <Textarea placeholder="Enter your message..." />
-        </StorySection>
-
-        <StorySection title="With Auto-resize" variant="subsection">
-          <Textarea autoResize placeholder="Start typing to see auto-resize..." />
-        </StorySection>
-
-        <StorySection title="Custom Rows" variant="subsection">
-          <Textarea placeholder="Tall textarea with 8 rows" rows={8} />
-        </StorySection>
+    <StorySection description="A plain multiline input." title="Default">
+      <div className="max-w-sm">
+        <Textarea aria-label="Your message" placeholder="Your message" rows={4} />
       </div>
     </StorySection>
 
-    <StorySection title="States × Variants">
-      <div className="[&_td:not(:first-child)]:min-w-80">
-        <StoryGrid>
-          <StoryGridHeader>
-            <StoryGridHeaderRow>
-              <StoryGridHeaderCell />
-              <StoryGridHeaderCell>Default</StoryGridHeaderCell>
-              <StoryGridHeaderCell>Minimal</StoryGridHeaderCell>
-            </StoryGridHeaderRow>
-          </StoryGridHeader>
-          <StoryGridBody>
-            <StoryGridRow>
-              <StoryGridCell isLabel>Default</StoryGridCell>
-              <StoryGridCell>
-                <Textarea placeholder="Normal textarea" />
-              </StoryGridCell>
-              <StoryGridCell>
-                <Textarea placeholder="Normal textarea" variant="minimal" />
-              </StoryGridCell>
-            </StoryGridRow>
-
-            <StoryGridRow>
-              <StoryGridCell isLabel>Success</StoryGridCell>
-              <StoryGridCell>
-                <Textarea defaultValue="Great feedback, thank you!" state="success" />
-              </StoryGridCell>
-              <StoryGridCell>
-                <Textarea
-                  defaultValue="Great feedback, thank you!"
-                  state="success"
-                  variant="minimal"
-                />
-              </StoryGridCell>
-            </StoryGridRow>
-
-            <StoryGridRow>
-              <StoryGridCell isLabel>Error</StoryGridCell>
-              <StoryGridCell>
-                <Textarea defaultValue="Too short" state="error" />
-              </StoryGridCell>
-              <StoryGridCell>
-                <Textarea defaultValue="Too short" state="error" variant="minimal" />
-              </StoryGridCell>
-            </StoryGridRow>
-
-            <StoryGridRow>
-              <StoryGridCell isLabel>Disabled</StoryGridCell>
-              <StoryGridCell>
-                <Textarea disabled placeholder="Disabled textarea" />
-              </StoryGridCell>
-              <StoryGridCell>
-                <Textarea disabled placeholder="Disabled textarea" variant="minimal" />
-              </StoryGridCell>
-            </StoryGridRow>
-          </StoryGridBody>
-        </StoryGrid>
+    <StorySection
+      description="`isInvalid` swaps to the error border and sets aria-invalid (pair it with an aria-describedby error message). `disabled` dims the field and blocks it."
+      title="States"
+    >
+      <div className="flex max-w-sm flex-col gap-3">
+        <Textarea isInvalid aria-label="Invalid" defaultValue="Too short" rows={3} />
+        <Textarea disabled aria-label="Disabled" defaultValue="Read only" rows={3} />
       </div>
     </StorySection>
+
+    <div />
   </StoryWrapper>
 )
+
 Default.storyName = 'Textarea'

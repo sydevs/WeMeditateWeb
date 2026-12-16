@@ -268,8 +268,8 @@ describe('local/no-import-in-effect, as the repo config wires it', () => {
 // replaces a rule's options per block, so what a file is linted with shows
 // only through ESLint.
 describe('an owned package, as the repo config wires it', () => {
-  const EMBLA =
-    "import useEmblaCarousel from 'embla-carousel-react'\n\nexport default useEmblaCarousel\n"
+  const AUDIO =
+    "import { useAudioPlayer } from 'react-use-audio-player'\n\nexport default useAudioPlayer\n"
   const VIDEO = "import { Slider } from '@videojs/react'\n\nexport default Slider\n"
   const SDK = "import { PayloadSDK } from '@payloadcms/sdk'\n\nexport default PayloadSDK\n"
   const SERVER = "import { getPage } from '@/server/sahajcloud'\n\nexport default getPage\n"
@@ -288,7 +288,7 @@ describe('an owned package, as the repo config wires it', () => {
     (await faults(code, filePath)).filter((ruleId) => ruleId === 'no-restricted-imports')
 
   it.each([
-    [EMBLA, 'components/molecules/Sample/Sample.tsx'],
+    [AUDIO, 'components/molecules/Sample/Sample.tsx'],
     [VIDEO, 'components/organisms/Sample/Sample.tsx'],
     [SDK, 'server/routes/api/probe/route.ts'],
     [SDK, 'pages/probe/+data.ts'],
@@ -301,13 +301,13 @@ describe('an owned package, as the repo config wires it', () => {
   })
 
   it.each([
-    [EMBLA, 'hooks/useCarousel.ts'],
+    [AUDIO, 'hooks/audio/useAudioPlayer.ts'],
     [VIDEO, 'components/molecules/VideoPlayer/probe.tsx'],
     [SDK, 'server/sahajcloud/payload-client.ts'],
     [WORKER_SENTRY, 'server/probe.ts'],
     [BROWSER_SENTRY, 'layouts/Probe.tsx'],
     // A spec or a story may import what its subject wraps.
-    [EMBLA, 'components/molecules/Sample/Sample.test.tsx'],
+    [AUDIO, 'components/molecules/Sample/Sample.test.tsx'],
     [VIDEO, 'components/organisms/Sample/Sample.stories.tsx'],
     [SERVER, 'server/routes/probe/route.ts'],
     [CONTEXT, 'hooks/usePageContext.ts'],
@@ -319,8 +319,8 @@ describe('an owned package, as the repo config wires it', () => {
   })
 
   it('keeps every other ban in an owner', async () => {
-    expect(await imports(VIDEO, 'hooks/useCarousel.ts')).toHaveLength(1)
-    expect(await imports(SERVER, 'hooks/useCarousel.ts')).toHaveLength(1)
+    expect(await imports(VIDEO, 'hooks/audio/useAudioPlayer.ts')).toHaveLength(1)
+    expect(await imports(SERVER, 'hooks/audio/useAudioPlayer.ts')).toHaveLength(1)
     expect(await imports(SERVER, 'components/molecules/VideoPlayer/probe.tsx')).toHaveLength(1)
     expect(await imports(BROWSER_SENTRY, 'server/sahajcloud/payload-client.ts')).toHaveLength(1)
   })
@@ -369,12 +369,6 @@ describe('dangerouslySetInnerHTML, as the repo config wires it', () => {
   // `--max-warnings 0` makes its warning a failure. Nothing else holds this.
   it('is refused in a component', async () => {
     expect(await faults(HTML, 'pages/map/_components/AtlasContent.tsx')).toContain(RULE)
-  })
-
-  it('passes in the one file that injects an asset this repo ships', async () => {
-    expect(
-      await faults(HTML, 'components/organisms/SubtleSystem/SubtleSystemChart.tsx'),
-    ).not.toContain(RULE)
   })
 })
 

@@ -19,17 +19,15 @@ except where the row names a guard.
 | A SahajCloud read | a read exported from `@/server/sahajcloud` | `@payloadcms/sdk` at a call site, or a deep import of `@/server/sahajcloud/<file>` | `server/sahajcloud/index.ts` |
 | A call over the network | `sahajCloudFetch` or the SDK, under `server/sahajcloud/` | a bare `fetch` — the three browser calls to this site's own `/api` are named owners | `server/sahajcloud/fetch.ts` |
 | A warning on a read | `warnOnce` | `Sentry.captureMessage` where a render reaches it | `server/error-utils.ts` |
-| A carousel | the `useCarousel` hook | `useEmblaCarousel` at the call site | `hooks/useCarousel.ts` |
 | The guided audio track | the `hooks/audio` players | `react-use-audio-player` at a call site, or a second player beside them — a bare `<audio>` stays right for a layer mixed under the voice | `hooks/audio/useAudioPlayer.ts` |
-| A masonry column layout | `react-masonry-css`, through `ContentGrid` or `MasonryGrid` | a hand-rolled column split | `components/molecules/ContentGrid/ContentGrid.tsx` |
 | Signing or verifying a JWT | `jose`, in `server/live-preview.ts` | a hand-rolled HMAC or base64url step | `server/live-preview.ts` |
 | Schema.org structured data | `@unhead/schema-org`, in `lib/seo/head-html.ts` | a hand-written JSON-LD `<script>` | `lib/seo/head-html.ts` |
-| A lightbox | the `Lightbox` molecule | `yet-another-react-lightbox` at a call site | `components/molecules/Lightbox/index.tsx` |
 | A video | the `VideoPlayer` molecule | `@videojs/*` at a call site | `components/molecules/VideoPlayer/index.tsx` |
 | An authored form and its captcha | the `FormBuilder` organism | `react-hook-form` or Turnstile at a call site | `components/organisms/FormBuilder/FormBuilder.tsx` |
-| Place search | the `LocationSearch` molecule | `@mapbox/search-js-*` at a call site | `components/molecules/LocationSearch/index.tsx` |
 | Copying to the clipboard | the `useClipboard` hook | `navigator.clipboard` | `hooks/useClipboard.ts` |
 | Sentry in the Worker | `@sentry/cloudflare` | another `@sentry/*` package under `server/` | `server/error-utils.ts` |
+| A component's class variants | `tv()` from `lib/styles/tv.ts` | `tailwind-variants` or `tailwind-merge` at a call site | `components/atoms/Button/Button.tsx` |
+| A select, a popover or a tooltip | the `Select`, `Popover` and `Tooltip` atoms | `@radix-ui/*` at a call site, a native `<select>`, or a second floating library | `components/atoms/Popover/Popover.tsx` |
 | A link | the `Link` atom | a raw `<a>` (`tests/guards/bare-anchors.test.ts`) | `components/atoms/Link/Link.tsx` |
 | An image's URL or `srcSet` | the `Image` atom, or `lib/media/cloudflare-images.ts` under it | a Cloudflare image URL built by hand, or a seventh raw `<img>` (`tests/guards/image-variants.test.ts`) | `components/atoms/Image/Image.tsx` |
 | The locale or the origin, in a component | `useLocale`, `useOrigin`, `useOptionalPageContext` | `usePageContext()` from `vike-react`, which is `undefined` under the unit suite, where no Vike provider is mounted | `hooks/usePageContext.ts` |
@@ -41,7 +39,6 @@ except where the row names a guard.
 | Job | Use | Not | Example |
 | --- | --- | --- | --- |
 | A server route | `hono` | a bare `fetch` handler | `server/routes/robots.txt/route.ts` |
-| Positioning a new floating panel | `@floating-ui/react` | hand-written coordinate maths | `components/atoms/Dropdown/Dropdown.tsx` |
 | Retrying a read, or degrading one | `withRetry`, `degrade` | a hand-written loop or fallback | `server/sahajcloud/related.ts` |
 | A URL on this site | `lib/urls/urls.ts`, `lib/urls/document-routes.ts` | a path or an origin joined at the call site | `lib/urls/urls.ts` |
 | A slug or an anchor id | `slugify` | a second slugifier | `lib/urls/slugify.ts` |

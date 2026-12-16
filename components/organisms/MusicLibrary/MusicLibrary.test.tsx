@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MusicalNoteIcon } from '@heroicons/react/24/outline'
+import { Music } from 'lucide-react'
 import { MusicLibrary } from './MusicLibrary'
 import type { MusicFilter, Track } from '@/components/molecules'
 import type { AudioPlayerControls, AudioPlayerState } from '@/hooks/audio'
@@ -48,8 +48,8 @@ const tracks = [
 ]
 
 const filters: MusicFilter[] = [
-  { id: 'strings', label: 'Strings', icon: MusicalNoteIcon },
-  { id: 'wind', label: 'Wind', icon: MusicalNoteIcon },
+  { id: 'strings', label: 'Strings', icon: Music },
+  { id: 'wind', label: 'Wind', icon: Music },
 ]
 
 const row = (title: string) => screen.getByRole('button', { name: new RegExp(title) })

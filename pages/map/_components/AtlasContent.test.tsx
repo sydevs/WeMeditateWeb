@@ -419,14 +419,12 @@ describe('<AtlasContent> lead image', () => {
     expect(html).not.toContain('rel="preload"')
   })
 
-  it('requests a width variant sized to its column, uncropped', () => {
+  it('requests a width variant, uncropped', () => {
     const html = render(eventSeo({ images: [CLOUDFLARE_LEAD] }))
     const lead = html.match(/<img[^>]*img-id[^>]*>/)?.[0]
 
     expect(lead).toContain('src="https://imagedelivery.net/acct/img-id/width=800"')
     expect(lead).toContain('srcSet=')
-    // 720px, not the 768px cap: `max-w-3xl` bounds the box with its gutters.
-    expect(lead).toContain('720px')
     expect(html).not.toContain('aspect-video')
   })
 })

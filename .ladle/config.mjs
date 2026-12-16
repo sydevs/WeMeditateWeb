@@ -18,11 +18,32 @@ export default {
   // Use the project's Vite config
   viteConfig: '.ladle/vite.config.ts',
 
-  // Disable the dark-mode toggle — the component library is light-theme only
+  // The atomic levels in build order, each alphabetical inside, as Ladle sorts
+  // them. Ladle ships this function to the browser as its source text, so it
+  // cannot read anything else in this module.
+  storyOrder: (stories) => {
+    const order = ['atoms', 'molecules', 'organisms']
+    const rank = (story) => {
+      const at = order.indexOf(story.split('--')[0])
+      return at === -1 ? order.length : at
+    }
+    return stories.toSorted((a, b) => rank(a) - rank(b))
+  },
+
   addons: {
+    // The component library is light-theme only
     theme: {
-      enabled: false, // removes the dark/light toggle from the toolbar
-      defaultState: 'light', // forces light theme
+      enabled: false,
+      defaultState: 'light',
+    },
+    source: {
+      enabled: false,
+    },
+    ladle: {
+      enabled: false,
+    },
+    rtl: {
+      enabled: false,
     },
   },
 }

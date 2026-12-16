@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
+import './radix-dom'
 
 /**
  * Click a popover trigger by its accessible name, and hand back it with the

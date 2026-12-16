@@ -96,7 +96,7 @@ export function getImageSrcSet(baseUrl: string, aspectRatio: AspectRatio): strin
  * Exported for a caller that must size a box itself: a fixed-height image in
  * natural flow renders `height × ratio` wide, and nothing else says how wide.
  */
-export const ASPECT_RATIO_VALUES: Record<AspectRatio, number> = {
+const ASPECT_RATIO_VALUES: Record<AspectRatio, number> = {
   square: 1,
   '4-3': 4 / 3,
   '3-2': 3 / 2,

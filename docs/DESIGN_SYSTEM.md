@@ -3,6 +3,13 @@
 Component architecture, design tokens and accessibility standards for WeMeditate's React +
 Tailwind component library, which uses the Atomic Design methodology.
 
+> **The site's design was removed ahead of a redesign** (sydevs/WeMeditateWeb#404, under
+> sydevs/WeMeditateWeb#403). CMS pages, the menu and the footer render as unstyled semantic HTML.
+> What this guide describes is what the surviving components still use: the meditation player,
+> the lecture and video player, the audio player and music library, the forms, and the atoms
+> under them. The redesign replaces the tokens and adds its own components; until it does, do not
+> add design here.
+
 ## Atomic Design hierarchy
 
 | Level | Definition | Directory |
@@ -45,20 +52,17 @@ Three scales carry the brand. Each declares ten steps — `--color-teal-50` thro
 | `800` | `#2e5652` | `#8b3420` | `#5e6063` |
 | `900` | `#1f3a38` | `#5f2318` | `#555555` |
 
-Six tokens stand outside the scales:
+Three tokens stand outside the scales:
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `--color-accent` | `#ff856f` | Bright coral, for a strong CTA |
 | `--color-error` | `#c34040` | Error text, borders and fills |
 | `--color-error-dark` | `#8b0000` | Critical error |
 | `--color-success` | `#427b73` | Success states — the same value as `--color-teal-600` |
-| `--color-info` | `#61aaa0` | Info states — the same value as `--color-teal-500` |
-| `--color-bg-warm` | `#faf0e3` | Warm page background |
 
 Which step each role reaches for is the components' own business, and
-`tests/guards/text-contrast.test.ts` measures every pairing they name against white — the only
-light background, since `--color-bg-warm` has no call site.
+`tests/guards/text-contrast.test.ts` measures every pairing they name against white, the only
+light background.
 
 `--color-gray-700`, `--color-teal-600` and `--color-error` each sit at the lightest value of their
 own hue and saturation that clears 4.5:1, so the brand reads as close to its original as the bar
@@ -75,12 +79,11 @@ token; a component uses the class and gets whichever surface it sits on.
 
 | Class | Light | Dark | Used for |
 | --- | --- | --- | --- |
-| `text-fg` | `gray-900` | white | Headings, current breadcrumb, countdown, splash |
-| `text-fg-muted` | `gray-700` | white | Body and nav text, neutral links, outline and ghost buttons |
+| `text-fg` | `gray-900` | white | Headings |
+| `text-fg-muted` | `gray-700` | white | Body text, neutral links, outline and ghost buttons |
 | `text-primary`, `-strong` | `teal-600`, `teal-700` | `teal-300`, `teal-200` | Links, primary icons and spinners |
 | `text-secondary`, `-strong` | `coral-600`, `coral-700` | `coral-300`, `coral-200` | Secondary links, icons and spinners |
-| `border-line` | `gray-500` | white | Outline button border, breadcrumb separator |
-| `border-line-subtle` | `gray-200` | white | Header rules |
+| `border-line` | `gray-500` | white | Outline button border |
 | `bg-tint` | `gray-100` | white at 20% | Ghost button hover and active fill |
 | `bg-highlight`, `text-on-highlight` | `teal-100`, `gray-800` | white, `gray-800` | Outline hover |
 | `focus-ring` | `teal-600` over white | white over `teal-900` | Every focus indicator |
@@ -89,18 +92,16 @@ Each works with any colour utility (`border-primary`, `bg-fg/50`). Filled button
 steps, being the same on every surface. The rules for *setting* a surface are in
 [docs/rules/design-system.md](rules/design-system.md).
 
-**The dark side is narrower than the light side, and no product component tests it.** `teal-300`
-and `coral-300` keep the brand colour recognizable but clear 4.5:1 only against a `900` step —
-3.82:1 on `teal-800`, and 2.19:1 on `OrnateTextBox`'s gradient at its lightest stop `#8a6f56`. A
-`Splash` photograph cannot be measured at all. Neither component draws either token, both painting
-white throughout, so the only evidence is the story wrappers — and those were moved onto
-`teal-900` rather than the steps changed (#179). Measure the pair against your own surface before
-you are the first component to draw one.
+**The dark side is narrower than the light side, and no product component draws on it.**
+`teal-300` and `coral-300` keep the brand colour recognizable but clear 4.5:1 only against a `900`
+step — 5.71:1 on `teal-900`, 3.82:1 on `teal-800`. The only evidence is the story wrappers, which
+sit on `teal-900` (#179). Measure the pair against your own surface before you are the first
+component to draw one.
 
 ### Typography
 
-`font-sans` is Raleway, the default for all text. `font-number` is Futura Book, for countdowns,
-large numbers and special headings. Raleway ships weights 200–700, with `font-light` the body
+`font-sans` is Raleway, the default for all text. `font-number` is Futura Book, for large
+numbers such as a player's clock. Raleway ships weights 300–700, with `font-light` the body
 default and `font-medium` the heading weight. [layouts/fonts.css](../layouts/fonts.css) loads
 them, and [public/fonts/README.md](../public/fonts/README.md) has the file layout.
 
@@ -134,17 +135,16 @@ optionally a README with its API.
 [components/atoms/README.md](../components/atoms/README.md) indexes the atoms.
 
 A component imports from its own level or a lower one, never a higher one: an atom's contract
-with a molecule lives with the atom, as the `Image` atom's lightbox context does.
+with a molecule lives with the atom.
 [tests/guards/atomic-imports.test.ts](../tests/guards/atomic-imports.test.ts) holds the rule.
 
-**`ContentGrid` and `MasonryGrid` are not interchangeable**: `ContentGrid` lays out `ContentCard`
-items and always shows every one; `MasonryGrid` lays out text behind a "Show More" control.
+**All four levels keep their `index.ts` barrel**, so the redesign has the structure to export
+into — do not delete one for having no importer today (#412).
 
 ### SVG components
 
-Extract a standalone SVG into `components/atoms/graphics/svgs/` — a brand icon, an illustration,
-a decorative element. Keep an inline SVG only where it is specific to one component, and use
-`Icon` for a standard UI icon.
+A standard UI icon comes from `lucide-react`. Give any other SVG its own component file beside the one
+component that draws it, and move it to `components/atoms/` when a second one needs it.
 
 - Suffix the name with `Svg`, extend `ComponentProps<'svg'>`, and size through `className`, never
   a custom size prop.
@@ -165,23 +165,11 @@ better.
 | The styling is specific to one page | It repeats in 3 or more locations |
 | It is used in only 1–2 places | It composes several atoms |
 | It has no behavior | It needs many conditional styles or variants |
-| | It renders as different elements (a polymorphic `Heading`) |
+| | It renders as different elements |
 
 If a wrapper only repeats Tailwind classes with no logic, use the classes directly instead: the
 project removed its `Text` component for exactly that, and callers now write the classes
 themselves.
-
-## Extract a design from an existing page
-
-1. Identify the atomic level, and note where and how the design is used.
-2. Read the values from DevTools, pseudo-elements included, and map each to the closest Tailwind
-   token. Use an arbitrary value (`/[0.18]`) only where no token is close.
-3. Implement mobile-first, add the `sm:`/`md:`/`lg:` overrides, and test every breakpoint.
-4. Check the edge cases — long text, a missing optional field, every viewport — then compare
-   against the original for contrast, semantic HTML and ARIA.
-
-[MCP_USAGE.md](MCP_USAGE.md) has the Playwright MCP workflow that reads those values off a live
-page.
 
 ## Size variants
 
@@ -205,8 +193,10 @@ separate atom instead.
 
 ## Rich text rendering
 
-PayloadCMS content arrives as a rich-text AST. Build one renderer per node type under
-`components/organisms/RichTextRenderer/nodes/`, switched on `node.type`.
+`components/organisms/RichText/` renders SahajCloud's Lexical content through
+`@payloadcms/richtext-lexical/react`, with converters for headings, links, relationships and
+uploads. Custom Page blocks are keyed by `blockType` in `blockConverters.tsx`; only
+`content-index` has an entry today, and a block with none renders nothing.
 
 ## Locale-aware components
 
@@ -230,7 +220,7 @@ for it only when composition does not work.
   `<picture>`, which trades the preload for the WebP fallback above. Set it on one or two images
   per page; the prop's own docs say why marking everything prioritizes nothing. A hero that must
   fill a sized parent hand-rolls its `<img>`, because the atom's container owns that layout and
-  #145 deferred a fill mode. `<Splash priority>` is the worked example.
+  #145 deferred a fill mode. The meditation player's frame is the worked example.
 - **A component's first-render state must produce visible markup.** Gating an element on
   `opacity-0` until a `useState(true)` clears ships it invisible from the server and out of LCP
   contention. Enter a loading state only after the first render (#145).
@@ -253,8 +243,7 @@ for it only when composition does not work.
 Honouring reduced motion is a house convention here, not a conformance item: WCAG 2.1 puts
 animation from interactions at AAA (2.3.3), and 2.2.2 Pause, Stop, Hide starts above five seconds.
 A JavaScript-driven animation a visitor's own action triggers checks
-`prefers-reduced-motion: reduce` and skips it — see
-[hooks/useFadeOnChange.ts](../hooks/useFadeOnChange.ts).
+`prefers-reduced-motion: reduce` and skips it.
 
 ## Tailwind configuration
 
@@ -292,16 +281,10 @@ container width is. **`aspectRatio` is held by `local/image-aspect-ratio`**
 [tests/guards/image-variants.test.ts](../tests/guards/image-variants.test.ts) proves the rule is
 still wired to the tree, and pins the raw `<img>` population it cannot reach.
 
-`<Splash>` and `<SplashLoader>` take `imageAspectRatio`/`imageSize` for the same treatment.
-
 ## Icons
 
-This project uses [Heroicons](https://heroicons.com/), imported from
-`@heroicons/react/24/outline` or `/solid` and passed to the `Icon` wrapper.
-
-An icon with no `aria-label` is decorative, and `Icon` marks it `aria-hidden`. Pass `aria-label`
-where the icon carries meaning on its own: the wrapper becomes `role="img"` so the name reaches
-the accessibility tree, because ARIA forbids naming the bare `<span>` it otherwise renders as.
+Icons come from [Lucide](https://lucide.dev/), imported from `lucide-react` and passed as children.
+The icon section of [rules/design-system.md](rules/design-system.md) has the naming rule.
 
 ## Component stories
 

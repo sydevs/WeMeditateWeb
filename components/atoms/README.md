@@ -7,30 +7,22 @@ functional piece — it cannot divide into smaller pieces without losing its mea
 
 | Category | Components |
 | --- | --- |
-| Content | Heading, PageTitle, Blockquote, Link |
-| Interactive | Button, Dropdown, Tooltip |
-| Form inputs | Input, Textarea, Checkbox, Radio, Select |
-| Media | Image, Icon, Avatar |
-| Brand and graphics | Logo, LanguageFlag, SocialIcon, and the SVG icons in `graphics/svgs/` |
-| Feedback | Spinner, SplashLoader, Placeholder, Badge |
-| Layout | Container, LeafDivider, Breadcrumbs |
+| Content | Link |
+| Interactive | Button, Popover, Tooltip |
+| Form inputs | Input, Textarea, Checkbox, Select |
+| Media | Image |
+| Feedback | Spinner |
 | Navigation | SkipLink |
-| Specialty | Countdown |
 
-Typography patterns (sizing, weight, color) live in
-[Typography.stories.tsx](Typography.stories.tsx) as documentation, with no component wrapper.
-Use Tailwind utility classes directly for text styling instead.
-
-[surface.ts](surface.ts) is not a component. It maps a `Surface` value to its `surface-*` class,
-for the few components that paint one. Atoms never take one. The barrel carries it all the
-same, because the barrel is how anything outside `components/atoms/` reaches in. See the `Surfaces` section of
-[docs/rules/design-system.md](../../docs/rules/design-system.md).
+The site's design was removed ahead of a redesign (sydevs/WeMeditateWeb#404): these are the atoms
+the surviving components use. Use Tailwind utility classes directly for text styling; there is no
+text component.
 
 ## Import
 
 Import from the barrel:
 ```tsx
-import { Button, Heading, Input, Image } from '.'
+import { Button, Input, Image } from '.'
 ```
 
 Or import a single component directly:

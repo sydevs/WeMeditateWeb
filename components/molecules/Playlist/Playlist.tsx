@@ -1,6 +1,7 @@
 import { ComponentProps, useId } from 'react'
-import { Button, type HeroIcon, Link } from '@/components/atoms'
+import { Button, Link } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
+import type { LucideIcon } from 'lucide-react'
 import { formatDuration } from '@/lib/media/duration'
 
 export interface MusicFilter {
@@ -10,8 +11,7 @@ export interface MusicFilter {
   /** Display label for the filter */
   label: string
 
-  /** Icon component from Heroicons */
-  icon: HeroIcon
+  icon: LucideIcon
 }
 
 export interface PlaylistProps extends Omit<ComponentProps<'div'>, 'children'> {
@@ -95,7 +95,6 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
               isCurrentTrack ? 'text-teal-50 hover:text-white transition-colors duration-200' : ''
             }`}
             href={track.creditURL}
-            size="inherit"
             variant={isCurrentTrack ? 'unstyled' : 'primary'}
           >
             {track.credit}
@@ -152,12 +151,13 @@ export function Playlist({
               <Button
                 key={filter.id}
                 aria-pressed={selectedFilter === filter.id}
-                icon={filter.icon}
-                shape="circular"
-                size="xs"
-                variant={selectedFilter === filter.id ? 'primary' : 'ghost'}
+                color={selectedFilter === filter.id ? 'primary' : 'neutral'}
+                radius="full"
+                size="sm"
+                variant={selectedFilter === filter.id ? 'solid' : 'ghost'}
                 onClick={() => onFilterChange?.(filter.id)}
               >
+                <filter.icon className="size-4" />
                 {filter.label}
               </Button>
             ))}

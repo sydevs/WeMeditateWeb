@@ -168,12 +168,10 @@ export function MeditationTemplate({
   // Validate required fields
   if (!meditation.url) {
     return (
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-          <h2 className="text-xl font-bold text-red-900 mb-2">{t('errors.general.heading')}</h2>
-          <p className="text-red-700">{t('meditation.general.missing_audio')}</p>
-        </div>
-      </div>
+      <>
+        <h2>{t('errors.general.heading')}</h2>
+        <p>{t('meditation.general.missing_audio')}</p>
+      </>
     )
   }
 

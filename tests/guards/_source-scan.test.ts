@@ -12,7 +12,7 @@ import { componentGlobs, sourceFiles, specifiers } from './_source-scan'
 
 describe('the shared component scan set', () => {
   it('matches the component tree (no guard built on it is silently empty)', () => {
-    expect(sourceFiles(componentGlobs).length).toBeGreaterThan(50)
+    expect(sourceFiles(componentGlobs).length).toBeGreaterThan(20)
   })
 })
 

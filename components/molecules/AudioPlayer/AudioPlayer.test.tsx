@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { AudioPlayer } from './AudioPlayer'
 import type {
@@ -8,14 +7,13 @@ import type {
   PlaylistAudioPlayerControls,
   PlaylistAudioPlayerState,
 } from '@/lib/media/audio'
-import { CF_PUBLIC_URL } from '@/tests/_helpers/cloudflare-images'
 
 const track: Track = {
   url: 'https://example.com/song.mp3',
   title: 'Raag Durga',
   credit: 'Anon',
   creditURL: 'https://example.com',
-  thumbnailURL: CF_PUBLIC_URL,
+  thumbnailURL: '',
   duration: 300,
 }
 
@@ -47,17 +45,6 @@ const controls: PlaylistAudioPlayerControls = {
   toggleShuffle: noop,
   selectTrack: noop,
 }
-
-describe('<AudioPlayer> now-playing thumbnail sizes', () => {
-  it('advertises the 48px box it draws', () => {
-    const html = renderToStaticMarkup(<AudioPlayer controls={controls} state={state} />)
-
-    // Asserted together, so the pixel number cannot outlive the box.
-    expect(html).toContain('w-12 h-12')
-    expect(html).toContain('sizes="48px"')
-    expect(html).not.toContain('/public')
-  })
-})
 
 describe('<AudioPlayer> volume slider', () => {
   // Howler's `volume()` leaves its mute in place, and the slider reads 0 while

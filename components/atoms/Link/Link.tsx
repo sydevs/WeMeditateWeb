@@ -16,22 +16,10 @@ export interface LinkProps extends Omit<ComponentProps<'a'>, 'href'> {
    * Visual style variant
    * - default: Teal with underline on hover (standard link)
    * - primary: Teal, medium weight, no underline
-   * - secondary: Coral, medium weight
-   * - neutral: Gray tones
    * - unstyled: No styling (useful for custom styling)
    * @default 'default'
    */
-  variant?: 'default' | 'primary' | 'secondary' | 'neutral' | 'unstyled'
-
-  /**
-   * Size variant (affects font size)
-   * - sm: Small text (text-sm)
-   * - base: Base text size (text-base)
-   * - lg: Large text (text-lg)
-   * - inherit: Inherits parent font size (no text-* class)
-   * @default 'inherit'
-   */
-  size?: 'sm' | 'base' | 'lg' | 'inherit'
+  variant?: 'default' | 'primary' | 'unstyled'
 
   /**
    * Whether the link is external: it opens in a new tab, with the security
@@ -66,7 +54,6 @@ export function Link({
   href,
   locale,
   variant = 'default',
-  size = 'inherit',
   external = false,
   className = '',
   children,
@@ -105,17 +92,7 @@ export function Link({
     default:
       'text-primary hover:text-primary-strong hover:underline transition-colors duration-200',
     primary: 'text-primary font-medium hover:text-primary-strong transition-colors duration-200',
-    secondary:
-      'text-secondary font-medium hover:text-secondary-strong transition-colors duration-200',
-    neutral: 'text-fg-muted hover:text-fg transition-colors duration-200',
     unstyled: '',
-  }
-
-  const sizeStyles = {
-    sm: 'text-sm',
-    base: 'text-base',
-    lg: 'text-lg',
-    inherit: '',
   }
 
   // A refused href opens nothing, so it announces nothing and opens no tab.
@@ -123,7 +100,7 @@ export function Link({
   const externalProps = opensNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 
   // An `aria-label` replaces the accessible name outright, so a child the
-  // caller cannot see would never be read. `SocialShare` lost the whole
+  // caller cannot see would never be read. An icon link once lost the whole
   // announcement that way (#238). Both cases read the one suffix key after
   // the link's own name: children get it as an `sr-only` sibling, and a
   // label gets it joined on here, the same order a reader hears either way.
@@ -137,7 +114,7 @@ export function Link({
   return (
     <a
       aria-label={label}
-      className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      className={`${baseStyles} ${variantStyles[variant]} ${className}`}
       href={safe ? localeHref(linkLocale, href) : undefined}
       {...externalProps}
       {...props}

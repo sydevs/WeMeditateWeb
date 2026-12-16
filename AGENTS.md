@@ -9,6 +9,21 @@ It holds only facts that apply everywhere and that the code does not show. Rules
 the tree, and steps for a procedure, load on demand — see [Where everything
 lives](#where-everything-lives).
 
+## The design is removed until the redesign
+
+The site's design was removed ahead of a full redesign (sydevs/WeMeditateWeb#404, under the goal
+sydevs/WeMeditateWeb#403). Until that lands:
+
+- **A CMS page, the menu and the footer render as unstyled semantic HTML, by decision.** Do not
+  style them, and do not bring a deleted component back: `PageTemplate`, `RichText`,
+  `layouts/SiteMenu.tsx` and `RelatedContent` carry no design on purpose. A custom Page block
+  with no converter renders nothing.
+- **`MeditationPlayer`, `MeditationTemplate` and `pages/meditations/` are not to be changed.**
+  They are kept as they were, for the live preview above all.
+- **What still carries design** is the players, the audio and music components, the forms, the
+  atlas page, and the atoms under them. A defect in one is fixed; none is redesigned.
+- The last commit with the full design is `b574d26`.
+
 ## Debugging: confirm with evidence before concluding
 
 Pages render on the server from live PayloadCMS data, so source alone does not show the real
@@ -73,8 +88,10 @@ These apply whether or not the matching rule or skill is loaded.
     `pnpm types:cms` does not reach this file, so a new key works the moment it is declared. A bot
     copies it to SahajCloud's `wm-web-translations` global on merge (sydevs/claude-workflow#335);
     never hand-edit that copy.
-    - **A key nothing reads is removed from the declaration.** SahajCloud keeps its words for a
-      re-declaration.
+    - **A key nothing reads is removed from the declaration.** ⚠ SahajCloud's save drops a
+      stored value for a key the schema no longer declares (sydevs/SahajCloud#1377), so a key
+      whose wording is worth keeping takes a `HELD_DECLARED` entry in
+      `tests/guards/translation-keys.test.ts` instead.
     - ⚠ **A rename that must keep its translations carries `"renamedFrom": "<old.key>"`** on the
       leaf. SahajCloud's boot reconcile reads `renamedFrom` and a plural key's object `default`
       (sydevs/SahajCloud#1324).

@@ -63,30 +63,11 @@ const OWNED = [
   {
     rule: 'imports',
     entry: {
-      group: ['embla-carousel-react'],
-      message: 'A carousel is useCarousel in @/hooks/useCarousel (docs/stack.md).',
-    },
-    owners: ['hooks/useCarousel.ts'],
-  },
-  {
-    rule: 'imports',
-    entry: {
       group: ['react-use-audio-player'],
       message:
         'The guided track plays through the @/hooks/audio players. A layer mixed under the voice is a bare <audio> (docs/stack.md).',
     },
     owners: ['hooks/audio/useAudioPlayer.ts'],
-  },
-  {
-    rule: 'imports',
-    entry: {
-      group: ['react-masonry-css'],
-      message: 'A masonry layout is the MasonryGrid or ContentGrid molecule (docs/stack.md).',
-    },
-    owners: [
-      'components/molecules/ContentGrid/ContentGrid.tsx',
-      'components/molecules/MasonryGrid/MasonryGrid.tsx',
-    ],
   },
   {
     rule: 'imports',
@@ -107,14 +88,6 @@ const OWNED = [
   {
     rule: 'imports',
     entry: {
-      group: ['yet-another-react-lightbox', 'yet-another-react-lightbox/*'],
-      message: 'Use the Lightbox molecule (docs/stack.md).',
-    },
-    owners: ['components/molecules/Lightbox/**'],
-  },
-  {
-    rule: 'imports',
-    entry: {
       group: ['@videojs/*'],
       message: 'Use the VideoPlayer molecule (docs/stack.md).',
     },
@@ -131,10 +104,19 @@ const OWNED = [
   {
     rule: 'imports',
     entry: {
-      group: ['@mapbox/search-js-*'],
-      message: 'Place search is the LocationSearch molecule (docs/stack.md).',
+      group: ['tailwind-variants', 'tailwind-variants/*', 'tailwind-merge'],
+      message:
+        'Build a recipe with tv() from @/lib/styles/tv, which merges conflicting classes (docs/stack.md).',
     },
-    owners: ['components/molecules/LocationSearch/**'],
+    owners: ['lib/styles/tv.ts'],
+  },
+  {
+    rule: 'imports',
+    entry: {
+      group: ['@radix-ui/*'],
+      message: 'Use the Select, Popover and Tooltip atoms (docs/stack.md).',
+    },
+    owners: ['components/atoms/**'],
   },
   {
     rule: 'properties',
@@ -461,14 +443,6 @@ export default defineConfig([
   // that site is, so its reason sits beside the code it is about. Neither is
   // ever turned off repo-wide.
   {
-    // One authored HTML string, which takes no visitor input:
-    // `SubtleSystemChart` injects `assets/chart.svg`, an asset this repo
-    // ships. The head's JSON-LD sink is no longer one of these: it is a
-    // string Unhead renders into vike's `headHtmlEnd`, not a React prop.
-    files: ['components/organisms/SubtleSystem/SubtleSystemChart.tsx'],
-    rules: { '@eslint-react/dom-no-dangerously-set-innerhtml': 'off' },
-  },
-  {
     // The Effect already sets a `cancelled` flag its cleanup flips, so nothing
     // is stored after unmount and the rule is not reporting a leak. An
     // AbortController would additionally cancel the request in flight, which
@@ -477,17 +451,10 @@ export default defineConfig([
     rules: { '@eslint-react/web-api-no-leaked-fetch': 'off' },
   },
   {
-    // `new Date().getFullYear()` for a copyright year, and a story's countdown
-    // target. Impure, with no consequence a reader could see.
-    files: ['layouts/LayoutChrome.tsx', 'components/organisms/Splash/Splash.stories.tsx'],
+    // `new Date().getFullYear()` for a copyright year. Impure, with no
+    // consequence a reader could see.
+    files: ['layouts/LayoutChrome.tsx'],
     rules: { '@eslint-react/purity': 'off' },
-  },
-  {
-    // The debug overlay has to add a class to the aligned image's own
-    // `<figure>`: a wrapper would contain the float and stop the text wrapping.
-    // `cloneElement` is the only way to reach an element already rendered.
-    files: ['components/organisms/RichText/RichText.tsx'],
-    rules: { '@eslint-react/no-clone-element': 'off' },
   },
   {
     // A story's filler list — `Array.from({ length: 5 })` scrolled under a
@@ -500,13 +467,7 @@ export default defineConfig([
     // Here a `javascript:` URL is the input under test: these files assert
     // that `Link`, and the atoms that delegate to it, refuse one. Flagging them
     // flags the proof that the gate works.
-    files: [
-      'components/atoms/Link/Link.test.tsx',
-      'components/atoms/Link/Link.stories.tsx',
-      'components/atoms/Badge/Badge.test.tsx',
-      'components/atoms/Dropdown/Dropdown.test.tsx',
-      'components/atoms/graphics/SocialIcon/SocialIcon.test.tsx',
-    ],
+    files: ['components/atoms/Link/Link.test.tsx', 'components/atoms/Link/Link.stories.tsx'],
     rules: { '@eslint-react/dom-no-script-url': 'off' },
   },
   {

@@ -2,22 +2,19 @@
  * The pages `page-types.test.tsx` runs axe over.
  *
  * Each fixture is the smallest document that still renders the real chrome:
- * the header nav with its mega dropdown, the three footer link lists, the
- * social row and the language control. Stubbing those away would leave the
- * gate measuring the fixture instead of the site — three of the four defects
- * this gate was built for live in exactly that chrome.
+ * the main menu with its knowledge group, the footer's links and its language
+ * links. Stubbing those away would leave the gate measuring the fixture
+ * instead of the site.
  *
  * **Pre-mortem.** These assume a `WebConfig` whose `featuredPages`,
- * `knowledgePages`, `classPages`, `infoPages` and `featuredArticles` are
- * arrays of pages carrying `title` and `slug`, and that the chrome reads only
- * those five plus `availableLocales`, a list of locale codes the language
- * control offers. Checked against `layouts/useSiteNav.ts`,
- * `layouts/headerDropdown.ts` and `layouts/LayoutChrome.tsx`, which are the
- * only readers; `types/sahajcloud.ts` types each page field as a page
- * relationship. The content fixtures assume the
- * serialized-Lexical shape `components/organisms/RichText/blockConverters.tsx`
- * reads — a root whose `block` children carry `fields.blockType` — checked
- * against the `splash` and `layout` converters there.
+ * `knowledgePages`, `classPages` and `infoPages` are arrays of pages carrying
+ * `title` and `slug`, and that the chrome reads only those four plus
+ * `availableLocales`, a list of locale codes the footer offers. Checked
+ * against `layouts/useSiteNav.ts`, `layouts/SiteMenu.tsx` and
+ * `layouts/LayoutChrome.tsx`, which are the only readers; `types/sahajcloud.ts`
+ * types each page field as a page relationship. The content fixtures assume
+ * the serialized-Lexical shape `components/organisms/RichText/RichText.tsx`
+ * reads: a root of nodes, whose `block` children carry `fields.blockType`.
  */
 
 import type { AtlasSeoResponse } from '@/types/atlas'
@@ -32,7 +29,7 @@ const IMAGE = {
 
 const page = (slug: string, title: string) => ({ id: slug.length, slug, title })
 
-/** Every nav surface configured, so the header dropdown and all three footer lists render. */
+/** Every nav surface configured, so the menu's group and both footer lists render. */
 export const webConfig = {
   homePage: page('index', 'Home'),
   availableLocales: ['en', 'fr'],
@@ -40,10 +37,6 @@ export const webConfig = {
   knowledgePages: [page('about-meditation', 'About Meditation'), page('chakras', 'Chakras')],
   classPages: [page('classes', 'Classes Near Me')],
   infoPages: [page('contact', 'Contact')],
-  featuredArticles: [
-    { ...page('history', 'The History Of Meditation'), meta: { image: IMAGE } },
-    { ...page('breathing', 'Breathing And Attention'), meta: { image: IMAGE } },
-  ],
 } as unknown as WebConfig
 
 const root = (children: unknown[]) => ({
@@ -66,9 +59,18 @@ const paragraph = (text: string) => ({
 
 const heading = (tag: string, text: string) => ({ ...paragraph(text), type: 'heading', tag })
 
+/** A populated image upload, as the editor embeds one in the body. */
+const upload = (caption: string) => ({
+  type: 'upload',
+  relationTo: 'images',
+  value: { id: 4, credit: 'Fixture credit', ...IMAGE },
+  fields: { caption },
+  version: 1,
+})
+
 /**
- * The home page: a lead splash, then a `layout` grid whose section carries no
- * heading of its own. That second half is the shape `heading-order` fired on.
+ * The home page: a block the bare render does not draw, which must leave no
+ * trace, then body copy and a `content-index` list of links.
  */
 export const homePage = {
   ...page('index', 'We Meditate'),
@@ -77,16 +79,17 @@ export const homePage = {
       layout: 'default',
       images: [IMAGE],
       title: 'Meditation is your own discovery',
-      subtitle: 'Free, guided, and yours to keep',
       actionText: 'Start now',
       actionURL: '/meditate-now',
       textColor: 'light',
     }),
-    block('layout', {
-      style: 'grid',
-      items: [
-        { id: 'a', title: 'Learn', text: 'Begin with the basics.' },
-        { id: 'b', title: 'Practice', text: 'Sit with it daily.' },
+    paragraph('Meditation is your own discovery. It is free, guided, and yours to keep.'),
+    heading('h2', 'Where to begin'),
+    block('content-index', {
+      type: 'pages',
+      resolvedItems: [
+        { id: 1, title: 'What is meditation?', href: '/what-is-meditation' },
+        { id: 2, title: 'The first experience', href: '/first-experience' },
       ],
     }),
   ]),
@@ -96,41 +99,20 @@ export const homePage = {
 } as unknown as Page
 
 /**
- * An article: a title banner, a byline, body copy, a titled `layout` section,
- * and two `layout` accordions. The first carries no heading of its own and
- * opens before any `h2`, so its items owe the outline its next level; the
- * second sits under its own title. Two on one page is also the shape
- * `landmark-unique` fired on.
+ * An article: the title, a byline, body copy under two levels of heading, and
+ * a captioned image. The headings are the shape `heading-order` reads.
  */
 export const articlePage = {
   ...page('best-time-to-meditate', 'The Best Time To Meditate'),
   content: root([
     paragraph('Morning and evening both work. What matters is that you return.'),
-    block('layout', {
-      style: 'accordion',
-      items: [
-        { id: 'first', title: 'Is the morning better?', text: 'For most people, yes.' },
-        { id: 'missed', title: 'What if I miss a day?', text: 'Sit the next one.' },
-      ],
-    }),
     heading('h2', 'Why the morning helps'),
     paragraph('Attention is quietest before the day asks anything of it.'),
-    block('layout', {
-      style: 'grid',
-      title: 'Two ways to begin',
-      items: [
-        { id: 'a', title: 'Guided', text: 'Follow a voice.' },
-        { id: 'b', title: 'Silent', text: 'Follow the breath.' },
-      ],
-    }),
-    block('layout', {
-      style: 'accordion',
-      title: 'Questions people ask',
-      items: [
-        { id: 'long', title: 'How long should I sit?', text: 'Ten minutes is a good start.' },
-        { id: 'where', title: 'Where should I sit?', text: 'Anywhere quiet.' },
-      ],
-    }),
+    upload('A garden at first light'),
+    heading('h3', 'If you miss a day'),
+    paragraph('Sit the next one.'),
+    heading('h2', 'Questions people ask'),
+    paragraph('Ten minutes is a good start, anywhere quiet.'),
   ]),
   author: {
     id: 3,

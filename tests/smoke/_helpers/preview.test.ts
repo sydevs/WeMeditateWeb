@@ -7,7 +7,14 @@
  */
 import { describe, it, expect } from 'vitest'
 import { ErrorType } from '@/lib/errors/error-type'
-import { ERROR_MARKERS, jsonLdTypes, linkAttrs, metaContent, renderedHtml } from './preview'
+import {
+  ERROR_MARKERS,
+  expectBarePage,
+  jsonLdTypes,
+  linkAttrs,
+  metaContent,
+  renderedHtml,
+} from './preview'
 
 /** A healthy page: real content, plus the translations payload Vike embeds. */
 const payloadPage = `<!DOCTYPE html><html><head><title>Home Page</title></head><body>
@@ -93,5 +100,39 @@ describe('the head readers', () => {
 
   it('reads a JSON-LD block whatever attributes its opening tag carries', () => {
     expect(jsonLdTypes(head)).toEqual(['WebPage'])
+  })
+})
+
+describe('expectBarePage', () => {
+  const bare = (body: string) => ({
+    status: 200,
+    finalUrl: 'https://preview.example/',
+    location: null,
+    contentType: 'text/html',
+    headers: new Headers(),
+    html: `<html><head><title>T</title></head><body>${body}</body></html>`,
+  })
+  const menu = '<nav aria-label="Main menu"><a href="/">Home</a></nav>'
+  const languages = '<a href="/fr" hrefLang="fr" lang="fr">Français</a>'
+
+  it('passes a page with one heading, a menu and a language link', () => {
+    expect(() => expectBarePage(bare(`${menu}<h1>Title</h1>${languages}`), '/')).not.toThrow()
+  })
+
+  it.each([
+    ['no heading', `${menu}${languages}`],
+    ['a second heading', `${menu}<h1>Title</h1><h1>Splash</h1>${languages}`],
+    ['no menu', `<h1>Title</h1>${languages}`],
+    ['no language link', `${menu}<h1>Title</h1>`],
+  ])('fails a page with %s', (_name, body) => {
+    expect(() => expectBarePage(bare(body), '/')).toThrow()
+  })
+
+  it('does not count a heading inside the embedded payload', () => {
+    const payload = '<script type="application/json">{"html":"<h1>x</h1>"}</script>'
+
+    expect(() =>
+      expectBarePage(bare(`${menu}<h1>Title</h1>${languages}${payload}`), '/'),
+    ).not.toThrow()
   })
 })

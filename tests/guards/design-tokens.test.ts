@@ -72,7 +72,9 @@ const STATED = statedHexes()
 describe('docs/DESIGN_SYSTEM.md colour tokens', () => {
   it('finds the tables to check (the guard is not silently empty)', () => {
     expect(DECLARED.size).toBeGreaterThan(30)
-    expect(MENTIONED.size).toBeGreaterThan(10)
+    // The ramp names its scales in a header cell, so only prose and the standalone table spell a
+    // `--color-*`. STATED is what proves the tables parsed; this floor only catches a dead regex.
+    expect(MENTIONED.size).toBeGreaterThan(5)
     expect(STATED.size).toBeGreaterThan(30)
   })
 

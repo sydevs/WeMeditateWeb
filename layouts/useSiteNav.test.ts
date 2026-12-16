@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 /**
- * The mega-menu's featured articles across re-renders. Vike keeps the layout
- * mounted through a client-side navigation and hands it fresh `settings`, so
- * a locale switch reaches this hook as new lists, not as a new mount.
+ * The menu lists across re-renders. Vike keeps the layout mounted through a
+ * client-side navigation and hands it fresh `settings`, so a locale switch
+ * reaches this hook as new lists, not as a new mount.
  */
 
-import { afterEach, describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import type { WebConfig } from '@/types/sahajcloud'
 import { useSiteNav } from './useSiteNav'
 
 // A request's page context, for whatever in the hook reads one.
 vi.mock('vike-react/usePageContext', () => ({
-  usePageContext: () => ({ locale: 'en', urlPathname: '/' }),
+  usePageContext: () => ({ locale: 'en', urlPathname: '/page-1' }),
 }))
 
 const page = (id: number, title: string) => ({ id, slug: `page-${id}`, title })
@@ -20,50 +20,61 @@ const page = (id: number, title: string) => ({ id, slug: `page-${id}`, title })
 /** A config whose pages carry `titles`, under ids that stay put across locales. */
 const settings = (titles: string[]) =>
   ({
-    featuredPages: [],
-    classPages: [],
+    featuredPages: titles.map((title, index) => page(index + 1, title)),
+    classPages: [page(50, 'Classes'), page(51, 'Online classes')],
     knowledgePages: [page(100, titles[0])],
-    featuredArticles: titles.map((title, index) => page(index + 1, title)),
+    infoPages: [page(200, 'Privacy')],
+    availableLocales: ['en', 'fr'],
   }) as unknown as WebConfig
 
-const featuredTitles = (nav: ReturnType<typeof useSiteNav>) =>
-  nav.navItems
-    .find((item) => item.dropdown)
-    ?.dropdown?.featuredArticles?.map((article) => article.title)
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe('useSiteNav · featured articles', () => {
+describe('useSiteNav', () => {
   it('follows a locale switch instead of keeping the first language’s titles', () => {
     const { result, rerender } = renderHook(({ config }) => useSiteNav(config), {
       initialProps: { config: settings(['History', 'Breathing']) },
     })
 
-    expect(featuredTitles(result.current)).toEqual(['History', 'Breathing'])
+    expect(result.current.featured.map((link) => link.label)).toEqual(['History', 'Breathing'])
 
     rerender({ config: settings(['Histoire', 'Respiration']) })
 
-    expect(featuredTitles(result.current)).toEqual(['Histoire', 'Respiration'])
+    expect(result.current.featured.map((link) => link.label)).toEqual(['Histoire', 'Respiration'])
   })
 
-  it('keeps its random picks while fresh settings hold the same pages', () => {
-    const rolls = [0, 0, 0.99, 0.99]
+  it('builds each group from its own list, and the action from the first class page', () => {
+    const { result } = renderHook(() => useSiteNav(settings(['History'])))
 
-    vi.spyOn(Math, 'random').mockImplementation(() => rolls.shift() ?? 0.5)
+    expect(result.current.featured).toEqual([{ label: 'History', href: '/page-1', current: false }])
+    expect(result.current.knowledge.map((link) => link.href)).toEqual(['/page-100'])
+    expect(result.current.info.map((link) => link.label)).toEqual(['Privacy'])
+    expect(result.current.action).toEqual({ label: 'Classes', href: '/page-50', current: false })
+  })
 
-    const titles = ['One', 'Two', 'Three', 'Four']
-    const { result, rerender } = renderHook(({ config }) => useSiteNav(config), {
-      initialProps: { config: settings(titles) },
+  it('marks only the page being read as current', () => {
+    const { result } = renderHook(() => useSiteNav(settings(['History', 'Breathing']), 'page-2'))
+
+    expect(result.current.featured.map((link) => link.current)).toEqual([false, true])
+  })
+
+  it('links each offered language to the current path, unprefixed', () => {
+    const { result } = renderHook(() => useSiteNav(settings(['History'])))
+
+    expect(result.current.languages).toEqual([
+      { code: 'en', label: 'English', href: '/page-1' },
+      { code: 'fr', label: 'Français', href: '/page-1' },
+    ])
+  })
+
+  it('leaves out a page with no slug, and survives a config with no lists', () => {
+    const { result } = renderHook(() =>
+      useSiteNav({ featuredPages: [{ id: 1, title: 'Draft' }] } as unknown as WebConfig),
+    )
+
+    expect(result.current).toEqual({
+      featured: [],
+      knowledge: [],
+      info: [],
+      action: null,
+      languages: [],
     })
-    const first = featuredTitles(result.current)
-
-    expect(first).toHaveLength(2)
-
-    // A same-locale navigation: equal lists, new objects.
-    rerender({ config: settings(titles) })
-
-    expect(featuredTitles(result.current)).toEqual(first)
   })
 })

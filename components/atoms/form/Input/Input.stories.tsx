@@ -1,160 +1,39 @@
 import type { Story, StoryDefault } from '@ladle/react'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
 import { Input } from './Input'
-import {
-  StorySection,
-  StoryWrapper,
-  StoryGrid,
-  StoryGridHeader,
-  StoryGridHeaderRow,
-  StoryGridHeaderCell,
-  StoryGridBody,
-  StoryGridRow,
-  StoryGridCell,
-} from '@/components/ladle'
-import { HeartIcon } from '@heroicons/react/24/outline'
 
 export default {
-  title: 'Atoms / Form',
+  title: 'Atoms / Inputs',
 } satisfies StoryDefault
 
-/** Input component showcasing all types, width options, and validation states. */
+/**
+ * Input — a native text input on the chrome every form field shares. Every example carries its own
+ * `aria-label`, because the atom takes its name from the caller.
+ */
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Input Types">
-      <div className="flex flex-col gap-3 max-w-xs">
-        <Input placeholder="Text input" type="text" />
-        <Input placeholder="Email input" type="email" />
-        <Input placeholder="Number input" type="number" />
-        <Input placeholder="Phone number" type="tel" />
-        <Input placeholder="Website URL" type="url" />
-        <Input placeholder="Search..." type="search" />
-        <Input type="date" />
+    <StorySection description="Native `type` variants all draw the same box." title="Variants">
+      <div className="flex max-w-sm flex-col gap-3">
+        <Input aria-label="Your name" placeholder="Your name" type="text" />
+        <Input aria-label="Email address" placeholder="Email address" type="email" />
+        <Input aria-label="How many people?" placeholder="How many people?" type="number" />
       </div>
     </StorySection>
 
-    <StorySection title="Icon Customization">
-      <div className="flex flex-col gap-3 max-w-xs">
-        <div>
-          <p className="text-sm text-gray-700 mb-1">Custom icon</p>
-          <Input icon={HeartIcon} placeholder="Search..." type="search" />
-        </div>
-        <div>
-          <p className="text-sm text-gray-700 mb-1">Icon disabled</p>
-          <Input icon={null} placeholder="Search..." type="search" />
-        </div>
+    <StorySection
+      description="`isInvalid` swaps to the error border and sets aria-invalid (pair it with an aria-describedby error message). `disabled` dims the field and blocks it."
+      title="States"
+    >
+      <div className="flex max-w-sm flex-col gap-3">
+        <Input isInvalid aria-label="Invalid" defaultValue="not-an-email" type="email" />
+        <Input disabled aria-label="Disabled" defaultValue="Read only" />
       </div>
     </StorySection>
 
-    <StorySection title="States × Variants">
-      <StoryGrid>
-        <StoryGridHeader>
-          <StoryGridHeaderRow>
-            <StoryGridHeaderCell />
-            <StoryGridHeaderCell>Default</StoryGridHeaderCell>
-            <StoryGridHeaderCell>Minimal</StoryGridHeaderCell>
-          </StoryGridHeaderRow>
-        </StoryGridHeader>
-        <StoryGridBody>
-          <StoryGridRow>
-            <StoryGridCell isLabel>Default</StoryGridCell>
-            <StoryGridCell>
-              <Input placeholder="Normal input" type="text" />
-            </StoryGridCell>
-            <StoryGridCell>
-              <Input placeholder="Normal input" type="text" variant="minimal" />
-            </StoryGridCell>
-          </StoryGridRow>
-
-          <StoryGridRow>
-            <StoryGridCell isLabel>Success</StoryGridCell>
-            <StoryGridCell>
-              <Input defaultValue="valid@email.com" state="success" type="email" />
-            </StoryGridCell>
-            <StoryGridCell>
-              <Input
-                defaultValue="valid@email.com"
-                state="success"
-                type="email"
-                variant="minimal"
-              />
-            </StoryGridCell>
-          </StoryGridRow>
-
-          <StoryGridRow>
-            <StoryGridCell isLabel>Error</StoryGridCell>
-            <StoryGridCell>
-              <Input defaultValue="invalid@email" state="error" type="email" />
-            </StoryGridCell>
-            <StoryGridCell>
-              <Input defaultValue="invalid@email" state="error" type="email" variant="minimal" />
-            </StoryGridCell>
-          </StoryGridRow>
-
-          <StoryGridRow>
-            <StoryGridCell isLabel>Disabled</StoryGridCell>
-            <StoryGridCell>
-              <Input disabled placeholder="Disabled input" type="text" />
-            </StoryGridCell>
-            <StoryGridCell>
-              <Input disabled placeholder="Disabled input" type="text" variant="minimal" />
-            </StoryGridCell>
-          </StoryGridRow>
-        </StoryGridBody>
-      </StoryGrid>
-    </StorySection>
-
-    <StorySection title="Widths">
-      <div className="flex flex-col gap-4">
-        <div>
-          <p className="text-sm text-gray-700 mb-1">Default (full width)</p>
-          <Input placeholder="Default width" type="text" />
-        </div>
-        <div>
-          <p className="text-sm text-gray-700 mb-1">Custom Width (max-w-64)</p>
-          <Input className="max-w-64" placeholder="Custom width" type="text" />
-        </div>
-        <div>
-          <p className="text-sm text-gray-700 mb-1">Custom Width (max-w-sm)</p>
-          <Input className="max-w-sm" placeholder="Custom width" type="text" />
-        </div>
-      </div>
-    </StorySection>
-
-    <StorySection inContext={true} title="Examples">
-      <div className="space-y-6">
-        <StorySection title="Search Bar" variant="subsection">
-          <div className="max-w-md">
-            <Input className="w-full" placeholder="Search meditations..." type="search" />
-          </div>
-        </StorySection>
-
-        <StorySection title="Login Form" variant="subsection">
-          <div className="space-y-3 max-w-md">
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-900">Email</label>
-              <Input className="w-full" placeholder="you@example.com" type="email" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-900">Password</label>
-              <Input className="w-full" placeholder="••••••••" type="password" />
-            </div>
-          </div>
-        </StorySection>
-
-        <StorySection title="Contact Form" variant="subsection">
-          <div className="space-y-3 max-w-md">
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-900">Phone</label>
-              <Input className="w-full" placeholder="+1 (555) 123-4567" type="tel" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-900">Website</label>
-              <Input className="w-full" placeholder="https://example.com" type="url" />
-            </div>
-          </div>
-        </StorySection>
-      </div>
-    </StorySection>
+    <div />
   </StoryWrapper>
 )
+
 Default.storyName = 'Input'

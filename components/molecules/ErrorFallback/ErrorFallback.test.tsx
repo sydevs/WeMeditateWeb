@@ -33,10 +33,9 @@ describe('<ErrorFallback> status-page link', () => {
     expect(html).toContain('(opens in new tab)')
   })
 
-  it('keeps its own colours, and takes the atom’s focus ring', () => {
+  it('takes the atom’s focus ring and rel', () => {
     const anchor = anchorFor(render(STATUS_URL), STATUS_URL)
 
-    expect(anchor).toContain('text-teal-600')
     expect(anchor).toContain('focus-ring')
     expect(anchor).toContain('rel="noopener noreferrer"')
   })

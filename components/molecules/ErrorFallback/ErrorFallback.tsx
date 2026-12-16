@@ -12,8 +12,7 @@
  * />
  */
 
-import { ExclamationCircleIcon, WifiIcon, ServerIcon } from '@heroicons/react/24/outline'
-import { Icon, Heading, Button, Link } from '@/components/atoms'
+import { Button, Link } from '@/components/atoms'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
 import { isSafeHttpUrl } from '@/lib/urls/urls'
 import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'
@@ -36,13 +35,6 @@ export interface ErrorFallbackProps {
   statusPageUrl?: string
 }
 
-const ICON_BY_TYPE = {
-  [ErrorType.NETWORK]: WifiIcon,
-  [ErrorType.SERVER]: ServerIcon,
-  [ErrorType.CLIENT]: ExclamationCircleIcon,
-  [ErrorType.UNKNOWN]: ExclamationCircleIcon,
-}
-
 export function ErrorFallback({
   error,
   errorType,
@@ -63,41 +55,16 @@ export function ErrorFallback({
     // healthy one. A structural marker, so an editor rewording a title in
     // SahajCloud's admin can neither redden a healthy preview nor quietly stop
     // the suite detecting a broken one (tests/smoke/_helpers/preview.ts).
-    <div
-      className="flex flex-col items-center justify-center p-8 text-center min-h-[400px]"
-      data-error={resolvedType}
-    >
-      <Icon
-        aria-label={t('errors.a11y.error_icon')}
-        className="mb-6"
-        color="secondary"
-        icon={ICON_BY_TYPE[resolvedType]}
-        size="2xl"
-      />
+    <div data-error={resolvedType}>
+      <h1>{t(errorTitleKey(resolvedType))}</h1>
 
-      <Heading className="mb-2" level="h3">
-        {t(errorTitleKey(resolvedType))}
-      </Heading>
-
-      <p
-        className={`text-base sm:text-lg font-light text-gray-700 max-w-md ${
-          showStatusLink ? 'mb-2' : 'mb-6'
-        }`}
-      >
-        {userMessage}
-      </p>
+      <p>{userMessage}</p>
 
       {showStatusLink && (
-        <p className="text-base sm:text-lg font-light text-gray-700 mb-6 max-w-md">
+        <p>
           {t.rich('errors.general.status_page_hint', {
             link: (
-              <Link
-                key="status-page"
-                external
-                className="text-teal-600 hover:text-teal-700 underline"
-                href={statusPageUrl}
-                variant="unstyled"
-              >
+              <Link key="status-page" external href={statusPageUrl} variant="unstyled">
                 {t('errors.general.status_page_link')}
               </Link>
             ),
@@ -107,27 +74,23 @@ export function ErrorFallback({
 
       {/* eslint-disable no-restricted-syntax -- both call sites pass showDetails={import.meta.env.DEV}, so this panel is a developer's, never a visitor's */}
       {showDetails && (
-        <details className="mb-6 max-w-md text-left w-full">
-          <summary className="cursor-pointer text-sm text-gray-700 hover:text-gray-900 mb-2 text-center">
-            Technical Details
-          </summary>
-          <div className="mt-2 p-4 bg-gray-100 rounded text-xs font-mono break-words">
-            <p className="mb-2">
-              <strong>Error Type:</strong> {resolvedType}
-            </p>
-            <p>
-              <strong>Error Message:</strong> {error.message}
-            </p>
-          </div>
+        <details>
+          <summary>Technical Details</summary>
+          <p>
+            <strong>Error Type:</strong> {resolvedType}
+          </p>
+          <p>
+            <strong>Error Message:</strong> {error.message}
+          </p>
         </details>
       )}
       {/* eslint-enable no-restricted-syntax */}
 
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Button size="md" variant="secondary" onClick={resetError}>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Button color="primary" variant="flat" onClick={resetError}>
           {t('errors.general.try_again')}
         </Button>
-        <Button href="/" size="md" variant="outline">
+        <Button href="/" variant="flat">
           {t('errors.general.back_to_home')}
         </Button>
       </div>

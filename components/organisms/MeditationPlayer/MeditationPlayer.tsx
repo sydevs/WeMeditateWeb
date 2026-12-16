@@ -9,20 +9,15 @@ import {
   useRef,
   useState,
 } from 'react'
-import {
-  PlayIcon,
-  PauseIcon,
-  SpeakerWaveIcon,
-  SpeakerXMarkIcon,
-  ArrowPathRoundedSquareIcon,
-} from '@heroicons/react/24/solid'
-import { Avatar, Button, Dropdown, Link, SimpleLeafSvg, Tooltip } from '@/components/atoms'
+import { Play, Pause, Volume2, VolumeX, Repeat } from 'lucide-react'
+import { Button, Link, Popover, Tooltip } from '@/components/atoms'
+import { FounderPortrait } from './FounderPortrait'
+import { LeafMark } from './LeafMark'
 import { useCircularProgress } from './useCircularProgress'
 import { pickRandomIndex, pickNextRandomIndex } from './musicSelection'
 import { useAudioPlayer } from '@/hooks/audio'
 import type { Track } from '@/lib/media/audio'
 import type { MeditationSong } from '@/types/sahajcloud'
-import founderImage from '@/assets/smnd.webp'
 import { getImageURL, getVariantName } from '@/lib/media/cloudflare-images'
 import { useT } from '@/hooks/useT'
 import { formatDuration } from '@/lib/media/duration'
@@ -192,15 +187,17 @@ function VolumeRow({
       </p>
       <div className="flex items-center gap-2">
         <Button
+          isIconOnly
           aria-label={muted ? unmuteLabel : muteLabel}
-          icon={muted ? SpeakerXMarkIcon : SpeakerWaveIcon}
-          size="md"
+          radius="full"
           variant="ghost"
           onClick={onToggleMute}
-        />
+        >
+          {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+        </Button>
         <input
           aria-label={volumeLabel}
-          className="h-1 flex-1 cursor-pointer appearance-none rounded-lg bg-gray-300 accent-teal-600"
+          className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-lg bg-gray-300 accent-teal-600"
           max="1"
           min="0"
           step="0.01"
@@ -236,7 +233,7 @@ interface AudioControlsProps {
 /**
  * A speaker button that opens a popover with independent Voice and Music
  * volume sliders, each with its own mute toggle, plus a shuffle button for
- * the music track. The shared Dropdown atom centers the popover above the
+ * the music track. The shared Popover atom centers the popover above the
  * trigger and keeps it on screen near viewport edges. The Music row hides
  * when no songs are available. The speaker icon reflects the voice mute state.
  */
@@ -257,61 +254,62 @@ function AudioControls({
   const t = useT()
 
   return (
-    <Dropdown
-      align="center"
-      ariaLabel={t('meditation.a11y.audio_settings')}
-      role="dialog"
-      side="top"
-      trigger={(props) => (
+    <Popover>
+      <Popover.Trigger>
         <Button
+          isIconOnly
           aria-label={t('meditation.a11y.audio_settings')}
-          icon={voiceMuted ? SpeakerXMarkIcon : SpeakerWaveIcon}
+          radius="full"
           size="lg"
           variant="ghost"
-          {...props}
-        />
-      )}
-    >
-      <div className="flex w-64 flex-col gap-4 p-4 text-left">
-        <VolumeRow
-          label={t('meditation.general.voice')}
-          muted={voiceMuted}
-          muteLabel={t('meditation.a11y.mute_voice')}
-          unmuteLabel={t('meditation.a11y.unmute_voice')}
-          volume={voiceVolume}
-          volumeLabel={t('meditation.a11y.voice_volume')}
-          onToggleMute={onToggleVoiceMute}
-          onVolumeChange={onVoiceVolumeChange}
-        />
-
-        {hasMusic && (
+        >
+          {voiceMuted ? <VolumeX className="size-6" /> : <Volume2 className="size-6" />}
+        </Button>
+      </Popover.Trigger>
+      <Popover.Content align="center" aria-label={t('meditation.a11y.audio_settings')} side="top">
+        <div className="flex w-64 flex-col gap-4 p-4 text-left">
           <VolumeRow
-            action={
-              canShuffle ? (
-                <Tooltip label={t('meditation.general.change_music')}>
-                  <Button
-                    aria-label={t('meditation.a11y.shuffle_music')}
-                    icon={ArrowPathRoundedSquareIcon}
-                    size="md"
-                    variant="ghost"
-                    onClick={onShuffle}
-                  />
-                </Tooltip>
-              ) : undefined
-            }
-            label={t('meditation.general.music')}
-            muted={musicMuted}
-            muteLabel={t('meditation.a11y.mute_music')}
-            sublabel={musicTrackTitle}
-            unmuteLabel={t('meditation.a11y.unmute_music')}
-            volume={musicVolume}
-            volumeLabel={t('meditation.a11y.music_volume')}
-            onToggleMute={onToggleMusicMute}
-            onVolumeChange={onMusicVolumeChange}
+            label={t('meditation.general.voice')}
+            muted={voiceMuted}
+            muteLabel={t('meditation.a11y.mute_voice')}
+            unmuteLabel={t('meditation.a11y.unmute_voice')}
+            volume={voiceVolume}
+            volumeLabel={t('meditation.a11y.voice_volume')}
+            onToggleMute={onToggleVoiceMute}
+            onVolumeChange={onVoiceVolumeChange}
           />
-        )}
-      </div>
-    </Dropdown>
+
+          {hasMusic && (
+            <VolumeRow
+              action={
+                canShuffle ? (
+                  <Tooltip label={t('meditation.general.change_music')}>
+                    <Button
+                      isIconOnly
+                      aria-label={t('meditation.a11y.shuffle_music')}
+                      radius="full"
+                      variant="ghost"
+                      onClick={onShuffle}
+                    >
+                      <Repeat className="size-5" />
+                    </Button>
+                  </Tooltip>
+                ) : undefined
+              }
+              label={t('meditation.general.music')}
+              muted={musicMuted}
+              muteLabel={t('meditation.a11y.mute_music')}
+              sublabel={musicTrackTitle}
+              unmuteLabel={t('meditation.a11y.unmute_music')}
+              volume={musicVolume}
+              volumeLabel={t('meditation.a11y.music_volume')}
+              onToggleMute={onToggleMusicMute}
+              onVolumeChange={onMusicVolumeChange}
+            />
+          )}
+        </div>
+      </Popover.Content>
+    </Popover>
   )
 }
 
@@ -658,13 +656,7 @@ export function MeditationPlayer({
               </p>
             </div>
             <div className="flex flex-col items-end gap-2">
-              <Avatar
-                alt={t('meditation.general.founder_name')}
-                className="@4xl:w-32 @4xl:h-32"
-                shape="circle"
-                size="xl"
-                src={founderImage}
-              />
+              <FounderPortrait name={t('meditation.general.founder_name')} />
               <div className="text-right">
                 <p className="text-xs @4xl:text-sm font-medium text-gray-800">
                   {t('meditation.general.founder_name')}
@@ -738,18 +730,24 @@ export function MeditationPlayer({
                     className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${!state.isPlaying || state.isLoading ? 'opacity-100' : 'opacity-0 pointer-events-none group-hover:opacity-100 focus-within:opacity-100 focus-within:pointer-events-auto'}`}
                   >
                     <Button
+                      isIconOnly
                       aria-label={state.isPlaying ? t('media.a11y.pause') : t('media.a11y.play')}
                       className="border-0 shadow-2xl"
-                      icon={state.isPlaying ? PauseIcon : PlayIcon}
                       isLoading={state.isLoading}
-                      shape="circular"
+                      radius="full"
                       size="lg"
-                      variant="neutral"
+                      variant="floating"
                       onClick={(event) => {
                         event.stopPropagation()
                         handlePlayPause()
                       }}
-                    />
+                    >
+                      {state.isPlaying ? (
+                        <Pause className="size-6 fill-current" />
+                      ) : (
+                        <Play className="size-6 fill-current" />
+                      )}
+                    </Button>
                   </div>
                 </div>
 
@@ -771,9 +769,9 @@ export function MeditationPlayer({
                   />
                 </svg>
 
-                {/* SimpleLeafSvg at top of progress circle */}
+                {/* Leaf at top of progress circle */}
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 z-25 text-teal-700 pointer-events-none">
-                  <SimpleLeafSvg className="w-6 h-6" />
+                  <LeafMark />
                 </div>
 
                 <div

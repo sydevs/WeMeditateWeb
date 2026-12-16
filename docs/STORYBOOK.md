@@ -7,6 +7,12 @@ Storybook — to develop and document components in isolation. It supports Compo
 Run `pnpm ladle` to start it at [http://localhost:61000/](http://localhost:61000/). Run
 `pnpm ladle:build` to build a static copy into `build/`.
 
+The setup and the story format stay in parity with
+[SahajAtlasWeb](https://github.com/sydevs/SahajAtlasWeb)'s `STORYBOOK.md`: the same helper
+components, the same story structure, the same section names. A difference exists only where our
+stack needs one: this library is light-theme only, and a component is shown on a dark background
+through `surface="dark"`.
+
 **The component library is light-theme only.** [.ladle/config.mjs](../.ladle/config.mjs) sets
 `theme.enabled: false` and `defaultState: 'light'` — the toolbar has no dark-mode toggle, and
 nothing in this library needs one.
@@ -18,14 +24,14 @@ stories stay structurally consistent.
 
 ### StoryWrapper
 
-The required outermost wrapper for every story. It applies `flex flex-col gap-8`.
+The required outermost wrapper for every story. It applies `flex flex-col gap-8 p-2`.
 
 ```tsx
 import { StoryWrapper, StorySection } from '@/components/ladle';
 
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Basic Examples">{/* Content */}</StorySection>
+    <StorySection title="Variants">{/* Content */}</StorySection>
   </StoryWrapper>
 );
 ```
@@ -34,8 +40,7 @@ Do not add a custom wrapper `div` around it.
 
 ### StorySection
 
-One component that replaces the old `StorySection`, `StoryDarkSection`, `StorySubsection`, and
-`StoryExampleSection`.
+One component for every section: a title, an optional description, and an automatic divider.
 
 | Prop | Type | Default | Effect |
 | --- | --- | --- | --- |
@@ -50,25 +55,24 @@ Always keep the title and description in light colors (`gray-900`/`gray-700`), e
 a `surface="dark"` section. They render on the light page background, not inside the dark content
 area.
 
-Use `variant="subsection"` to group related content inside one major section. For example: nest
-"Minimal" and "Maximal" configurations inside a "Default Variant" section, or "Loading" and
-"Disabled" inside a "States" section. Do not use a subsection for a top-level section, for a
-single item, or nested inside another subsection.
+Use `variant="subsection"` to group related content inside one major section, one level only.
 
 ```tsx
-<StorySection title="Default Variant">
-  <div className="flex flex-col gap-8">
-    <StorySection title="Minimal" variant="subsection">{/* Required props only */}</StorySection>
-    <StorySection title="Maximal" variant="subsection">{/* All optional props */}</StorySection>
-  </div>
+<StorySection title="Variants">
+  <StorySection title="Minimal" variant="subsection">{/* Required props only */}</StorySection>
+  <StorySection title="Maximal" variant="subsection">{/* All optional props */}</StorySection>
 </StorySection>
 ```
 
-For a side-by-side layout, wrap each subsection in a `min-w-2/5` div inside a
-`flex flex-wrap gap-8` container — it wraps to vertical on a small screen.
+For a side-by-side layout, put the subsections in a `flex flex-wrap gap-8` container.
 
-`StorySubsection` and `StoryExampleSection` are deprecated. Use
-`<StorySection variant="subsection">` and `<StorySection inContext={true}>` in their place.
+**Explain a section in its `description`**, never in a paragraph inside it: what the prop does, and
+what to press or look for. Name a prop in backticks, as in the code.
+
+### Sample songs
+
+`sampleTracks` and `sampleFilters` come from the same barrel. Every audio story plays them, so none
+declares its own.
 
 ### StoryGrid
 
@@ -105,26 +109,38 @@ it renders as a normal table.
 Name the file `ComponentName.stories.tsx`, alongside the component.
 
 ```tsx
-import type { Story, StoryDefault } from "@ladle/react";
-import { ComponentName } from "./ComponentName";
-import { StoryWrapper, StorySection } from '@/components/ladle';
+import type { Story, StoryDefault } from '@ladle/react'
+
+import { StoryWrapper, StorySection } from '@/components/ladle'
+
+import { ComponentName } from './ComponentName'
 
 export default {
-  title: "Atoms / Category" // for example "Atoms / Form", "Atoms / Typography"
-} satisfies StoryDefault;
+  title: 'Atoms',
+} satisfies StoryDefault
 
-/**
- * Brief description of what the component does and what the story shows.
- */
+/** ComponentName — what the component is, in a sentence. */
 export const Default: Story = () => (
   <StoryWrapper>
-    <StorySection title="Section Name">{/* Content */}</StorySection>
-    <div /> {/* Removes the trailing divider */}
-  </StoryWrapper>
-);
+    <StorySection description="What to look for." title="Variants">
+      {/* Content */}
+    </StorySection>
 
-Default.storyName = "Component Name"
+    <div />
+  </StoryWrapper>
+)
+
+Default.storyName = 'Component Name'
 ```
+
+**Conventions**:
+- **Imports** go in this order, with a blank line between: types, packages, the story helpers, the
+  component itself, then everything else by `@/` alias.
+- **`title`** is the atomic level — `'Atoms'`, `'Molecules'` or `'Organisms'` — with at most one
+  group for a closely related family, as `'Atoms / Inputs'` holds the form controls.
+- **`Default.storyName`** is the component's name in words (`'Skip Link'`), unique within its title:
+  Ladle keys a story by the two together.
+- **The trailing `<div />`** sits below the last section's divider, so every story ends the same way.
 
 **Placeholder content**:
 - Use a seeded [picsum.photos](https://picsum.photos) URL for a placeholder image —
@@ -137,53 +153,32 @@ Default.storyName = "Component Name"
 
 ## Standard section order
 
-Most components follow this order, and skip any section that does not apply:
+Variants → Sizes → Colors → Shapes → component-specific sections → States → Widths → Padding →
+**Examples** (`inContext`)
 
-Basic Examples/Variants/Input Types → Sizes → Colors → Shapes → component-specific sections →
-States → Widths → Padding → Examples
+Skip any that does not apply. Use these names, not a synonym ("Styles", "Types", "Use Cases").
+`Default` names the first section of a component with no variants. Titles are in sentence case.
 
-| Category | Typical order |
-| --- | --- |
-| Form (Button, Checkbox, Input, Select) | Variants/Input Types → Sizes → Colors → States → Widths → Examples |
-| Media (Avatar, Image, Icon) | Sizes → Colors → Shapes → States → Examples |
-| Typography (Heading, Label) | Sizes → Weights → Colors → Examples |
-| Layout (Container) | Sizes → Examples |
-| Molecule | One section per major variant, each with Minimal/Maximal subsections → Examples |
+- **An atom** with two props to compare uses `StoryGrid`.
+- **A molecule or an organism** uses a section per variant, with `Minimal` (required props only) and
+  `Maximal` (all optional props) subsections, and no grid.
 
-Use the standard section names: Variants, Basic Examples, Input Types, Colors, Shapes, States
-(combine loading/disabled/error here, not as separate sections), Sizes, Weights, Widths, Padding,
-Shadows, Examples. Do not invent a synonym ("Styles", "Color Options", "Rounded Corners") for one
-of these.
-
-## Atoms and molecules: one story
-
-Give each atom or molecule a single `Default` story covering every variant, size, and state. Set
-`title` to `"[Level] / [Category]"`, and set `Default.storyName` to the component's name. A
-simple component fits every variant in one view, so it needs no second story.
-
-## Organisms: one story, sectioned
-
-Prefer one comprehensive story with a section per major variant (each with Minimal/Maximal
-subsections), over several separate stories. Reach for a three-level title
-(`"Organisms / Navigation / Header"`) and multiple story exports only for fundamentally different
-states, like `LoggedOut` vs. `LoggedIn`.
+**One consolidated `Default` story per file**, at every level. Document a component through
+sections, not through Ladle `args` or a second export.
 
 ## Reference examples
 
 | Component | Pattern |
 | --- | --- |
-| [Button](../components/atoms/Button/Button.stories.tsx) | A two-axis grid (variant × shape), with subsections for sizes, states, and a 7-part Examples section |
-| [Checkbox](../components/atoms/form/Checkbox/Checkbox.stories.tsx), [Radio](../components/atoms/form/Radio/Radio.stories.tsx) | A clean color × state grid, minimal text |
-| [Badge](../components/atoms/Badge/Badge.stories.tsx) | A shape × color grid, plus separate Sizes and Examples sections |
-| [SocialIcon](../components/atoms/graphics/SocialIcon/SocialIcon.stories.tsx) | A generated 10×4 grid (platform × color) |
-| [Typography](../components/atoms/Typography.stories.tsx) | A documentation-only story with no component — shows when *not* to wrap Tailwind classes in a component |
-| [Spinner](../components/atoms/Spinner/Spinner.stories.tsx) | Heavy subsection use — 7 subsections across Sizes and Examples |
-| [Author](../components/molecules/Author/Author.stories.tsx) | A molecule pattern: one section per variant (Mini, Hero), each with Minimal/Maximal subsections, no grid |
+| [Button](../components/atoms/Button/Button.stories.tsx) | Two-axis grids (color × variant), then one section per prop |
+| [FormField](../components/molecules/FormField/FormField.stories.tsx) | `Minimal` and `Maximal`, then one section per concern |
+| [ErrorFallback](../components/molecules/ErrorFallback/ErrorFallback.stories.tsx) | A subsection per case, each with its own description |
 
 ## Configuration
 
-[.ladle/config.mjs](../.ladle/config.mjs) sets the story glob, port 61000, the title, and disables
-the theme toggle (see above). [.ladle/vite.config.ts](../.ladle/vite.config.ts) adds the Tailwind
+[.ladle/config.mjs](../.ladle/config.mjs) sets the story glob, port 61000, the title, the sidebar order
+(atoms, molecules, organisms), and turns off the toolbar's theme, source, about and right-to-left
+buttons. [.ladle/vite.config.ts](../.ladle/vite.config.ts) adds the Tailwind
 Vite plugin, so Tailwind classes resolve inside Ladle the same way they do in the app.
 
 It also adds `ladle-crawler-refusal`, which copies `.ladle/static/robots.txt` and
@@ -193,7 +188,7 @@ see [docs/cloudflare-previews-ci.md](cloudflare-previews-ci.md).
 ## Toolbar features
 
 Hot module replacement applies instantly to a component or story edit. The toolbar also offers a
-mobile-width preview, a viewport-width slider, and a source-code view for the current story.
+mobile-width preview and a viewport-width slider.
 
 ## Troubleshooting
 

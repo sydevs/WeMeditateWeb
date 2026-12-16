@@ -35,9 +35,10 @@ page** (`/meditations/<id>`), and **the classes map** (`/map`).
      into a menu you have already passed, is a finding.
    - Focus never lands on something you cannot see. If a stop appears to do
      nothing, that is this line, not line 2's.
-3. **Measure the hit area of every icon control you passed.** The footer's social
-   row and the dots under a multi-column section are the two that have been
-   wrong before. With the element's bounding box on screen, check the centre and
+3. **Measure the hit area of every icon control you passed.** A row of icon
+   links and the dots under a carousel are the two that have been wrong before;
+   today the players' controls are the ones to measure. With the element's
+   bounding box on screen, check the centre and
    four points 20px out from it in each direction: all five must land inside that
    control's own box, and the box must measure at least 44×44. In the browser
    console, for one control:
@@ -52,9 +53,8 @@ page** (`/meditations/<id>`), and **the classes map** (`/map`).
    stays behind. (The ring draws on `focus-visible`, so a lingering one means a
    component drew its own.)
 5. **Operate everything from the keyboard, with no mouse at all:**
-   - open and close the header menu, and the language control in the footer;
-   - move through a multi-column carousel;
-   - on a meditation page, play and pause;
+   - follow a link in the menu, and a language link in the footer;
+   - on a meditation page, play and pause, and open the audio settings;
    - send a form, where the page has one.
    Escape closes whatever opened, and focus returns to the control that opened
    it.
