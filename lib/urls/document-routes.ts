@@ -180,14 +180,6 @@ function documentRoutePattern(collection: string, embed: boolean): RegExp {
 const MAX_PAGE_PATH_SEGMENTS = 6
 
 /**
- * Vike sorts a negative `precedence` last, so this puts the page route — which
- * also matches `/map/nl/amsterdam` and `/meditations/105` — under every other
- * route, each of which wins by declaring nothing. ⚠ **The failure is silent**:
- * with none declared, the loser renders the winner's not-found at a 200 (#62).
- */
-const PAGE_ROUTE_PRECEDENCE = -1
-
-/**
  * Matches any depth of page slugs, keyed on the terminal one — which identifies
  * the page alone, because `pages.slug` is unique and not localized. Everything
  * before it is ancestry, the part that goes stale when a page moves. `/`
@@ -211,6 +203,10 @@ export function matchPageRoute(
 
   return {
     routeParams: { slug: segments[segments.length - 1] },
-    precedence: PAGE_ROUTE_PRECEDENCE,
+    // Vike sorts a negative value last, so the page route — which also matches
+    // `/map/nl/amsterdam` and `/meditations/105` — loses to every other route, each
+    // of which wins by declaring nothing. ⚠ **The failure is silent**: with none
+    // declared, the loser renders the winner's not-found at a 200 (#62).
+    precedence: -1,
   }
 }
