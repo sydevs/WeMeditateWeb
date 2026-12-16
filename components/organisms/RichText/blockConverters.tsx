@@ -13,8 +13,8 @@ import { Music } from 'lucide-react'
 import { Link } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
-import type { ContentIndexBlockFields, ResolvedCardItem, ResolvedMood } from '@/lib/content/blocks'
-import { ALL_TIMES_OF_DAY, type TimeOfDay } from '@/lib/content/time-of-day'
+import type { ContentIndexBlockFields } from '@/lib/content/blocks'
+import { ALL_TIMES_OF_DAY } from '@/lib/content/time-of-day'
 
 /** The block-converter map shape expected by `@payloadcms/richtext-lexical`. */
 export type BlockConverters = NonNullable<JSXConverters['blocks']>
@@ -40,23 +40,6 @@ function songMusicFilters(tracks: Track[]): MusicFilter[] {
   return filters
 }
 
-/**
- * The moods as list entries, each at the meditation for the visitor's hour, or at its earliest
- * slot where that hour has none. A mood with no slot at all is dropped rather than rendered
- * inert: words inviting a click that goes nowhere are worse than no element.
- */
-function moodEntries(
-  moods: ResolvedMood[],
-  slot: TimeOfDay | null | undefined,
-): Pick<ResolvedCardItem, 'id' | 'title' | 'href'>[] {
-  return moods.flatMap((mood) => {
-    const earliest = ALL_TIMES_OF_DAY.find((key) => mood.slots[key] !== undefined)
-    const href = (slot && mood.slots[slot]) ?? (earliest && mood.slots[earliest])
-
-    return href === undefined ? [] : [{ id: mood.id, title: mood.title, href }]
-  })
-}
-
 export const blockConverters: BlockConverters = {
   // The live list resolved server-side in `+data` (server/content-index.ts), dispatched by
   // content type: `songs` to MusicLibrary, which plays them and filters by its own tags, and
@@ -74,9 +57,18 @@ export const blockConverters: BlockConverters = {
       return <MusicLibrary filters={songMusicFilters(tracks)} tracks={tracks} />
     }
 
+    // A mood sits at the meditation for the visitor's hour, or at its earliest slot where that
+    // hour has none. One with no slot at all is dropped rather than rendered inert: words
+    // inviting a click that goes nowhere are worse than no element.
     const entries =
       fields.type === 'user-choices'
-        ? moodEntries(fields.resolvedMoods ?? [], fields.resolvedSlot)
+        ? (fields.resolvedMoods ?? []).flatMap(({ id, title, slots }) => {
+            const href =
+              (fields.resolvedSlot && slots[fields.resolvedSlot]) ??
+              ALL_TIMES_OF_DAY.map((key) => slots[key]).find((slot) => slot !== undefined)
+
+            return href === undefined ? [] : [{ id, title, href }]
+          })
         : (fields.resolvedItems ?? [])
 
     if (entries.length === 0) {
