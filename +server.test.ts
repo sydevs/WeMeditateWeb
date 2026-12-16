@@ -1,21 +1,26 @@
 /**
- * The server's Sentry options, and the registration order the Hono adapter requires. The
- * adapter and the SDK are stubbed, so this reads only what `+server.ts` hands each of them.
+ * The server's Sentry options, and which handler answers a request. The adapter and the SDK are
+ * stubbed, so this reads what `+server.ts` hands each of them, and drives the app it built.
  */
 
 import { describe, it, expect, vi } from 'vitest'
 import type { Hono } from 'hono'
 import type { CloudflareOptions, ErrorEvent, Event } from '@sentry/cloudflare'
 
-const { withSentry, methodsAtVike } = vi.hoisted(() => ({
+const { withSentry, vike, PAGE } = vi.hoisted(() => ({
   withSentry: vi.fn(),
-  methodsAtVike: [] as string[],
+  vike: { app: null as Hono | null },
+  PAGE: 'stand-in for the page handler',
 }))
 
-// Inert, but it records what was registered by the time it ran. The real adapter's own check
-// is the one that throws; repeating that rule here would only give it a copy to drift from.
+// A stand-in on `app.notFound()`, where the real adapter mounts Vike's page handler, so the
+// spec can tell which handler answered. Reproducing the adapter's own startup check instead
+// would only give that rule a copy to drift from, and it throws on `pnpm dev` and `pnpm build`.
 vi.mock('@vikejs/hono', () => ({
-  default: (app: Hono) => methodsAtVike.push(...app.routes.map((route) => route.method)),
+  default: (app: Hono) => {
+    vike.app = app
+    app.notFound(() => new Response(PAGE, { status: 404 }))
+  },
 }))
 vi.mock('@sentry/cloudflare', () => ({ withSentry }))
 
@@ -107,11 +112,24 @@ describe('server Sentry', () => {
   })
 })
 
-describe('server registration order', () => {
-  it('hands the adapter an app carrying no concrete route, which it requires', () => {
-    // `contextStorage()` and the live-preview header middleware are `ALL` wildcards, which the
-    // adapter exempts; every `server/routes/` path is concrete and so registers after it.
-    expect(methodsAtVike.length).toBeGreaterThan(0)
-    expect([...new Set(methodsAtVike)]).toEqual(['ALL'])
+/**
+ * Registering the routes after `vike(app)` is what the adapter requires, so what matters is that
+ * they still answer ahead of the page handler.
+ */
+describe('which handler answers', () => {
+  const app = () => vike.app as Hono
+
+  it('answers a server route from that route', async () => {
+    const res = await app().request('/robots.txt')
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toBe('text/plain; charset=utf-8')
+    expect(await res.text()).not.toBe(PAGE)
+  })
+
+  it('falls through to the page handler for a path no route owns', async () => {
+    const res = await app().request('/__no_route_owns_this__')
+
+    expect(await res.text()).toBe(PAGE)
   })
 })

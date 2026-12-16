@@ -24,8 +24,8 @@ const LOCAL_PLUGIN = { local: { rules: localRules } }
 
 /**
  * The Worker entry. Vike resolves `server` only from a global config location — one every page
- * inherits — so a `server/` path warns and the file sits at the root. Every `server/**` glob
- * below names it too, or the Worker entry would be the one server file nothing lints.
+ * inherits — so a `server/` path warns and the file sits at the root, outside every `server/**`
+ * glob below. `tests/guards/lint-scope.test.ts` holds it to the same Worker-scoped rules.
  */
 const WORKER_ENTRY = '+server.ts'
 

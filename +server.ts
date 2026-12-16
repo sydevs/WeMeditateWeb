@@ -73,10 +73,10 @@ export default withSentry(
     beforeSend: scrubCredentials,
     beforeSendTransaction: scrubCredentials,
   }),
-  startServer(),
+  createServer(),
 )
 
-function startServer(): Server {
+function createServer(): Server {
   const app = new Hono<SahajCloudEnv>()
 
   // Enable context storage for AsyncLocalStorage-based config access
@@ -110,9 +110,11 @@ function startServer(): Server {
   // ⚠ **Before the routes, which the adapter requires.** `vike()` throws on a concrete route
   // registered ahead of it; an `ALL` wildcard `use` above is exempt. It mounts the page
   // handler on `app.notFound()`, so the routes below still win without being registered first.
+
+  // shortcut: every server/routes/ path now runs Vike's two `ALL` middlewares first, its
+  // deferred global-context init among them; revisit if route latency shows the cost
   vike(app)
 
-  // Every route under server/routes/.
   registerRoutes(app)
 
   return { fetch: app.fetch }
