@@ -344,20 +344,15 @@ export function FormBuilder({
           <div className="mt-6">
             <Turnstile
               key={attempt}
+              // ⚠ `execution: 'render'` ties the challenge to this component's lifecycle:
+              // Cloudflare's automatic scan runs once per document load, and Vike swaps the
+              // page under `<main>` without reloading. `language` is passed because
+              // Cloudflare's own default follows the *browser*, not the page.
               options={{ execution: 'render', theme: 'light', language: locale }}
+              siteKey={siteKey}
               // A failed, expired or unreachable challenge all leave the form
               // without a token. SahajCloud refuses that submission, which is the
               // same outcome as an unsolved challenge — nothing to recover.
-              siteKey={siteKey}
-              // ⚠ `execution: 'render'` is what survives a client-side
-              // navigation. Cloudflare's automatic scan runs once per document
-              // load, and Vike swaps the page under `<main>` without reloading,
-              // so a scanned widget would appear on a full load and never
-              // again. This ties the challenge to this component's lifecycle.
-              //
-              // Cloudflare's own language default follows the *browser*, so a
-              // visitor reading the Spanish site in an English browser would
-              // get an English challenge mid-form. Pass the page locale.
               onError={() => setToken(null)}
               onExpire={() => setToken(null)}
               onSuccess={setToken}
