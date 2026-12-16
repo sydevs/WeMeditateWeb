@@ -65,11 +65,10 @@ export function useSiteNav(settings: WebConfig, currentSlug?: string): SiteNav {
 
   const classPage = (settings.classPages ?? [])[0]
 
-  // Each language links to the current page rather than to its locale's home
-  // page. `Link` spells each href through `lib/urls/urls.ts`, and so does the
-  // hreflang cluster, so the two agree on how a locale's URL is spelled. They
-  // can still disagree on WHICH locales they name: this list is every locale
-  // the site offers, the cluster only those the page is published in.
+  // Each language links to the current page, not to its locale's home page. `Link` spells each
+  // href through `lib/urls/urls.ts`, and so does the hreflang cluster, so the two agree on
+  // spelling. They can still disagree on WHICH locales they name: this list is every locale the
+  // site offers, the cluster only those the page is published in.
   const languages = (settings.availableLocales ?? []).map((code) => ({
     code,
     label: localeEndonym(code),

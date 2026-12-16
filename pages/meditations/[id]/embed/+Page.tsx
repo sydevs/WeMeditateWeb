@@ -7,26 +7,16 @@ import { useFrameEditorChannel } from '@/lib/live-preview/frame-editor'
 import { sahajCloudOrigin, useDocumentPreviewActive } from '@/lib/live-preview/session'
 
 /**
- * Meditation embed page (/meditations/:id/embed) — designed for iframe
- * embedding. Bare by construction: it sets no Layout, so it inherits only the
- * global LayoutRoot (no Header/Footer/nav). It hides the Embed button, because
- * it is already inside an iframe, to avoid embed-in-embed.
+ * Meditation embed page (/meditations/:id/embed), for iframe embedding. Bare by construction: it
+ * sets no Layout, and it hides the Embed button to avoid embed-in-embed. It is the one route
+ * asking for the player's upsell line — an embed runs on someone else's page.
  *
  * ## It is also what the SahajCloud frame editor points at
  *
- * This used to be `/preview/embed`, a second renderer kept approximately equal
- * to this one. Two `postMessage` channels run on this page while a preview
- * session is open, and neither belongs inline here:
- *
- * - `LivePreviewDocument` — Payload's unsaved-edit stream for the document
- * - `useFrameEditorChannel` — SahajCloud's own seek/playhead channel, which is
- *   what lets an editor click a frame thumbnail and read back the timestamp a
- *   new frame is written at
- *
- * Both are gated on the SahajCloud origin and both fail CLOSED when it is unset.
- *
- * It is also the one route that asks for the player's upsell line: an embed
- * runs on someone else's page, so the line is the only way back to the site.
+ * Two `postMessage` channels run here while a preview session is open, both gated on the
+ * SahajCloud origin and both failing CLOSED when it is unset: `LivePreviewDocument`, Payload's
+ * unsaved-edit stream, and `useFrameEditorChannel`, SahajCloud's seek channel, which is what lets
+ * an editor click a frame thumbnail and read back the timestamp a new frame is written at.
  */
 export function Page() {
   const { meditation: initialMeditation, musicTracks } = useData<MeditationEmbedPageData>()

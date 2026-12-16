@@ -1,32 +1,14 @@
 #!/usr/bin/env node
 /**
- * Finds one of this repo's two Cloudflare preview URLs on the current pull
- * request, waits until it responds, and exports it as PREVIEW_URL for the
- * smoke specs (tests/smoke). See docs/cloudflare-previews-ci.md for why this
- * script is project-aware, where Cloudflare posts the URL, and the
- * HTTP-reachability trap.
+ * Finds one of this repo's two Cloudflare preview URLs on the current pull request, waits until
+ * it responds, and writes it to $GITHUB_OUTPUT as `preview_url` and to $GITHUB_ENV as
+ * PREVIEW_URL, for the smoke specs. The env it reads, the order of its sources and the
+ * HTTP-reachability trap are in docs/cloudflare-previews-ci.md.
  *
- * Env:
- *   GITHUB_TOKEN        - GitHub token (CI default)
- *   GITHUB_REPOSITORY   - "owner/repo" (CI default)
- *   PR_HEAD_SHA         - PR head commit SHA (github.event.pull_request.head.sha)
- *   PR_NUMBER           - PR number (github.event.pull_request.number).
- *                         Enables the primary PR-comment source.
- *   PR_HEAD_REF         - PR head branch (github.event.pull_request.head.ref).
- *                         Enables the derived-host source of last resort.
- *   CF_PROJECT_MATCH    - substring the target project or host must contain
- *                         (for example "wemeditate-web"). When unset, the
- *                         script accepts any non-Ladle preview.
- *   HEALTH_PATH         - health endpoint (default "/", since the app has no /api/health)
- *   DISCOVER_TIMEOUT_MS / HEALTH_TIMEOUT_MS / POLL_INTERVAL_MS - optional overrides
- *
- * Reports rather than judges: an empty `preview_url` and exit 0 when no matching
- * preview appears within the timeout, whether that is a forked PR without
- * permissions or a build that never happened. The caller decides which of those
- * is a failure — `ci.yml`'s "Report a missing ladle preview" step owns that call
- * (#184). Exits 1 only when a matching URL is found but never becomes healthy.
- * Writes `preview_url=<url>` to $GITHUB_OUTPUT and `PREVIEW_URL=<url>` to
- * $GITHUB_ENV.
+ * Reports rather than judges: an empty `preview_url` and exit 0 when no matching preview appears
+ * in time, whether that is a forked PR without permissions or a build that never happened.
+ * `ci.yml`'s "Report a missing ladle preview" step decides which is a failure (#184). Exit 1 only
+ * when a matching URL is found but never becomes healthy.
  */
 import { appendFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -37,12 +19,11 @@ const SHA = process.env.PR_HEAD_SHA
 const PR_NUMBER = process.env.PR_NUMBER
 const PR_HEAD_REF = process.env.PR_HEAD_REF
 const CF_PROJECT_MATCH = process.env.CF_PROJECT_MATCH
+// `/` rather than a health endpoint: the app has none.
 const HEALTH_PATH = process.env.HEALTH_PATH || '/'
 
-// Poll for the full build window only when a target project is set (a real
-// build to wait for). Without CF_PROJECT_MATCH there is no named target, so
-// check quickly and report none, instead of waiting 12 minutes. Both legs in
-// ci.yml set it; this default covers a local or ad-hoc run.
+// Without CF_PROJECT_MATCH there is no named target to wait for, so check quickly and report
+// none instead of waiting 12 minutes. Both legs in ci.yml set it; this covers an ad-hoc run.
 const DISCOVER_TIMEOUT_MS =
   Number(process.env.DISCOVER_TIMEOUT_MS) || (CF_PROJECT_MATCH ? 12 * 60_000 : 30_000)
 const HEALTH_TIMEOUT_MS = Number(process.env.HEALTH_TIMEOUT_MS) || 5 * 60_000
@@ -51,11 +32,10 @@ const POLL_INTERVAL_MS = Number(process.env.POLL_INTERVAL_MS) || 15_000
 // The design-system (Ladle) Worker. It matters only to a run with no CF_PROJECT_MATCH, which takes
 // the web app instead — in CI `matchesTarget` returns before it reads this list.
 const EXCLUDE = ['wemeditate-design']
-// Matches a Cloudflare preview origin at any subdomain depth. Workers only: both previews moved
-// off Pages on 2026-11-02 (sydevs/SahajAtlasWeb#266), so a `pages.dev` host is a leftover that no
-// longer resolves — and a pull request opened before that still carries the `wemeditate-design`
-// Pages comment, which matched by project name, sorted ahead of the live Worker, and spent the
-// job's five-minute reachability budget on a dead address (#184).
+// Workers only: both previews moved off Pages on 2026-11-02 (sydevs/SahajAtlasWeb#266), so a
+// `pages.dev` host no longer resolves. A pull request older than that still carries the
+// `wemeditate-design` Pages comment, which sorted ahead of the live Worker and spent the job's
+// whole reachability budget on a dead address (#184).
 const PREVIEW_URL_RE = /https?:\/\/[a-z0-9.-]+\.workers\.dev/i
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -92,25 +72,17 @@ async function ghFetch(path) {
   return res.json()
 }
 
-// 1. PR comments. The only surface that names the project, so this is the primary source.
-// Anyone who can comment can post a workers.dev URL that matchesTarget accepts, and the smoke
-// suite would then measure that host and report it green. Sources 2-4 read fields only an app
-// with write access can set, so this is the one open surface. A Cloudflare rename degrades to
-// those rather than failing, since comments are only the first source tried.
+// 1. PR comments, the only surface that names the project — and the only open one: anyone who
+// can comment can post a workers.dev URL `matchesTarget` accepts, which the smoke suite would
+// then measure and report green. Sources 2-4 read fields only an app with write access sets, so
+// a Cloudflare rename degrades to those rather than failing.
 const PREVIEW_COMMENT_AUTHORS = ['cloudflare-workers-and-pages[bot]']
 
 /**
- * Does this comment's deployment table name the commit under test?
- *
- * Cloudflare rewrites one comment per Worker in place, so between a push and that build
- * finishing it still names the previous commit — and the address beside it is that build's.
- * Discovery took it, and the smoke lane then measured the build before the one on trial: five
- * specs failed on routes the commit adds, while a head it emitted three times went unseen
- * (#282). Sources 2 to 4 are keyed on the SHA already; only this one and the derived branch
- * host are not.
- *
- * A comment naming no commit at all is still accepted. The column is Cloudflare's to rename,
- * and a wrong address is caught by the specs, where no address at all stops the lane.
+ * Does this comment's deployment table name the commit under test? Cloudflare rewrites one
+ * comment per Worker in place, so between a push and that build finishing it still names the
+ * previous commit, and the address beside it is that build's — the smoke lane measured the build
+ * before the one on trial (#282). Only this source and the derived host are not keyed on the SHA.
  */
 function namesCommit(body, sha) {
   if (!sha) return true
@@ -119,6 +91,8 @@ function namesCommit(body, sha) {
   const cells = [...String(body ?? '').matchAll(/\|\s*([0-9a-f]{7,40})\s*\|/gi)].map((m) =>
     m[1].toLowerCase(),
   )
+  // A table naming no commit at all is still accepted: the column is Cloudflare's to rename, a
+  // wrong address is caught by the specs, and no address at all stops the lane.
   if (!cells.length) return true
   const head = sha.toLowerCase()
   return cells.some((cell) => head.startsWith(cell) || cell.startsWith(head))
@@ -183,14 +157,10 @@ function fromCheckRuns(runs) {
   return out
 }
 
-// 5. Last resort: spell the target's own branch host. Workers Builds names one
-// `<branch-slug>-<worker>.<account>.workers.dev`, so any one preview found on this PR gives away
-// the account subdomain, and CF_PROJECT_MATCH is the Worker's exact name in both ci.yml legs.
-// Needed because Cloudflare posts no comment at all for the `wemeditate-design` Worker on a pull
-// request older than its Git integration, which leaves the live preview in no source above.
-// A wrong guess never reaches the specs: it has to answer first.
-// shortcut: the branch alias tracks the branch's latest successful build rather than this
-// commit, and no commit-level address is derivable — upgrade with sydevs/SahajCloud#903
+// 5. Last resort, for the Worker Cloudflare posts no comment at all for: Workers Builds names a
+// branch host `<branch-slug>-<worker>.<account>.workers.dev`, and any preview found on this PR
+// gives away the account subdomain. A wrong guess never reaches the specs — it has to answer
+// first.
 function fromDerivedBranchHost(found, runs) {
   if (!CF_PROJECT_MATCH || !PR_HEAD_REF) return []
   // Only this commit's own successful build puts this commit's tree behind the alias; anything
@@ -210,6 +180,9 @@ function fromDerivedBranchHost(found, runs) {
   const account = found.map((c) => accountSubdomain(c.url)).find(Boolean)
   const slug = slugifyBranch(PR_HEAD_REF)
   if (!account || !slug) return []
+
+  // shortcut: the alias answers the branch's latest successful build, not this commit, and no
+  // commit-level address is derivable from it — upgrade with sydevs/SahajCloud#903
   return [
     {
       project: CF_PROJECT_MATCH,

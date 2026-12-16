@@ -1,22 +1,13 @@
 /**
- * The `local/image-aspect-ratio` rule is wired where it must be, and the raw
- * `<img>` population it cannot reach stays accounted for.
+ * The `local/image-aspect-ratio` rule is wired where it must be, and the raw `<img>` population it
+ * cannot reach stays accounted for. Why the prop is required sits beside the rule, in
+ * `eslint-rules/index.js`, whose own fixtures prove the matcher fires; a rule scoped to nothing
+ * fails open just as silently, so this asks ESLint against the repo config instead. `sizes` is not
+ * here: `ImageProps` requires it, so `tsc` owns that one (#206).
  *
- * Why the prop is required sits beside the rule, in `eslint-rules/index.js`,
- * whose own fixtures prove the matcher fires. A rule scoped to nothing fails
- * open just as silently, so this asks ESLint against the repo config instead
- * (`jsx-literals.test.ts`).
- *
- * `sizes` is not here: `ImageProps` requires it, so `tsc` owns that one and
- * catches the forwarded `undefined` a selector reads as compliant (#206).
- *
- * The rule reads `<Image>` tags only, and a hand-rolled `<img>` is out of its
- * reach. Holding those to `getImageURL` would need exemptions: of the four raw
- * `<img>` the last test pins, the meditation player's frame names the helper in
- * its tag, the founder's portrait is a bundled asset, the atom's own `<img>` is
- * the pipeline, and the video poster reaches the helper a hop away. A measurement nothing
- * checks is the defect this guard exists to catch, so the population is
- * pinned: a fifth is a red test and a decision, not a silent over-fetch.
+ * The rule reads `<Image>` tags only, and holding a hand-rolled `<img>` to `getImageURL` would
+ * need exemptions, so the population is pinned instead: a fifth is a red test and a decision,
+ * not a silent over-fetch.
  */
 
 import { describe, it, expect } from 'vitest'

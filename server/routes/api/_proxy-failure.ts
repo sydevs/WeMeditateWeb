@@ -22,21 +22,16 @@ export function upstreamRefusal(error: unknown): { code?: string; status?: numbe
 }
 
 /**
- * Reports a failed SahajCloud call from one of the two proxies.
+ * Reports a failed SahajCloud call from one of the two proxies. A failure that is not the
+ * caller's — a 5xx, a timeout, an unreachable SahajCloud, a refused key — reports every time; a
+ * rate limit or a coded 403 is the gate working and is not reported, and a 400 reports once per
+ * code.
  *
- * A failure that is not the caller's — a 5xx, a timeout, an unreachable
- * SahajCloud, a key it refuses — reports every time. A rate limit, or the
- * intake refusing the visitor with a coded 403 (a failed captcha), is the gate
- * working and is not reported; a 400 reports once per code.
+ * ⚠ A refused key is an **uncoded** 403, Payload's own Forbidden and never a 401 (verified against
+ * production), so only the intake's code makes a 403 the caller's.
  *
- * ⚠ A refused key is an **uncoded** 403 — Payload's own Forbidden, never a
- * 401 (verified against production) — so only the intake's code makes a 403
- * the caller's. The populate proxy has verified its caller before it calls,
- * so a 403 there is always ours.
- *
- * ⚠ Only the status, the code and the error's name reach the event: the body
- * is the visitor's message, the token is a credential, the address is
- * personal, and SahajCloud's own message may quote any of them.
+ * ⚠ Only the status, the code and the error's name reach the event: the body is the visitor's
+ * message, the token is a credential, and SahajCloud's own message may quote either.
  */
 export function reportProxyFailure(
   proxy: 'submissions' | 'live-preview populate',

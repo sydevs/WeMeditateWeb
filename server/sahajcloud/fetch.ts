@@ -1,19 +1,12 @@
 /**
- * The one read path for SahajCloud endpoints the Payload SDK cannot express.
+ * The one read path for SahajCloud endpoints the Payload SDK cannot express. A custom root
+ * endpoint belongs to no collection, so each read hand-rolled the same preamble and the copies
+ * drifted: one lost its request log, and a status-less throw cost a Cloudflare-origin 5xx its
+ * retry (#127). Every read resolves its base URL, signs, logs and answers a non-OK response the
+ * same way here, and a caller keeps only its own retry wrapper and degrade value.
  *
- * The SDK covers collection reads. Custom root endpoints — `/api/atlas/seo`,
- * the `related-*` feeds, a content-index block's computed endpoint — belong to
- * no collection, so each read hand-rolled the same preamble and the copies
- * drifted: one lost its request log, and a status-less throw cost a
- * Cloudflare-origin 5xx its retry (#127).
- *
- * Every read resolves its base URL, signs, logs, and answers a non-OK response
- * the same way here. A caller keeps only its own retry wrapper and its own
- * degrade value, because those genuinely differ per read.
- *
- * It sits outside `payload-client.ts` because `index.test.ts` and
- * `atlas.test.ts` replace that module wholesale, so anything exported
- * from it is `undefined` in both suites.
+ * It sits outside `payload-client.ts` because `index.test.ts` and `atlas.test.ts` replace that
+ * module wholesale, so anything exported from it is `undefined` in both suites.
  */
 
 import { getSahajCloudContext } from './context'
@@ -50,26 +43,20 @@ export function sahajCloudAuthHeaders(apiKey: string): Record<string, string> {
 const READ_TIMEOUT_MS = 15_000
 
 /**
- * A write gets longer, because cutting one is not a safe failure. The only
- * writes here are `POST /api/submissions` and the live-preview populate proxy,
- * and an abandoned submission answers 502 while the upstream row may already
- * be written — so the visitor resubmits, and the duplicate is ours. Bounded
- * all the same, since an unbounded call is what this exists to stop, but far
- * enough out that only a genuinely stuck origin reaches it.
+ * A write gets longer, because cutting one is not a safe failure: an abandoned submission answers
+ * 502 while the upstream row may already be written, so the visitor resubmits and the duplicate is
+ * ours. Bounded all the same, but far enough out that only a genuinely stuck origin reaches it.
  */
 const WRITE_TIMEOUT_MS = 30_000
 
 /**
- * A custom fetch wrapper that logs every SahajCloud request and error body.
+ * A custom fetch wrapper that logs every SahajCloud request and error body. The SDK throws a
+ * `PayloadSDKError` carrying the status and the first error message only, so this writes the full
+ * response body to the log first — a 400 then says which field it objected to — and emits the
+ * `[PayloadCMS] <method> <url> → <status>` line the debugging workflow in AGENTS.md reads.
  *
- * The SDK throws a `PayloadSDKError` on a non-OK response, carrying the
- * status and the first error message only. This wrapper writes the full
- * response body to the log first, so a 400 says which field it objected
- * to. It also emits the `[PayloadCMS] <method> <url> → <status>` line the
- * debugging workflow in AGENTS.md reads.
- *
- * ⚠ Every call is bounded, a read tighter than a write. The timeout itself
- * classifies as UNKNOWN, so it is never retried.
+ * ⚠ Every call is bounded, a read tighter than a write. The timeout classifies as UNKNOWN, so it
+ * is never retried.
  *
  * @param quietStatuses - Statuses to log without their body. Only a caller
  *   that answers a status itself can say it carries nothing worth dumping.

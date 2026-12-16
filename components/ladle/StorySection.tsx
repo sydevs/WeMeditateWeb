@@ -31,12 +31,10 @@ export const StorySection = ({
   inContext = false,
 }: StorySectionProps) => {
   /**
-   * A dark ground is a `900` step, including both stops of the gradient, which
-   * its lighter one governs: the dark surface draws `text-primary` as
-   * `teal-300`, which clears 4.5:1 on `teal-900` and on nothing lighter (#179).
-   *
-   * `none` paints one too, because a dark surface without a ground drew white
-   * text on the page's white background.
+   * A dark ground is a `900` step, both stops of the gradient included, which its lighter one
+   * governs: the dark surface draws `text-primary` as `teal-300`, clearing 4.5:1 on `teal-900`
+   * and on nothing lighter (#179). `none` paints one too, because a dark surface with no ground
+   * drew white text on the page's white background.
    */
   const getBackgroundStyles = () => {
     const baseStyles = 'p-6 rounded-lg'

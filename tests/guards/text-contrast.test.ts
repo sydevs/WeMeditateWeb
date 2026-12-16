@@ -1,18 +1,12 @@
 /**
- * Normal-size text that names a scale step outright must clear the 4.5:1 of
- * WCAG 2.1 SC 1.4.3.
+ * Normal-size text that names a scale step outright must clear the 4.5:1 of WCAG 2.1 SC 1.4.3.
+ * `layouts/tailwind.test.ts` covers the surface tokens; this covers the steps a component spells
+ * itself, read against white, because `--color-bg-warm` is declared with no call site (asserted
+ * by `blockConverters.test.tsx`). #179 moved the pairings that failed.
  *
- * `layouts/tailwind.test.ts` covers the surface tokens, which are one
- * declaration each. This guard covers the other half, the steps a component
- * spells itself: a filled button looks the same on every surface, so `Button`
- * names its fill and its label as steps, and a raw `text-gray-*` anywhere is
- * read against white — `--color-bg-warm` is declared with no call site, which
- * `blockConverters.test.tsx` asserts, so white is the only light background.
- *
- * `Button` is rendered, because only its merged class list puts a fill beside
- * the label of one variant. Everything else is read from the source, one line
- * at a time: a `className` run is written on one, so a background named two
- * elements up is invisible here. #179 moved the pairings that failed.
+ * `Button` is rendered, because only its merged class list puts a fill beside the label of one
+ * variant. Everything else is read from the source one line at a time, so a background named two
+ * elements up is invisible here.
  */
 
 import { createElement } from 'react'
@@ -73,13 +67,10 @@ interface Offence {
 }
 
 /**
- * Every text/background pairing under 4.5:1 that `pattern` finds as text on a
- * line of `files`. A line naming no background falls back to white, which is
- * what the page paints.
- *
- * An opacity modifier is left out of `GROUNDS` on purpose: `bg-error/10`
- * composites to something this cannot resolve, and white is the closer stand-in
- * for a tint that faint.
+ * Every text/background pairing under 4.5:1 that `pattern` finds as text on a line of `files`. A
+ * line naming no background falls back to white, which is what the page paints. An opacity
+ * modifier is out of `GROUNDS` on purpose: `bg-error/10` composites to something this cannot
+ * resolve, and white is the closer stand-in for a tint that faint.
  */
 function offences(files: string[], pattern: RegExp): Offence[] {
   return files.flatMap((path) => {

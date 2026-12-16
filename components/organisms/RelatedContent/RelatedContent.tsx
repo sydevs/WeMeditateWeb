@@ -13,19 +13,14 @@ export interface RelatedContentProps {
 }
 
 /**
- * RelatedContent is a titled list of related links, shown below a meditation
- * or lecture player.
+ * A titled list of related links, shown below a meditation or lecture player. It draws no design:
+ * the carousel of cards it used to be was removed ahead of a redesign (#404), and it keeps the
+ * feed's data path so the redesign only has to draw the items.
  *
- * It draws no design: the carousel of cards it used to be was removed ahead of
- * a redesign (#404). It keeps the feed's data path, so the redesign only has
- * to draw the items.
- *
- * It renders `null` when there are no items, so a page with no matches, or
- * a degraded or empty fetch, or a non-English locale where meditation
- * titles do not resolve, omits the whole section instead of showing a bare
- * heading. RelatedContentLoader loads it client-side, so `items` stays
- * empty until the slow, edge-cached related-content fetch resolves. Nothing
- * renders meanwhile.
+ * It renders `null` with no items, so a page with no matches, a degraded fetch, or a non-English
+ * locale where meditation titles do not resolve omits the whole section rather than showing a
+ * bare heading. `RelatedContentLoader` loads it client-side, so `items` stays empty — and nothing
+ * renders — until the slow, edge-cached fetch resolves.
  */
 export function RelatedContent({ title, items }: RelatedContentProps) {
   const headingId = useId()

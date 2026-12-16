@@ -5,19 +5,10 @@ import HeadDefault from './+Head'
 import type { LivePreviewState } from '@/lib/live-preview/protocol'
 
 /**
- * The other half of keeping the token out of third-party hands.
- *
- * Fathom reads `location.href` in JS and posts it, where no response header
- * reaches. The `location.href` scrub cannot get there first: measured on the
- * deployed preview, this `defer` tag is the first script in the document and
- * runs the moment parsing ends, while Vike's client entry is an `async` module
- * at the end of `<body>` whose body dynamically `import()`s a hashed chunk.
- *
- * So under a preview the tag is not emitted at all. That is a structural
- * guarantee rather than a race, and it is what these specs pin.
- *
- * The host gate is pinned here too: a preview Worker and the dev server
- * render these same documents.
+ * The other half of keeping the token out of third-party hands. Fathom reads `location.href` in
+ * JS and posts it, where no response header reaches, and the scrub cannot get there first. So
+ * under a preview the tag is not emitted at all — a structural guarantee rather than a race, and
+ * what these specs pin, with the host gate a preview Worker and the dev server share.
  */
 
 const context = vi.hoisted(() => ({

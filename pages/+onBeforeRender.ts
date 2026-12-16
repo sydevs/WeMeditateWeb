@@ -1,19 +1,12 @@
 /**
- * Puts the locale's UI strings on `pageContext`, for every route.
+ * Puts the locale's UI strings on `pageContext`, for every route. `passToClient` in `+config.ts`
+ * carries them into the browser, so `useT()` resolves the same strings during hydration.
  *
- * Server-only by its `.ts` extension under `pages/` — Vike never bundles
- * `+onBeforeRender` into the client. `passToClient` in `+config.ts` carries
- * the result into the browser, so `useT()` resolves the same strings during
- * hydration.
+ * This hook never throws: Vike runs it for `_error` too, and an error page that cannot render its
+ * own error message is a blank screen.
  *
- * This hook never throws. Vike runs it for `_error` too, and an error page
- * that cannot render its own error message is a blank screen.
- *
- * `data()` runs first, so on a chromed route both reads below are memo hits
- * rather than second fetches — `perRequest` is what makes that true across two
- * hooks (`server/request-memo.ts`). On an embed route the translations read is
- * genuinely the first: those `data()` functions ask only for the preview
- * verdict.
+ * `data()` runs first, so on a chromed route both reads below are memo hits rather than second
+ * fetches — `perRequest` is what makes that true across two hooks (`server/request-memo.ts`).
  */
 
 import type { PageContextServer } from 'vike/types'

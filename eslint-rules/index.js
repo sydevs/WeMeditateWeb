@@ -31,27 +31,10 @@ const spells = (node, name) =>
 const tagName = (node) => (node.name.type === 'JSXIdentifier' ? node.name.name : null)
 
 /**
- * React 19 hoists a `<link rel="preload" as="image">` for every `<img>`
- * carrying a `src` **or a `srcSet`** unless it is `loading="lazy"`,
- * `fetchPriority="low"`, a `data:` URI, or inside a `<picture>` or
- * `<noscript>`. Both halves are measured against `react-dom@19.3.1`: a `srcSet`
- * with no `src` preloads too, which is the shape `VideoPlayer`'s fallback is
- * one attribute away from. So an author who omits the attribute preloads the
- * image whether or not the page wants it — the regression #142, #145 and #150
- * each fixed one site at a time, with nothing stopping the next one. The
- * `Image` atom decides this from its `priority` prop; a hand-rolled `<img>` has
- * nothing deciding it.
- *
- * An explicit `loading`, whatever its value, and no exemption list. Every raw
- * `<img>` here is either below the fold or a route's LCP image, so a list of
- * the eager ones would have to be edited whenever a hero moves, and a stale
- * entry asserts nothing. `loading="eager"` at the call site says the same thing
- * beside the code it describes.
- *
- * ⚠ It reads presence, not value, so `loading={loading}` handed `undefined`
- * passes here and preloads anyway — measured, and the trap `image-aspect-ratio`
- * below records for `sizes` as #206, where the answer was a type requirement
- * rather than a source rule.
+ * React 19 hoists a `<link rel="preload" as="image">` for every `<img>` carrying a `src` or a
+ * `srcSet`, unless it says `loading="lazy"` or `fetchPriority="low"` — measured against
+ * `react-dom@19.3.1`. The `Image` atom decides that from its `priority` prop; a hand-rolled
+ * `<img>` has nothing deciding it, which is how #142, #145 and #150 each fixed one site only.
  *
  * @type {import('eslint').Rule.RuleModule}
  */
@@ -61,6 +44,8 @@ const imgLoading = {
       JSXOpeningElement(node) {
         if (tagName(node) !== 'img') return
         if (!spells(node, 'src') && !spells(node, 'srcSet')) return
+        // ⚠ Presence, not value: `loading={loading}` handed `undefined` passes and preloads
+        // anyway. An exemption list of the eager call sites would rot as a hero moves (#206).
         if (spells(node, 'loading')) return
 
         context.report({ node: node.name, messageId: 'unsaid' })
@@ -81,15 +66,10 @@ const imgLoading = {
 }
 
 /**
- * An `<Image>` with no `aspectRatio` resolves no Cloudflare variant, so the box
- * gets the full-size original. Fourteen call sites were missing it, a `sizes`,
- * or both (#146).
- *
- * `sizes` is a requirement of `ImageProps` instead, because a source rule reads
- * a prop's presence: a caller forwarding `sizes={sizes}` and handed `undefined`
- * passes it, and that was #206 exactly. The ratio stays a rule — it is optional
- * by design, for an `<Image>` whose src is not Cloudflare's, so no type can
- * demand it.
+ * An `<Image>` with no `aspectRatio` resolves no Cloudflare variant, so the box gets the
+ * full-size original (#146). `sizes` is a requirement of `ImageProps` instead, because a source
+ * rule reads presence: `sizes={sizes}` handed `undefined` passes it (#206). The ratio stays a
+ * rule — it is optional by design, for an `<Image>` whose src is not Cloudflare's.
  *
  * @type {import('eslint').Rule.RuleModule}
  */
@@ -145,12 +125,11 @@ const isStringSchema = (node) =>
   node.callee.property.name === 'string'
 
 /**
- * Zod 4 ships a parser for most of what a `.refine()` would hand-write, and a
- * predicate hides the constraint from the schema and from the type. It also
- * deprecates a format method on `z.string()` for the top-level parser.
+ * Zod 4 ships a parser for most of what a `.refine()` would hand-write, and for a format spelled
+ * on `z.string()`. A predicate hides the constraint from the schema and from the type.
  *
- * ⚠ It reads the method name alone, so a non-Zod `.refine()` reports too. A
- * format is read only directly on `.string()`: nothing top-level trims first.
+ * ⚠ It reads the method name alone, so a non-Zod `.refine()` reports too. A format is read only
+ * directly on `.string()`: nothing top-level trims first.
  *
  * @type {import('eslint').Rule.RuleModule}
  */
@@ -265,11 +244,10 @@ const noCacheLifetime = {
 const FOCUS_RING = /(?:focus|focus-visible):ring-/
 
 /**
- * A focus ring spelled at a component. `focus-ring` resolves its colour and its
- * offset band against the surrounding surface, so a per-variant colour drifts
- * under the 3:1 of WCAG 2.1 SC 1.4.11 — `teal-500` measures 2.70 on white — and
- * a ring width written without `ring-offset-<color>` draws a white band on a
- * dark surface (#133).
+ * A focus ring spelled at a component. `focus-ring` resolves its colour and offset band against
+ * the surrounding surface, so a per-variant colour drifts under the 3:1 of WCAG 2.1 SC 1.4.11 —
+ * `teal-500` measures 2.70 on white — and a width with no `ring-offset-<color>` draws a white
+ * band on a dark surface (#133).
  *
  * @type {import('eslint').Rule.RuleModule}
  */

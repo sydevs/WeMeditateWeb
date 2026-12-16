@@ -1,19 +1,11 @@
 /**
- * Processes the downloaded types/payload/payload-types.ts (see the `types:cms`
- * script). Strips the trailing `declare module 'payload'` augmentation.
+ * Strips the trailing `declare module 'payload'` augmentation from the downloaded
+ * types/payload/payload-types.ts, which the `types:cms` script fetches.
  *
- * SahajCloud emits this block so its Payload backend can wire the generated
- * `Config` into Payload's `GeneratedTypes`:
- *
- *     declare module 'payload' {
- *       export interface GeneratedTypes extends Config {}
- *     }
- *
- * This Cloudflare Workers frontend talks to SahajCloud only through
- * `@payloadcms/sdk` (typed with `new PayloadSDK<Config>()`). It does not
- * depend on the `payload` package. Without `payload`, the augmentation fails
- * to compile (`TS2664: module 'payload' cannot be found`). Removing it does
- * not change the SDK's typing. It only clears that error.
+ * SahajCloud emits that block to wire the generated `Config` into Payload's `GeneratedTypes`.
+ * This frontend depends on no `payload` package — it talks to SahajCloud through
+ * `@payloadcms/sdk`, typed `new PayloadSDK<Config>()` — so the augmentation only fails to compile
+ * (`TS2664`). Removing it clears that error and changes nothing about the SDK's typing.
  */
 
 import { readFile, writeFile } from 'node:fs/promises'

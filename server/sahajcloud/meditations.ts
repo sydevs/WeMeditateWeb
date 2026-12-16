@@ -1,6 +1,4 @@
-/**
- * Reads a meditation's background music.
- */
+/** Reads a meditation's background music. */
 
 import { degrade, withRetry } from '@/server/error-utils'
 import { sahajCloudFetchOptional } from './fetch'
@@ -8,22 +6,14 @@ import type { MeditationSong } from '@/types/sahajcloud'
 import type { LocalizedQueryOptions } from './query'
 
 /**
- * Gets the background-music tracks eligible for a meditation, from the
- * custom nested route `GET /api/meditations/:id/songs`.
+ * Gets the background-music tracks eligible for a meditation, from the custom nested route
+ * `GET /api/meditations/:id/songs`. The endpoint does the songTag and `includeForMeditations`
+ * selection on the server and answers a fixed projection: it takes no `select` and ignores
+ * `populate`, `depth` and `limit`, honouring only `locale`.
  *
- * Unlike the standard collection reads in ./pages and ./documents, this endpoint does the
- * songTag and `includeForMeditations` selection on the server. It returns a
- * fixed minimal projection (`{ id, title, url, tags }`). It does not accept
- * `select`, and it ignores `populate`, `depth`, and `limit` (it does honor
- * `locale`). This is not a collection `find`, so the PayloadCMS SDK cannot
- * model it. This function instead reads through `sahajCloudFetchOptional`, wrapped
- * in the shared retry layer.
- *
- * The endpoint returns songs in a random order on every request. Callers
- * pick a track on the client, so a list held at the edge is fine. The
- * function returns an empty list when a meditation has no eligible songs
- * (HTTP 200, `{ docs: [] }`), for an unknown ID (HTTP 404), and for any
- * failure that survives retries, so the player simply renders voice-only.
+ * It returns songs in a random order on every request, and callers pick a track on the client, so
+ * a list held at the edge is fine. An empty list covers a meditation with no eligible songs, an
+ * unknown id, and any failure that survives retries, so the player renders voice-only.
  *
  * @param options.id - The meditation document ID
  * @param options.locale - The locale to retrieve songs in

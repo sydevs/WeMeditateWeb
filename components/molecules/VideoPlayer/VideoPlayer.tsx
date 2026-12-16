@@ -13,28 +13,19 @@ import { ClipTimeline } from './clip-window'
 import { toTextCues, type VideoSubtitleCue } from './subtitles'
 import { posterURL } from './poster'
 
-/**
- * Player theming, scoped to this instance, with no global CSS.
- *
- * `--media-accent-color` is one of the eight custom properties a packaged Video.js skin treats
- * as public, and every active state derives from it. Sourcing it from the brand token keeps the
- * player in step with the design system instead of duplicating the hex value.
- *
- * `--media-control-size` is the skin's own, and it ships at 36px — under the 44×44 this project
- * requires of every interactive element (docs/rules/design-system.md). Raising the token grows
- * every control at once, which is what the skin's buttons size themselves from; the `44px` is
- * the floor itself and not a design value, so it is written here rather than taken from a
- * spacing token.
- *
- * `--media-slider-height` takes that same floor, for the time and volume sliders. Their root is
- * the drag surface, and the skin ships it at 32px; the drawn track is a 4px `::before` centred
- * in that box. So raising it grows the hit area and nothing a viewer sees — measured at a 390px
- * viewport, the track stays 4px and the control bar stays the 48px the 44px buttons already
- * hold it at.
- */
+/** Player theming, scoped to this instance, with no global CSS. */
 const PLAYER_STYLE = {
+  // One of the eight custom properties a packaged Video.js skin treats as public, and every
+  // active state derives from it. From the brand token, so the player stays in step with the
+  // design system instead of duplicating the hex value.
   '--media-accent-color': 'var(--color-teal-500)',
+  // The skin ships its own at 36px, under the 44×44 this project requires of every interactive
+  // element (docs/rules/design-system.md), and its buttons all size themselves from it. The
+  // `44px` is the floor itself rather than a design value, so it is not a spacing token.
   '--media-control-size': '44px',
+  // That same floor for the time and volume sliders: their root is the drag surface, shipped at
+  // 32px, and the drawn track is a 4px `::before` centred in it. So this grows the hit area and
+  // nothing a viewer sees — at a 390px viewport the track stays 4px and the bar stays 48px.
   '--media-slider-height': '44px',
 } as CSSProperties
 
@@ -73,11 +64,10 @@ export interface VideoPlayerProps {
    */
   locale?: string
   /**
-   * Begin loading the stream as soon as the player is visible, instead of
-   * waiting for the viewer to press play. Use it for primary content, for
-   * example a Lecture, where playback is the main intent. Leave it off for
-   * secondary or embedded videos, to keep the initial load light: poster
-   * only, until play. @default false
+   * Begin loading the stream as soon as the player is visible, instead of waiting for the viewer
+   * to press play. Use it for primary content, a Lecture for example, where playback is the main
+   * intent; leave it off for secondary or embedded videos, to keep the initial load to the
+   * poster. @default false
    */
   autoLoad?: boolean
   className?: string
@@ -91,12 +81,10 @@ interface SubtitleTrackInit {
 }
 
 /**
- * Adds one subtitle track to the player for as long as this is mounted.
- *
- * An app track takes its cues as data, or a `src` the player fetches and parses itself. Neither
- * puts a `<track>` on the media, so a cross-origin file forces no `crossorigin` — which would
- * break native HLS playback in Safari — and a host that serves `.vtt` as `text/plain` is read
- * all the same.
+ * Adds one subtitle track to the player for as long as this is mounted. An app track takes its
+ * cues as data, or a `src` the player fetches itself. Neither puts a `<track>` on the media, so a
+ * cross-origin file forces no `crossorigin` — which would break native HLS in Safari — and a host
+ * serving `.vtt` as `text/plain` is read all the same.
  */
 function SubtitleTrack({ language, cues, src }: SubtitleTrackInit) {
   useCreateTextTrack({ kind: 'subtitles', label: language.toUpperCase(), language, cues, src })
@@ -106,15 +94,9 @@ function SubtitleTrack({ language, cues, src }: SubtitleTrackInit) {
 
 /**
  * Turns the page's locale into the one subtitle track that shows, in place of the browser's.
- *
  * Video.js restores the last track a viewer chose, then one matching the *browser's* language,
- * then the first track — so a Russian browser would read English subtitles on a Russian page.
- * This applies the page's preference once and then leaves the viewer's own choices alone. With
- * no matching track it turns subtitles off.
- *
- * It waits for `expected`, the languages of the tracks this player added, rather than for the
- * list to be non-empty: `textTrackList` also carries whatever the HLS manifest declares and
- * tracks of other kinds, so a manifest's own track would otherwise spend the one shot.
+ * then the first — so a Russian browser would read English subtitles on a Russian page. This
+ * applies the page's preference once, turning subtitles off where no track matches.
  */
 function SubtitlePreference({ lang, expected }: { lang?: string; expected: string[] }) {
   const tracks = usePlayer((state) => state.textTrackList)
@@ -129,6 +111,9 @@ function SubtitlePreference({ lang, expected }: { lang?: string; expected: strin
     const subtitles = tracks.filter(
       (track) => track.kind === 'subtitles' || track.kind === 'captions',
     )
+    // Waits for the languages this player added, not for a non-empty list: `textTrackList` also
+    // carries whatever the HLS manifest declares, so a manifest's own track would otherwise
+    // spend the one shot.
     const waiting = expectedKey
       ? expectedKey.split(' ').some((locale) => !subtitles.some((t) => t.language === locale))
       : subtitles.length === 0
@@ -166,11 +151,9 @@ export function VideoPlayer({
   )
 
   // Both subtitle shapes reach the player as app text tracks: the Video collection's inline cues
-  // as data, a Lecture's per-locale files as URLs the player reads.
-  //
-  // Keyed on content rather than array identity. The live preview re-resolves these props on
-  // every render, and a fresh `cues` array makes the player drop and re-add the track, which
-  // would turn the viewer's subtitles off mid-playback.
+  // as data, a Lecture's per-locale files as URLs the player reads. Keyed on content rather than
+  // array identity, because the live preview re-resolves these props on every render and a fresh
+  // `cues` array makes the player drop and re-add the track, turning subtitles off mid-playback.
   const tracksKey = JSON.stringify([subtitles ?? null, subtitleLang, subtitleTracks ?? null])
   const tracks = useMemo<SubtitleTrackInit[]>(
     () =>

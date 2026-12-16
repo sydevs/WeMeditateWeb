@@ -6,20 +6,13 @@ import { SiteHeader } from './SiteMenu'
 import { useSiteNav } from './useSiteNav'
 
 /**
- * LayoutMap — chrome for the atlas at `/map`.
+ * Chrome for the atlas at `/map`. The atlas owns the viewport, so it differs from LayoutChrome:
  *
- * The atlas owns the viewport, so this differs from LayoutChrome in two ways,
- * both of them consequences of that:
- *
- * - **No footer.** The page does not scroll, so a footer below the fold would be
- *   unreachable rather than merely unused.
- * - **A definite height.** `h-dvh` and `flex-1 min-h-0` give `<main>` one, which
- *   is what lets the atlas element resolve `h-full` and opt into the widget's
- *   contained map mode. This uses `dvh` rather than `vh`, so a mobile
- *   browser's collapsing toolbar does not leave the map overflowing. These
- *   classes are the widget's sizing contract, not design.
- *
- * The menu itself comes from `useSiteNav`, shared with LayoutChrome.
+ * - **No footer.** The page does not scroll, so one below the fold would be unreachable.
+ * - **A definite height.** `h-dvh` and `flex-1 min-h-0` give `<main>` one, which is what lets the
+ *   atlas element resolve `h-full` and opt into the widget's contained map mode. `dvh` rather
+ *   than `vh`, so a mobile browser's collapsing toolbar does not leave the map overflowing.
+ *   These classes are the widget's sizing contract, not design.
  */
 export default function LayoutMap({ children }: { children: React.ReactNode }) {
   const data = useData<{ settings?: WebConfig }>()

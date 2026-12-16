@@ -1,3 +1,15 @@
+/**
+ * Unsaved edits, streamed from the SahajCloud admin over `postMessage`. The transport is Payload's:
+ * `useLivePreview` owns the listener, the type tag, the origin check, the `ready()` handshake, the
+ * panel-versus-popup choice and the teardown, so a change there is followed for free.
+ *
+ * It takes no `collection` and no `id`, so it merges any message carrying either slug. Three
+ * mechanisms already leave exactly one subscriber, for the document the URL names:
+ * `useDocumentPreviewActive()` below is true only for an unscoped session, the three call sites
+ * are on routes that cannot both render, and `useLivePreviewLinkGuard` (`./navigation.ts`) inerts
+ * every anchor but `#hash`, so `initialData` is fixed for the session.
+ */
+
 import type { CollectionPopulationRequestHandler } from '@payloadcms/live-preview'
 import { useLivePreview } from '@payloadcms/live-preview-react'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
@@ -7,50 +19,10 @@ import { sahajCloudOrigin, useDocumentPreviewActive } from './session'
 import { livePreviewToken } from './token-url'
 
 /**
- * Unsaved edits, streamed from the SahajCloud admin over `postMessage`.
- *
- * ## The transport is Payload's
- *
- * `useLivePreview` owns the listener, the `payload-live-preview` type tag, the
- * origin check, the `ready()` handshake, the `window.opener ?? window.parent`
- * choice between a panel iframe and a popup, and the teardown. If Payload
- * changes any of that, we follow for free. What is written here is only what
- * the hook has no way to be told.
- *
- * ## What the hook cannot be told, and why it does not matter
- *
- * `useLivePreview` takes no `collection` and no `id`, so it merges any message
- * carrying either slug. Three mechanisms already leave exactly one subscriber,
- * for the document the URL names:
- *
- * 1. **`useDocumentPreviewActive()`**, below — true only for an unscoped
- *    session. SahajCloud emits `scope=wm-web-config` / `scope=wm-web-translations`
- *    when the panel is editing a global, so a globals preview mounts no
- *    document subscriber at all.
- * 2. **Three call sites**, on routes that cannot both render.
- * 3. **`useLivePreviewLinkGuard`** (`./navigation.ts`) inerts every anchor but
- *    `#hash`, so the iframe cannot navigate and `initialData` is fixed for the
- *    session.
- *
- * The one filter that is written here rather than assumed is
- * {@link createPopulateRequestHandler}'s endpoint check, which costs nothing
- * because the handler has to exist anyway.
- *
- * ## Why the handler has to exist
- *
- * `mergeData`'s default handler POSTs to SahajCloud with `credentials: 'include'`
- * while SahajCloud answers `Access-Control-Allow-Origin: *` with no
- * `Allow-Credentials`. Browsers refuse that pairing, which is why relationship
- * population never worked here. `requestHandler` is an explicit override
- * point, so the request goes same-origin to `/api/live-preview/populate`
- * instead, and the SahajCloud round trip happens on the server, where the API key is.
- *
- * ## What that round trip buys
- *
- * A relationship pointed at a **newly created** document used to arrive as a
- * bare id and stay unpopulated until save and reload. It no longer does: the
- * SahajCloud populates the unsaved document and answers with the real objects
- * (verified against production).
+ * Why {@link createPopulateRequestHandler} has to exist: `mergeData`'s default handler POSTs with
+ * `credentials: 'include'` while SahajCloud answers a wildcard `Access-Control-Allow-Origin` with
+ * no `Allow-Credentials`, which browsers refuse. The override sends it same-origin, so the round
+ * trip happens on the server, where the API key is, and an unsaved relationship populates at all.
  */
 
 /**
@@ -69,24 +41,15 @@ function endpointSlug(endpoint: string): string | null {
 }
 
 /**
- * The populate round trip, as `mergeData` calls it.
+ * The populate round trip, as `mergeData` calls it. Three things the SDK leaves to a handler: the
+ * **document filter**, because `endpoint` is the only identifying value given and a message about
+ * another collection is refused here and nowhere else; **error handling**, because `mergeData` has
+ * no try/catch and no status check, so a non-2xx JSON error body is returned as if it were the
+ * document and `{errors:[…]}` renders as a page; and **the credential**, which the proxy
+ * re-verifies, so a stale one costs a 403 rather than a leak.
  *
- * Three things the SDK leaves to a handler:
- *
- * - **the document filter.** `endpoint` is the only identifying value a
- *   handler is given, and its first segment is the message's own slug. A
- *   message about another collection is refused here, and nowhere else.
- * - **error handling.** `mergeData` has no try/catch and no status check: a
- *   rejection kills the callback silently, and a non-2xx JSON error body is
- *   returned as if it were the document, so `{errors:[…]}` renders as a page.
- *   Every failure below answers with the last good document instead, which is
- *   what stays on screen.
- * - **the credential.** The proxy re-verifies this token before it spends the
- *   server's API key, so sending a stale one costs a 403, not a leak.
- *
- * The answer is re-serialised rather than passed through, because `mergeData`
- * calls `.json()` on it outside any try/catch of ours: a malformed body has to
- * fail here, where it can fall back, not there, where it cannot.
+ * The answer is re-serialised rather than passed through, because `mergeData` calls `.json()` on
+ * it outside any try/catch of ours: a malformed body has to fail here, where it can fall back.
  */
 export function createPopulateRequestHandler<T extends { id?: unknown }>(options: {
   /** The collection this page shows. A message about another is refused. */
@@ -157,12 +120,10 @@ interface DocumentProps<T> {
   /** Rendered with the live document, or with `initialData` off-preview. */
   children: (document: T) => ReactNode
   /**
-   * The document the server rendered.
-   *
-   * ⚠ **The collection's own shape, never a view model derived from it.**
-   * `mergeData` applies the message's unsaved fields to whatever it is given,
-   * so a derived shape takes raw fields on top of itself. Derive inside
-   * `children`, where it re-runs per message.
+   * The document the server rendered. ⚠ **The collection's own shape, never a view model derived
+   * from it:** `mergeData` applies the message's unsaved fields to whatever it is given, so a
+   * derived shape takes raw fields on top of itself. Derive inside `children`, where it re-runs
+   * per message.
    */
   initialData: T
   /** Which collection this page is showing. */

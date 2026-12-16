@@ -12,22 +12,10 @@ import type {
 } from '@/types/payload/payload-types'
 import type { EmbeddedFormSelect, NavPageSelect } from '@/types/sahajcloud'
 
-// ============================================================================
-// Field selection (required by the SahajCloud API query-validation hook)
-//
-// The backend rejects a read that omits `select`. It also rejects depth > 1
-// without `populate`. Each query below selects only the fields the frontend
-// renders. Each select constant is typed against a generated *Select
-// interface. This turns a SahajCloud schema change (pulled by `pnpm types:cms`)
-// into a compile error here, instead of a silent 400 or a missing field at
-// runtime.
-//
-// Upload note: to select an upload's `url`, also select `filename`.
-// Otherwise PayloadCMS returns `url: null`.
-//
-// Virtual-field note: naming a page's computed `path` alone is enough —
-// SahajCloud puts its inputs back into the `select` first (SahajCloud#1084).
-// ============================================================================
+// ===== Field selection, required by the SahajCloud API query-validation hook =====
+// The backend rejects a read omitting `select`, and depth > 1 without `populate`. Each constant is
+// typed against a generated *Select interface, so a SahajCloud schema change is a compile error
+// here rather than a silent 400. ⚠ An upload's `url` needs `filename` selected too, or it is null.
 
 /** Image fields needed wherever an Image relationship/upload is populated. */
 export const IMAGE_POPULATE = {
@@ -48,6 +36,7 @@ export const PAGE_SELECT = {
   title: true,
   content: true,
   slug: true,
+  // Virtual, and naming it alone is enough: SahajCloud puts its inputs back first (SahajCloud#1084).
   path: true,
   createdAt: true,
   // `dateModified` on an article, beside `datePublished` from `createdAt`.
@@ -123,19 +112,13 @@ const EMBEDDED_APP_CARD_SELECT = {
 } satisfies AppCardsSelect<true>
 
 /**
- * A form embedded in page content, as `FormBuilder` renders and submits it.
- *
- * ⚠ **Narrow on purpose, not for payload size.** A collection absent from
- * `populate` comes back fully populated, and a form's `recipient` is a
- * relationship to `managers` — so omitting this entry serializes a manager's
- * record into the page's hydration payload. `actionType` is what the
- * submission's `type` comes from; who a message is delivered to is SahajCloud's
- * business and never the browser's.
- *
- * `EmbeddedFormSelect` is what ties this list to the `EmbeddedForm` type its
- * consumers read, so neither can lose a key without the other failing to
- * compile.
+ * A form embedded in page content, as `FormBuilder` renders and submits it. ⚠ **Narrow on purpose,
+ * not for payload size:** a collection absent from `populate` comes back fully populated, and a
+ * form's `recipient` is a relationship to `managers`, so omitting this entry serializes a manager's
+ * record into the page's hydration payload. `EmbeddedFormSelect` ties the list to its type.
  */
+// `actionType` is what the submission's `type` comes from. Who a message is delivered to is
+// SahajCloud's business and never the browser's, which is why `recipient` is not here.
 const EMBEDDED_FORM_SELECT = {
   title: true,
   fields: true,
@@ -196,16 +179,13 @@ const NAV_PAGE_SELECT: NavPageSelect = {
 } satisfies PagesSelect<true>
 
 /**
- * Populates the global's page relationships at depth 2, with only what the
- * chrome renders: title and slug for a link, `meta.image` for a header card,
- * and `meta.description` for the line under a discover action. The
- * config is serialised into every page's HTML, so nothing more belongs here.
- * Required because the backend rejects a depth > 1 read without `populate`.
+ * Populates the global's page relationships at depth 2, with only what the chrome renders, because
+ * the config is serialised into every page's HTML. Required because the backend rejects a
+ * depth > 1 read without `populate`.
  *
- * shortcut: `populate` is per collection, so every config page carries its
- * description, not only the `classPages` that render one — ~20 B each while
- * they are unset, ~160 B once written. Strip it from the other lists in
- * `getWebConfig` if the payload is ever measured as a problem.
+ * shortcut: `populate` is per collection, so every config page carries its description, not only
+ * the `classPages` that render one — ~20 B each while unset, ~160 B once written. Strip it from
+ * the other lists in `getWebConfig` if the payload is ever measured as a problem.
  */
 export const WEB_CONFIG_POPULATE = {
   images: IMAGE_POPULATE.images,

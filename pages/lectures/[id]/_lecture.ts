@@ -7,10 +7,9 @@ import { loadLivePreview, previewArgs } from '@/server/live-preview'
 
 export interface LectureData {
   /**
-   * The collection's own shape, as both sibling preview routes carry theirs.
-   * `resolveLecture` flattens it at render, which is where a streamed message
-   * has to be flattened too — `mergeData` lays unsaved fields over the
-   * document, so a view model in its place would take raw fields on top of
+   * The collection's own shape, as both sibling preview routes carry theirs. `resolveLecture`
+   * flattens it at render, which is where a streamed message has to be flattened too: `mergeData`
+   * lays unsaved fields over the document, so a view model here would take raw fields on top of
    * itself.
    */
   lecture: Lecture

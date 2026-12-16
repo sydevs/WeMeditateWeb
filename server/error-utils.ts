@@ -59,20 +59,10 @@ function calculateBackoffDelay(attempt: number, baseDelayMs: number, maxDelayMs:
 }
 
 /**
- * Runs an async function with automatic retry and exponential backoff.
- *
- * This function retries only when `shouldRetry(error)` returns true. By
- * default, it retries NETWORK and SERVER errors, but not CLIENT or
- * UNKNOWN. It reports one outcome to Sentry — a read that recovered, or the
- * final failure — and each retried attempt rides on it as a breadcrumb.
- *
- * @example
- * ```typescript
- * const page = await withRetry(
- *   () => getPageBySlug({ slug: 'home', locale: 'en' }),
- *   { maxAttempts: 3, baseDelayMs: 1000 },
- * )
- * ```
+ * Runs an async function with automatic retry and exponential backoff, only where
+ * `shouldRetry(error)` holds — by default a NETWORK or SERVER error, never a CLIENT or UNKNOWN
+ * one. It reports one outcome to Sentry, a read that recovered or the final failure, with each
+ * retried attempt riding on it as a breadcrumb.
  */
 export async function withRetry<T>(fn: () => Promise<T>, config: RetryConfig = {}): Promise<T> {
   const finalConfig = { ...DEFAULT_RETRY_CONFIG, ...config }
@@ -151,12 +141,9 @@ export async function withRetry<T>(fn: () => Promise<T>, config: RetryConfig = {
 }
 
 /**
- * The warnings this isolate has already sent: per source, each message and
- * signature.
- *
- * A Workers isolate is reused across requests and dropped without notice,
- * which is the bound wanted: often enough that a standing gap cannot go
- * unreported, rare enough that it cannot bill the quota per render.
+ * The warnings this isolate has already sent, per source. A Workers isolate is reused across
+ * requests and dropped without notice, which is the bound wanted: often enough that a standing gap
+ * cannot go unreported, rare enough that it cannot bill the quota per render.
  */
 const reportedWarnings = new Map<string, Set<string>>()
 

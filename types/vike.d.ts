@@ -9,12 +9,7 @@ import type { LivePreviewState } from '@/lib/live-preview/protocol'
 
 declare global {
   /**
-   * Typed environment variables from import.meta.env.
-   *
-   * Vite embeds client-side (PUBLIC__*) variables at build time. In dev,
-   * server-side variables come from .env.local.
-   *
-   * Inside `declare global` because the imports above make this file a
+   * Typed `import.meta.env`. Inside `declare global` because the imports above make this file a
    * module, where a top-level interface merges into nothing.
    *
    * @see .env.example for which side reads each variable and where production's value comes from
@@ -45,26 +40,18 @@ declare global {
     readonly PUBLIC__STATUS_PAGE_URL?: string
 
     /**
-     * Ed25519 **public** key (base64) that verifies live-preview tokens minted
-     * by SahajCloud.
-     *
-     * Not a secret, which is the point: a verification key cannot mint, so
-     * publishing it costs nothing, and there is no second copy of a shared
-     * secret to keep in sync with SahajCloud. Unset, live preview is simply not
-     * available and every request renders published content.
+     * Ed25519 **public** key (base64) verifying live-preview tokens SahajCloud mints. Not a
+     * secret, which is the point: a verification key cannot mint, so there is no shared secret to
+     * keep in sync with SahajCloud. Unset, live preview is unavailable and every request renders
+     * published content.
      */
     readonly PUBLIC__LIVE_PREVIEW_VERIFY_KEY?: string
 
     /**
-     * Cloudflare Turnstile **site** key for the captcha on every authored form.
-     *
-     * Public by design: Cloudflare's widget reads it from the page. The secret
-     * half lives in SahajCloud, which verifies the token this key produces, so the
-     * pair must belong to one Turnstile widget — a key from another widget
-     * yields tokens `siteverify` refuses.
-     *
-     * Unset, the captcha does not render and every submission is refused with
-     * `captcha_failed`: SahajCloud requires a token on every public write.
+     * Cloudflare Turnstile **site** key for the captcha on every authored form. The secret half
+     * lives in SahajCloud, so the pair must belong to one Turnstile widget — a key from another
+     * yields tokens `siteverify` refuses. Unset, the captcha does not render and every submission
+     * is refused `captcha_failed`, because SahajCloud requires a token on every public write.
      */
     readonly PUBLIC__TURNSTILE_SITE_KEY?: string
 

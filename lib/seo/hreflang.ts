@@ -1,20 +1,12 @@
 /**
- * The one derivation of a content URL's `hreflang` cluster.
+ * The one derivation of a content URL's `hreflang` cluster. Both the page `<head>`
+ * (`lib/seo/content-seo.ts`) and `/sitemap.xml` (`server/routes/sitemap.xml/route.ts`) annotate
+ * the same URLs, so they must agree on which locales a document advertises: a cluster whose
+ * members contradict each other is one Google discards.
  *
- * Both the page `<head>` (`lib/seo/content-seo.ts`) and `/sitemap.xml`
- * (`server/routes/sitemap.xml/route.ts`) annotate the same URLs, so they must agree
- * on which locales a document advertises and on how each alternate URL is
- * spelled. Two implementations would be free to disagree, and a cluster
- * whose members contradict each other is one Google discards.
- *
- * Nothing here does I/O: the caller brings the per-locale `_status` map and
- * the site's locale set. A page's slug is not localized upstream, and
- * meditations and lectures are addressed by numeric id, so an alternate is
- * a string operation on a path the caller already holds.
- *
- * How a URL is spelled is not this module's business. `lib/urls/urls.ts` owns
- * that, because the language dropdown and the canonical need the same rule
- * and neither has anything to do with `hreflang`.
+ * Nothing here does I/O — the caller brings the `_status` map and the site's locale set — and how
+ * a URL is spelled is `lib/urls/urls.ts`'s business, because the language dropdown and the
+ * canonical need the same rule.
  */
 
 import type { Locale } from '@/types/sahajcloud'
@@ -34,23 +26,14 @@ export interface Alternate {
 export const X_DEFAULT = 'x-default'
 
 /**
- * The locales one document may advertise: published in SahajCloud **and**
- * offered by the site.
+ * The locales one document may advertise: published in SahajCloud **and** offered by the site.
+ * Both halves are load-bearing. **Published**, because Payload's locale fallback returns English
+ * text for an untranslated page, so advertising one declares a translation that does not exist and
+ * Google drops the cluster. **Offered**, because `server/site-context.ts` 404s a locale outside
+ * `availableLocales`, which leaves no URL to point at.
  *
- * Both halves are load-bearing, and for different reasons:
- *
- * - **Published.** Payload's locale fallback returns English text for an
- *   untranslated page, so advertising a locale the document is not
- *   published in declares a translation that does not exist, and Google
- *   drops the cluster.
- * - **Offered.** `server/site-context.ts` 404s a locale outside
- *   `availableLocales`. A locale published in SahajCloud but switched off for
- *   this site has no URL to point at.
- *
- * A collection that does not opt into per-locale status returns `_status`
- * as a plain string (meditations) or omits it (lectures). There is no
- * per-document translation claim to make, so the answer is an empty list
- * and the caller emits a canonical with no cluster.
+ * A collection that does not opt into per-locale status has no per-document translation claim to
+ * make, so the answer is an empty list and the caller emits a canonical with no cluster.
  */
 export function advertisedLocales(status: unknown, offered: readonly Locale[]): Locale[] {
   if (!status || typeof status !== 'object' || Array.isArray(status)) {
@@ -65,19 +48,12 @@ export function advertisedLocales(status: unknown, offered: readonly Locale[]): 
 }
 
 /**
- * The cluster for one URL: a row per advertised locale, plus `x-default`.
+ * The cluster for one URL: a row per advertised locale, plus `x-default`. Every member carries the
+ * same cluster, so the annotation is reciprocal without any member knowing which one it is.
  *
- * Every member carries the same cluster, so the annotation is reciprocal
- * without any member needing to know which one it is.
- *
- * `x-default` is the bare English URL, and is emitted **only** when
- * English is advertised. Where it is not, the bare URL 404s
- * (`getPageBySlug` drops a draft), and pointing the fallback at a 404 is
- * worse than having no fallback.
- *
- * An empty locale list yields no rows at all: a canonical alone says
- * "this page has no translations", which is the truth for a document whose
- * collection carries no per-locale publish state.
+ * `x-default` is the bare English URL, emitted **only** where English is advertised: otherwise the
+ * bare URL 404s, and pointing the fallback at a 404 is worse than no fallback. An empty locale
+ * list yields no rows at all, which is the truth for a collection with no per-locale state.
  */
 export function buildAlternates(options: {
   origin: string

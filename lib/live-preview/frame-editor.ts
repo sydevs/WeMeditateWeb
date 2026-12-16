@@ -1,26 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
-
 /**
- * The two-way channel the SahajCloud meditation frame editor drives.
+ * The two-way channel the SahajCloud meditation frame editor drives. A meditation's frames are
+ * images pinned to timestamps: the editor shows the real `/meditations/:id/embed` page in its
+ * panel and sends `SEEK_TO_TIME` when a thumbnail is clicked, while the page sends
+ * `PLAYBACK_TIME_UPDATE` as the playhead moves, which is the timestamp a newly inserted frame is
+ * written at.
  *
- * A meditation's "frames" are images pinned to timestamps. The editor shows
- * the real `/meditations/:id/embed` page in its panel and talks to it:
- *
- * - **inbound `SEEK_TO_TIME`** — an editor clicked a frame thumbnail, and the
- *   player should jump there
- * - **outbound `PLAYBACK_TIME_UPDATE`** — every 100ms while playing, plus on
- *   play, pause and seek; it is the timestamp a newly inserted frame is
- *   written at
- *
- * This is not Payload's live-preview protocol — no `payload-live-preview` type
- * tag, no document payload, nothing the SDK knows about. It is SahajCloud's
- * own channel, and it rides alongside the unsaved-edit stream in
- * `./document.tsx`.
- *
- * It lives here rather than inline in the embed page because the origin rules
- * below are the whole security surface of the channel, and a page component is
- * not where a reader looks for them.
+ * This is not Payload's live-preview protocol but SahajCloud's own channel, riding alongside the
+ * unsaved-edit stream in `./document.tsx`. It lives here rather than inline in the embed page
+ * because the origin rules below are the whole security surface of the channel.
  */
+
+import { useCallback, useEffect, useState } from 'react'
 
 /** The message the frame editor sends when a thumbnail is clicked. */
 const SEEK_MESSAGE = 'SEEK_TO_TIME'

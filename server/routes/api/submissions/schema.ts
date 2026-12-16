@@ -1,6 +1,4 @@
-/**
- * What `POST /api/submissions` accepts, checked before SahajCloud is called.
- */
+/** What `POST /api/submissions` accepts, checked before SahajCloud is called. */
 
 import { z } from 'zod'
 

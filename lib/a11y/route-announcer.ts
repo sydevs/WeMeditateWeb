@@ -1,17 +1,10 @@
 /**
- * Route-change announcement and focus management for Vike Client Routing.
+ * Route-change announcement and focus management for Vike Client Routing, which swaps the page
+ * under `<main>` while the chrome persists: focus is not reset and `document.title` changes with
+ * nothing to speak it, so a screen-reader user gets no signal at all (WCAG 2.1 4.1.3, AA).
  *
- * Client Routing swaps the page under `<main>` while the chrome persists.
- * None of the things a full page load does for free happen here: focus
- * is not reset, and `document.title` changes with nothing to speak it. A
- * screen-reader user gets no signal that the page changed at all, a WCAG
- * 2.1 4.1.3 (AA) gap.
- *
- * The IDs live here, instead of being typed at each of the three call
- * sites (LayoutRoot renders the announcer, LayoutChrome and LayoutMap
- * mark the target, the transition hook looks both up), because a
- * drifting string would fail silently: `getElementById` returns null,
- * and the optional chain swallows it.
+ * The IDs live here rather than at each of the three call sites, because a drifting string would
+ * fail silently — `getElementById` returns null, and the optional chain swallows it.
  */
 
 /** The polite live region rendered once by `LayoutRoot`. */

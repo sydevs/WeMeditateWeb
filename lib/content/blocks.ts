@@ -1,15 +1,12 @@
 /**
- * App-side helpers for the custom Lexical blocks embedded in `pages.content`.
+ * App-side helpers for the custom Lexical blocks embedded in `pages.content`. The lexical tree
+ * types a block's `fields` as `[k: string]: unknown`, so a converter casts them to the generated
+ * `*Block` interface in `payload-types.ts`, and a field `pnpm types:cms` renames is then a compile
+ * error where it is read. A generated interface describes a *saved* block, while live preview
+ * renders an unsaved one, so a converter still guards a field the schema requires.
  *
- * The lexical tree types a block's `fields` as `[k: string]: unknown`, so a
- * converter casts them to the generated `*Block` interface in
- * `payload-types.ts` and imports it from there. A field `pnpm types:cms`
- * renames or removes is then a compile error where it is read. A generated
- * interface describes a saved block, while live preview renders an unsaved
- * one, so a converter still guards a field the schema requires.
- *
- * Helpers that turn block fields into component props live here, not in
- * the converters, so they stay unit-testable without rendering.
+ * Helpers turning block fields into component props live here rather than in the converters, so
+ * they stay unit-testable without rendering.
  */
 
 import type {
@@ -277,17 +274,11 @@ function meditationDurationMinutes(med: {
 }
 
 /**
- * Flattens a `meditations` content-index into a deduped grid of
- * meditation cards.
- *
- * The block's endpoint resolves to user-choice categories (for example,
- * the "5 min" or "5-10 min" duration picker), each referencing up to four
- * meditations (morning, afternoon, evening, night). This function merges
- * every referenced meditation into a single card list, and tags each
- * card with the user choices that reference it. `ContentIndex` then
- * renders the meditations as a grid, with the user choices as filter
- * pills. A meditation shared across choices appears once, carrying all
- * its facets. Unpopulated slots and unidentifiable docs are skipped.
+ * Flattens a `meditations` content-index into a deduped grid of meditation cards. The block's
+ * endpoint resolves to user-choice categories, each referencing up to four meditations, so this
+ * merges them into one card list and tags each card with the choices that reference it — a
+ * meditation shared across choices appears once, carrying all its facets. Unpopulated slots and
+ * unidentifiable docs are skipped.
  */
 export function meditationCardsFromUserChoices(
   docs: Record<string, unknown>[],

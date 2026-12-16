@@ -1,16 +1,8 @@
 /**
- * The component-side readers of `pageContext`: the guarded accessor, and the
- * two values a component reads often enough to deserve a name.
- *
- * The unit suite renders components bare, with no Vike provider, and
- * `usePageContext()` is declared `PageContext` but returns `undefined`
- * there — so a direct caller gets a value the type checker swears is
- * populated. That is what this module is for: each reader states the absent
- * case and falls back to the default locale, or — where no default could be
- * honest about which site we are — to `null`.
- *
- * Ladle mounts the provider (`.ladle/components.tsx`), as the two SubtleSystem
- * interaction specs do, so a story proves nothing about the suite.
+ * The component-side readers of `pageContext`, each stating the absent case the type hides:
+ * the unit suite renders components bare, where `usePageContext()` is declared `PageContext`
+ * and returns `undefined`. Ladle mounts the provider (`.ladle/components.tsx`), as the two
+ * SubtleSystem interaction specs do, so a story proves nothing about the suite.
  */
 
 import { usePageContext } from 'vike-react/usePageContext'

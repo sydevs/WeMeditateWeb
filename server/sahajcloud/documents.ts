@@ -80,17 +80,12 @@ export function documentReadArgs(collection: FindByIdCollection): {
 }
 
 /**
- * Retrieves a document by ID from any configured collection.
+ * Retrieves a document by ID from any collection that supports `findByID`, with preview mode for
+ * trusted draft previews.
  *
- * This is a generic function that handles pages, meditations, and any future
- * collection types that support findById queries. It supports preview mode
- * for trusted draft previews.
- *
- * ⚠ An id the collection does not hold is `null`, not a throw. The SDK
- * answers `findByID` with a 404, and letting it escape rendered the 500 page
- * for a stale inbound link or a deleted document — against this function's
- * own contract, which every caller reads as `null`. The retry ladder is not
- * what it cost: a 404 classifies as CLIENT, so `withRetry` already refused it.
+ * ⚠ An id the collection does not hold is `null`, not a throw. The SDK answers `findByID` with a
+ * 404, and letting it escape rendered the 500 page for a stale inbound link or a deleted document,
+ * against this function's own contract, which every caller reads as `null`.
  *
  * @param options - Query options
  * @param options.collection - The PayloadCMS collection slug

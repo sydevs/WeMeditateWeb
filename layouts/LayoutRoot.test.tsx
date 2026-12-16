@@ -1,15 +1,11 @@
 /**
- * LayoutRoot is the global passthrough layout. It loads global CSS and
- * wraps the page in the Sentry error boundary, but renders no chrome. Embed
- * routes rely on it rendering children verbatim (bare). Sentry and
- * ErrorFallback are mocked, so the test exercises the passthrough, not the
- * error UI.
+ * LayoutRoot is the global passthrough: global CSS and the Sentry boundary, no chrome. Embed
+ * routes rely on it rendering children verbatim, so Sentry and ErrorFallback are mocked and the
+ * passthrough is what is exercised.
  *
- * Since #70, it also renders one empty `sr-only` live region: the route
- * announcer. This lives here, not in LayoutChrome, so an embed route
- * announces too. The assertion stays a byte-for-byte equality, not a
- * relaxed `toContain`. "Renders no chrome" is the property this file exists
- * to hold, and `toContain` would let any future addition through unnoticed.
+ * The assertion stays a byte-for-byte equality rather than a relaxed `toContain`: "renders no
+ * chrome" is the property this file holds, and `toContain` would let a future addition through
+ * unnoticed. Since #70 that markup carries one empty `sr-only` region, the route announcer.
  */
 import { describe, it, expect, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'

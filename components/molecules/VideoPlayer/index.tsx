@@ -8,19 +8,10 @@ const VideoPlayerLazy = React.lazy(() =>
 )
 
 /**
- * A lightweight SSR-and-hydration fallback. This renders the poster, or an
- * empty placeholder, in the same container as the real player. Both the
- * fallback and the mounted player use a 16:9 box — Video.js 10 ships no
- * default one, so `VideoPlayer` declares `aspect-video` on the skin to match
- * this — so the poster uses `object-cover` here, to keep the frame congruent
- * and avoid a layout shift on hydration, while it gives an LCP image without
- * loading the player. It is `loading="eager"` for that reason: this is the
- * only poster in the server HTML, and React 19 hoists a preload link for any
- * `<img>` that is not `loading="lazy"`.
- *
- * Unlike the mounted player's own poster, which takes a single URL, this
- * `<img>` carries the whole video ladder, so the width follows the box and the
- * device pixel ratio.
+ * The SSR-and-hydration fallback: the poster, or an empty placeholder, in the same container as
+ * the real player, with `object-cover` so hydration shifts nothing and this still gives an LCP
+ * image with no player loaded. It is the only poster in the server HTML, so `loading="eager"` —
+ * React 19 hoists a preload for any `<img>` that is not `loading="lazy"` — over the whole ladder.
  */
 function VideoPlayerFallback({
   poster,
@@ -29,6 +20,8 @@ function VideoPlayerFallback({
 }: Pick<VideoPlayerProps, 'poster' | 'posterSizes' | 'className'>) {
   const srcSet = posterSrcSet(poster)
 
+  // Video.js 10 ships no default 16:9 box, so `VideoPlayer` declares `aspect-video` on the skin
+  // to match the one below.
   return (
     <div className={`relative w-full overflow-hidden rounded-lg bg-black ${className ?? ''}`}>
       {poster ? (
@@ -48,14 +41,10 @@ function VideoPlayerFallback({
 }
 
 /**
- * Client-only wrapper around the HLS player.
- *
- * The player, Video.js and the hls.js engine it bundles, needs browser media
- * APIs. So, like every browser-only component here (components/AGENTS.md),
- * ClientOnly and React.lazy load the implementation only in the browser. This
- * keeps Video.js
- * out of the SSR-and-Workers bundle entirely, not just lazy within it. The
- * poster renders as the server-side fallback.
+ * Client-only wrapper around the HLS player. Video.js and the hls.js engine it bundles need
+ * browser media APIs, so, as for every browser-only component here (components/AGENTS.md),
+ * `ClientOnly` and `React.lazy` keep it out of the SSR-and-Workers bundle entirely rather than
+ * lazy within it. The poster renders as the server-side fallback.
  */
 export function VideoPlayer(props: VideoPlayerProps) {
   if (!props.hlsUrl) {

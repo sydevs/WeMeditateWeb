@@ -1,16 +1,11 @@
 /**
- * Pure, framework-agnostic normalization for the Lecture content type.
+ * Pure, framework-agnostic normalization for the Lecture content type. A Lecture is either a
+ * `full` lecture carrying its own `metadata`, or a `clip` with `metadata = null` that must read
+ * its playback source from the parent through `fullLecture`.
  *
- * A Lecture is either a `full` lecture (carrying its own `metadata`,
- * synced from the Nirmala Vidya API), or a `clip` excerpted from a parent
- * full lecture. A clip has `metadata = null`, and must read its playback
- * source (HLS URL, thumbnail, duration, base subtitles) from the parent
- * through `fullLecture`.
- *
- * `resolveLecture` collapses both cases into a single `ResolvedLecture`
- * view model, so the template and player never branch on full versus
- * clip. The same function runs on the server (`getLecture`) and on the
- * client (live preview), so it must stay free of server-only dependencies.
+ * `resolveLecture` collapses both into one `ResolvedLecture`, so the template and player never
+ * branch on full versus clip. It runs on the server and on the client under live preview, so it
+ * must stay free of server-only dependencies.
  *
  * Mirrors the SahajCloud reference `SahajCloud/src/lib/lectures/lectureShape.ts`.
  */
@@ -132,16 +127,10 @@ export function mergeSubtitles(
 }
 
 /**
- * Collapses a raw Lecture (full or clip) into a flat `ResolvedLecture`.
- * For a clip, the playback source (HLS, duration, base subtitles,
- * thumbnail fallback) comes from the populated `fullLecture` parent. The
- * clip contributes its window (`startTime` and `stopTime`), its own
- * thumbnail override, and subtitle overrides.
- *
- * If a clip's `fullLecture` is unpopulated (a bare id, for example at an
- * insufficient live-preview depth), the source metadata is simply
- * absent, and `hlsUrl` is null. The template degrades to a "no video"
- * state, instead of throwing.
+ * Collapses a raw Lecture into a flat `ResolvedLecture`. For a clip the playback source comes from
+ * the populated `fullLecture` parent, and the clip contributes its window, its thumbnail override
+ * and its subtitle overrides. An unpopulated `fullLecture` — a bare id, at an insufficient
+ * live-preview depth — leaves `hlsUrl` null, and the template degrades to a "no video" state.
  */
 export function resolveLecture(lecture: Lecture): ResolvedLecture {
   const isClip = lecture.type === 'clip'

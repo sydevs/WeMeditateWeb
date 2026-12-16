@@ -1,17 +1,13 @@
 /**
- * The `title` and `description` vike-react settings, declared once for the
- * whole site in `pages/+config.ts`.
+ * The `title` and `description` vike-react settings, declared once for the whole site in
+ * `pages/+config.ts`.
  *
- * ⚠ **A separate module from `lib/seo/head.tsx` because vike requires it.** An
- * import in a `+config.ts` is a pointer import, so vike loads the file behind
- * each setting in that setting's own environment — and `title` runs on the
- * server and in the browser while a `Head` component runs on the server
- * alone. One file defining both is `[Wrong Usage] defines the value of
- * configs living in different environments`, and the dev server refuses to
- * render. See https://vike.dev/config#pointer-imports
- *
- * Which is also why this file holds no JSX and imports no renderer: it is
- * the half that ships to the browser.
+ * ⚠ **A separate module from `lib/seo/head.tsx` because vike requires it.** An import in a
+ * `+config.ts` is a pointer import, so vike loads each setting's file in that setting's own
+ * environment — and `title` runs in the browser too, while a `Head` component runs on the server
+ * alone. One file defining both is `[Wrong Usage] defines the value of configs living in different
+ * environments`. Which is also why this file holds no JSX: it is the half that ships to the
+ * browser. See https://vike.dev/config#pointer-imports
  */
 
 import type { PageContext } from 'vike/types'

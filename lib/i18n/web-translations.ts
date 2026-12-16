@@ -1,21 +1,13 @@
 /**
- * The site's declaration of the words it needs translated, and the types and
- * English that fall out of it.
+ * The site's declaration of the words it needs translated, and the types and English that fall out
+ * of it. `schema.json` beside this file is the whole list in SahajCloud's schema format, and a bot
+ * copies it to the `wm-web-translations` global on merge (sydevs/claude-workflow#335), so the
+ * declaration leads and the backend follows: a key added below reaches a call site in the same
+ * commit.
  *
- * `schema.json` beside this file is the whole list, in SahajCloud's schema
- * format: every key the site reads, its English, its translator note, and its
- * limits. A bot copies it to SahajCloud's `wm-web-translations` global on
- * merge (sydevs/claude-workflow#335), so the declaration leads and the backend
- * follows. No *key* waits for the generated `WmWebTranslation` any more: a key
- * added below reaches a call site in the same commit.
- *
- * A *tab* is different, and still checked against the generated types below. A
- * tab is a column upstream, so it cannot be read until SahajCloud's copy
- * deploys.
- *
- * A key's live wording is an editor's, in SahajCloud's admin. The `default`
- * here is the floor `createT` renders when the live locale has no value for
- * the key.
+ * A *tab* is different, and still checked against the generated types below, because a tab is a
+ * column upstream. A key's live wording is an editor's; the `default` here is only the floor
+ * `createT` renders where the live locale has no value.
  */
 
 import schema from './schema.json'
@@ -38,22 +30,10 @@ type GroupKeys<Props> = {
 }[keyof Props]
 
 /**
- * One declared group, as a SahajCloud read returns it.
- *
- * A nested group is required, because Payload's own locale fallback gives each
- * non-English locale `fallbackLocale: 'en'` and so returns every group.
- *
- * A leaf is optional, and that is what keeps the read in
- * `server/sahajcloud/web-translations.ts` a single checked cast. A key declared
- * here is absent from the generated type until SahajCloud's copy of the
- * declaration deploys, and absent from a read until a locale carries it;
- * `createT` renders the `default` beside it in both cases. A group that
- * disappears or stops being a group still fails that cast. A leaf's own type
- * never did: the generated leaves are optional, so `undefined` satisfies the
- * comparison whichever way the leaf is declared here.
- *
- * A `plural: true` key is stored expanded into its whole CLDR family, so
- * `meditating_years` arrives as `meditating_years_one` and its siblings.
+ * One declared group, as a SahajCloud read returns it. A nested group is required, because
+ * Payload's own locale fallback gives each non-English locale `fallbackLocale: 'en'`. A leaf is
+ * optional, which keeps the read in `server/sahajcloud/web-translations.ts` a single checked cast,
+ * and a `plural: true` key is stored expanded into its whole CLDR family.
  */
 type GroupValue<Props> = {
   [Key in GroupKeys<Props>]: Props[Key] extends { properties: infer Nested }

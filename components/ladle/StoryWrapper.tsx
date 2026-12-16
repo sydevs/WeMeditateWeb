@@ -6,19 +6,7 @@ export interface StoryWrapperProps {
 }
 
 /**
- * Standard wrapper for all story components.
- * Provides consistent spacing and layout structure with standardized classes.
- *
- * @example
- * ```tsx
- * export const Default: Story = () => (
- *   <StoryWrapper>
- *     <StorySection title="Variants">
- *       ...
- *     </StorySection>
- *   </StoryWrapper>
- * );
- * ```
+ * The outer wrapper every story renders, holding the spacing and layout each one shares.
  */
 export function StoryWrapper({ children }: StoryWrapperProps) {
   return <div className="flex flex-col gap-8 p-2">{children}</div>

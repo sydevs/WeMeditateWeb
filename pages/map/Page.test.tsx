@@ -69,11 +69,9 @@ describe('the atlas page', () => {
     const tag = html.match(/<sahaj-atlas[^>]*>/)?.[0] ?? ''
 
     expect(tag).toContain('block')
-    // Use `height`, never `min-height`. A min-height box engages
-    // containment, but then resolves to zero, and the widget refuses and
-    // renders uncontained. The definite value comes from LayoutMap
-    // (`h-dvh` column, `flex-1 min-h-0` main), so `h-full` here resolves,
-    // instead of falling back to auto.
+    // `height`, never `min-height`: a min-height box engages containment and then resolves to
+    // zero, so the widget renders uncontained. The definite value comes from LayoutMap (`h-dvh`
+    // column, `flex-1 min-h-0` main), which is what lets `h-full` here resolve.
     expect(tag).toContain('h-full')
     expect(tag).not.toContain('min-h-')
   })

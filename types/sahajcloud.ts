@@ -52,16 +52,13 @@ export type EmbeddedFormSelect = { [K in Exclude<keyof EmbeddedForm, 'id'>]: tru
 export type { ResolvedLecture } from '@/lib/content/lecture-shape'
 
 /**
- * A page as the site config populates it: a nav link's label and target, plus
- * the `meta` an article card and a `DiscoverMeditation` action draw from.
+ * A page as the site config populates it: a nav link's label and target, plus the `meta` an
+ * article card and a `DiscoverMeditation` action draw from.
  *
- * Not `Page`. `WEB_CONFIG_POPULATE` gives these relationships five fields, so
- * asserting the full document would let `page.content` or `page.author`
- * typecheck here and arrive `undefined` at runtime — the same bug the
- * `homePage` narrowing closed, open five fields over. `NAV_PAGE_SELECT` in
- * [selects.ts](../server/sahajcloud/selects.ts) is checked against
- * `NavPageSelect` below, so dropping a key from either one is a compile error
- * in the other.
+ * Not `Page`. `WEB_CONFIG_POPULATE` gives these relationships five fields, so asserting the full
+ * document would let `page.content` typecheck here and arrive `undefined` at runtime.
+ * `NAV_PAGE_SELECT` in [selects.ts](../server/sahajcloud/selects.ts) is checked against
+ * `NavPageSelect` below, so dropping a key from either is a compile error in the other.
  */
 export type NavPage = Pick<Page, 'id' | 'title' | 'slug' | 'path'> & {
   meta?: Pick<NonNullable<Page['meta']>, 'title' | 'image' | 'description'>
@@ -139,17 +136,13 @@ export interface MeditationSong {
 }
 
 /**
- * A related meditation card, as returned by
- * `GET /api/lectures/:id/related-meditations` (SahajCloud #523).
+ * A related meditation card from `GET /api/lectures/:id/related-meditations`
+ * (SahajCloud #523), read by `getRelatedMeditations` in server/sahajcloud/related.ts.
  *
- * A shaped endpoint, like `/songs`. It does the node-overlap ranking on
- * the server, and returns a fixed projection. It also drops any card
- * missing a public title, duration, or thumbnail, so the internal admin
- * `label` never leaks. Every field here is guaranteed present and
- * displayable. The grid is English-only in practice: meditation titles
- * are not localized, so the endpoint returns an empty list for a
- * non-English locale (a hidden section, not an error). See
- * `getRelatedMeditations` in server/sahajcloud/related.ts.
+ * A shaped endpoint, like `/songs`: it ranks by node overlap on the server and drops any card
+ * missing a public title, duration or thumbnail, so the internal admin `label` never leaks and
+ * every field here is displayable. Meditation titles are not localized, so a non-English locale
+ * gets an empty list — a hidden section, not an error.
  */
 export interface RelatedMeditationCard {
   id: number

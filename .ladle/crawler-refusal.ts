@@ -6,6 +6,8 @@ import type { Plugin } from 'vite'
 /** The files Cloudflare reads from the build output to refuse crawlers and set ACAO. */
 export const REFUSAL_FILES = ['robots.txt', '_headers'] as const
 
+// ⚠ Resolved from this file, not from Vite's `root`: Ladle sets that inside its own package,
+// so a root-relative path lands in `node_modules`.
 const staticDir = join(dirname(fileURLToPath(import.meta.url)), 'static')
 
 /** Reads one refusal file from `.ladle/static/`. */
@@ -16,17 +18,9 @@ export function readRefusalFile(fileName: (typeof REFUSAL_FILES)[number]): strin
 /**
  * Adds the crawler refusal to the Ladle build output (#174).
  *
- * Two shorter routes do not work. `public/` is copied into the Vike app's build as well, where
- * `Disallow: /` would answer on wemeditate.com. And Vite takes one `publicDir`, so pointing it
- * at `.ladle/static` would replace `public/` for Ladle — which needs it, for the Raleway and
- * Futura faces `layouts/fonts.css` fetches.
- *
- * Emitting rather than copying keeps this working wherever Ladle points `outDir`, and under a
- * bare `ladle build` as much as under `pnpm ladle:build` — the Worker's build command is set in
- * the Cloudflare dashboard, not here.
- *
- * ⚠ Ladle sets Vite's `root` inside its own package, so a path relative to the root resolves
- * into `node_modules`. Resolve from this file instead.
+ * Emitting beats repointing Vite's `publicDir` at `.ladle/static`: Vite takes one, and Ladle
+ * needs `public/` for the faces `layouts/fonts.css` fetches. It also survives a bare
+ * `ladle build`, whose `outDir` differs.
  */
 export function crawlerRefusal(): Plugin {
   return {

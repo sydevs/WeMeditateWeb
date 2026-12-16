@@ -16,12 +16,10 @@ interface AtlasSeoAlternate {
 }
 
 /**
- * Open Graph properties keyed by their `property` attribute, so a caller
- * can emit them in a loop without knowing any of them by name.
- *
- * `og:site_name` is deliberately absent upstream. The host page already
- * knows what site it is. Every value is plain text and needs only
- * ordinary attribute escaping, which React does.
+ * Open Graph properties keyed by their `property` attribute, so a caller can emit them in a loop
+ * without knowing any by name. `og:site_name` is deliberately absent upstream — the host page
+ * already knows what site it is. Every value is plain text, so React's attribute escaping is
+ * all it needs.
  */
 type AtlasSeoOpenGraph = Record<string, string>
 
@@ -147,26 +145,20 @@ interface AtlasSeoBase {
   /** Meta description — plain text, already length-bounded. `null` if none. */
   description: string | null
   /**
-   * The canonical URL, byte-identical to the document's own `webUrl`, or
-   * `null` when no owner can publish one.
-   *
-   * Locale-free by design. Nothing in the atlas is translated, so every
-   * locale shares one canonical, and {@link alternates} differ only by the
-   * widget's UI language. Never rebuild this logic: a second implementation
-   * of the ownership walk is free to disagree with the first.
+   * The canonical URL, byte-identical to the document's own `webUrl`, or `null` when no owner can
+   * publish one. It is the owner's page in the requested language
+   * (sydevs/SahajCloud#1386, sydevs/SahajCloud#1391). Never rebuild the ownership walk: a second
+   * implementation of it is free to disagree with the first.
    */
   canonical: string | null
   /** hreflang rows: the enabled atlas locales plus `x-default`. Empty if no canonical. */
   alternates: AtlasSeoAlternate[]
   openGraph: AtlasSeoOpenGraph
   /**
-   * A complete JSON-LD document, already serialized and escaped for direct
-   * embedding in `<script type="application/ld+json">`.
-   *
-   * Emit it verbatim. Do not run it through `JSON.parse` or `stringify`,
-   * and do not HTML-escape it again. Upstream's `jsonLdEscape()` already
-   * neutralized `</script>` and `<!--`, with escapes that round-trip back
-   * to the original characters.
+   * A complete JSON-LD document, serialized and escaped for `<script type="application/ld+json">`.
+   * Emit it verbatim: no `JSON.parse`, no `stringify`, no second HTML escape. Upstream's
+   * `jsonLdEscape()` already neutralized `</script>` and `<!--`, with escapes that round-trip
+   * back to the original characters.
    */
   jsonLd: string
   /** Region ancestry, root first, ending at this page. */

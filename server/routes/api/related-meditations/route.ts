@@ -1,15 +1,12 @@
 /**
- * `GET /api/related-meditations/:lectureId` — meditations related to a
- * lecture, for the lecture player. Not audience-gated.
+ * `GET /api/related-meditations/:lectureId` — meditations related to a lecture, for the lecture
+ * player. Not audience-gated.
  *
- * The related-content endpoints (SahajCloud #523) rank by subtle-system-node
- * overlap on the server, and a cold one is slow (about 5 to 12 seconds).
- * Fetching them inside a Vike `data()` hook blocks SSR and trips Vike's
- * slow-hook warning. So instead, the player pages render immediately, and
- * load related content on the client from this route and
- * `related-lectures/` (see RelatedContentLoader). SahajCloud marks those
- * endpoints edge-cacheable (`publicReadCacheHeaders`), so the slow call is
- * paid once per colo per window. The browser just waits for it asynchronously.
+ * The related-content endpoints (SahajCloud #523) rank by subtle-system-node overlap on the
+ * server, and a cold one takes about 5 to 12 seconds, which inside a Vike `data()` hook blocks SSR
+ * and trips the slow-hook warning. So the player pages render immediately and load from this route
+ * on the client (see RelatedContentLoader); SahajCloud marks it edge-cacheable, so the slow call
+ * is paid once per colo per window.
  */
 
 import type { Hono } from 'hono'

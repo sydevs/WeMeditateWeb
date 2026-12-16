@@ -1,40 +1,29 @@
+/**
+ * Live preview: what the BROWSER knows about the session.
+ *
+ * `pageContext.livePreview` is put there by `pages/+onBeforeRender.ts` and carried over by
+ * `passToClient`, and vike-react already publishes `pageContext` through a React context, so a
+ * second context of our own would re-broadcast a value the tree can read and add a hydration
+ * boundary for nothing. What was missing is a NAME: two call sites each spelled
+ * `livePreview?.active === true && livePreview.scope === null` by hand, one wrong `===` away from
+ * showing a translator's unsaved strings as a page draft.
+ */
+
 import { useOptionalPageContext } from '@/hooks/usePageContext'
 import { LIVE_PREVIEW_INACTIVE, type LivePreviewState } from './protocol'
 
 /**
- * Live preview: what the BROWSER knows about the session.
- *
- * ## There is already a provider; this is the accessor it was missing
- *
- * `pageContext.livePreview` is put there by `pages/+onBeforeRender.ts` and
- * carried over by `passToClient`. vike-react publishes `pageContext` through a
- * React context, so the provider a component wants already exists and already
- * wraps every route — wrapping it in a second context of our own would
- * re-broadcast a value the tree can already read, and add a hydration boundary
- * for nothing.
- *
- * What was actually missing is a NAME. Two call sites each spelled
- * `livePreview?.active === true && livePreview.scope === null` by hand, which
- * is a condition with a meaning ("the panel is editing THIS route's document")
- * and one wrong `===` away from showing a translator's unsaved strings as a
- * page draft. That lives here now.
- *
- * ## Why the server half cannot use a provider at all
- *
- * The `+data.ts` functions thread `preview`/`previewToken` into each SahajCloud read.
- * No React context can reach them: they run on the server before any component
- * renders, and the token they pass is the one thing `passToClient` must never
- * carry. `previewArgs` in `server/live-preview.ts` is the equivalent there —
- * one named helper rather than one provider.
+ * The server half can use no provider at all: the `+data.ts` functions thread
+ * `preview`/`previewToken` into each SahajCloud read, they run before any component renders, and
+ * the token is the one thing `passToClient` must never carry. `previewArgs` in
+ * `server/live-preview.ts` is the equivalent there — one named helper rather than a provider.
  */
 
 /** The live-preview verdict for this page, or the inactive one off-preview. */
 export function useLivePreviewState(): LivePreviewState {
-  // `useOptionalPageContext` is the guarded accessor: this is read from
-  // `LayoutRoot`, which also renders in Ladle and in SSR-string tests where no
-  // Vike provider exists. `usePageContext` hands back `undefined` there while
-  // claiming otherwise, and taking the root layout down over a preview flag
-  // would be a poor trade.
+  // The guarded accessor, because this is read from `LayoutRoot`, which also renders in Ladle and
+  // in SSR-string tests where no Vike provider exists: `usePageContext` hands back `undefined`
+  // there while claiming otherwise.
   return useOptionalPageContext()?.livePreview ?? LIVE_PREVIEW_INACTIVE
 }
 
