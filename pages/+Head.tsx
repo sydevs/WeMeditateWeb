@@ -8,20 +8,10 @@ import { APP_ICON, THEME_COLOR } from '@/lib/seo/site-identity'
 import { localeHref } from '@/lib/urls/urls'
 
 export default function HeadDefault() {
-  // ⚠ **The analytics script is omitted entirely under a live preview**, and
-  // this is what keeps the token out of Fathom — not the `location.href`
-  // scrub, which cannot win the race.
-  //
-  // Measured on the deployed preview: this `defer` tag is the FIRST script in
-  // the document, so it executes the moment parsing ends. Vike's client entry
-  // is `<script type="module" async>` at the end of `<body>`, and its body is
-  // a dynamic `import()` of a hashed chunk — so `pages/+client.ts` cannot
-  // evaluate until that chunk has been fetched, strictly after Fathom has
-  // already read and posted `location.href`.
-  //
-  // Not emitting the tag is also correct on its own terms: an editor in the
-  // SahajCloud admin's preview iframe is not a visitor, and their draft URL is not a
-  // pageview anyone wants counted.
+  // ⚠ **The analytics script is omitted entirely under a live preview**, and that is what keeps
+  // the token out of Fathom — not the `location.href` scrub in `pages/+client.ts`, which cannot
+  // win the race: measured on the deployed preview, this `defer` tag is the first script in the
+  // document and Vike's client entry is an `async` module at the end of `<body>`.
   const livePreview = useOptionalPageContext()?.livePreview
 
   // A preview Worker and the dev server render the same documents as

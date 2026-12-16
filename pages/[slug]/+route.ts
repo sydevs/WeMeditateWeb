@@ -1,17 +1,10 @@
 import { MAP_PREFIX } from '@/lib/atlas/route'
 
 /**
- * First path segments that a route function elsewhere owns. This matcher
- * must not swallow them.
- *
- * ⚠ This matcher is greedy: it matches any single segment. Before this
- * exclusion, `/map` resolved to the Pages renderer, silently, and rendered
- * "page not found" for a route that exists. A filesystem route under
- * `pages/map/` does not win on its own, because `pages/map/+route.ts` is
- * also a route function. Vike's router sees both candidates.
- *
- * This list derives from `MAP_PREFIX`, instead of a hardcoded string. If
- * the atlas prefix moves, this list cannot point at the old one.
+ * First path segments a route function elsewhere owns. ⚠ This matcher is greedy — it matches any
+ * single segment — so before the exclusion `/map` resolved to the Pages renderer and rendered
+ * "page not found" silently: `pages/map/+route.ts` is a route function too, and Vike's router
+ * sees both candidates. Derived from `MAP_PREFIX`, so it cannot point at an old prefix.
  */
 const RESERVED_SEGMENTS: ReadonlySet<string> = new Set([MAP_PREFIX.replace(/^\//, '')])
 

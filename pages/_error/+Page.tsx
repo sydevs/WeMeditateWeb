@@ -17,11 +17,9 @@ export default function Page() {
 
   const errorType = is404 ? ErrorType.CLIENT : ErrorType.SERVER
 
-  // ErrorFallback picks its own title and body from `errorType`, so the
-  // `Error` here only carries developer detail for the DEV `showDetails`
-  // panel. The abort reason a `render(404, '…')` supplies never reached a
-  // visitor even before this — ErrorFallback discarded it — so it is not a
-  // translated string. It stays a developer-facing message.
+  // ErrorFallback picks its own title and body from `errorType`, so this `Error` carries only
+  // developer detail for the DEV `showDetails` panel. The abort reason a `render(404, '…')`
+  // supplies never reached a visitor — ErrorFallback discarded it — so it stays untranslated.
   const message = is404 ? 'Route aborted with 404' : 'Route aborted with a server error'
 
   return (
