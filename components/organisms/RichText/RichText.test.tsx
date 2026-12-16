@@ -110,7 +110,7 @@ describe('<RichText>', () => {
               fields: {
                 linkType: 'internal',
                 newTab: false,
-                doc: { relationTo: 'pages', value: { id: 1, slug: 'about' } },
+                doc: { relationTo: 'pages', value: { id: 1, slug: 'about', path: 'about' } },
               },
               children: [text('About us')],
               version: 1,
@@ -176,14 +176,14 @@ describe('<RichText>', () => {
           {
             type: 'relationship',
             relationTo: 'pages',
-            value: { id: 2, slug: 'guide', title: 'The Guide' },
+            value: { id: 2, slug: 'guide', path: 'learn/guide', title: 'The Guide' },
             version: 1,
           },
         ])}
       />,
     )
 
-    expect(html).toContain('href="/guide"')
+    expect(html).toContain('href="/learn/guide"')
     expect(html).toContain('The Guide')
   })
 

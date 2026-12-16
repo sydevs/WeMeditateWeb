@@ -24,6 +24,7 @@ import { buildAlternates, advertisedLocales } from '@/lib/seo/hreflang'
 import { type Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { localeUrl } from '@/lib/urls/urls'
+import { documentHref } from '@/lib/urls/document-routes'
 import type { PagesSelect, MeditationsSelect, LecturesSelect } from '@/types/payload/payload-types'
 
 /** Documents per content read. Each page of a walk is one subrequest. */
@@ -43,7 +44,10 @@ const MAX_CONTENT_PAGES = 3
  * runtime. `updatedAt` feeds `<lastmod>`, and every doc carries its id regardless.
  */
 const PAGE_SITEMAP_SELECT = {
+  // `slug` stays beside `path` to find the home document, which
+  // `wm-web-config` names by slug.
   slug: true,
+  path: true,
   updatedAt: true,
   _status: true,
 } satisfies PagesSelect<true>
@@ -169,17 +173,19 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
         lastmod: home ? lastmodOf(home) : null,
         alternates: cluster('/', home?._status),
       },
-      // An unpublished page returns with no slug, so it has no URL to list. The home document is
-      // listed once, as `/`: `pages/[slug]/+data.ts` 302s `/${homeSlug}` there, and a sitemap
-      // listing a redirect would hand a crawler two URLs for one document.
+      // Every row comes from the builder every internal link uses, so a row and a link cannot
+      // spell one page two ways — at the nested path, where it answers 200. A page whose path
+      // SahajCloud cannot compose yields no row at all. The home document is listed once, as
+      // `/`: listing its own slug, which 302s there, would hand a crawler two URLs for one page.
       ...docs.pages
-        .filter((doc) => typeof doc.slug === 'string' && doc.slug.length > 0)
         .filter((doc) => doc !== home)
-        .map((doc) => ({
-          loc: url(`/${doc.slug}`),
-          lastmod: lastmodOf(doc),
-          alternates: cluster(`/${doc.slug}`, doc._status),
-        })),
+        .flatMap((doc) => {
+          const path = documentHref('pages', doc)
+
+          return path
+            ? [{ loc: url(path), lastmod: lastmodOf(doc), alternates: cluster(path, doc._status) }]
+            : []
+        }),
       ...docs.meditations.map((doc) => ({
         loc: url(`/meditations/${doc.id}`),
         lastmod: lastmodOf(doc),

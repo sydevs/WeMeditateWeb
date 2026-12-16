@@ -60,7 +60,7 @@ export type { ResolvedLecture } from '@/lib/content/lecture-shape'
  * `NAV_PAGE_SELECT` in [selects.ts](../server/sahajcloud/selects.ts) is checked against
  * `NavPageSelect` below, so dropping a key from either is a compile error in the other.
  */
-export type NavPage = Pick<Page, 'id' | 'title' | 'slug'> & {
+export type NavPage = Pick<Page, 'id' | 'title' | 'slug' | 'path'> & {
   meta?: Pick<NonNullable<Page['meta']>, 'title' | 'image' | 'description'>
 }
 

@@ -75,7 +75,8 @@ Keep browser-only libraries out of its bundle: [components/AGENTS.md](components
 
 These apply whether or not the matching rule or skill is loaded.
 
-- **A route-owned path needs a `[slug]` exclusion:** [pages/AGENTS.md](pages/AGENTS.md).
+- **The page route matches any depth and loses to every other route by `precedence`:**
+  [pages/AGENTS.md](pages/AGENTS.md). A page's address is SahajCloud's `path`, not its slug.
 - **Never write a user-visible literal. Visible copy is SahajCloud-owned; screen-reader copy is
   ours.** Both are read through `useT()`. [eslint.config.js](eslint.config.js) holds the
   `no-restricted-syntax` rule and its ignores; a region that cannot be fixed yet names its blocker
