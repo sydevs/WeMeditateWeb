@@ -116,7 +116,7 @@ describe('content-index block converter — dispatch', () => {
     expect(html).toContain('href="/meditations/106"')
   })
 
-  it('user-choices → nothing for a mood whose resolved slot is not one it has', () => {
+  it('user-choices → the earliest slot for a mood the resolved hour has no meditation in', () => {
     const html = renderToStaticMarkup(
       convertCI({
         type: 'user-choices',
@@ -133,7 +133,7 @@ describe('content-index block converter — dispatch', () => {
       }),
     )
 
-    // It falls back rather than rendering a mood nobody can open.
+    // It falls back rather than dropping a mood the visitor can still open.
     expect(html).toContain('href="/meditations/107"')
   })
 

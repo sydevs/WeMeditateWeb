@@ -11,9 +11,9 @@
 
 import { sahajCloudFetch } from './sahajcloud/fetch'
 import { tryGetContext } from './sahajcloud/context'
-import { degrade, warnOnce, withRetry } from './error-utils'
+import { degrade, reportGap, withRetry } from './error-utils'
 import { meditationCardsFromChoices, moodsFromChoices, SLOT_FIELDS } from './user-choices'
-import { timeOfDaySlot, type TimeOfDay } from '@/lib/time-of-day'
+import { timeOfDaySlot, type TimeOfDay } from '@/lib/content/time-of-day'
 import type { Audience } from '@/types/payload/payload-types'
 import type { Locale } from '@/types/sahajcloud'
 import {
@@ -29,11 +29,16 @@ import { audienceIdList } from './sahajcloud'
 import type { Track } from '@/lib/media/audio'
 
 /**
- * The slot fields a choice-backed read must select. Taken from `SLOT_FIELDS` rather than a second
- * list: one left out comes back undefined, which reads as "no meditation for this slot" and
- * silently drops the entry.
+ * What both choice-backed types select: the choice's own title, and every slot field. The slots
+ * come from `SLOT_FIELDS` rather than a second list — one left out comes back undefined, which
+ * reads as "no meditation for this slot" and silently drops the entry.
  */
-const SLOT_SELECT = Object.values(SLOT_FIELDS).map((field) => `select[${field}]=true`)
+const CHOICE_SELECT = [
+  'select[title]=true',
+  ...Object.values(SLOT_FIELDS)
+    .flat()
+    .map((field) => `select[${field}]=true`),
+]
 
 /**
  * Per-type query fragments, appended to the SahajCloud-computed endpoint. `select` is mandatory:
@@ -52,25 +57,21 @@ const QUERY_BY_TYPE: Record<
   // Both choice-backed types read the same collection, and both leave every slot a bare id:
   // `depth: 0` on purpose, because a populated read at the page's locale answers with nothing
   // (`server/sahajcloud/meditations.ts`). `server/user-choices.ts` reads those ids itself.
-  //
-  // A `meditations` block names the choices an editor picked and lists the meditations behind
-  // them, so it needs each choice's title for the card facet and nothing else.
   meditations: {
-    select: ['select[title]=true', ...SLOT_SELECT].join('&'),
+    select: CHOICE_SELECT.join('&'),
     depth: 0,
   },
-  // A mood entry is the choice's own title and, for a consumer, its icon and colour. `url` is the
-  // icon, and an upload's `url` is a virtual field derived from `filename`, so selecting `url`
-  // alone returns null. `type` is read for the one warning that turns on it, not to filter:
-  // SahajCloud bakes the editor's own kind and featured filters into the endpoint.
+  // A mood entry adds the icon and colour a consumer paints. `url` is the icon, and an upload's
+  // `url` is a virtual field derived from `filename`, so selecting `url` alone returns null.
+  // `type` is read for the one warning that turns on it, not to filter: SahajCloud bakes the
+  // editor's own kind and featured filters into the endpoint.
   'user-choices': {
     select: [
-      'select[title]=true',
+      ...CHOICE_SELECT,
       'select[type]=true',
       'select[url]=true',
       'select[filename]=true',
       'select[color]=true',
-      ...SLOT_SELECT,
     ].join('&'),
     depth: 0,
   },
@@ -120,10 +121,9 @@ function stripQueryParam(endpoint: string, key: string): string {
 }
 
 /**
- * Gets a content-index block's live list, capped at the block `limit`, for
- * both the card and the track resolver. Degrades to `[]` on a type this
- * build has no query for and on a failed fetch, reporting each; and
- * silently for `user-choices` and for lectures with no audiences.
+ * Gets a content-index block's live list, capped at the block `limit`, for every resolver.
+ * Degrades to `[]` on a type this build has no query for and on a failed fetch, reporting each,
+ * and silently for lectures with no audiences.
  */
 async function fetchContentIndexDocs(
   fields: ContentIndexBlockFields,
@@ -147,8 +147,7 @@ async function fetchContentIndexDocs(
   // the lookup, not a list of known types, covers the next type too.
   // `Object.hasOwn`: an inherited key such as `toString` would resolve.
   if (!Object.hasOwn(QUERY_BY_TYPE, type)) {
-    console.warn(`[fetchContentIndexDocs] no query for content-index type "${type}"`)
-    warnOnce(type, 'content-index block has no query for its type', {
+    reportGap(type, 'content-index block has no query for its type', {
       source: 'fetchContentIndexDocs',
       extra: { type },
     })
@@ -218,11 +217,10 @@ export async function resolveContentIndexItems(
  * The slot it is where the visitor is, from the zone Cloudflare resolved for their request, or
  * `null` where there is none to read.
  *
- * ⚠ **The only `cf.timezone` read in the app.** Page HTML is not edge-cached
- * ([CACHING.md](CACHING.md)), so a per-visitor render is safe. Revisit this if HTML caching is
- * ever added: a cached page would serve one visitor's time of day to the next.
+ * ⚠ **The only `cf.timezone` read in the app**, and it needs an uncached page render
+ * ([CACHING.md](CACHING.md)).
  */
-function visitorTimeOfDay(now: Date = new Date()): TimeOfDay | null {
+function visitorTimeOfDay(): TimeOfDay | null {
   // `cf` is the Workers runtime's own property on the request, which the DOM `Request` type does
   // not declare. `tryGetContext` answers undefined where there is no request at all: a unit
   // render, Ladle, or `pnpm dev` outside the Workers runtime.
@@ -230,7 +228,7 @@ function visitorTimeOfDay(now: Date = new Date()): TimeOfDay | null {
     (Request & { cf?: { timezone?: unknown } }) | undefined
   const zone = request?.cf?.timezone
 
-  return timeOfDaySlot(typeof zone === 'string' ? zone : undefined, now)
+  return timeOfDaySlot(typeof zone === 'string' ? zone : undefined, new Date())
 }
 
 /** Gets and maps a `songs` content-index block's list to playable tracks. */
@@ -244,10 +242,9 @@ export async function resolveContentIndexTracks(
 }
 
 /**
- * Walks a page's lexical `content`, resolves every `content-index` block's
- * list, and returns content with `resolvedItems` attached. The input stays
- * untouched: this function never mutates the page object it is handed. It
- * returns a structural clone only when there is at least one
+ * Walks a page's lexical `content`, resolves every `content-index` block's list, and returns
+ * content with that list attached. The input stays untouched: this function never mutates the
+ * page object it is handed. It returns a structural clone only when there is at least one
  * content-index block to resolve.
  */
 export async function resolveContentIndexBlocks<T>(
@@ -263,6 +260,8 @@ export async function resolveContentIndexBlocks<T>(
   // there is at least one content-index block to resolve.
   const cloned = structuredClone(content)
   const targets = contentIndexBlocks(cloned)
+  // Read once for the whole request: the hour cannot differ between two blocks of one page.
+  const slot = visitorTimeOfDay()
 
   await Promise.all(
     targets.map(async (fields) => {
@@ -272,7 +271,7 @@ export async function resolveContentIndexBlocks<T>(
         fields.resolvedTracks = await resolveContentIndexTracks(fields, options)
       } else if (fields.type === 'user-choices') {
         fields.resolvedMoods = await moodsFromChoices(await fetchContentIndexDocs(fields, options))
-        fields.resolvedSlot = visitorTimeOfDay()
+        fields.resolvedSlot = slot
       } else {
         fields.resolvedItems = await resolveContentIndexItems(fields, options)
       }

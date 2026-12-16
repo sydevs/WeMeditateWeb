@@ -13,8 +13,8 @@ import { Music } from 'lucide-react'
 import { Link } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
-import type { ContentIndexBlockFields, ResolvedMood } from '@/lib/content/blocks'
-import { ALL_TIMES_OF_DAY, type TimeOfDay } from '@/lib/time-of-day'
+import type { ContentIndexBlockFields, ResolvedCardItem, ResolvedMood } from '@/lib/content/blocks'
+import { ALL_TIMES_OF_DAY, type TimeOfDay } from '@/lib/content/time-of-day'
 
 /** The block-converter map shape expected by `@payloadcms/richtext-lexical`. */
 export type BlockConverters = NonNullable<JSXConverters['blocks']>
@@ -40,22 +40,20 @@ function songMusicFilters(tracks: Track[]): MusicFilter[] {
   return filters
 }
 
-/** One line of the bare list: a title and the page it opens. */
-interface ListEntry {
-  id: string | number
-  title: string
-  href: string
-}
-
 /**
  * The moods as list entries, each pointing at the meditation for the visitor's own time of day, or
- * at its earliest slot where there was no zone to resolve. A mood with no slot at all is dropped
- * rather than rendered inert: words inviting a click that goes nowhere are worse than no element.
+ * at its earliest slot where that hour has none — which covers both a mood the editor filled for
+ * one hour only and a request Cloudflare resolved no zone for. A mood with no slot at all is
+ * dropped rather than rendered inert: words inviting a click that goes nowhere are worse than no
+ * element.
  */
-function moodEntries(moods: ResolvedMood[], slot: TimeOfDay | null | undefined): ListEntry[] {
+function moodEntries(
+  moods: ResolvedMood[],
+  slot: TimeOfDay | null | undefined,
+): Pick<ResolvedCardItem, 'id' | 'title' | 'href'>[] {
   return moods.flatMap((mood) => {
-    const href =
-      (slot && mood.slots[slot]) || ALL_TIMES_OF_DAY.map((key) => mood.slots[key]).find(Boolean)
+    const earliest = ALL_TIMES_OF_DAY.find((key) => mood.slots[key] !== undefined)
+    const href = (slot && mood.slots[slot]) ?? (earliest && mood.slots[earliest])
 
     return href === undefined ? [] : [{ id: mood.id, title: mood.title, href }]
   })

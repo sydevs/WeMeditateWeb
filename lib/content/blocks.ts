@@ -20,7 +20,7 @@ import type { Page } from '@/types/sahajcloud'
 // Type-only import (erased at build): reuse the audio player's Track shape so the
 // songs content-index feeds MusicLibrary without a parallel type.
 import type { Track } from '@/lib/media/audio'
-import type { TimeOfDay } from '@/lib/time-of-day'
+import type { TimeOfDay } from './time-of-day'
 import { documentHref, type RelationValue } from '@/lib/urls/document-routes'
 import type { TranslationKey } from '@/lib/i18n/i18n'
 import { isPopulated } from './payload-relationships'
@@ -48,13 +48,9 @@ export type PageTagLabels = Partial<Record<PageTag, string>>
 
 /**
  * `content-index` — every stored field of the generated block, plus what the server-side
- * pre-resolve pass in `+data` attaches. The editor stores none of the `resolved*` fields, and the
- * block envelope (`id`, `blockName`, `blockType`) belongs to the lexical node rather than to the
- * fields object.
- *
- * Extending the generated block is what keeps a `type` added upstream from reaching
- * `QUERY_BY_TYPE` as a runtime `undefined`. The `*Filters` fields mirror the SahajCloud schema,
- * but rendering does not use them: facets come from the resolved items' own `tags` instead.
+ * pre-resolve pass in `+data` attaches. The editor stores none of the `resolved*` fields. The
+ * `*Filters` fields mirror the SahajCloud schema, but rendering does not use them: facets come
+ * from the resolved items' own `tags` instead.
  */
 export interface ContentIndexBlockFields extends Omit<
   ContentIndexBlock,
@@ -245,7 +241,13 @@ function cardHref(
   return null
 }
 
-/** Maps a content-index API document to a card for the given content type. */
+/**
+ * Maps a content-index API document to a card for the given content type.
+ *
+ * A document with no title is dropped, like one with no route: a card is a link, and a link with
+ * no words is one nothing can announce and nobody can see (WCAG 2.1 SC 2.4.4). Never a fallback to
+ * another field — `Meditations.label` is SahajCloud's internal name.
+ */
 export function contentIndexCard(
   doc: Record<string, unknown>,
   type: ContentIndexBlockFields['type'],
@@ -259,7 +261,7 @@ export function contentIndexCard(
   const title = asText(doc.title)
   const href = cardHref(type, doc, id)
 
-  if (!href) {
+  if (!href || title.length === 0) {
     return null
   }
   const img = cardImage(doc)

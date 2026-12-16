@@ -54,6 +54,15 @@ describe('contentIndexCard', () => {
     ).toMatchObject({ href: '/meditations/5', playButton: true, durationMinutes: 8 })
   })
 
+  it('drops a document with no title, which would render a link with no words', () => {
+    // WCAG 2.1 SC 2.4.4: a link nothing can announce. `Meditations.title` is a virtual upstream
+    // fallback that can be null, and `pages.title` is an editor's field.
+    expect(
+      contentIndexCard({ id: 5, title: null, label: 'morning-med-5' }, 'meditations'),
+    ).toBeNull()
+    expect(contentIndexCard({ id: 2, slug: 'x', path: 'x', title: '' }, 'pages')).toBeNull()
+  })
+
   it('routes lectures by id (/lectures/:id)', () => {
     expect(
       contentIndexCard({ id: 7, title: 'Lecture', thumbnail: cfImage() }, 'lectures'),

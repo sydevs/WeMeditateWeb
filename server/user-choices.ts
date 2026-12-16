@@ -14,25 +14,29 @@ import {
   type ResolvedMood,
 } from '@/lib/content/blocks'
 import type { UserChoice } from '@/types/payload/payload-types'
-import { ALL_TIMES_OF_DAY, type TimeOfDay } from '@/lib/time-of-day'
+import { ALL_TIMES_OF_DAY, type TimeOfDay } from '@/lib/content/time-of-day'
 import { documentHref, refId, type RelationValue } from '@/lib/urls/document-routes'
 import { cssUrl } from '@/lib/urls/urls'
-import { warnOnce } from './error-utils'
+import { reportGap } from './error-utils'
 import { getPublishedMeditations } from './sahajcloud'
 
 const WARN_SOURCE = 'resolveUserChoices'
 
 /**
- * The choice field holding each slot's meditation.
+ * The choice fields holding each slot's meditation, in the order a slot takes them.
+ *
+ * ⚠ **Night folds into evening**, as the app's timing model does
+ * (`lib/content/time-of-day.ts`): a visitor at 1am gets the evening slot, so a mood that names a
+ * night meditation and no evening one offers that night meditation rather than nothing.
  *
  * `keyof UserChoice` is what fails the build on an upstream rename: a field name that no longer
  * exists reads as "no meditation for this slot" and drops the entry with nothing to show why.
  */
 export const SLOT_FIELDS = {
-  morning: 'morningMeditation',
-  afternoon: 'afternoonMeditation',
-  evening: 'eveningMeditation',
-} as const satisfies Record<TimeOfDay, keyof UserChoice>
+  morning: ['morningMeditation'],
+  afternoon: ['afternoonMeditation'],
+  evening: ['eveningMeditation', 'nightMeditation'],
+} as const satisfies Record<TimeOfDay, readonly (keyof UserChoice)[]>
 
 /**
  * A colour a consumer may paint. The editor's field is free text upstream, and a non-hex value
@@ -40,18 +44,10 @@ export const SLOT_FIELDS = {
  */
 const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i
 
-/** A mood, and the slot meditations it names, before they are known to exist. */
-type MoodCandidate = Omit<ResolvedMood, 'slots'> & {
-  refs: Partial<Record<TimeOfDay, string>>
-}
-
-/**
- * Logs a data gap and reports it once per isolate. `warnOnce` bounds the volume, never the level
- * (`error-utils.ts`), so every occurrence is still logged.
- */
-function reportGap(signature: string, message: string, extra: Record<string, unknown>): void {
-  console.warn(`[${WARN_SOURCE}] ${message}`, extra)
-  warnOnce(signature, message, { source: WARN_SOURCE, extra })
+/** One choice, with the published meditation document behind each slot it names. */
+interface ChoiceSlots {
+  doc: Record<string, unknown>
+  slots: Partial<Record<TimeOfDay, Record<string, unknown>>>
 }
 
 /** Every slot reference a choice carries, by slot. */
@@ -59,17 +55,64 @@ function slotRefs(doc: Record<string, unknown>): Partial<Record<TimeOfDay, strin
   const refs: Partial<Record<TimeOfDay, string>> = {}
 
   for (const slot of ALL_TIMES_OF_DAY) {
-    const ref = refId(doc[SLOT_FIELDS[slot]] as RelationValue | null | undefined)
+    for (const field of SLOT_FIELDS[slot]) {
+      const ref = refId(doc[field] as RelationValue | null | undefined)
 
-    if (ref !== null && ref !== '') refs[slot] = ref
+      if (ref !== null && ref !== '') {
+        refs[slot] = ref
+        break
+      }
+    }
   }
 
   return refs
 }
 
-/** Every slot meditation the choices name, deduped, for the one read that follows. */
-function allSlotIds(docs: Record<string, unknown>[]): string[] {
-  return [...new Set(docs.flatMap((doc) => Object.values(slotRefs(doc))))]
+/**
+ * Each choice with the meditations its slots open, or `null` where the read failed — which a
+ * caller must tell from "nothing published", since an empty answer would drop every entry and
+ * report once per entry for one outage.
+ *
+ * Both block types resolve through here, so the one read, the one drop rule and the one report of
+ * a slot nobody can open live in a single place.
+ */
+async function resolveChoiceSlots(docs: Record<string, unknown>[]): Promise<ChoiceSlots[] | null> {
+  const refs = docs.map(slotRefs)
+  const published = await getPublishedMeditations([
+    ...new Set(refs.flatMap((choiceRefs) => Object.values(choiceRefs))),
+  ])
+
+  if (published === null) return null
+
+  return docs.map((doc, index) => {
+    const slots: ChoiceSlots['slots'] = {}
+
+    for (const slot of ALL_TIMES_OF_DAY) {
+      const ref = refs[index][slot]
+
+      if (ref === undefined) continue
+
+      const meditation = published.get(ref)
+
+      if (meditation === undefined) {
+        // Named by the choice, missing from the read: unpublished, trashed or gone. Naming the
+        // choice and the slot is what lets an engineer tell the editor which one to fix.
+        reportGap(`meditation:${ref}`, 'a user choice names a meditation nothing can open', {
+          source: WARN_SOURCE,
+          extra: {
+            choiceId: doc.id ?? null,
+            choiceTitle: asText(doc.title),
+            slot,
+            meditationId: ref,
+          },
+        })
+        continue
+      }
+      slots[slot] = meditation
+    }
+
+    return { doc, slots }
+  })
 }
 
 /**
@@ -78,90 +121,56 @@ function allSlotIds(docs: Record<string, unknown>[]): string[] {
  * Takes the block's own already-read choice documents, so the endpoint stays
  * `fetchContentIndexDocs`' business and this owns only the second read. Which choices those are is
  * the editor's: SahajCloud bakes the featured flag and the chosen kinds into the endpoint, so
- * nothing here second-guesses it. A slot whose meditation is unpublished or gone is dropped, and a
- * choice left with no slot at all goes with it. Never a dead link.
+ * nothing here second-guesses it. A choice left with no published slot at all is dropped, so no
+ * entry links nowhere.
  */
 export async function moodsFromChoices(docs: Record<string, unknown>[]): Promise<ResolvedMood[]> {
-  const candidates = docs.map(toMoodCandidate)
-  const published = await getPublishedMeditations(allSlotIds(docs))
+  const resolved = await resolveChoiceSlots(docs)
 
-  // The read reports its own failure. An empty map here would instead drop every mood and report
-  // once per mood, for one outage.
-  if (published === null) return []
+  if (resolved === null) return []
 
-  return candidates.flatMap(({ refs, ...mood }) => {
-    const slots = publishedSlots(mood, refs, published)
+  return resolved.flatMap(({ doc, slots }) => {
+    const hrefs: Partial<Record<TimeOfDay, string>> = {}
 
-    return Object.keys(slots).length === 0 ? [] : [{ ...mood, slots }]
-  })
-}
+    for (const slot of ALL_TIMES_OF_DAY) {
+      const href = documentHref('meditations', slots[slot] as RelationValue | undefined)
 
-/** One candidate per choice, with every slot reference it carries. */
-function toMoodCandidate(doc: Record<string, unknown>): MoodCandidate {
-  const refs = slotRefs(doc)
-  const id = String(doc.id ?? '')
-  const title = asText(doc.title)
-  const color = asText(doc.color)
-  const url = asText(doc.url)
-  // A consumer draws the icon inside a CSS `url("…")`, which `cssUrl` gates. A refused one drops
-  // the icon and keeps the mood — and is worth reporting, because the one that happens by accident
-  // is an upload whose delivery host is unset, which leaves every icon empty with nothing else to
-  // show it.
-  const iconUrl = url === '' ? null : cssUrl(url)
-
-  if (url !== '' && iconUrl === null) {
-    reportGap(`icon:${id}`, 'a mood icon is not a URL a stylesheet can draw', {
-      choiceId: id,
-      choiceTitle: title,
-    })
-  }
-
-  // Only a mood carries time-of-day timings upstream, so a goal or a duration naming no
-  // meditation is expected. A mood naming none is the editor mistake that empties the whole list,
-  // and it must not be the one that reports nothing.
-  if (Object.keys(refs).length === 0 && asText(doc.type) === 'mood') {
-    reportGap(`no-slot:${id}`, 'a mood names no meditation for any time of day', {
-      choiceId: id,
-      choiceTitle: title,
-    })
-  }
-
-  return { id, title, color: HEX_COLOR.test(color) ? color : null, iconUrl, refs }
-}
-
-/**
- * The slots whose meditation is published, reported one by one.
- *
- * A dropped slot names the mood and the slot, so an engineer can tell the editor who can close the
- * gap which mood it is.
- */
-function publishedSlots(
-  mood: Omit<ResolvedMood, 'slots'>,
-  refs: Partial<Record<TimeOfDay, string>>,
-  published: Map<string, Record<string, unknown>>,
-): Partial<Record<TimeOfDay, string>> {
-  const slots: Partial<Record<TimeOfDay, string>> = {}
-
-  for (const slot of ALL_TIMES_OF_DAY) {
-    const ref = refs[slot]
-
-    if (ref === undefined) continue
-
-    if (!published.has(ref)) {
-      reportGap(`meditation:${mood.id}:${slot}`, 'a mood names a meditation nothing can open', {
-        choiceId: mood.id,
-        choiceTitle: mood.title,
-        slot,
-        meditationId: ref,
-      })
-      continue
+      if (href !== null) hrefs[slot] = href
     }
-    const href = documentHref('meditations', { id: ref })
 
-    if (href !== null) slots[slot] = href
-  }
+    const id = String(doc.id ?? '')
+    const title = asText(doc.title)
 
-  return slots
+    if (Object.keys(hrefs).length === 0) {
+      // Only a mood carries time-of-day timings upstream, so a goal or a duration naming no
+      // meditation is expected. A mood naming none is the editor mistake that empties the whole
+      // list, and it must not be the one that reports nothing.
+      if (asText(doc.type) === 'mood') {
+        reportGap(`no-slot:${id}`, 'a mood names no meditation for any time of day', {
+          source: WARN_SOURCE,
+          extra: { choiceId: id, choiceTitle: title },
+        })
+      }
+
+      return []
+    }
+    const color = asText(doc.color)
+    const url = asText(doc.url)
+    // A consumer draws the icon inside a CSS `url("…")`, which `cssUrl` gates. A refused one drops
+    // the icon and keeps the mood — and is worth reporting, because the one that happens by
+    // accident is an upload whose delivery host is unset, which leaves every icon empty with
+    // nothing else to show it.
+    const iconUrl = url === '' ? null : cssUrl(url)
+
+    if (url !== '' && iconUrl === null) {
+      reportGap(`icon:${id}`, 'a mood icon is not a URL a stylesheet can draw', {
+        source: WARN_SOURCE,
+        extra: { choiceId: id, choiceTitle: title },
+      })
+    }
+
+    return [{ id, title, color: HEX_COLOR.test(color) ? color : null, iconUrl, slots: hrefs }]
+  })
 }
 
 /**
@@ -169,20 +178,20 @@ function publishedSlots(
  * choices and tagged with every choice that names it.
  *
  * A card's name is the meditation's own `title`, never `label`, which is SahajCloud's internal
- * name: a list showing it reads as an editor's note rather than as a meditation. A meditation with
- * no title is dropped instead.
+ * name: a list showing it reads as an editor's note rather than as a meditation.
+ * `contentIndexCard` drops a document with no title, so one carrying only a label is reported here
+ * and left out.
  */
 export async function meditationCardsFromChoices(
   docs: Record<string, unknown>[],
 ): Promise<ResolvedCardItem[]> {
-  const published = await getPublishedMeditations(allSlotIds(docs))
+  const resolved = await resolveChoiceSlots(docs)
 
-  // The read reports its own failure; an empty map would report again per entry.
-  if (published === null) return []
+  if (resolved === null) return []
 
   const byId = new Map<string, ResolvedCardItem>()
 
-  for (const choice of docs) {
+  for (const { doc: choice, slots } of resolved) {
     const choiceId = choice.id
     const choiceTitle = asText(choice.title)
 
@@ -190,37 +199,27 @@ export async function meditationCardsFromChoices(
 
     const facet = { id: String(choiceId), label: choiceTitle }
 
-    for (const ref of Object.values(slotRefs(choice))) {
-      const existing = byId.get(ref)
+    for (const meditation of Object.values(slots)) {
+      const key = String(meditation.id)
+      const existing = byId.get(key)
 
       if (existing) {
-        // Named by more than one choice. Add the facet, deduped.
+        // Named by more than one choice, or by two slots of one. Add the facet, deduped.
         if (!existing.tags?.some((tag) => tag.id === facet.id)) {
           existing.tags = [...(existing.tags ?? []), facet]
         }
         continue
       }
-      const doc = published.get(ref)
+      const card = contentIndexCard(meditation, 'meditations')
 
-      if (doc === undefined) {
-        reportGap(`unpublished:${ref}`, 'a user choice names a meditation nothing can open', {
-          choiceId: facet.id,
-          choiceTitle,
-          meditationId: ref,
+      if (card === null) {
+        reportGap(`unlistable:${key}`, 'a meditation has no public title to list it under', {
+          source: WARN_SOURCE,
+          extra: { choiceId: facet.id, choiceTitle, meditationId: key },
         })
         continue
       }
-      if (asText(doc.title).length === 0) {
-        reportGap(`untitled:${ref}`, 'a meditation has no public title to list it under', {
-          choiceId: facet.id,
-          choiceTitle,
-          meditationId: ref,
-        })
-        continue
-      }
-      const card = contentIndexCard(doc, 'meditations')
-
-      if (card !== null) byId.set(ref, { ...card, tags: [facet] })
+      byId.set(key, { ...card, tags: [facet] })
     }
   }
 

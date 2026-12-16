@@ -26,11 +26,9 @@ const errorResponse = (status: number) => {
   return { ...response, clone: () => response } as never
 }
 
-const published = (id: number, title = `Meditation ${id}`) => ({
-  id,
-  title,
-  _status: 'published',
-})
+/** One row as the by-id read answers it. A client read returns published documents only, so a
+ * draft or a deleted meditation is simply absent from the list a test passes. */
+const published = (id: number, title = `Meditation ${id}`) => ({ id, title })
 
 beforeEach(() => {
   vi.restoreAllMocks()
@@ -68,6 +66,30 @@ describe('moodsFromChoices', () => {
         slots: { morning: '/meditations/105', evening: '/meditations/107' },
       },
     ])
+  })
+
+  it('offers a night meditation as the evening slot, which the site has no night slot for', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([published(109, 'Feel Rested')]))
+
+    const [mood] = await moodsFromChoices([
+      { id: 4, type: 'mood', title: 'Calm', timings: ['night'], nightMeditation: 109 },
+    ])
+
+    expect(mood.slots).toEqual({ evening: '/meditations/109' })
+    // It is a fallback, not a replacement: an evening meditation wins its own slot.
+    expect(Sentry.captureMessage).not.toHaveBeenCalled()
+  })
+
+  it('prefers the evening meditation over the night one', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      meditations([published(108, 'Feel Quiet'), published(109, 'Feel Rested')]),
+    )
+
+    const [mood] = await moodsFromChoices([
+      { id: 4, type: 'mood', title: 'Calm', eveningMeditation: 108, nightMeditation: 109 },
+    ])
+
+    expect(mood.slots).toEqual({ evening: '/meditations/108' })
   })
 
   it('drops a mood left with no published slot at all', async () => {
@@ -170,10 +192,10 @@ describe('meditationCardsFromChoices', () => {
   it('drops a meditation with no public title rather than listing it under the internal label', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       meditations([
-        { id: 105, title: 'Feel Calm', label: 'morning-med-5', _status: 'published' },
+        { id: 105, title: 'Feel Calm', label: 'morning-med-5' },
         // `title` is a virtual upstream fallback and can be null; `label` is SahajCloud's
         // internal name, which a visitor must never be shown.
-        { id: 106, title: null, label: 'evening-med-10', _status: 'published' },
+        { id: 106, title: null, label: 'evening-med-10' },
       ]),
     )
 

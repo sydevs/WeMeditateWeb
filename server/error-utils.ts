@@ -190,6 +190,23 @@ export function warnOnce(
   })
 }
 
+/**
+ * Logs a data gap and reports it once per isolate — the pairing {@link warnOnce} asks every caller
+ * for, in one call, so the bound and the level cannot drift apart.
+ *
+ * For a gap in SahajCloud's data that a read works around: a slot naming a meditation nobody can
+ * open, a block type this build has no query for. A failed read goes through {@link degrade}
+ * instead, which does the same for a thrown error.
+ */
+export function reportGap(
+  signature: string,
+  message: string,
+  context: { source: string; extra?: Record<string, unknown> },
+): void {
+  console.warn(`[${context.source}] ${message}`, context.extra ?? {})
+  warnOnce(signature, message, context)
+}
+
 /** Forgets every warning sent, as a fresh isolate does. For tests. */
 export function forgetReportedWarnings(): void {
   reportedWarnings.clear()

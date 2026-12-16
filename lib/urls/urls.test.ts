@@ -273,6 +273,15 @@ describe('cssUrl', () => {
     expect(cssUrl('https://h");x')).toBeNull()
   })
 
+  it('refuses a backslash the query or fragment keeps, which escapes the closing quote', () => {
+    expect(cssUrl('https://assets.sydevelopers.com/mood.svg?v=\\')).toBeNull()
+    expect(cssUrl('https://assets.sydevelopers.com/mood.svg#\\')).toBeNull()
+    // The path converts one to a slash, so that spelling still draws.
+    expect(cssUrl('https://assets.sydevelopers.com/a\\b.svg')).toBe(
+      'https://assets.sydevelopers.com/a/b.svg',
+    )
+  })
+
   it('keeps a quote the path encodes, so a legitimate filename still draws', () => {
     expect(cssUrl('https://assets.sydevelopers.com/a"b.svg')).toBe(
       'https://assets.sydevelopers.com/a%22b.svg',

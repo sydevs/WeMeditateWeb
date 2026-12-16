@@ -87,14 +87,15 @@ export function isSafeHttpUrl(url: string): boolean {
  * The URL to put inside a CSS `url("…")`, or `null` for one that may not go there.
  *
  * ⚠ **Two jobs, and the second is the one a scheme gate does not do.** A `"` in the value closes
- * the CSS string and opens a declaration after it, and React escapes a `style` value for HTML
- * only — the HTML parser hands the quote back to the CSS parser as a quote. Re-serialising
- * through `new URL` encodes it everywhere but the authority, where `"` is not a forbidden domain
- * code point and `https://h");…` round-trips intact, so the second check reads the serialised
- * string: no legitimate host or path carries a quote once encoded.
+ * the CSS string and opens a declaration after it, and a `\` before the closing one escapes it so
+ * the string runs on instead. React escapes a `style` value for HTML only — the HTML parser hands
+ * both characters back to the CSS parser as themselves. Re-serialising through `new URL` encodes
+ * them in most components but not all: a `"` survives in the authority, where it is not a
+ * forbidden domain code point, and a `\` survives in the query and the fragment. So the second
+ * check reads the serialised string, where no legitimate URL carries either.
  *
  * SahajCloud leaves an upload's extension unsanitised — Payload's own `getFileTypeIdentity` takes
- * it verbatim — so a `"` really can reach an upload's `url`.
+ * it verbatim — so either really can reach an upload's `url`.
  *
  * ⚠ **It takes an absolute URL**, as {@link isSafeHttpUrl} does, and answers `null` for a site
  * path: percent-encoding a path that may already be encoded is how `%20` becomes `%2520`, so a
@@ -107,7 +108,7 @@ export function cssUrl(url: string): string | null {
 
   const href = new URL(url).href
 
-  return href.includes('"') ? null : href
+  return href.includes('"') || href.includes('\\') ? null : href
 }
 
 /**

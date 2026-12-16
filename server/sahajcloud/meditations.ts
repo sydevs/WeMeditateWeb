@@ -67,6 +67,10 @@ export async function getMeditationSongs(
  * while dropping a localized row, because a French choice may name a French meditation. See
  * AGENTS.md.
  *
+ * **Published is the API's doing, not a filter here.** A client read carries
+ * `_status: published` from SahajCloud's access config, so a draft arrives as an absent id and the
+ * caller drops it exactly as it drops a deleted one.
+ *
  * It answers `null` for a failure, which the caller must tell from "nothing published": an empty
  * map would drop every entry and warn once per entry, for one outage.
  */
@@ -87,11 +91,7 @@ export async function getPublishedMeditations(
     })
     const docs = (result?.docs ?? []) as Record<string, unknown>[]
 
-    // A client read is already filtered to published documents by the access config, so this is
-    // the second line of defence rather than the thing that prevents a dead link.
-    return new Map(
-      docs.filter((doc) => doc._status !== 'draft').map((doc) => [String(doc.id), doc]),
-    )
+    return new Map(docs.map((doc) => [String(doc.id), doc]))
   }
 
   return degrade(() => withRetry(read, { reportFailure: false }), {

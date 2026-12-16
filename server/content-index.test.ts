@@ -144,7 +144,7 @@ describe('resolveContentIndexItems', () => {
     expect(meditationsUrl).not.toContain('locale=en')
   })
 
-  it('drops a draft or missing slot meditation, and one with no public title, reporting each once', async () => {
+  it('drops an unpublished or missing slot meditation, and one with no public title, reporting each once', async () => {
     forgetReportedWarnings()
     vi.mocked(Sentry.captureMessage).mockClear()
 
@@ -162,10 +162,11 @@ describe('resolveContentIndexItems', () => {
           },
         ],
         [
-          { id: 105, title: 'Feel Calm', _status: 'published' },
-          { id: 106, title: 'Draft', _status: 'draft' },
-          // Published, but `title` is a virtual upstream fallback that can be null.
-          { id: 107, title: null, _status: 'published' },
+          { id: 105, title: 'Feel Calm' },
+          // 106 is absent: SahajCloud's access config filters a client read to published
+          // documents, so a draft and a deleted meditation arrive the same way, as a missing id.
+          // 107 is published, but `title` is a virtual upstream fallback that can be null.
+          { id: 107, title: null },
         ],
       )(input)) as never)
 
@@ -182,7 +183,7 @@ describe('resolveContentIndexItems', () => {
     expect(await resolveContentIndexItems(block, { locale: 'en' })).toHaveLength(1)
 
     // The block renders on every page view, so each gap bills one Sentry event and logs every
-    // occurrence: the draft slot and the untitled one.
+    // occurrence: the unreachable slot and the untitled one.
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(2)
     expect(warn).toHaveBeenCalledTimes(4)
   })
