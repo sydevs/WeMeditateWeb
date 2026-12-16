@@ -25,6 +25,11 @@
     "healthPath": "/",
     "isolateDatabase": false
   },
+  "componentLibrary": {
+    "command": "pnpm ladle --port {port}",
+    "basePort": 61000,
+    "healthPath": "/"
+  },
   "generatedFiles": [
     {
       "pattern": "^types/payload/payload-types\\.ts$",

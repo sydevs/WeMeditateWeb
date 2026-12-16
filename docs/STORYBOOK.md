@@ -7,6 +7,9 @@ Storybook — to develop and document components in isolation. It supports Compo
 Run `pnpm ladle` to start it at [http://localhost:61000/](http://localhost:61000/). Run
 `pnpm ladle:build` to build a static copy into `build/`.
 
+Restart it after adding a story file, a component folder or a new story title: the running server
+updates files it knows and does not see new ones, so the story answers "Story not found".
+
 The setup and the story format stay in parity with
 [SahajAtlasWeb](https://github.com/sydevs/SahajAtlasWeb)'s `STORYBOOK.md`: the same helper
 components, the same story structure, the same section names. A difference exists only where our

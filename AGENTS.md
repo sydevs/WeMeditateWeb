@@ -190,12 +190,12 @@ These apply whether or not the matching rule or skill is loaded.
 Three phases, to batch CI runs: every push re-triggers the `gate` and `smoke` jobs and both
 Cloudflare preview builds.
 
-1. **Implement.** `/implement-ticket <n>` plans, branches, implements, tests, runs the lean local
-   gate, then hands off to `/finalize-pr`.
-2. **Adjust.** On an **open PR**, commit each change locally and do not push. This overrides the
-   usual "commit and push only when asked" default: commit unasked, never push. The user can say
-   "hold off" to pause it.
-3. **Finalize.** `/finalize-pr` ships the batch, once the PR is ready for review or merge.
+1. **Start.** `/workflow:start-change` for a small change, a ticket or a bug,
+   `/workflow:start-feature` for anything larger, `/workflow:continue-pr` for an open PR. Each shows
+   you the change running, then hands off to `/workflow:finalize-pr`.
+2. **Adjust.** Commit each change locally, unasked. A visible change is pushed only after the person
+   has seen it. The user can say "hold off" to pause it.
+3. **Finalize.** `/workflow:finalize-pr` ships the batch as one push.
 
 Neither waits for CI. Skills come from the **`workflow` plugin** (`sydevs/claude-workflow`), so
 each exists in one place with no parity spec to sync.
