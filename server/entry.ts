@@ -111,6 +111,17 @@ function startServer() {
   // Every route under server/routes/, before Vike's page catch-all.
   registerRoutes(app)
 
+  // Hono answers a HEAD by re-dispatching it as a GET, but hands the handlers the original
+  // request, and vike-photon registers its page handler for GET alone — so every page fell through
+  // to Hono's own 404 (#436). Registered after the routes, which answer a HEAD without this.
+  //
+  // shortcut: a HEAD renders the page; drop it when the hono adapter takes @universal-middleware/core ≥ 0.7
+  app.use('*', (c, next) => {
+    if (c.req.raw.method === 'HEAD') c.req.raw = new Request(c.req.raw, { method: 'GET' })
+
+    return next()
+  })
+
   apply(app, [])
 
   return serve(app, {

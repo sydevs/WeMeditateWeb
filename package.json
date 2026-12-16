@@ -13,7 +13,7 @@
     "test:coverage": "vitest run --coverage",
     "test:smoke": "vitest run --config vitest.smoke.config.ts tests/smoke/web",
     "test:smoke:ladle": "vitest run --config vitest.smoke.config.ts tests/smoke/ladle",
-    "prod": "vike build && wrangler dev ./dist/server/index.js -c ./dist/server/wrangler.json",
+    "prod": "vike build && wrangler dev -c ./dist/server/wrangler.json",
     "deploy": "vike build && wrangler deploy",
     "ladle": "ladle serve",
     "ladle:build": "SWC_NATIVE_BINDING_CACHE_SKIP_SECURITY_CHECK=${WORKERS_CI:+1} ladle build",
