@@ -43,13 +43,13 @@ describe('populatedImage', () => {
 })
 
 describe('contentIndexCard', () => {
-  it('routes pages by slug and meditations by id', () => {
+  it('routes pages by their nested path and meditations by id', () => {
     expect(
       contentIndexCard(
-        { id: 2, slug: 'guide', title: 'Guide', meta: { image: cfImage() } },
+        { id: 2, slug: 'guide', path: 'learn/guide', title: 'Guide', meta: { image: cfImage() } },
         'pages',
       ),
-    ).toMatchObject({ href: '/guide', playButton: false })
+    ).toMatchObject({ href: '/learn/guide', playButton: false })
 
     expect(
       contentIndexCard(
@@ -83,7 +83,13 @@ describe('contentIndexCard', () => {
 
   it('attaches page-tag facets with display labels, omitting unknown tags', () => {
     const card = contentIndexCard(
-      { id: 2, slug: 'guide', title: 'Guide', tags: ['wisdom', 'technique', 'bogus'] },
+      {
+        id: 2,
+        slug: 'guide',
+        path: 'guide',
+        title: 'Guide',
+        tags: ['wisdom', 'technique', 'bogus'],
+      },
       'pages',
       { wisdom: 'Wisdom', technique: 'Technique' },
     )
@@ -97,7 +103,7 @@ describe('contentIndexCard', () => {
   it('falls back to the enum value when a page-tag label is missing', () => {
     // A SahajCloud gap must show the identifier, not an empty pill.
     const card = contentIndexCard(
-      { id: 2, slug: 'guide', title: 'Guide', tags: ['wisdom'] },
+      { id: 2, slug: 'guide', path: 'guide', title: 'Guide', tags: ['wisdom'] },
       'pages',
     )
 
@@ -106,7 +112,7 @@ describe('contentIndexCard', () => {
 
   it('labels page-tag facets from SahajCloud, in the page locale', () => {
     const card = contentIndexCard(
-      { id: 2, slug: 'guide', title: 'Guide', tags: ['wisdom'] },
+      { id: 2, slug: 'guide', path: 'guide', title: 'Guide', tags: ['wisdom'] },
       'pages',
       {
         wisdom: 'Sagesse',
@@ -130,7 +136,7 @@ describe('contentIndexCard', () => {
   })
 
   it('omits tags entirely when none resolve', () => {
-    const card = contentIndexCard({ id: 2, slug: 'guide', title: 'Guide' }, 'pages')
+    const card = contentIndexCard({ id: 2, slug: 'guide', path: 'guide', title: 'Guide' }, 'pages')
 
     expect(card?.tags).toBeUndefined()
   })

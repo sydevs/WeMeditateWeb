@@ -153,7 +153,34 @@ const ROUTE_FUNCTIONS = import.meta.glob<{
   default: (pageContext: { urlPathname: string }) => unknown
 }>('./**/+route.ts', { eager: true })
 
-/** The route files that claim a request, given the path this hook leaves the router. */
+/** A route function's declared precedence. Vike reads an absent one as 0. */
+function precedenceOf(claim: unknown): number {
+  return claim !== null && typeof claim === 'object' && 'precedence' in claim
+    ? Number(claim.precedence)
+    : 0
+}
+
+/**
+ * The route file Vike resolves a request to, given the path this hook leaves
+ * the router.
+ *
+ * The ordering is `resolvePrecedence`'s, mirrored here because every candidate
+ * for these paths is a route function and nothing else in the app would show
+ * that the ordering is declared at all. The page route matches any depth, so
+ * from here on several routes claim most of these URLs and the winner is the
+ * whole answer.
+ */
+function routeWinning(pathname: string): string | null {
+  const urlPathname = routeOf(pathname).path
+  const claims = Object.entries(ROUTE_FUNCTIONS)
+    .map(([file, route]) => ({ file, claim: route.default({ urlPathname }) }))
+    .filter(({ claim }) => claim !== false)
+    .sort((a, b) => precedenceOf(b.claim) - precedenceOf(a.claim))
+
+  return claims[0]?.file ?? null
+}
+
+/** The route files that claim a request at all, winner or not. */
 function routesClaiming(pathname: string): string[] {
   const urlPathname = routeOf(pathname).path
 
@@ -174,23 +201,45 @@ describe('onBeforeRoute with the route functions', () => {
     ['/ru/lectures/162/embed', './lectures/[id]/embed/+route.ts'],
     ['/de/map', './map/+route.ts'],
     ['/de/map/nl/amsterdam', './map/+route.ts'],
+    ['/de/about', './[slug]/+route.ts'],
+    ['/pt-BR/subtle-system/kundalini', './[slug]/+route.ts'],
   ])('routes %s under a real locale', (pathname, file) => {
-    expect(routesClaiming(pathname)).toEqual([file])
+    expect(routeWinning(pathname)).toBe(file)
   })
 
-  // A prefix this hook does not strip is not a locale, so no route may take
-  // the path under it: each would be a second address of a real page.
+  // ⚠ The page route matches these too, at the depth it now takes, and loses
+  // every one of them to its own route function. The loss is precedence and
+  // nothing else: drop it and these resolve in an order no file states, with
+  // the loser rendering the winner's "page not found" at a 200.
   it.each([
-    '/zz/meditations',
+    ['/meditations/105', './meditations/[id]/(full)/+route.ts'],
+    ['/meditations/105/embed', './meditations/[id]/embed/+route.ts'],
+    ['/lectures/162', './lectures/[id]/(full)/+route.ts'],
+    ['/map', './map/+route.ts'],
+    ['/map/nl/amsterdam', './map/+route.ts'],
+  ])('resolves %s to its own route and not to the page route', (pathname, file) => {
+    expect(routesClaiming(pathname)).toContain('./[slug]/+route.ts')
+    expect(routeWinning(pathname)).toBe(file)
+  })
+
+  // A numeric id is the detail route's whole claim, so a page nested under a
+  // section slugged `meditations` is reachable — it used to 404 inside the
+  // meditation route.
+  it('routes a non-numeric path under a collection name to the page route', () => {
+    expect(routeWinning('/meditations/first-experience')).toBe('./[slug]/+route.ts')
+    expect(routesClaiming('/meditations/first-experience')).toEqual(['./[slug]/+route.ts'])
+  })
+
+  // A prefix this hook does not strip is not a locale, so the path under it is
+  // an ordinary page path. `+data.ts` reads its terminal slug and either 404s
+  // or 302s to the one address that page answers at.
+  it.each([
     '/zz/meditations/105',
-    '/zz/meditations/105/embed',
-    '/zz/lectures',
     '/zz/lectures/162',
-    '/zz/lectures/162/embed',
     '/zz/map',
     '/zz/map/nl/amsterdam',
     '/zz/about',
-  ])('routes nothing for %s', (pathname) => {
-    expect(routesClaiming(pathname)).toEqual([])
+  ])('leaves %s to the page route, not to a second address', (pathname) => {
+    expect(routeWinning(pathname)).toBe('./[slug]/+route.ts')
   })
 })

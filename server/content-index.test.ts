@@ -37,7 +37,7 @@ describe('resolveContentIndexItems', () => {
   it('appends select/locale to the computed endpoint and maps pages to cards', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(jsonResponse([{ id: 2, slug: 'about', title: 'About' }]))
+      .mockResolvedValue(jsonResponse([{ id: 2, slug: 'about', path: 'about', title: 'About' }]))
 
     const items = await resolveContentIndexItems(
       { type: 'pages', limit: 10, apiEndpoint: '/api/pages?where[tags][in]=wisdom&limit=10' },
@@ -65,7 +65,7 @@ describe('resolveContentIndexItems', () => {
     const logSpy = vi.spyOn(console, 'log')
 
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      jsonResponse([{ id: 2, slug: 'about', title: 'About' }]),
+      jsonResponse([{ id: 2, slug: 'about', path: 'about', title: 'About' }]),
     )
 
     await resolveContentIndexItems(
@@ -127,9 +127,9 @@ describe('resolveContentIndexItems', () => {
   it('caps the result at the block limit', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       jsonResponse([
-        { id: 1, slug: 'a', title: 'A' },
-        { id: 2, slug: 'b', title: 'B' },
-        { id: 3, slug: 'c', title: 'C' },
+        { id: 1, slug: 'a', path: 'a', title: 'A' },
+        { id: 2, slug: 'b', path: 'b', title: 'B' },
+        { id: 3, slug: 'c', path: 'c', title: 'C' },
       ]),
     )
 
@@ -310,7 +310,7 @@ describe('resolveContentIndexTracks', () => {
 describe('resolveContentIndexBlocks', () => {
   it('attaches resolvedItems on a clone without mutating the input', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      jsonResponse([{ id: 2, slug: 'about', title: 'About' }]),
+      jsonResponse([{ id: 2, slug: 'about', path: 'about', title: 'About' }]),
     )
 
     const content = {

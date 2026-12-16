@@ -45,7 +45,8 @@ const QUERY_BY_TYPE: Record<
   { select: string; populate?: string; depth: number }
 > = {
   pages: {
-    select: 'select[title]=true&select[slug]=true&select[meta]=true&select[tags]=true',
+    select:
+      'select[title]=true&select[slug]=true&select[path]=true&select[meta]=true&select[tags]=true',
     depth: 1,
   },
   // A `meditations` block resolves to user-choice categories (a

@@ -15,14 +15,21 @@ vi.mock('vike-react/usePageContext', () => ({
   usePageContext: () => ({ locale: 'en', urlPathname: '/page-1' }),
 }))
 
-const page = (id: number, title: string) => ({ id, slug: `page-${id}`, title })
+/** `path` is the address a link is built from; `slug` only marks the current one. */
+const page = (id: number, title: string) => ({ id, slug: `page-${id}`, path: `page-${id}`, title })
+
+/** The same page, nested under a section, as SahajCloud composes its address. */
+const nested = (id: number, title: string, parent: string) => ({
+  ...page(id, title),
+  path: `${parent}/page-${id}`,
+})
 
 /** A config whose pages carry `titles`, under ids that stay put across locales. */
 const settings = (titles: string[]) =>
   ({
     featuredPages: titles.map((title, index) => page(index + 1, title)),
     classPages: [page(50, 'Classes'), page(51, 'Online classes')],
-    knowledgePages: [page(100, titles[0])],
+    knowledgePages: [nested(100, titles[0], 'about-meditation')],
     infoPages: [page(200, 'Privacy')],
     availableLocales: ['en', 'fr'],
   }) as unknown as WebConfig
@@ -44,7 +51,11 @@ describe('useSiteNav', () => {
     const { result } = renderHook(() => useSiteNav(settings(['History'])))
 
     expect(result.current.featured).toEqual([{ label: 'History', href: '/page-1', current: false }])
-    expect(result.current.knowledge.map((link) => link.href)).toEqual(['/page-100'])
+    // Linked at its own depth, not at its slug: the flat spelling 302s there,
+    // and every menu link would be a redirect hop.
+    expect(result.current.knowledge.map((link) => link.href)).toEqual([
+      '/about-meditation/page-100',
+    ])
     expect(result.current.info.map((link) => link.label)).toEqual(['Privacy'])
     expect(result.current.action).toEqual({ label: 'Classes', href: '/page-50', current: false })
   })
@@ -64,9 +75,13 @@ describe('useSiteNav', () => {
     ])
   })
 
-  it('leaves out a page with no slug, and survives a config with no lists', () => {
+  it('leaves out a page with no address, and survives a config with no lists', () => {
+    // SahajCloud answers `path: null` for a page with no slug yet, and for one
+    // whose ancestor chain it could not resolve.
     const { result } = renderHook(() =>
-      useSiteNav({ featuredPages: [{ id: 1, title: 'Draft' }] } as unknown as WebConfig),
+      useSiteNav({
+        featuredPages: [{ id: 1, title: 'Draft' }, { id: 2, title: 'Orphan', path: null }],
+      } as unknown as WebConfig),
     )
 
     expect(result.current).toEqual({

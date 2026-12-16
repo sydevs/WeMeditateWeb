@@ -11,7 +11,7 @@ import type { SeoDocument } from '@/lib/seo/head'
 import { pageTagLabels } from '@/lib/content/page-tag-labels'
 import { resolveContentIndexBlocks } from '@/server/content-index'
 import { slugSchema } from '@/server/validation'
-import { localePath } from '@/lib/urls/urls'
+import { localePath, normalizeContentPath } from '@/lib/urls/urls'
 import { redirect, render } from 'vike/abort'
 
 export interface PageData {
@@ -47,6 +47,12 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const preview = await loadLivePreview(pageContext)
   const site = loadSiteContext(pageContext)
 
+  // Both redirects below answer the same request, so both keep its query
+  // string: a `?utm_source` a visitor arrived with survives the hop, and under
+  // live preview the credential rides there too.
+  const redirectTo = (path: string) =>
+    `${localePath(locale, path)}${pageContext.urlParsed.searchOriginal ?? ''}`
+
   // `/` (routed as "index" by +onBeforeRoute) serves the config's home page,
   // so its slug is known only once the config is in. It is then read, and
   // advertises its locales, exactly as the page at its own slug would.
@@ -81,12 +87,35 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // page an editor slugged `index` would otherwise redirect `/` to `/`, and
   // the site's front page would answer only a redirect loop.
   if (slug !== 'index' && settings.homePage?.slug && slug === settings.homePage.slug) {
-    throw redirect(localePath(locale, '/'), 302)
+    throw redirect(redirectTo('/'), 302)
   }
 
   if (!page) {
     // Page not found. This is a valid 404 state, not an error.
     throw render(404, 'Page not found.')
+  }
+
+  // The route keys on the terminal slug alone, so `/kundalini` and
+  // `/wrong/kundalini` both reach the page served at
+  // `/subtle-system/kundalini`. Sending them on means an editor can move a page
+  // in the tree without breaking a link anyone has already shared.
+  //
+  // 302, not 301: `path` is the page's address as of its last save, and an
+  // editor moves a page. A cached permanent redirect would outlive the move
+  // that caused it.
+  //
+  // ⚠ Never under live preview. `path` is composed from the last save, so an
+  // unsaved parent change would bounce the editor's iframe off the URL the
+  // panel just opened — and the credential this read needs rides in the query
+  // string of that URL.
+  const canonicalPath = page.path ? `/${page.path}` : null
+
+  if (
+    canonicalPath &&
+    !preview.active &&
+    normalizeContentPath(pageContext.urlPathname) !== canonicalPath
+  ) {
+    throw redirect(redirectTo(canonicalPath), 302)
   }
   // Resolve any content-index blocks' live lists for SSR.
   const content = await resolveContentIndexBlocks(page.content, {

@@ -1,49 +1,13 @@
-import { MAP_PREFIX } from '@/lib/atlas/route'
+import { matchPageRoute } from '@/lib/urls/document-routes'
 
 /**
- * First path segments that a route function elsewhere owns. This matcher
- * must not swallow them.
+ * Every CMS page, at the nested address SahajCloud composes —
+ * `/subtle-system/kundalini` as much as `/about`.
  *
- * ⚠ This matcher is greedy: it matches any single segment. Before this
- * exclusion, `/map` resolved to the Pages renderer, silently, and rendered
- * "page not found" for a route that exists. A filesystem route under
- * `pages/map/` does not win on its own, because `pages/map/+route.ts` is
- * also a route function. Vike's router sees both candidates.
- *
- * This list derives from `MAP_PREFIX`, instead of a hardcoded string. If
- * the atlas prefix moves, this list cannot point at the old one.
+ * A route function, not a filesystem route, because the depth is variable: a
+ * page sits under up to five ancestors, and Vike's filesystem router matches a
+ * fixed shape. `matchPageRoute` owns the ceilings, the terminal-segment rule
+ * and the precedence that keeps this matcher under every other route in the
+ * app.
  */
-const RESERVED_SEGMENTS: ReadonlySet<string> = new Set([MAP_PREFIX.replace(/^\//, '')])
-
-/**
- * Route matcher for pages in default locale (English).
- * Matches: /about, /contact, etc.
- * Does not match: / (homepage), /cs/*, /de/*, /map, etc.
- */
-export default function route(pageContext: { urlPathname: string }) {
-  const { urlPathname } = pageContext
-
-  // Do not match the homepage
-  if (urlPathname === '/') {
-    return false
-  }
-
-  // Do not match locale-prefixed routes (handled by [locale]/[slug]).
-  // A compound code carries an upper-case region (`/pt-BR/`, `/en-AU/`).
-  if (urlPathname.match(/^\/[a-z]{2}(-[A-Z]{2})?\//)) {
-    return false
-  }
-
-  // Match single-level paths like /about, /contact
-  const match = urlPathname.match(/^\/([^/]+)\/?$/)
-
-  if (match && !RESERVED_SEGMENTS.has(match[1])) {
-    return {
-      routeParams: {
-        slug: match[1],
-      },
-    }
-  }
-
-  return false
-}
+export default (pageContext: { urlPathname: string }) => matchPageRoute(pageContext.urlPathname)

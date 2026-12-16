@@ -25,8 +25,11 @@ vi.mock('@/server/sahajcloud', () => ({
 vi.mock('@/server/site-context', () => ({
   loadSiteContext: async () => ({ settings, t: () => '' }),
 }))
+/** Flipped per test: the redirect below must never fire under live preview. */
+const preview = { active: false, scope: null, token: null }
+
 vi.mock('@/server/live-preview', () => ({
-  loadLivePreview: async () => ({ enabled: false }),
+  loadLivePreview: async () => preview,
   previewArgs: () => ({}),
 }))
 vi.mock('@/server/content-index', () => ({
@@ -43,22 +46,37 @@ interface AbortError {
 /**
  * A request for one slug. `urlParsed` and `urlPathname` are the two fields
  * the head document is built from — Vike sets both on every real request.
+ *
+ * `path` is the address that was asked for, which is the terminal slug's own
+ * only at depth one. `+onBeforeRoute` has already stripped the locale from it
+ * by the time `data()` runs, so it carries no prefix.
  */
-function request(slug: string, locale: string): PageContextServer {
-  const path = slug === 'index' ? '/index' : `/${slug}`
+function request(
+  slug: string,
+  locale: string,
+  options: { path?: string; search?: string } = {},
+): PageContextServer {
+  const path = options.path ?? (slug === 'index' ? '/index' : `/${slug}`)
 
   return {
     locale,
     routeParams: { slug },
     urlPathname: path,
-    urlParsed: { origin: 'https://wemeditate.com' },
+    urlParsed: {
+      origin: 'https://wemeditate.com',
+      searchOriginal: options.search ?? null,
+    },
   } as unknown as PageContextServer
 }
 
 /** The redirect a request throws, or `null` when it renders instead. */
-async function redirectOf(slug: string, locale = 'en') {
+async function redirectOf(
+  slug: string,
+  locale = 'en',
+  options: { path?: string; search?: string } = {},
+) {
   try {
-    await data(request(slug, locale))
+    await data(request(slug, locale, options))
   } catch (error) {
     const target = (error as AbortError)._pageContextAbort?._urlRedirect
 
@@ -72,7 +90,8 @@ async function redirectOf(slug: string, locale = 'en') {
 
 beforeEach(() => {
   settings.homePage = null
-  getPageBySlug.mockResolvedValue({ id: 7, slug: 'about', content: [] })
+  preview.active = false
+  getPageBySlug.mockResolvedValue({ id: 7, slug: 'about', path: 'about', content: [] })
   getPageLocaleStatus.mockResolvedValue({})
 })
 
@@ -130,6 +149,68 @@ describe('Pages data', () => {
     getPageBySlug.mockResolvedValue({ id: 1, slug: 'index', content: [] })
 
     expect(await redirectOf('index')).toBeNull()
+  })
+
+  it('serves a nested page at the address SahajCloud composed for it', async () => {
+    getPageBySlug.mockResolvedValue({ id: 9, slug: 'kundalini', path: 'subtle-system/kundalini' })
+
+    expect(await redirectOf('kundalini', 'en', { path: '/subtle-system/kundalini' })).toBeNull()
+  })
+
+  // The route keys on the terminal slug alone, so a flat or wrong ancestry
+  // still finds the page. Temporary, because an editor moves a page and a
+  // cached 301 would outlive the move.
+  it.each([
+    ['a flat path', '/kundalini'],
+    ['the wrong ancestry', '/wrong/kundalini'],
+    ['a trailing slash on the wrong ancestry', '/wrong/kundalini/'],
+  ])('redirects %s to the canonical address, temporarily', async (_label, path) => {
+    getPageBySlug.mockResolvedValue({ id: 9, slug: 'kundalini', path: 'subtle-system/kundalini' })
+
+    expect(await redirectOf('kundalini', 'en', { path })).toEqual({
+      url: '/subtle-system/kundalini',
+      status: 302,
+    })
+  })
+
+  it('keeps the locale prefix and the whole query string on that redirect', async () => {
+    getPageBySlug.mockResolvedValue({ id: 9, slug: 'kundalini', path: 'subtle-system/kundalini' })
+
+    expect(
+      await redirectOf('kundalini', 'fr', { path: '/kundalini', search: '?utm_source=x&a=b' }),
+    ).toEqual({
+      url: '/fr/subtle-system/kundalini?utm_source=x&a=b',
+      status: 302,
+    })
+  })
+
+  it('keeps the query string on the home-document redirect too', async () => {
+    settings.homePage = { slug: 'welcome' }
+
+    expect(await redirectOf('welcome', 'en', { search: '?utm_source=x' })).toEqual({
+      url: '/?utm_source=x',
+      status: 302,
+    })
+  })
+
+  // ⚠ `path` is composed from the last save, so an unsaved parent change would
+  // bounce the editor's iframe off the URL the panel just opened — and the
+  // credential this read needs rides in that URL's query string.
+  it('never redirects the live-preview boot', async () => {
+    preview.active = true
+    getPageBySlug.mockResolvedValue({ id: 9, slug: 'kundalini', path: 'subtle-system/kundalini' })
+
+    expect(
+      await redirectOf('kundalini', 'en', { path: '/kundalini', search: '?live-preview=t' }),
+    ).toBeNull()
+  })
+
+  it('leaves a page SahajCloud composed no address for where it is', async () => {
+    // An ancestor chain it could not resolve answers `path: null`. Redirecting
+    // to `/null` would be worse than serving the page where it was asked for.
+    getPageBySlug.mockResolvedValue({ id: 9, slug: 'kundalini', path: null })
+
+    expect(await redirectOf('kundalini', 'en', { path: '/wrong/kundalini' })).toBeNull()
   })
 
   it('reads `/` through the same page read as any slug, not from the config', async () => {

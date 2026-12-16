@@ -143,7 +143,7 @@ describe('getWebConfig featuredArticles', () => {
     // this is the read that makes it true.
     const { pages } = findGlobal.mock.calls[0][0].populate
 
-    expect(Object.keys(pages).sort()).toEqual(['meta', 'slug', 'title'])
+    expect(Object.keys(pages).sort()).toEqual(['meta', 'path', 'slug', 'title'])
     expect(Object.keys(pages.meta).sort()).toEqual(['description', 'image', 'title'])
   })
 })
