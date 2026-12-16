@@ -192,6 +192,16 @@ export const WEB_CONFIG_POPULATE = {
   pages: NAV_PAGE_SELECT,
 }
 
+/**
+ * What a `content-index` list entry needs of a Meditation read by id. Every field here is
+ * unlocalized, which is what lets that read send `locale=all` (AGENTS.md) without any of them
+ * coming back as a per-locale map.
+ */
+export const MEDITATION_INDEX_SELECT = {
+  title: true,
+  _status: true,
+} satisfies MeditationsSelect<true>
+
 /** Fields rendered for a Meditation (MeditationTemplate) plus draft status. */
 export const MEDITATION_SELECT = {
   url: true,

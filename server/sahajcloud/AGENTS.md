@@ -56,8 +56,8 @@ Three rules still apply:
 
 - **Degrade on failure, through `degrade`** ([error-utils.ts](../error-utils.ts)), which owns how
   a key is chosen. ⚠ Nothing in this repo caches a read; [CACHING.md](../CACHING.md) says what
-  does. A read that degrades silently still needs `withRetry`, which the cache used to supply, and
-  `fetchContentIndexDocs` is the one still missing it (#128).
+  does. A read that degrades silently still needs `withRetry`, which the cache used to supply.
+  Every read here has one (#128).
 - **Never branch on a status. Pick the reader that matches the read.** `sahajCloudFetch` throws on
   every non-OK response. `sahajCloudFetchOptional` is the same read where a 404 is an answer — an
   unknown id, a stale inbound link — and resolves to `null`, so that case never spends the retry
@@ -78,11 +78,20 @@ fields defensively: a missing one degrades, it does not throw.
 A read with `locale: 'all'` returns every **localized** field as `{ locale: value }`, so a read
 for one document in one language must never use it.
 
-Use it only for a locale-agnostic fact. Today there is one: which locales a page is published in.
-`pages` opts into Payload's `versions.drafts.localizeStatus` upstream (SahajCloud#718), so
-`?locale=all&select[_status]=true` answers it in one query. `getPageLocaleStatus` in
-[pages.ts](pages.ts) is the only single-document read that sends `all`, and its doc owns why that
-is a second read, not a replacement.
+Use it only for a locale-agnostic fact, and there are two.
+
+**Which locales a page is published in.** `pages` opts into Payload's
+`versions.drafts.localizeStatus` upstream (SahajCloud#718), so `?locale=all&select[_status]=true`
+answers it in one query. `getPageLocaleStatus` in [pages.ts](pages.ts) is the only single-document
+read that sends `all`, and its doc owns why that is a second read, not a replacement.
+
+⚠ **Reaching a `meditations` row at all.** `filterMeditationsByLocale` appends
+`{ locale: { equals: req.locale } }` to every `find` on that collection, and each row belongs to
+one locale rather than localizing its fields, so `?locale=fr&where[id][in]=…` answers
+`totalDocs: 0` and a list of meditations renders empty on a 200 page in every non-English locale.
+`locale=all` is exempt from that filter and is the only spelling that answers; `locale=en` answers
+too but drops a localized row. `getPublishedMeditations` in [meditations.ts](meditations.ts) is
+the reader, and it selects only unlocalized fields, so nothing it reads comes back as a map.
 
 **Only `pages` (and `app-cards`) carry the map.** `meditations` returns `_status` as a plain
 string and `lectures` omits it; neither makes a per-locale claim, so `advertisedLocales`

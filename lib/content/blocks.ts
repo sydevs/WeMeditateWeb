@@ -16,10 +16,11 @@ import type {
   SongTag,
   UserChoice,
 } from '@/types/payload/payload-types'
-import type { Meditation, Page } from '@/types/sahajcloud'
+import type { Page } from '@/types/sahajcloud'
 // Type-only import (erased at build): reuse the audio player's Track shape so the
 // songs content-index feeds MusicLibrary without a parallel type.
 import type { Track } from '@/lib/media/audio'
+import type { TimeOfDay } from '@/lib/time-of-day'
 import { documentHref, type RelationValue } from '@/lib/urls/document-routes'
 import type { TranslationKey } from '@/lib/i18n/i18n'
 import { isPopulated } from './payload-relationships'
@@ -45,15 +46,50 @@ export const PAGE_TAG_KEYS = {
 /** Visible label per page tag, resolved from SahajCloud by the caller. */
 export type PageTagLabels = Partial<Record<PageTag, string>>
 
-/** `content-index` — the stored `ContentIndexBlock` fields, plus the two lists the
- * server-side pre-resolve pass in `+data` attaches. The editor never stores those.
- * The `*Filters` fields mirror the SahajCloud schema, but rendering does not use
- * them: facets come from the resolved items' own `tags` instead. */
-export type ContentIndexBlockFields = Omit<ContentIndexBlock, 'id' | 'blockName' | 'blockType'> & {
+/**
+ * `content-index` — every stored field of the generated block, plus what the server-side
+ * pre-resolve pass in `+data` attaches. The editor stores none of the `resolved*` fields, and the
+ * block envelope (`id`, `blockName`, `blockType`) belongs to the lexical node rather than to the
+ * fields object.
+ *
+ * Extending the generated block is what keeps a `type` added upstream from reaching
+ * `QUERY_BY_TYPE` as a runtime `undefined`. The `*Filters` fields mirror the SahajCloud schema,
+ * but rendering does not use them: facets come from the resolved items' own `tags` instead.
+ */
+export interface ContentIndexBlockFields extends Omit<
+  ContentIndexBlock,
+  'id' | 'blockName' | 'blockType'
+> {
   /** Cards for pages, lectures, and meditations (attached in +data). */
   resolvedItems?: ResolvedCardItem[] | null
   /** Playable tracks for the songs type (attached in +data). */
   resolvedTracks?: Track[] | null
+  /** Featured moods for the user-choices type (attached in +data). */
+  resolvedMoods?: ResolvedMood[] | null
+  /**
+   * The slot resolved from the visitor's Cloudflare zone, or `null` where there was none to read.
+   */
+  resolvedSlot?: TimeOfDay | null
+}
+
+/**
+ * One featured mood a `user-choices` block offers, with the meditation it opens for each time of
+ * day.
+ *
+ * Every slot here has a published meditation: a slot whose meditation is a draft or gone is
+ * dropped during the resolve, so no entry links nowhere. A mood left with no slot at all is
+ * dropped with it.
+ */
+export interface ResolvedMood {
+  id: string
+  /** The choice's own localized title. Nothing here adds wording. */
+  title: string
+  /** The editor's hex colour, or `null` where it is unset or not a hex value. */
+  color: string | null
+  /** The choice's SVG, gated for a CSS `url()`, or `null` where it is unset or refused. */
+  iconUrl: string | null
+  /** The meditation href for each slot this mood has a published meditation in. */
+  slots: Partial<Record<TimeOfDay, string>>
 }
 
 /**
@@ -139,7 +175,7 @@ export function populatedImage(ref: unknown): PopulatedImage | null {
 }
 
 /** Coerces a possibly null or absent SahajCloud text field to a string. */
-function asText(value: unknown): string {
+export function asText(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
@@ -200,7 +236,7 @@ function cardHref(
   id: string | number,
 ): string | null {
   if (type === 'meditations') {
-    return `/meditations/${id}`
+    return documentHref('meditations', { id })
   }
   if (type === 'pages' || type === 'lectures') {
     return documentHref(type, doc as RelationValue)
@@ -245,90 +281,6 @@ export function contentIndexCard(
         : undefined,
     tags: contentIndexCardTags(doc, type, pageTagLabels),
   }
-}
-
-/** The four time-of-day meditation slots on a UserChoice category. */
-const USER_CHOICE_MEDITATION_SLOTS = [
-  'morningMeditation',
-  'afternoonMeditation',
-  'eveningMeditation',
-  'nightMeditation',
-] as const
-
-/** Card duration, in minutes, for a populated meditation: the explicit
- * `durationMinutes`, else derived from `duration` (seconds), else omitted.
- * A value below 1 (a sub-minute duration, or `0`) is omitted, since a
- * "0 min" badge is meaningless. */
-function meditationDurationMinutes(med: {
-  durationMinutes?: number | null
-  duration?: number | null
-}): number | undefined {
-  const minutes =
-    typeof med.durationMinutes === 'number'
-      ? med.durationMinutes
-      : typeof med.duration === 'number' && med.duration > 0
-        ? Math.round(med.duration / 60)
-        : undefined
-
-  return minutes !== undefined && minutes >= 1 ? minutes : undefined
-}
-
-/**
- * Flattens a `meditations` content-index into a deduped grid of meditation cards. The block's
- * endpoint resolves to user-choice categories, each referencing up to four meditations, so this
- * merges them into one card list and tags each card with the choices that reference it — a
- * meditation shared across choices appears once, carrying all its facets. Unpopulated slots and
- * unidentifiable docs are skipped.
- */
-export function meditationCardsFromUserChoices(
-  docs: Record<string, unknown>[],
-): ResolvedCardItem[] {
-  const byId = new Map<string | number, ResolvedCardItem>()
-
-  for (const uc of docs) {
-    const ucId = uc.id
-    const title = asText(uc.title)
-
-    if (ucId == null || title.length === 0) {
-      continue
-    }
-    const facet = { id: String(ucId), label: title }
-
-    for (const slot of USER_CHOICE_MEDITATION_SLOTS) {
-      const med = uc[slot]
-
-      if (!isPopulated<Meditation>(med) || med.id == null) {
-        continue
-      }
-      const existing = byId.get(med.id)
-
-      if (existing) {
-        // Referenced by more than one choice. Add the facet, deduped.
-        if (!existing.tags?.some((t) => t.id === facet.id)) {
-          existing.tags = [...(existing.tags ?? []), facet]
-        }
-        continue
-      }
-      const img = populatedImage(med.thumbnail)
-      const medTitle = asText(med.title) || asText(med.label)
-
-      byId.set(med.id, {
-        id: med.id,
-        title: medTitle,
-        href: `/meditations/${med.id}`,
-        thumbnailSrc: img?.url ?? '',
-        // Meditation thumbnails are populated without `alt`. Fall back to
-        // the title (`||`, so an empty alt still falls through).
-        thumbnailAlt: img?.alt || medTitle,
-        aspectRatio: img?.aspectRatio,
-        playButton: true,
-        durationMinutes: meditationDurationMinutes(med),
-        tags: [facet],
-      })
-    }
-  }
-
-  return Array.from(byId.values())
 }
 
 /**

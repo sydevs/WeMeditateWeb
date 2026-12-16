@@ -13,7 +13,8 @@ import { Music } from 'lucide-react'
 import { Link } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
-import type { ContentIndexBlockFields } from '@/lib/content/blocks'
+import type { ContentIndexBlockFields, ResolvedMood } from '@/lib/content/blocks'
+import { ALL_TIMES_OF_DAY, type TimeOfDay } from '@/lib/time-of-day'
 
 /** The block-converter map shape expected by `@payloadcms/richtext-lexical`. */
 export type BlockConverters = NonNullable<JSXConverters['blocks']>
@@ -39,10 +40,31 @@ function songMusicFilters(tracks: Track[]): MusicFilter[] {
   return filters
 }
 
+/** One line of the bare list: a title and the page it opens. */
+interface ListEntry {
+  id: string | number
+  title: string
+  href: string
+}
+
+/**
+ * The moods as list entries, each pointing at the meditation for the visitor's own time of day, or
+ * at its earliest slot where there was no zone to resolve. A mood with no slot at all is dropped
+ * rather than rendered inert: words inviting a click that goes nowhere are worse than no element.
+ */
+function moodEntries(moods: ResolvedMood[], slot: TimeOfDay | null | undefined): ListEntry[] {
+  return moods.flatMap((mood) => {
+    const href =
+      (slot && mood.slots[slot]) || ALL_TIMES_OF_DAY.map((key) => mood.slots[key]).find(Boolean)
+
+    return href === undefined ? [] : [{ id: mood.id, title: mood.title, href }]
+  })
+}
+
 export const blockConverters: BlockConverters = {
   // The live list resolved server-side in `+data` (server/content-index.ts), dispatched by
   // content type: `songs` to MusicLibrary, which plays them and filters by its own tags, and
-  // pages, lectures and meditations to a plain list of links. An empty list renders nothing.
+  // every other type to a plain list of links. An empty list renders nothing.
   'content-index': ({ node }) => {
     const fields = node.fields as unknown as ContentIndexBlockFields
 
@@ -56,18 +78,21 @@ export const blockConverters: BlockConverters = {
       return <MusicLibrary filters={songMusicFilters(tracks)} tracks={tracks} />
     }
 
-    const items = fields.resolvedItems ?? []
+    const entries =
+      fields.type === 'user-choices'
+        ? moodEntries(fields.resolvedMoods ?? [], fields.resolvedSlot)
+        : (fields.resolvedItems ?? [])
 
-    if (items.length === 0) {
+    if (entries.length === 0) {
       return null
     }
 
     return (
       <ul role="list">
-        {items.map((item) => (
-          <li key={item.id}>
-            <Link href={item.href} variant="unstyled">
-              {item.title}
+        {entries.map((entry) => (
+          <li key={entry.id}>
+            <Link href={entry.href} variant="unstyled">
+              {entry.title}
             </Link>
           </li>
         ))}

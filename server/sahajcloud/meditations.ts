@@ -1,7 +1,9 @@
-/** Reads a meditation's background music. */
+/** Reads a meditation's background music, and the meditations a content-index list names. */
 
 import { degrade, withRetry } from '@/server/error-utils'
 import { sahajCloudFetchOptional } from './fetch'
+import { createPayloadClient } from './payload-client'
+import { MEDITATION_INDEX_SELECT } from './selects'
 import type { MeditationSong } from '@/types/sahajcloud'
 import type { LocalizedQueryOptions } from './query'
 
@@ -52,5 +54,49 @@ export async function getMeditationSongs(
     key: options.id,
     fallback: [],
     extra: { meditationId: options.id, locale: options.locale },
+  })
+}
+
+/**
+ * The published meditations among `ids`, keyed by id, in one read rather than one `findByID`
+ * each: a content-index list names up to three meditations per choice.
+ *
+ * ⚠ **`locale: 'all'`, never a single locale.** `filterMeditationsByLocale` appends
+ * `{ locale: { equals } }` to every `find` on the collection and each row belongs to one locale,
+ * so a read at any single non-English locale answers `totalDocs: 0` — and `locale: 'en'` answers
+ * while dropping a localized row, because a French choice may name a French meditation. See
+ * AGENTS.md.
+ *
+ * It answers `null` for a failure, which the caller must tell from "nothing published": an empty
+ * map would drop every entry and warn once per entry, for one outage.
+ */
+export async function getPublishedMeditations(
+  ids: string[],
+): Promise<Map<string, Record<string, unknown>> | null> {
+  if (ids.length === 0) return new Map()
+
+  const read = async () => {
+    const client = createPayloadClient()
+    const result = await client.find({
+      collection: 'meditations',
+      where: { id: { in: ids } },
+      locale: 'all',
+      limit: ids.length,
+      depth: 0,
+      select: MEDITATION_INDEX_SELECT,
+    })
+    const docs = (result?.docs ?? []) as Record<string, unknown>[]
+
+    // A client read is already filtered to published documents by the access config, so this is
+    // the second line of defence rather than the thing that prevents a dead link.
+    return new Map(
+      docs.filter((doc) => doc._status !== 'draft').map((doc) => [String(doc.id), doc]),
+    )
+  }
+
+  return degrade(() => withRetry(read, { reportFailure: false }), {
+    source: 'getPublishedMeditations',
+    message: 'a content-index block could not read the meditations it names',
+    fallback: null,
   })
 }
