@@ -5,7 +5,7 @@
  * baseURL). A caller does not pass these values explicitly.
  *
  * Usage:
- * - In server/+server.ts, register the contextStorage() middleware.
+ * - In +server.ts, register the contextStorage() middleware.
  * - In SahajCloud client functions, call getSahajCloudContext() to read the config.
  */
 

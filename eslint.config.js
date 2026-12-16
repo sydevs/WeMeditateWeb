@@ -22,14 +22,27 @@ const COMPONENT_FILES = ['components/**/*.tsx', 'layouts/**/*.tsx', 'pages/**/*.
 /** One object, because flat config refuses two different ones under `local`. */
 const LOCAL_PLUGIN = { local: { rules: localRules } }
 
-const ALIAS_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
+/**
+ * The Worker entry. Vike resolves `server` only from a global config location — one every page
+ * inherits — so a `server/` path warns and the file sits at the root. Every `server/**` glob
+ * below names it too, or the Worker entry would be the one server file nothing lints.
+ */
+const WORKER_ENTRY = '+server.ts'
+
+const ALIAS_FILES = [
+  '{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}',
+  WORKER_ENTRY,
+]
 
 /**
  * Where a Zod schema may appear. The same set as `ALIAS_FILES` today, spelled
  * again on purpose: that one names the `@/` import concern, so borrowing it
  * would let an edit there move this rule's scope silently.
  */
-const SCHEMA_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
+const SCHEMA_FILES = [
+  '{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}',
+  WORKER_ENTRY,
+]
 const UP_A_FOLDER = {
   group: ['../*'],
   message: 'Import from outside this folder through `@/` (the repo root).',
@@ -43,7 +56,7 @@ const SERVER_ONLY = {
 const WORKER_SENTRY = {
   group: ['@sentry/*', '!@sentry/cloudflare'],
   message:
-    'server/ runs in the Worker: import Sentry from @sentry/cloudflare, which withSentry in server/+server.ts initialises per request.',
+    'server/ runs in the Worker: import Sentry from @sentry/cloudflare, which withSentry in +server.ts initialises per request.',
 }
 
 /**
@@ -541,7 +554,7 @@ export default defineConfig([
   {
     // The Worker is the only side that stamps a response. `cache-headers.ts`
     // owns the two values; a spec asserting one is pinning it, not writing it.
-    files: ['server/**'],
+    files: ['server/**', WORKER_ENTRY],
     ignores: ['server/cache-headers.ts', ...SPECS],
     plugins: LOCAL_PLUGIN,
     rules: { 'local/no-cache-lifetime': 'error' },
@@ -601,7 +614,7 @@ export default defineConfig([
     rules: tree(),
   },
   {
-    files: ['server/**'],
+    files: ['server/**', WORKER_ENTRY],
     ignores: SPECS,
     rules: tree(undefined, WORKER_SENTRY),
   },
