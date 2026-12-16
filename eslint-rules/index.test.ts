@@ -421,3 +421,52 @@ describe('a bare fetch, as the repo config wires it', () => {
     expect(await faults(FETCH, filePath)).not.toContain('no-restricted-globals')
   })
 })
+
+describe('local/no-bare-import-meta-env', () => {
+  ruleTester.run('no-bare-import-meta-env', rules['no-bare-import-meta-env'], {
+    invalid: [
+      { code: 'const a = import.meta.env?.DEV\n', errors: [{ messageId: 'bare' }] },
+      { code: 'const a = import.meta.env\n', errors: [{ messageId: 'bare' }] },
+      // Prose is rewritten too, which is how a file with four plainly-spelled
+      // reads earned the warning.
+      {
+        code: '/** baseURL: import.meta.env (build-time) */\nexport const a = 1\n',
+        errors: [{ messageId: 'bare' }],
+      },
+    ],
+    valid: [
+      'const a = import.meta.env.DEV\n',
+      '/** reads them through `import.meta.env.PUBLIC__*` */\nexport const a = 1\n',
+      'import.meta.hot?.accept()\n',
+    ],
+  })
+})
+
+// One case per tree in the rule's own `files`: Vike transforms all seven, and
+// `COMPONENT_FILES` reaches only three of them.
+describe('local/no-bare-import-meta-env, as the repo config wires it', () => {
+  const BARE = 'export const a = import.meta.env?.DEV\n'
+
+  it.each([
+    ['components/organisms/Sample/Sample.tsx'],
+    ['hooks/probe.ts'],
+    ['layouts/probe.ts'],
+    ['lib/i18n/probe.ts'],
+    ['pages/probe/+data.ts'],
+    ['server/probe.ts'],
+    ['types/probe.ts'],
+  ])('faults a bare import.meta.env in %s', async (filePath) => {
+    expect(await faults(BARE, filePath)).toContain('local/no-bare-import-meta-env')
+  })
+
+  it.each([
+    // Nothing here is transformed by Vike: a declaration file reaches no module
+    // graph, and vitest and Ladle load no Vike plugin.
+    ['types/probe.d.ts'],
+    ['lib/i18n/probe.test.ts'],
+    ['components/atoms/Link/Link.stories.tsx'],
+  ])('leaves %s alone', async (filePath) => {
+    expect(await eslint.isPathIgnored(filePath)).toBe(false)
+    expect(await faults(BARE, filePath)).not.toContain('local/no-bare-import-meta-env')
+  })
+})

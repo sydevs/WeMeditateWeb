@@ -555,6 +555,16 @@ export default defineConfig([
     plugins: LOCAL_PLUGIN,
     rules: { 'local/no-focus-ring': 'error' },
   },
+  {
+    // Vike's own userland: everything it transforms. A `.d.ts` reaches no
+    // module graph, and vitest and Ladle load no Vike plugin, so nothing is
+    // rewritten in a spec or a story either — which is why the suite could not
+    // have caught the two dead guards this rule exists for.
+    files: ['{components,hooks,layouts,lib,pages,server,types}/**/*.{ts,tsx}'],
+    ignores: ['**/*.d.ts', ...UNSHIPPED],
+    plugins: LOCAL_PLUGIN,
+    rules: { 'local/no-bare-import-meta-env': 'error' },
+  },
   // Nothing in the next two blocks reaches a visitor's console. Naming the
   // exceptions rather than the covered tree is deliberate — a new top-level
   // directory is covered the day it appears. Stories are not among them: they

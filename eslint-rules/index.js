@@ -271,9 +271,53 @@ const noFocusRing = {
   },
 }
 
+/**
+ * Vike's own pattern, from
+ * `node_modules/vike/dist/node/vite/plugins/pluginReplaceConstantsEnvVars.js`. The `(?!\.)` is
+ * what makes `import.meta.env.DEV` fine and `import.meta.env?.DEV` a hit.
+ */
+const BARE_IMPORT_META_ENV = /\bimport\.meta\.env(?!\.)/g
+
+/**
+ * Vike replaces a bare `import.meta.env` with `null` across a module's whole text, and its regex
+ * cannot see through `?.` to the property access — so `import.meta.env?.DEV` was served as
+ * `null?.DEV`, and both dev-only guards it fronted were dead in every environment (#442). Vite
+ * resolves the property form itself, on each side and in a build.
+ *
+ * Read from the source text rather than the AST, because the replacement is textual: a JSDoc
+ * mention is rewritten too, and a private variable named after the prefix is served as its value.
+ *
+ * @type {import('eslint').Rule.RuleModule}
+ */
+const noBareImportMetaEnv = {
+  create(context) {
+    return {
+      'Program:exit'() {
+        const source = context.sourceCode.getText()
+
+        for (const match of source.matchAll(BARE_IMPORT_META_ENV)) {
+          context.report({
+            loc: context.sourceCode.getLocFromIndex(match.index),
+            messageId: 'bare',
+          })
+        }
+      },
+    }
+  },
+  meta: {
+    docs: { description: 'refuse a bare `import.meta.env`, which Vike replaces with `null`' },
+    messages: {
+      bare: 'Name the variable. Vike replaces a bare `import.meta.env` with `null`, in prose too.',
+    },
+    schema: [],
+    type: 'problem',
+  },
+}
+
 export const rules = {
   'image-aspect-ratio': imageAspectRatio,
   'img-loading': imgLoading,
+  'no-bare-import-meta-env': noBareImportMetaEnv,
   'no-cache-lifetime': noCacheLifetime,
   'no-focus-ring': noFocusRing,
   'no-import-in-effect': noImportInEffect,
