@@ -61,43 +61,49 @@ const upload = (caption: string) => ({
   version: 1,
 })
 
+/** A `[slug]` document: the envelope every page fixture shares, bar what `extra` overrides. */
+const contentPage = (slug: string, title: string, children: unknown[], extra = {}) =>
+  ({
+    ...page(slug, title),
+    content: root(children),
+    author: null,
+    featuredVideo: null,
+    meta: null,
+    ...extra,
+  }) as unknown as Page
+
 /**
  * The home page: a block the bare render does not draw, which must leave no
  * trace, then body copy and a `content-index` list of links.
  */
-export const homePage = {
-  ...page('index', 'We Meditate'),
-  content: root([
-    block('splash', {
-      layout: 'default',
-      images: [IMAGE],
-      title: 'Meditation is your own discovery',
-      actionText: 'Start now',
-      actionURL: '/meditate-now',
-      textColor: 'light',
-    }),
-    paragraph('Meditation is your own discovery. It is free, guided, and yours to keep.'),
-    heading('h2', 'Where to begin'),
-    block('content-index', {
-      type: 'pages',
-      resolvedItems: [
-        { id: 1, title: 'What is meditation?', href: '/what-is-meditation' },
-        { id: 2, title: 'The first experience', href: '/first-experience' },
-      ],
-    }),
-  ]),
-  author: null,
-  featuredVideo: null,
-  meta: null,
-} as unknown as Page
+export const homePage = contentPage('index', 'We Meditate', [
+  block('splash', {
+    layout: 'default',
+    images: [IMAGE],
+    title: 'Meditation is your own discovery',
+    actionText: 'Start now',
+    actionURL: '/meditate-now',
+    textColor: 'light',
+  }),
+  paragraph('Meditation is your own discovery. It is free, guided, and yours to keep.'),
+  heading('h2', 'Where to begin'),
+  block('content-index', {
+    type: 'pages',
+    resolvedItems: [
+      { id: 1, title: 'What is meditation?', href: '/what-is-meditation' },
+      { id: 2, title: 'The first experience', href: '/first-experience' },
+    ],
+  }),
+])
 
 /**
  * An article: the title, a byline, body copy under two levels of heading, and
  * a captioned image. The headings are the shape `heading-order` reads.
  */
-export const articlePage = {
-  ...page('best-time-to-meditate', 'The Best Time To Meditate'),
-  content: root([
+export const articlePage = contentPage(
+  'best-time-to-meditate',
+  'The Best Time To Meditate',
+  [
     paragraph('Morning and evening both work. What matters is that you return.'),
     heading('h2', 'Why the morning helps'),
     paragraph('Attention is quietest before the day asks anything of it.'),
@@ -106,17 +112,18 @@ export const articlePage = {
     paragraph('Sit the next one.'),
     heading('h2', 'Questions people ask'),
     paragraph('Ten minutes is a good start, anywhere quiet.'),
-  ]),
-  author: {
-    id: 3,
-    name: 'Shri Mataji Nirmala Devi',
-    countryCode: 'IN',
-    yearsMeditating: 40,
-    photo: IMAGE,
+  ],
+  {
+    author: {
+      id: 3,
+      name: 'Shri Mataji Nirmala Devi',
+      countryCode: 'IN',
+      yearsMeditating: 40,
+      photo: IMAGE,
+    },
+    meta: { title: 'The Best Time To Meditate', description: 'When to sit, and why.', image: null },
   },
-  featuredVideo: null,
-  meta: { title: 'The Best Time To Meditate', description: 'When to sit, and why.', image: null },
-} as unknown as Page
+)
 
 /**
  * `/music-for-meditation`: the one `content-index` block of type `songs` that
@@ -126,28 +133,22 @@ export const articlePage = {
  * **Pre-mortem.** The track shape is `contentIndexTrack`'s in
  * `lib/content/blocks.ts`.
  */
-export const musicPage = {
-  ...page('music-for-meditation', 'Music for Meditation'),
-  content: root([
-    block('content-index', {
-      type: 'songs',
-      resolvedTracks: [
-        {
-          url: 'https://assets.sydevelopers.com/bhairavi.mp3',
-          title: 'Bhairavi',
-          credit: 'Shakthidhar Iyer',
-          creditURL: 'https://www.shakthidhar.com/',
-          thumbnailURL: IMAGE.url,
-          duration: 412,
-          tags: [{ id: 'strings', label: 'Strings' }],
-        },
-      ],
-    }),
-  ]),
-  author: null,
-  featuredVideo: null,
-  meta: null,
-} as unknown as Page
+export const musicPage = contentPage('music-for-meditation', 'Music for Meditation', [
+  block('content-index', {
+    type: 'songs',
+    resolvedTracks: [
+      {
+        url: 'https://assets.sydevelopers.com/bhairavi.mp3',
+        title: 'Bhairavi',
+        credit: 'Shakthidhar Iyer',
+        creditURL: 'https://www.shakthidhar.com/',
+        thumbnailURL: IMAGE.url,
+        duration: 412,
+        tags: [{ id: 'strings', label: 'Strings' }],
+      },
+    ],
+  }),
+])
 
 export const meditation = {
   id: 105,
