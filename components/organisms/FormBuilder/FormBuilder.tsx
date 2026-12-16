@@ -36,14 +36,11 @@ export interface FormBuilderProps {
 const FIELD_GRID_COLUMNS = 12
 
 /**
- * The authored percentage width, as a column span in the fields grid.
+ * The authored percentage width, as a column span in the fields grid. Mobile-first: the grid is
+ * one column below `sm`.
  *
- * ⚠ **The class is interpolated, so the scanner never sees it.**
- * `@source inline("sm:col-span-{1..12}")` in `layouts/tailwind.css` is what
- * emits the CSS; without that line every field silently renders full width.
- *
- * Mobile-first: the grid is one column below `sm`, so the span applies only
- * once there is room for it.
+ * ⚠ Interpolated, so the scanner never sees it: `@source inline("sm:col-span-{1..12}")` in
+ * `layouts/tailwind.css` emits the CSS, and without it every field renders full width.
  */
 function fieldSpanClass(width?: number | null): string {
   if (width == null || !Number.isFinite(width)) {
@@ -174,27 +171,16 @@ function FieldControl({
 }
 
 /**
- * Renders an authored form and submits it to the unified intake.
+ * Renders an authored form and submits it to the unified intake. It takes the `forms` document the
+ * page read returns, so there is no second shape to keep in step.
  *
- * It takes the `forms` document the page read returns, so there is no second
- * shape to keep in step: the plugin's field list, its localized labels, its
- * percentage widths and its Lexical blocks all render from the document
- * itself. The RichText `relationship` converter renders this for a `forms`
- * node embedded in page content.
+ * **Every refusal shows one message, and re-challenges.** The intake distinguishes a failed
+ * captcha from a disposable address from an undeclared key, but this site has one
+ * SahajCloud-owned string for a failed send. See `SubmissionResult` in `lib/forms/submissions.ts`.
  *
- * **Every refusal shows one message, and re-challenges.** The intake
- * distinguishes a failed captcha from a disposable address from a key the form
- * never declared, but this site has one SahajCloud-owned string for a failed send
- * (`forms.general.submit_error`) and a translation cannot be invented here —
- * the keys come from the SahajCloud schema. Re-challenging regardless is deliberate
- * too: see `SubmissionResult` in `lib/forms/submissions.ts`.
- *
- * ⚠ **This server-renders, and its libraries are in the Worker on purpose.**
- * `RichText` renders on every page, so `react-hook-form` and
- * `@marsidev/react-turnstile` reach every route's chunk and `dist/server`
- * (2.53 MB → 2.63 MB, measured). Fields that a crawler and a reader on a slow
- * connection both get were judged worth that, so do not put this back behind
- * `ClientOnly` and `React.lazy` to reclaim it.
+ * ⚠ **This server-renders, and its libraries are in the Worker on purpose.** `RichText` renders
+ * on every page, so `react-hook-form` and `@marsidev/react-turnstile` reach every route's chunk
+ * and `dist/server` (2.53 MB → 2.63 MB, measured). Do not put it back behind `ClientOnly`.
  */
 export function FormBuilder({
   form,
@@ -224,12 +210,10 @@ export function FormBuilder({
 
   const fields = form.fields ?? []
 
-  // ⚠ The scheme is checked here, and nowhere else on the path. The URL is
-  // assigned to `window.location.href`, so an authored `javascript:` value
-  // would run in our origin on every successful submission.
-  // `forms.redirect.url` is a plain SahajCloud text field with no upstream
-  // validation. A refused URL simply leaves the form showing its confirmation
-  // message instead.
+  // ⚠ The scheme is checked here and nowhere else on the path. The URL is assigned to
+  // `window.location.href`, so an authored `javascript:` value would run in our origin on every
+  // successful submission, and `forms.redirect.url` is a plain SahajCloud text field with no
+  // upstream validation. A refused URL leaves the form showing its confirmation message.
   const redirectUrl = form.confirmationType === 'redirect' ? form.redirect?.url : undefined
   const redirect = redirectUrl && isSafeNavigationUrl(redirectUrl) ? redirectUrl : undefined
 

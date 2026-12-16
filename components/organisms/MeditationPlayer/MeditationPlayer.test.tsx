@@ -16,12 +16,10 @@ const track: Track = {
 const musicTrack = { id: 1, title: 'Raag Durga', url: 'https://example.com/music.mp3' }
 
 /**
- * SSR markup assertions only. The audio-settings popover is closed on first
- * render, and useEffect does not run under SSR, so these tests do not
- * assert the Voice and Music sliders or the shuffle button. Ladle verifies
- * those interactive parts visually instead. SSR can prove the voice-only
- * versus with-music contract: the speaker trigger, and the
- * background-music <audio>.
+ * SSR markup assertions only: the popover is closed on first render and `useEffect` does not run
+ * under SSR, so the Voice and Music sliders and the shuffle button are Ladle's to verify. SSR
+ * does prove the voice-only versus with-music contract — the speaker trigger, and the
+ * background-music `<audio>`.
  */
 describe('MeditationPlayer audio controls', () => {
   it('renders the audio-settings speaker button (replacing the inline volume slider)', () => {

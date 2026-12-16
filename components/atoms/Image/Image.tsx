@@ -17,13 +17,9 @@ export interface ImageProps extends ComponentProps<'img'> {
 
   /**
    * The length this image is drawn at, as a `sizes` attribute — `48px`, or
-   * `(min-width: 1024px) 400px, calc(50vw - 32px)`.
-   *
-   * Required, because no default can be right: the atom cannot see the box,
-   * and the full-width default it used to fall back to fetched 800px into a
-   * 48px tile (#146). A `string` here is also what catches the caller that
-   * forwards an `undefined` of its own — a lint selector reads the prop's
-   * presence, so that spelling passes it (#206).
+   * `(min-width: 1024px) 400px, calc(50vw - 32px)`. Required, because no default can be right:
+   * the atom cannot see the box, and the full-width default it replaced fetched 800px into a 48px
+   * tile (#146). A `string` also catches the caller forwarding an `undefined` of its own (#206).
    */
   sizes: string
 
@@ -48,13 +44,10 @@ export interface ImageProps extends ComponentProps<'img'> {
   aspectRatio?: AspectRatio
 
   /**
-   * When `aspectRatio` is set, this also crops the layout to a fixed box of
-   * that ratio: the `<img>` fills it through `absolute inset-0` and
-   * `object-fit`. The aspect ratio still picks an optimized Cloudflare
-   * variant and srcset either way. Set `false` to keep the `<img>` in
-   * natural document flow, sized by its intrinsic width and height, while
-   * still fetching an optimized variant. Feature blocks that render at the
-   * image's own ratio use this.
+   * When `aspectRatio` is set, this also crops the layout to a fixed box of that ratio: the
+   * `<img>` fills it through `absolute inset-0` and `object-fit`. Set `false` to keep the `<img>`
+   * in natural document flow, sized by its intrinsic width and height — the ratio picks an
+   * optimized Cloudflare variant and srcset either way.
    * @default true
    */
   forceAspectRatio?: boolean
@@ -118,13 +111,10 @@ export function Image({
     }
   }, [src, aspectRatio])
 
-  // Reset loading and error state when the resolved src changes in place.
-  // This happens for a persistent <Image> whose `src` prop mutates, for
-  // example the AudioPlayer now-playing thumbnail on a track switch. React's
-  // "adjust state during render" pattern runs before paint, so the new
-  // image shows its placeholder instead of briefly flashing the previous
-  // state, or a stuck error state. The effect below then clears `isLoading`
-  // immediately if the new src is already cached.
+  // Reset loading and error state when the resolved src changes in place, as the AudioPlayer
+  // now-playing thumbnail does on a track switch. React's "adjust state during render" pattern
+  // runs before paint, so the new image shows its placeholder instead of briefly flashing the
+  // previous state, or a stuck error state.
   const [loadedSrc, setLoadedSrc] = useState(imageSrc)
 
   if (imageSrc !== loadedSrc) {
@@ -133,11 +123,10 @@ export function Image({
     setHasError(false)
   }
 
-  // Clears the loading state the reset above entered, for a new src the
-  // browser had already cached. Such an image can be `complete` before React
-  // attaches `onLoad`, so the load event never reaches `handleLoad` and the
-  // placeholder would linger over a decoded image. `naturalWidth > 0` excludes
-  // broken images, so `onError` still owns the error path.
+  // Clears the loading state the reset above entered, for a new src the browser had already
+  // cached: such an image can be `complete` before React attaches `onLoad`, so the placeholder
+  // would linger over a decoded image. `naturalWidth > 0` excludes broken images, so `onError`
+  // still owns the error path.
   useEffect(() => {
     if (!isLoading) {
       return
@@ -150,11 +139,9 @@ export function Image({
     }
   }, [imageSrc, isLoading])
 
-  // `aspectRatio` always drives Cloudflare variant and srcset selection
-  // (above), but it constrains the layout to a fixed-ratio box only when
-  // `forceAspectRatio` is set, the default. A natural-flow caller passes
-  // `forceAspectRatio=false` to render the image at its own ratio, while
-  // still fetching an optimized variant.
+  // `aspectRatio` always drives Cloudflare variant and srcset selection, but constrains the
+  // layout to a fixed-ratio box only when `forceAspectRatio` is set. A natural-flow caller passes
+  // `false` to render the image at its own ratio, still fetching an optimized variant.
   const boxed = Boolean(aspectRatio) && forceAspectRatio
 
   const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
@@ -168,12 +155,10 @@ export function Image({
     onError?.(e)
   }
 
-  // An empty `src` must never reach the <img>: the browser treats src=""
-  // as a request for the current page URL, which re-downloads the whole
-  // document, and React warns about it. This happens when a caller threads
-  // an unpopulated SahajCloud image field straight through, for example a bare or
-  // absent relationship. Treat a blank src as a missing image: skip the
-  // <img> and let the placeholder show.
+  // An empty `src` must never reach the <img>: the browser treats src="" as a request for the
+  // current page URL, which re-downloads the whole document, and React warns about it. A caller
+  // threading an unpopulated SahajCloud image field straight through is how it happens, so treat
+  // a blank src as a missing image and let the placeholder show.
   const hasSrc = typeof imageSrc === 'string' && imageSrc.trim() !== ''
 
   const hasImg = !hasError && hasSrc

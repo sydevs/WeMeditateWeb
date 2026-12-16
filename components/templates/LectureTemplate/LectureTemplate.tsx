@@ -1,17 +1,10 @@
 /**
- * LectureTemplate renders a lecture.
+ * Renders a lecture. Both lecture routes render it, and /lectures/:id renders it under the preview
+ * panel too, so an editor sees the page.
  *
- * Both lecture routes (/lectures/:id, /lectures/:id/embed) render it, and
- * /lectures/:id renders it under the preview panel too, so an editor sees the
- * page. Following Atomic Design, templates represent page-level layout
- * structures.
- *
- * It consumes a normalized `ResolvedLecture` (see lib/content/lecture-shape.ts), so
- * it never branches on full or clip: a clip already carries its inherited
- * HLS source and its `[startTime, stopTime]` playback window.
- *
- * @example
- * <LectureTemplate lecture={resolvedLecture} locale="en" />
+ * It consumes a normalized `ResolvedLecture` (lib/content/lecture-shape.ts), so it never branches
+ * on full or clip: a clip already carries its inherited HLS source and its
+ * `[startTime, stopTime]` playback window.
  */
 
 import type { Locale, ResolvedLecture } from '@/types/sahajcloud'

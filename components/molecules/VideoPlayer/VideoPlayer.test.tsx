@@ -6,13 +6,10 @@ import type { ReactNode } from 'react'
 
 const require = createRequire(import.meta.url)
 
-// The player is wrapped in vike-react's ClientOnly: server-side it renders
-// only the poster fallback, because the implementation, Video.js and the
-// hls.js engine it bundles, is browser-only. Stub ClientOnly to its fallback,
-// to assert that SSR-and-CLS contract here. Ladle verifies what needs drawing
-// — the captions menu, teal theming, hit areas — visually; `clip.test.ts`
-// covers the window's own rules, and `clip-window.test.tsx` mounts the player
-// to read what its three clip controls announce.
+// The player is wrapped in vike-react's ClientOnly, so server-side it renders only the poster
+// fallback: stubbing ClientOnly to its fallback is what asserts that SSR-and-CLS contract here.
+// Ladle verifies what needs drawing, `clip.test.ts` covers the window's own rules, and
+// `clip-window.test.tsx` mounts the player to read what its three clip controls announce.
 vi.mock('vike-react/ClientOnly', () => ({
   ClientOnly: ({ fallback }: { fallback?: ReactNode }) => fallback ?? null,
 }))
@@ -66,11 +63,10 @@ describe('VideoPlayer implementation (browser-only)', () => {
 })
 
 describe('the packaged skin hooks the clip window depends on', () => {
-  // The clip window replaces the skin's three time controls in their own row, and dresses its
-  // own with the skin's slider classes. None of the five names is in the library's public API,
-  // so an upgrade that renames one would leave the controls unstyled, or stacked on top of
-  // upstream's, with nothing else failing. `skin-overrides.css` and `clip-window.tsx` are the two
-  // readers (#279).
+  // The clip window replaces the skin's three time controls in their own row and dresses its own
+  // with the skin's slider classes. None of the five names is in the library's public API, so an
+  // upgrade renaming one would leave the controls unstyled, or stacked on upstream's, with
+  // nothing else failing. `skin-overrides.css` and `clip-window.tsx` are the readers (#279).
   const stylesheet = readFileSync(require.resolve('@videojs/react/video/skin.css'), 'utf8')
 
   it.each([

@@ -46,28 +46,21 @@ export interface RelatedContentLoaderProps {
 }
 
 /**
- * Client-side loader for the related-content section.
+ * Client-side loader for the related-content section. The related endpoints are slow (about 5 to
+ * 12 seconds, edge-cached), so fetching them in a Vike `data()` hook would block SSR and trip the
+ * slow-hook warning. The player page renders immediately instead, and this fetches the
+ * already-mapped cards from `/api/:kind/:anchorId` after mount.
  *
- * The related endpoints are slow (about 5 to 12 seconds, edge-cached), so
- * fetching them in a Vike `data()` hook would block SSR and trip the
- * slow-hook warning. Instead the player page renders immediately, and this
- * loader fetches the already-mapped cards from `/api/:kind/:anchorId` after
- * mount.
- *
- * While the fetch is in flight, `items === null`, it shows the heading and
- * a spinner, so the wait stays visible. It then swaps in the list, or
- * renders nothing if the result is empty, for example for a non-English
- * locale. SSR and the first client render both show the loading state, so
- * there is no hydration mismatch.
+ * In flight, `items === null` shows the heading and a spinner, so the wait stays visible. SSR and
+ * the first client render both show that state, so there is no hydration mismatch.
  */
 export function RelatedContentLoader({ kind, anchorId }: RelatedContentLoaderProps) {
   const locale = useLocale()
 
-  // Vike swaps one player page for the next under the same `<main>`, so React
-  // reuses this instance across a client navigation and the loaded state would
-  // outlive the anchor it belongs to. Keying on the request remounts instead,
-  // which is what puts the spinner back in the same paint as the new page —
-  // an Effect resetting it would paint the previous page's cards first.
+  // Vike swaps one player page for the next under the same `<main>`, so React reuses this
+  // instance across a client navigation and the loaded state would outlive its anchor. Keying on
+  // the request remounts instead, which is what puts the spinner back in the same paint as the
+  // new page — an Effect resetting it would paint the previous page's cards first.
   return (
     <RelatedContentFeed key={`${kind}-${anchorId}-${locale}`} {...{ anchorId, kind, locale }} />
   )

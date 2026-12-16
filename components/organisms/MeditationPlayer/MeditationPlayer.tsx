@@ -37,14 +37,13 @@ const PROGRESS_CIRCUMFERENCE = 2 * Math.PI * PROGRESS_RADIUS
 // Default background-music level. It stays clearly under the guided voice (~1.0).
 const DEFAULT_MUSIC_VOLUME = 0.4
 
-// The public site an embedded player sends a visitor back to: today the legacy
-// Rails app on its own origin, which localizes its own slugs (`/fr/méditations`),
-// so `lib/urls/urls.ts` cannot spell these and both links stay on the English entry
-// points. The bare domain is the web arm's link text — a brand name, not copy.
-// shortcut: absolute and unlocalized while this domain is somebody else's. Once
-// this app serves wemeditate.com, `Link` stops passing these through as external
-// and both become unprefixed self-links in every locale — route them through
-// `localeHref` then.
+// The public site an embedded player sends a visitor back to: today the legacy Rails app on its
+// own origin, which localizes its own slugs (`/fr/méditations`), so `lib/urls/urls.ts` cannot
+// spell these and both links stay on the English entry points. The bare domain is the web arm's
+// link text — a brand name, not copy.
+
+// shortcut: absolute and unlocalized while this domain is somebody else's — route both through
+// `localeHref` once this app serves wemeditate.com, where `Link` stops treating them as external.
 const WEMEDITATE_DOMAIN = 'wemeditate.com'
 
 // Placeholder image for when no frames are available (teal gradient)
@@ -231,11 +230,9 @@ interface AudioControlsProps {
 }
 
 /**
- * A speaker button that opens a popover with independent Voice and Music
- * volume sliders, each with its own mute toggle, plus a shuffle button for
- * the music track. The shared Popover atom centers the popover above the
- * trigger and keeps it on screen near viewport edges. The Music row hides
- * when no songs are available. The speaker icon reflects the voice mute state.
+ * A speaker button opening a popover with independent Voice and Music volume sliders, each with
+ * its own mute toggle, plus a shuffle button for the music track. The Music row hides when no
+ * songs are available, and the speaker icon reflects the voice mute state.
  */
 function AudioControls({
   voiceVolume,
@@ -314,48 +311,10 @@ function AudioControls({
 }
 
 /**
- * MeditationPlayer plays guided meditations with dynamic visuals. It has a
- * circular player with radial progress, draggable seeking, and frame-based
- * media, built on react-use-audio-player (Howler.js) for cross-browser audio.
- *
- * The layout is responsive:
- * - Narrow: a vertical, stacked layout
- * - Wide: a three-column horizontal layout with the player centered
- *
- * @example
- * // Basic usage
- * <MeditationPlayer
- *   track={{
- *     url: '/audio/meditation.mp3',
- *     title: 'Morning Meditation',
- *     credit: 'Shri Mataji',
- *     creditURL: '',
- *     thumbnailURL: '/images/thumb.jpg',
- *     duration: 0
- *   }}
- *   subtitle="Start your day with clarity"
- *   frames={[
- *     { timestamp: 0, media: { type: 'image', src: '/frame1.jpg' } },
- *     { timestamp: 30, media: { type: 'video', src: '/frame2.mp4' } }
- *   ]}
- * />
- *
- * @example
- * // With playback time tracking for live preview
- * const handlePlaybackUpdate = (currentTime: number) => {
- *   console.log(`Currently at ${currentTime} seconds`)
- *   // Send to parent window for frame highlighting
- *   window.parent.postMessage({
- *     type: 'PLAYBACK_TIME_UPDATE',
- *     currentTime: Math.floor(currentTime)
- *   }, targetOrigin)
- * }
- *
- * <MeditationPlayer
- *   track={track}
- *   frames={frames}
- *   onPlaybackTimeUpdate={handlePlaybackUpdate}
- * />
+ * MeditationPlayer plays guided meditations with dynamic visuals: a circular player with radial
+ * progress, draggable seeking and frame-based media, built on react-use-audio-player (Howler.js)
+ * for cross-browser audio. A narrow viewport stacks it vertically; a wide one lays it out in
+ * three columns with the player centred.
  */
 export function MeditationPlayer({
   track,
@@ -372,15 +331,10 @@ export function MeditationPlayer({
   ...props
 }: MeditationPlayerProps) {
   const t = useT()
-  // react-use-audio-player caches Howl instances in a module-global map,
-  // keyed by `src`. So multiple players on one page that share a track URL,
-  // for example the Ladle story, would drive one shared audio instance:
-  // pressing play on one would play them all, and unmounting one would
-  // unload the others. Give each player instance a unique audio URL, with an
-  // ignored query parameter, so every player owns an isolated Howl instance.
-  // The SahajCloud server ignores the extra parameter. Howler strips the query
-  // string before codec detection, so playback is not affected. Production
-  // has only one player per page, so this adds no real cost there.
+  // react-use-audio-player caches Howl instances in a module-global map keyed by `src`, so two
+  // players sharing a track URL — the Ladle story — would drive one instance: play on one plays
+  // both, and unmounting one unloads the other. An ignored query parameter per instance isolates
+  // them; SahajCloud ignores it, and Howler strips the query before codec detection.
   const instanceId = useId()
   const isolatedTrackUrl = useMemo(() => {
     if (!track.url) return track.url
@@ -716,16 +670,10 @@ export function MeditationPlayer({
                     <div className="absolute inset-0 bg-teal-700/20" />
                   )}
 
-                  {/* Play/Pause Button - Fades in/out when paused or hovering.
-                      It is the only play/pause a keyboard can reach: the other
-                      `handlePlayPause` site is this frame's own non-focusable
-                      `<div onClick>`. So it keeps its tab stop while it is faded
-                      out, and `focus-within:` is what makes that stop visible
-                      (SC 2.4.7) — never `invisible`, which would take the tab
-                      stop with it and leave no keyboard path to pause.
-                      `Header`'s compact bar does use `invisible` for the same
-                      fade, correctly: every control in it duplicates a link
-                      reachable elsewhere, so losing the stop loses nothing. */}
+                  {/* The only play/pause a keyboard can reach — the frame's own `<div onClick>`
+                      is not focusable — so it keeps its tab stop while faded out, and
+                      `focus-within:` is what makes that stop visible (SC 2.4.7). Never
+                      `invisible`, which would take the tab stop with it (#278). */}
                   <div
                     className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${!state.isPlaying || state.isLoading ? 'opacity-100' : 'opacity-0 pointer-events-none group-hover:opacity-100 focus-within:opacity-100 focus-within:pointer-events-auto'}`}
                   >

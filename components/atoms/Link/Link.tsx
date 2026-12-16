@@ -22,33 +22,22 @@ export interface LinkProps extends Omit<ComponentProps<'a'>, 'href'> {
   variant?: 'default' | 'primary' | 'unstyled'
 
   /**
-   * Whether the link is external: it opens in a new tab, with the security
-   * attributes and the screen-reader announcement that go with one.
-   *
-   * It stays a prop rather than becoming auto-detection. `Link` cannot read
-   * the request's origin, so off a request every absolute href would read as
-   * foreign; and an editor's own `newTab` field decides for a rich-text link.
+   * Whether the link is external: it opens in a new tab, with the security attributes and the
+   * screen-reader announcement that go with one. A prop rather than auto-detection, because
+   * `Link` cannot read the request's origin — off a request every absolute href would read as
+   * foreign — and an editor's own `newTab` field decides for a rich-text link.
    * @default false
    */
   external?: boolean
 }
 
 /**
- * Link renders with automatic locale prefixing.
+ * Link renders with automatic locale prefixing: English omits the prefix, every other locale adds
+ * one, as in `/es/path`.
  *
- * It handles internal navigation with locale awareness. The English locale
- * (en) omits the prefix. Other locales add a prefix, for example /es/path.
- *
- * An href whose scheme is not one {@link isSafeLinkHref} allows renders with
- * no `href` at all, so a `javascript:` value configured upstream cannot run in
- * our origin. This is the gate for every SahajCloud-authored link on the site,
- * because they all converge here.
- *
- * @example
- * <Link href="/meditations">Meditations</Link>
- * <Link href="/about" locale="es">Sobre nosotros</Link>
- * <Link href="/contact" variant="primary">Contact us</Link>
- * <Link href="https://example.com" external>External site</Link>
+ * An href whose scheme is not one {@link isSafeLinkHref} allows renders with no `href` at all, so
+ * a `javascript:` value configured upstream cannot run in our origin. This is the gate for every
+ * SahajCloud-authored link on the site, because they all converge here.
  */
 export function Link({
   href,
@@ -82,12 +71,10 @@ export function Link({
 
   const baseStyles = 'focus-ring'
 
-  // Surface tokens, so a link on a dark surface lightens without being told.
-  //
-  // Each colour carries its own `transition-colors`, so `unstyled` really is
-  // unstyled: a caller painting a transform hover no longer has to leave the
-  // atom to escape a `transition-property` it never asked for. A caller that
-  // paints a colour hover brings the transition with it.
+  // Surface tokens, so a link on a dark surface lightens without being told. Each colour carries
+  // its own `transition-colors`, so `unstyled` really is unstyled: a caller painting a transform
+  // hover does not have to escape a `transition-property` it never asked for, and one painting a
+  // colour hover brings the transition with it.
   const variantStyles = {
     default:
       'text-primary hover:text-primary-strong hover:underline transition-colors duration-200',
@@ -99,16 +86,14 @@ export function Link({
   const opensNewTab = external && safe
   const externalProps = opensNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 
-  // An `aria-label` replaces the accessible name outright, so a child the
-  // caller cannot see would never be read. An icon link once lost the whole
-  // announcement that way (#238). Both cases read the one suffix key after
-  // the link's own name: children get it as an `sr-only` sibling, and a
-  // label gets it joined on here, the same order a reader hears either way.
-  //
-  // shortcut: only `aria-label` is detected, not every way a name can come
-  // from outside the anchor — upgrade when a caller passes `aria-labelledby`
-  // or `title`, which would silently lose the warning again.
+  // An `aria-label` replaces the accessible name outright, so a child the caller cannot see would
+  // never be read — an icon link once lost the whole announcement that way (#238). Both cases
+  // read the one suffix key after the link's own name: children as an `sr-only` sibling, a label
+  // joined on here, the same order a reader hears either way.
   const suffix = opensNewTab ? t('common.a11y.opens_in_new_tab_suffix') : undefined
+
+  // shortcut: only `aria-label` is detected — upgrade when a caller passes `aria-labelledby` or
+  // `title`, which would silently lose the warning again.
   const label = suffix && ariaLabel ? `${ariaLabel} ${suffix}` : ariaLabel
 
   return (

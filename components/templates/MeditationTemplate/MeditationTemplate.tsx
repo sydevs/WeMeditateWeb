@@ -1,17 +1,7 @@
 /**
- * MeditationTemplate renders meditation content.
- *
- * Both regular meditation pages and preview pages use this template, to
- * keep meditation rendering consistent. Following Atomic Design, templates
- * represent page layout structures.
- *
- * This template wraps the MeditationPlayer organism and handles:
- * - Frame JSON parsing with error handling
- * - A fallback to the thumbnail when frames are unavailable
- * - Validation of required fields (the audio URL)
- *
- * @example
- * <MeditationTemplate meditation={meditationData} />
+ * Renders meditation content, for a meditation page and a preview page alike. It wraps the
+ * MeditationPlayer organism, parses the frame JSON, falls back to the thumbnail where frames are
+ * unavailable, and validates the fields the player requires.
  */
 
 import type { Meditation, MeditationSong } from '@/types/sahajcloud'
