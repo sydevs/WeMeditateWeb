@@ -124,9 +124,7 @@ export const articlePage = {
  * hands it over.
  *
  * **Pre-mortem.** The track shape is `contentIndexTrack`'s in
- * `lib/content/blocks.ts`. One track is credited and one is not, because an
- * empty `creditURL` is the href `Link` refuses — so only a credited row is a
- * second tab stop, and most of the page's songs have none.
+ * `lib/content/blocks.ts`.
  */
 export const musicPage = {
   ...page('music-for-meditation', 'Music for Meditation'),
@@ -142,15 +140,6 @@ export const musicPage = {
           thumbnailURL: IMAGE.url,
           duration: 412,
           tags: [{ id: 'strings', label: 'Strings' }],
-        },
-        {
-          url: 'https://assets.sydevelopers.com/shlokas-agya.mp3',
-          title: 'Shlokas | Agya',
-          credit: 'Nicki Wells',
-          creditURL: '',
-          thumbnailURL: IMAGE.url,
-          duration: 137,
-          tags: [{ id: 'vocals', label: 'Vocals' }],
         },
       ],
     }),
