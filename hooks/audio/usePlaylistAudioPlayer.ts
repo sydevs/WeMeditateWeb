@@ -16,22 +16,12 @@ export interface UsePlaylistAudioPlayerOptions {
 }
 
 /**
- * Playlist wrapper hook for useAudioPlayer.
- * Adds playlist management (tracks, shuffle, next/prev) on top of the core hook.
+ * `useAudioPlayer` with tracks, shuffle and next/prev on top.
  *
- * Hold it in whichever component owns the playing track — the one that renders
- * both the player and anything else reading the track, such as a playlist or
- * album art. It owns the index outright: nothing passes one in, and a consumer
- * asks for a track by calling `selectTrack`. A second copy of the index
- * synchronised by props is what played and highlighted two different tracks
- * (#249). No `AudioPlayerProvider` is needed: react-use-audio-player's own hook
- * never reads that context.
- *
- * @example
- * const [state, controls] = usePlaylistAudioPlayer({ tracks, shuffle: true })
- * // then: <AudioPlayer state={state} controls={controls} />
- * //       <Playlist currentTrackIndex={state.currentTrackIndex}
- * //                 onTrackClick={controls.selectTrack} ... />
+ * Hold it in whichever component owns the playing track. It owns the index outright — a consumer
+ * asks for a track through `selectTrack` — because a second copy synchronised by props played
+ * and highlighted two different tracks (#249). No `AudioPlayerProvider`: react-use-audio-player's
+ * own hook never reads that context.
  */
 export function usePlaylistAudioPlayer({
   tracks,
@@ -43,7 +33,6 @@ export function usePlaylistAudioPlayer({
     onPlaybackTimeUpdate,
   })
 
-  // Playlist state
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0)
   const [isShuffleOn, setIsShuffleOn] = useState(shuffle)
   // Only the shuffle is held in state. In-order play follows `tracks` with no
@@ -102,7 +91,6 @@ export function usePlaylistAudioPlayer({
     })
   }
 
-  // Effect Event that loads the current track
   const loadCurrentTrack = useEffectEvent(() => {
     if (currentTrack) {
       playerControls.load(currentTrack.url, {
@@ -156,11 +144,10 @@ export function usePlaylistAudioPlayer({
     setShuffledOrder(null)
   }, [])
 
-  // Picking a track asks to hear it, so it starts playback whether or not the
-  // player was already running. Copying `playerState.isPlaying` here left a
-  // row click on a paused player loading the track in silence (#249). An
-  // unchanged index never reaches the load effect, so that row plays through
-  // `play` instead, which is also what states the intent the next load reads.
+  // Picking a track asks to hear it, so it starts playback whether or not the player was
+  // running. Copying `playerState.isPlaying` left a row click on a paused player loading in
+  // silence (#249). An unchanged index never reaches the load effect, so that row plays through
+  // `play`, which also states the intent the next load reads.
   const selectTrack = (index: number) => {
     if (index === currentTrackIndex) {
       play()
@@ -172,7 +159,6 @@ export function usePlaylistAudioPlayer({
     setCurrentTrackIndex(index)
   }
 
-  // Compose state
   const state: PlaylistAudioPlayerState = {
     currentTrackIndex,
     trackCount: tracks.length,
@@ -186,7 +172,6 @@ export function usePlaylistAudioPlayer({
     isLoading: playerState.isLoading,
   }
 
-  // Compose controls
   const controls: PlaylistAudioPlayerControls = {
     play,
     pause,

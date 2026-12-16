@@ -46,29 +46,9 @@ export interface AudioPlayerControls {
 }
 
 /**
- * Core audio player hook. Wraps react-use-audio-player.
- * Adds time polling, seek with callbacks, and track loading.
- *
- * This hook shadows the library's useAudioPlayer, and adds:
- * - Automatic time polling (100ms interval while playing)
- * - Callbacks for play, pause, end, and time updates
- * - A clean state/controls return tuple
- * - Flexible loading, with the url option or controls.load
- *
- * @example
- * // Basic usage with the url option (auto-loads)
- * const [state, controls] = useAudioPlayer({
- *   url: '/audio/track.mp3',
- *   onPlaybackTimeUpdate: (time) => console.log(`At ${time}s`)
- * })
- *
- * @example
- * // Dynamic loading, for playlists
- * const [state, controls] = useAudioPlayer({
- *   onPlaybackTimeUpdate: (time) => updateProgress(time)
- * })
- * // Then load when ready:
- * controls.load(trackUrl, { autoplay: true, onEnd: handleTrackEnd })
+ * react-use-audio-player's hook of the same name, shadowed to add 100ms time polling while
+ * playing, play, pause, end and time callbacks, and loading from either the `url` option or
+ * `controls.load`.
  */
 export function useAudioPlayer({
   url,
@@ -230,7 +210,6 @@ export function useAudioPlayer({
     })
   }
 
-  // Compose state
   const state: AudioPlayerState = {
     isPlaying: player.isPlaying,
     isPaused: player.isPaused,
@@ -243,7 +222,6 @@ export function useAudioPlayer({
     error: player.error ?? null,
   }
 
-  // Compose controls
   const controls: AudioPlayerControls = {
     play,
     pause,
