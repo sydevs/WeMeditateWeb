@@ -56,7 +56,7 @@ const SERVER_ONLY = {
 const WORKER_SENTRY = {
   group: ['@sentry/*', '!@sentry/cloudflare'],
   message:
-    'server/ runs in the Worker: import Sentry from @sentry/cloudflare, which withSentry in +server.ts initialises per request.',
+    'This runs in the Worker: import Sentry from @sentry/cloudflare, which withSentry in +server.ts initialises per request.',
 }
 
 /**

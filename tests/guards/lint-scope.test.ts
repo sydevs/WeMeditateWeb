@@ -30,11 +30,14 @@ describe('ESLint', () => {
   })
 
   /** Every Worker-scoped rule, not only the `server/**` globs naming `WORKER_ENTRY` today. */
-  it('gives the Worker entry at the root a server file\'s rules', async () => {
+  it("gives the Worker entry at the root a server file's rules", async () => {
     const workerScoped = async (file: string) => {
-      const { rules } = await eslint.calculateConfigForFile(file)
+      const config = await eslint.calculateConfigForFile(file)
 
-      return JSON.stringify([rules?.['local/no-cache-lifetime'], rules?.['no-restricted-imports']])
+      return JSON.stringify([
+        config?.rules?.['local/no-cache-lifetime'],
+        config?.rules?.['no-restricted-imports'],
+      ])
     }
 
     expect(await workerScoped('+server.ts')).toBe(await workerScoped('server/routes/index.ts'))
