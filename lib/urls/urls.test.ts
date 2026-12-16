@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   absoluteHref,
+  cssUrl,
   encodeUrl,
   isSafeHttpUrl,
   isSafeLinkHref,
@@ -248,6 +249,34 @@ describe('isSafeHttpUrl', () => {
   it('refuses what does not parse', () => {
     expect(isSafeHttpUrl('not a url')).toBe(false)
     expect(isSafeHttpUrl('')).toBe(false)
+  })
+})
+
+describe('cssUrl', () => {
+  it('returns the serialised URL for an http(s) upload', () => {
+    expect(cssUrl('https://assets.sydevelopers.com/mood.svg')).toBe(
+      'https://assets.sydevelopers.com/mood.svg',
+    )
+  })
+
+  it('refuses a scheme that is not http(s), a site path, and what does not parse', () => {
+    expect(cssUrl('javascript:alert(1)')).toBeNull()
+    expect(cssUrl('data:image/svg+xml,<svg/>')).toBeNull()
+    expect(cssUrl('/uploads/mood.svg')).toBeNull()
+    expect(cssUrl('')).toBeNull()
+  })
+
+  it('refuses a quote the authority keeps, which would close the CSS string', () => {
+    // `"`, `)` and `;` are not forbidden domain code points, so this host
+    // round-trips through `new URL` intact: inside `url("…")` the quote closes
+    // the string, the paren closes the function, and `;` opens a declaration.
+    expect(cssUrl('https://h");x')).toBeNull()
+  })
+
+  it('keeps a quote the path encodes, so a legitimate filename still draws', () => {
+    expect(cssUrl('https://assets.sydevelopers.com/a"b.svg')).toBe(
+      'https://assets.sydevelopers.com/a%22b.svg',
+    )
   })
 })
 
