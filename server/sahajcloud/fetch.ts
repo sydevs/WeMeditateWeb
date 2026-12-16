@@ -119,9 +119,10 @@ async function requestSahajCloud(
 
   const context = getSahajCloudContext()
 
+  // `||`, not `??`: an unset `PUBLIC__` value compiles to the empty string, which signs nothing.
   return fetchWithErrorDetails(
     `${context.baseURL}${path}`,
-    { headers: sahajCloudAuthHeaders(apiKey ?? context.apiKey) },
+    { headers: sahajCloudAuthHeaders(apiKey || context.apiKey) },
     quietStatuses,
   )
 }
@@ -140,8 +141,8 @@ function throwIfNotOk(response: Response, label: string): void {
  *
  * @param path - Path and query from the leading slash, e.g. `/api/atlas/seo?route=…`
  * @param label - What failed, e.g. `getAtlasSeo(/gb/london)`
- * @param apiKey - Which service to ask as, where that is not this site. Only the atlas reads
- *   send one; `server/sahajcloud/AGENTS.md` owns why, and nothing else may.
+ * @param apiKey - Which service to ask as, where that is not this site. Only the atlas reads send
+ *   one, which `tests/guards/atlas-key-scope.test.ts` holds; `AGENTS.md` beside this file owns why.
  */
 export async function sahajCloudFetch<T>(path: string, label: string, apiKey?: string): Promise<T> {
   const response = await requestSahajCloud(path, [], apiKey)

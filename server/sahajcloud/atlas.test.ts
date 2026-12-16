@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { getAtlasSeo, getAtlasSitemapUrls } from './atlas'
 import * as Sentry from '@sentry/cloudflare'
 import { forgetReportedWarnings } from '@/server/error-utils'
@@ -74,6 +74,10 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
 })
 
 describe('getAtlasSeo', () => {
@@ -502,37 +506,16 @@ describe('getAtlasSitemapUrls', () => {
 
 /**
  * Which service each read asks as. Both endpoints answer for the calling key's client, and this
- * site's own client owns no atlas subtree — so the server key makes `/api/atlas/sitemap` a valid
- * empty list, with nothing logged (#443).
- *
- * The unit lane sets no `PUBLIC__` value, so every case above is already the unset half.
+ * site's own client owns no atlas subtree — `AGENTS.md` beside this file owns the rest.
  */
 describe('the asking service', () => {
-  const authOf = (call: [unknown, RequestInit | undefined] | unknown[]) =>
-    (call[1] as RequestInit).headers
-
-  it('sends the widget service key on both reads where the build has one', async () => {
-    vi.stubEnv('PUBLIC__SAHAJ_ATLAS_KEY', 'we-meditate-key')
-
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(fetchResponse(200, { urls: [] }) as unknown as Response)
-
-    await getAtlasSitemapUrls('https://wemeditate.com')
-    await getAtlasSeo({ route: '/gb/london', locale: 'en' })
-
-    expect(fetchSpy.mock.calls.map(authOf)).toEqual([
-      { Authorization: 'clients API-Key we-meditate-key' },
-      { Authorization: 'clients API-Key we-meditate-key' },
-    ])
-
-    vi.unstubAllEnvs()
-  })
-
-  it('falls back to the server key on both reads where it has none', async () => {
-    // An empty value is what an `.env` line with no value compiles to, and it
-    // signs nothing: it must read as unset, not as a key of zero length.
-    vi.stubEnv('PUBLIC__SAHAJ_ATLAS_KEY', '')
+  // The unit lane sets no `PUBLIC__` value, so the cases above already cover an absent one. These
+  // two cover a configured key, and the empty string an `.env` line with no value compiles to.
+  it.each([
+    ['the widget service key where the build has one', 'we-meditate-key', 'we-meditate-key'],
+    ['the server key where it has none', '', 'test-key'],
+  ])('sends %s, on both reads', async (_label, configured, expected) => {
+    vi.stubEnv('PUBLIC__SAHAJ_ATLAS_KEY', configured)
 
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
@@ -541,11 +524,9 @@ describe('the asking service', () => {
     await getAtlasSitemapUrls('https://wemeditate.com')
     await getAtlasSeo({ route: '/gb/london', locale: 'en' })
 
-    expect(fetchSpy.mock.calls.map(authOf)).toEqual([
-      { Authorization: 'clients API-Key test-key' },
-      { Authorization: 'clients API-Key test-key' },
+    expect(fetchSpy.mock.calls.map(([, init]) => (init as RequestInit).headers)).toEqual([
+      { Authorization: `clients API-Key ${expected}` },
+      { Authorization: `clients API-Key ${expected}` },
     ])
-
-    vi.unstubAllEnvs()
   })
 })

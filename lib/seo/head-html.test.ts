@@ -229,6 +229,15 @@ describe('the tags around the graph', () => {
     expect(html).toContain('<meta name="robots"')
   })
 
+  // The host decides what may be indexed, and both directives were pinned nowhere: a preview smoke
+  // spec reads only the `noindex` half, because CI points it at a `workers.dev` host.
+  it.each([
+    ['invites indexing on the real site', ORIGIN, 'max-image-preview:large'],
+    ['refuses it on a preview', 'https://abc123-wemeditate.workers.dev', 'noindex'],
+  ])('%s', (_label, origin, directive) => {
+    expect(renderSeoHead(bare(), origin)).toContain(`<meta name="robots" content="${directive}">`)
+  })
+
   it('names the Twitter account and the App Store app on every published URL', () => {
     const html = renderSeoHead(bare(), ORIGIN)
 

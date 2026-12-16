@@ -6,8 +6,10 @@
  * This pins which URLs answer for it.
  */
 import { describe, it, expect } from 'vitest'
-import { fetchPage } from '@/tests/smoke/_helpers/preview'
+import { fetchPage, sitemapLocs } from '@/tests/smoke/_helpers/preview'
 import { isCanonicalOrigin } from '@/lib/seo/canonical-origin'
+import { matchMapRoute } from '@/lib/atlas/route'
+import { localeFromPath } from '@/lib/urls/urls'
 
 describe('preview map', () => {
   it('answers at /map and not under a prefix that is not a locale', async () => {
@@ -42,28 +44,32 @@ describe('preview map', () => {
     }
   })
 
-  it('lists the atlas in the sitemap, on the host that publishes one', async (ctx) => {
+  it('lists the atlas in the sitemap, on the host that publishes one', async () => {
     const sitemap = await fetchPage('/sitemap.xml')
     const origin = new URL(sitemap.finalUrl).origin
 
-    // The route itself serves an empty sitemap off the canonical origin, so this is the one host
-    // where a missing atlas half is a defect rather than the design (#443). Same predicate as the
-    // route, never a `wemeditate.com` literal: two spellings of one rule is the one that drifts.
-    ctx.skip(!isCanonicalOrigin(origin), `${origin} publishes no sitemap, by design`)
-
     expect(sitemap.status, '/sitemap.xml should answer').toBe(200)
 
-    // `/api/atlas/sitemap` answers for the calling key's client, and this site's own client owns
-    // no atlas subtree — so a key left on it makes the atlas half a silent empty list.
-    // A row sits at the client's `/map` mount, or under a language folder above it.
-    const atlas = [...sitemap.html.matchAll(/<loc>([^<]*)<\/loc>/g)]
-      .map((match) => new URL(match[1]).pathname.split('/').filter(Boolean))
-      .filter((segments) => segments[0] === 'map' || segments[1] === 'map')
+    // Whether a row is an atlas row is `lib/atlas/route.ts`'s answer, so this spec cannot disagree
+    // with the route about where the atlas lives. The locale prefix comes off first, as
+    // `+onBeforeRoute` takes it off before the matcher runs.
+    const atlas = sitemapLocs(sitemap.html).filter((loc) =>
+      matchMapRoute(localeFromPath(new URL(loc).pathname).pathWithoutLocale),
+    )
+
+    // Off the canonical origin the route answers an empty document by design, so asserting that
+    // keeps this spec live on every preview. Only the indexable host can show the #443 defect: a
+    // key naming a client that owns no atlas subtree, whose answer is a valid empty list.
+    if (!isCanonicalOrigin(origin)) {
+      expect(atlas, `${origin} publishes no sitemap, by design`).toEqual([])
+
+      return
+    }
 
     expect(
       atlas.length,
-      `${origin}/sitemap.xml lists no URL under /map/ — check PUBLIC__SAHAJ_ATLAS_KEY names the ` +
-        'atlas widget service, not this site',
+      `${origin}/sitemap.xml lists no atlas URL — check PUBLIC__SAHAJ_ATLAS_KEY names the atlas ` +
+        'widget service, not this site',
     ).toBeGreaterThan(0)
   })
 })

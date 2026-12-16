@@ -57,8 +57,9 @@ nothing to list.
 atlas subtree — `PUBLIC__SAHAJ_ATLAS_KEY`, the widget's own key, falling back to the server key
 where the build has none (#443). That is the whole of `sahajCloudFetch`'s optional third argument.
 Every other read omits it and signs with `SAHAJCLOUD_API_KEY`: the atlas key is printed in the map
-page's HTML, so a content read that accepted it would be a read anyone could make. `atlasApiKey` in
-[atlas.ts](atlas.ts) is the one place that key is resolved.
+page's HTML, so a content read that accepted it would be a read anyone could make.
+[tests/guards/atlas-key-scope.test.ts](../../tests/guards/atlas-key-scope.test.ts) holds that,
+because `tsc` accepts a third argument at every call site.
 
 Three rules still apply:
 
