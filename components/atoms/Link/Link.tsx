@@ -65,7 +65,7 @@ export function Link({
 
   const safe = isSafeLinkHref(href)
 
-  if (!safe && import.meta.env?.DEV) {
+  if (!safe && import.meta.env.DEV) {
     console.warn(`[Link] refused an href whose scheme is not allowed: "${href}"`)
   }
 

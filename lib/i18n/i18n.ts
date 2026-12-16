@@ -95,7 +95,7 @@ export function createT(
     // Only a key no language in the chain carries reaches the handler, so the
     // floor's own coverage stays silent. A plural family arrives one call per
     // candidate suffix, never as the base key.
-    saveMissing: import.meta.env?.DEV === true,
+    saveMissing: import.meta.env.DEV,
     missingKeyHandler: (_languages, _namespace, key) => {
       console.warn(`[i18n] missing translation "${key}" for locale "${locale}"`)
     },
