@@ -1,6 +1,4 @@
-/**
- * Reads one lecture, resolved to the view model the player renders.
- */
+/** Reads one lecture, resolved to the view model the player renders. */
 
 import { resolveLecture } from '@/lib/content/lecture-shape'
 import { warnOnce } from '@/server/error-utils'
@@ -35,11 +33,10 @@ export async function getLecture(
 
   const resolved = resolveLecture(lecture)
 
-  // A clip with no resolvable HLS source means its parent `fullLecture`
-  // returned unpopulated (a bare id, believed unpublished or trashed), or has
-  // not synced its Nirmala Vidya metadata. The template degrades to an error
-  // state. Report the SahajCloud data gap to Sentry, per `server/AGENTS.md`, so
-  // it stays visible.
+  // A clip with no resolvable HLS source means its parent `fullLecture` returned unpopulated — a
+  // bare id, so unpublished or trashed — or has not synced its Nirmala Vidya metadata. The
+  // template degrades to an error state, and the gap is reported (server/AGENTS.md) so it stays
+  // visible.
   if (!options.preview && resolved.type === 'clip' && !resolved.hlsUrl) {
     console.warn(
       `[getLecture] clip ${resolved.id} has no resolvable HLS source (unpopulated or unsynced parent lecture)`,

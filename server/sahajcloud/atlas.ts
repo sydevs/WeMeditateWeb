@@ -1,27 +1,14 @@
 /**
- * Reads for the atlas SSR routes under `/map` (issue #62, stage C4).
- *
- * This file is deliberately not one of the content reads beside it. That module is
- * already about 950 lines, and holds only collection reads through the
- * Payload SDK. This file has two custom root endpoints,
- * `GET /api/atlas/seo` and `GET /api/atlas/sitemap`, which belong to no
- * collection, so the SDK cannot express them. Both go through
- * `server/sahajcloud/fetch.ts`, the one helper every custom-endpoint read
- * shares.
+ * Reads for the atlas SSR routes under `/map` (issue #62). Not one of the collection reads beside
+ * it: `GET /api/atlas/seo` and `GET /api/atlas/sitemap` are custom root endpoints belonging to no
+ * collection, so the SDK cannot express them, and both go through `server/sahajcloud/fetch.ts`.
  *
  * ## Access
  *
- * The endpoint requires the `sahaj-atlas-client` role: `regions` and
- * `events` belong to the Sahaj Atlas project, and a client without that
- * role gets a 403 (SahajCloud #646). Production's We Meditate Web client
- * holds this role. The separate We Meditate Web (LOCAL) client, used by
- * `.env.local`, does not. So these reads 403 in local dev, while they work
- * on the deploy. This is the same asymmetry `docs/local-environment.md`
- * describes for a stale key, with the same remedy: verify against the
- * deployed preview.
- *
- * A 403 must therefore degrade, not 500. An atlas page still renders its
- * widget and its own `<head>`. It only loses the server-rendered half.
+ * The endpoints require the `sahaj-atlas-client` role, which production's client holds and the
+ * LOCAL client does not, so these reads 403 in local dev and work on the deploy (SahajCloud #646;
+ * `docs/local-environment.md` describes the same asymmetry for a stale key). A 403 must therefore
+ * degrade rather than 500: an atlas page still renders its widget and its own `<head>`.
  */
 
 import { sahajCloudFetch, sahajCloudFetchOptional } from './fetch'
@@ -33,24 +20,13 @@ import { parseAtlasRoute } from '@/lib/atlas/route'
 import { encodeUrl } from '@/lib/urls/urls'
 
 /**
- * Gets the SEO document for one atlas route, or `null` when there is
- * nothing to render server-side.
+ * Gets the SEO document for one atlas route, or `null` when there is nothing to render
+ * server-side. The atlas root is a described route like any other: `/map` and the bare view routes
+ * resolve to SahajCloud's `type: 'root'` answer (#64).
  *
- * The atlas root is a described route like any other: `/map` and the bare view
- * routes resolve to SahajCloud's `type: 'root'` answer (#64).
- *
- * `null` covers three different situations. All three render the same way:
- * the widget on its own, with the site's default metadata.
- *
- * - The string is not a route at all — over the length or segment ceiling,
- *   or carrying a query or fragment. {@link parseAtlasRoute} returns null,
- *   and this function never calls out.
- * - The route named a document that no longer resolves upstream (404).
- * - The read failed or was refused (403 in local dev, a network fault, a
- *   5xx).
- *
- * Only the last case is reported to Sentry. The first is normal routing.
- * The second is an ordinary stale link.
+ * `null` covers three situations, all rendering the widget alone with the site's default metadata:
+ * the string is not a route at all, so {@link parseAtlasRoute} returns null and this never calls
+ * out; the route named a document gone upstream; or the read failed. Only the last reaches Sentry.
  *
  * @param options.route - The atlas route as `matchMapRoute` spelled it: decoded,
  *   NFC, never percent-encoded, e.g. `/nl/amsterdam` or `/gb/london/1204`
@@ -71,12 +47,10 @@ export async function getAtlasSeo(options: {
     return null
   }
 
-  // The root's many spellings are one document, and the edge in front of
-  // SahajCloud keys on the whole URL, so asking for `/` keeps a crawler
-  // grinding through `/map/search` and `/map/calendar` to one cache entry
-  // rather than one per spelling. Only the root is collapsed; a view route
-  // under a region asks for the spelling `matchMapRoute` handed over, which
-  // is decoded already, so the encode below is the only one.
+  // The root's many spellings are one document, and the edge in front of SahajCloud keys on the
+  // whole URL, so asking for `/` keeps a crawler grinding through `/map/search` to one cache entry
+  // rather than one per spelling. Only the root is collapsed, and a view route under a region asks
+  // for the spelling `matchMapRoute` handed over, already decoded.
   const upstreamRoute = target.kind === 'root' ? '/' : options.route
 
   const read = async () => {
@@ -141,19 +115,14 @@ export async function getAtlasSeo(options: {
 export const SITEMAP_URL_CAP = 45_000
 
 /**
- * Every atlas URL this site is the canonical home of.
- *
- * Ownership is resolved upstream. `GET /api/atlas/sitemap` answers with the
- * URLs the calling API key's client owns, so the nearest-ancestor walk stays
- * in its single implementation (#640, #650) and this Worker reads no
+ * Every atlas URL this site is the canonical home of. Ownership is resolved upstream:
+ * `GET /api/atlas/sitemap` answers with the URLs the calling API key's client owns, so the
+ * nearest-ancestor walk stays in its single implementation (#640, #650) and this Worker reads no
  * document it will discard (#123).
  *
- * The origin check is a guard, not the selection: it holds the sitemap to
- * the host actually serving the request, so a key whose client canonicalizes
- * elsewhere cannot publish that site's URLs here.
- *
- * Degrades to `[]` on any failure. A sitemap missing its atlas half still
- * serves the rest of the site.
+ * The origin check is a guard, not the selection — it holds the sitemap to the host serving the
+ * request, so a key whose client canonicalizes elsewhere cannot publish that site's URLs here.
+ * Degrades to `[]` on any failure.
  *
  * @param origin - The origin serving the request, e.g. `https://wemeditate.com`
  */

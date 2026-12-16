@@ -1,3 +1,15 @@
+/**
+ * Live preview: reading and verifying the credential on a preview URL. Any route renders drafts
+ * with a valid token — `/<any path>?live-preview=<token>[&scope=<slug>]` — because SahajCloud
+ * points its panel at the real page rather than at a second renderer kept approximately equal.
+ *
+ * SahajCloud signs a short-lived Ed25519 token and this site verifies it with a **public** key,
+ * committed rather than secret, because the credential rides in a URL where in-page third-party
+ * JavaScript reads `location.href`; `Referrer-Policy` governs what the browser sends, not what a
+ * script reads. The browser's half is `lib/live-preview/`, meeting this at `protocol.ts`, which
+ * must never import from here: this file reads the token.
+ */
+
 import { jwtVerify } from 'jose'
 import type { PageContextServer } from 'vike/types'
 
@@ -12,48 +24,10 @@ import {
 } from '@/lib/live-preview/protocol'
 
 /**
- * Live preview: reading and verifying the credential on a preview URL.
- *
- * ## The shape
- *
- * Any route, with a valid token, renders drafts:
- *
- *     /<any path>?live-preview=<token>[&scope=<slug>]
- *
- * There are no preview-specific routes. SahajCloud points its Live Preview panel
- * at the real page, so what an editor sees is the page, not a second renderer
- * kept approximately equal to it.
- *
- * ## Why a token and not the shared secret
- *
- * The credential rides in a URL, and `location.href` is read by in-page
- * third-party JavaScript — Sentry's session replay, and the analytics script
- * in `pages/+Head.tsx`, which posts it with every pageview. `Referrer-Policy`
- * governs what the browser sends, not what a script reads, so it reaches
- * neither. The browser-side answer is in `lib/live-preview/token-url.ts`.
- *
- * So SahajCloud signs a short-lived Ed25519 token and this site verifies it with a
- * **public** key. The key is committed, not a secret: a verification key being
- * published costs nothing, and there is no second copy of a secret to keep in
- * sync with SahajCloud.
- *
- * ⚠ **A leaked token grants nothing on its own.** SahajCloud's
- * `createAccessConfig` runs `hasPermission` first, and lifts its published-only
- * clause only for a request already authenticated as a `clients` user. What
- * would be worth something is a leaked token combined with an API key, and the
- * atlas ships a browser-usable one. That is what bounds the risk, and what
- * makes a 45–90 minute verify-only token the right size of credential.
- *
- * ⚠ **Verification is the whole gate.** A forged or expired `?live-preview=`
- * opens no session, so an invalid value renders the published page with a
- * `200`, indistinguishable from an ordinary request. Nothing tells a caller
- * whether they guessed correctly.
- *
- * ## The other half
- *
- * The browser's side of live preview is `lib/live-preview/`, and the two meet
- * at `lib/live-preview/protocol.ts`, which both import. Nothing in this file
- * may be imported from there: it reads the token.
+ * ⚠ **A leaked token grants nothing on its own.** SahajCloud's `createAccessConfig` runs
+ * `hasPermission` first and lifts its published-only clause only for a request already
+ * authenticated as a `clients` user, so what would be worth something is a leaked token plus an
+ * API key. That bounds it to a 45–90 minute token (`lib/live-preview/token-url.ts` scrubs it).
  */
 
 /**
@@ -76,18 +50,13 @@ export function toClientState(session: LivePreviewSession): LivePreviewState {
 }
 
 /**
- * The `preview` / `previewToken` pair for one SahajCloud read.
+ * The `preview` / `previewToken` pair for one SahajCloud read. The condition has a meaning the
+ * spelling does not show: **a read asks for drafts only when the panel is editing the thing being
+ * read.** A page preview must not hand drafts to the translations read, and a translations preview
+ * must leave the page published — otherwise a translator sees their strings on an unsaved draft.
  *
- * Three `data()` functions and the translations read each spelled this out,
- * and the condition has a meaning that the spelling does not show: **a read
- * asks for drafts only when the panel is editing the thing being read.** A
- * page preview must not hand drafts to the translations read, and a
- * translations preview must leave the page itself published — otherwise a
- * translator checking their strings would see them on someone's unsaved draft.
- *
- * The token goes only where `preview` is true. `createPayloadClient` already
- * drops it otherwise (`server/sahajcloud/payload-client.ts`), so this changes nothing at
- * the wire; it means a reader does not have to go and check that it does.
+ * The token goes only where `preview` is true. `createPayloadClient`
+ * (`server/sahajcloud/payload-client.ts`) already drops it otherwise, so a reader need not check.
  *
  * @param scope - what this read is fetching. The default, `null`, is the
  *   route's own primary document.
@@ -144,23 +113,21 @@ export async function verifyLivePreviewToken(
 }
 
 /**
- * The live-preview verdict for this request, computed once.
- *
- * Verification is a signature check, so it is cheap — but several `data()`
- * functions plus `onBeforeRender` all ask, and they must agree. A second call
- * that disagreed would render a draft body inside published chrome, or the
- * reverse, with nothing to show for it.
- *
- * ⚠ **Not `+onBeforeRoute`**, which is where `locale` is derived: that hook is
- * synchronous and runs on the client during client-side routing, and this check
- * is async. `data()` runs before `onBeforeRender`, so the verdict cannot be set
- * there either — hence a memo both can call.
+ * The live-preview verdict for this request, computed once. Verification is cheap, but several
+ * `data()` functions plus `onBeforeRender` all ask and they must agree: a second call that
+ * disagreed would render a draft body inside published chrome, or the reverse.
  */
+
+// ⚠ **Not `+onBeforeRoute`**, where `locale` is derived: that hook is synchronous and runs on the
+// client, and this check is async. Hence a memo both hooks can call.
 const cache = new WeakMap<object, Promise<LivePreviewSession>>()
 
 /**
- * Never throws: a preview that cannot be verified is simply not a preview, and
- * the page renders published content as it would for anyone else.
+ * Never throws: a preview that cannot be verified is simply not a preview, so the page renders
+ * published content as it would for anyone else.
+ *
+ * ⚠ **Verification is the whole gate.** A forged or expired `?live-preview=` opens no session, so
+ * it renders the published page with a `200` indistinguishable from an ordinary request.
  */
 export function loadLivePreview(pageContext: PageContextServer): Promise<LivePreviewSession> {
   return perRequest(cache, pageContext, async () => {

@@ -5,13 +5,10 @@ import type { SahajCloudEnv } from '@/server/sahajcloud/context'
 import { NOW, populateRequest, previewTokenMinter } from '@/server/routes/api/_testing'
 
 /**
- * ⚠ The gate on `/api/live-preview/populate`, which is new attack surface.
- *
- * The route attaches `SAHAJCLOUD_API_KEY` on our side, so without a signature
- * check it is an open proxy handing any caller SahajCloud's unpublished content.
- * Every case below asserts the same two things together: the status is a bare
- * **403**, and SahajCloud was **not called at all** — a gate that refuses after
- * fetching has still leaked the read.
+ * ⚠ The gate on `/api/live-preview/populate`. The route attaches `SAHAJCLOUD_API_KEY` on our side,
+ * so without a signature check it is an open proxy handing any caller SahajCloud's unpublished
+ * content. Every case asserts two things together: the status is a bare **403**, and SahajCloud
+ * was **not called at all** — a gate that refuses after fetching has still leaked the read.
  */
 
 const { createdWith, request } = vi.hoisted(() => ({

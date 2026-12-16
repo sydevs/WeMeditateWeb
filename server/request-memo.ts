@@ -13,26 +13,15 @@
 import type { PageContextServer } from 'vike/types'
 
 /**
- * ⚠ `_originalObject` is a vike internal. `dangerouslyUseInternals` is the
- * access vike documents and types for one (https://vike.dev/warning/internals),
- * and reaching it that way cannot emit vike's internal-property warning — a
- * bare `_originalObject` read stays quiet only while whoever built the proxy
- * passes `skipOnInternalProp`.
+ * ⚠ `_originalObject` is a vike internal. `dangerouslyUseInternals` is the access vike documents
+ * and types for one (https://vike.dev/warning/internals), and a bare read stays quiet only while
+ * whoever built the proxy passes `skipOnInternalProp`. The fallback keeps a plain object
+ * memoising.
  *
- * The fallback is what keeps a plain object — a unit test, Ladle — memoising.
- *
- * Not a plain `pageContext` property, which does reach both hooks — the public
- * proxy traps only `get`. But vike merges the route's result and every hook's
- * return value onto that one flat namespace through `Object.defineProperties`,
- * with no collision guard, so a clash overwrites the memo silently. The slot
- * would also need declaring in `types/vike.d.ts`, on every `pageContext` in the
- * app.
- *
- * Nor a slot under a module-local symbol, which answers both of those. vike's
- * `forkPageContext` copies every own descriptor, symbols included, so the memo
- * would survive the fork an abort renders the error page with — handing it back
- * the promise that rejected with that abort. Keying on the object is what makes
- * the error page and the preview token re-verification fail closed.
+ * Not a plain `pageContext` property, which would need declaring in `types/vike.d.ts` and which
+ * vike merges onto one flat namespace with no collision guard, so a clash overwrites the memo
+ * silently. Nor a module-local symbol: `forkPageContext` copies every own descriptor, symbols
+ * included, so the memo would survive the fork an abort renders the error page with.
  */
 export function memoKey(pageContext: PageContextServer): object {
   return pageContext.dangerouslyUseInternals?._originalObject ?? pageContext

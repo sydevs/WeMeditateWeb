@@ -1,14 +1,11 @@
 /**
- * Every route the Worker answers ahead of Vike, one folder each at the path it
- * serves: `/api/live-preview/populate` is `api/live-preview/populate/route.ts`,
- * `/robots.txt` is `robots.txt/route.ts`, and a `:param` segment adds no
- * folder. A route's test and anything only it reads sit beside it; a `_` file
- * is shared by the routes around it. `tests/guards/route-files.test.ts` holds
- * the tree and this list to each other.
+ * Every route the Worker answers ahead of Vike, one folder each at the path it serves, with its
+ * test and anything only it reads beside it and a `_` file shared by the routes around it.
+ * `tests/guards/route-files.test.ts` holds the tree and this list to each other.
  *
- * These routes run inside the `contextStorage()` middleware (registered
- * first in entry.ts), so `getSahajCloudContext()` resolves the API key
- * normally, and before Vike's handler, so they win over the page catch-all.
+ * These routes run inside the `contextStorage()` middleware, registered first in entry.ts, so
+ * `getSahajCloudContext()` resolves the API key normally — and before Vike's handler, so they win
+ * over the page catch-all.
  */
 
 import type { Hono } from 'hono'

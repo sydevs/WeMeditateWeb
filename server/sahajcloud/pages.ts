@@ -1,6 +1,4 @@
-/**
- * Reads a page by slug, and the locales it is published in.
- */
+/** Reads a page by slug, and the locales it is published in. */
 
 import { createPayloadClient } from './payload-client'
 import { degrade, withRetry } from '@/server/error-utils'
@@ -40,11 +38,9 @@ export async function getPageBySlug(
           slug: { equals: options.slug },
         },
         locale: options.locale,
-        // ⚠ Under `draft: true` Payload matches the DRAFT version's slug, so a
-        // draft that renames its slug is reachable at its new URL — which is
-        // exactly the URL SahajCloud's `buildPageWebPath` composes for the
-        // panel. The two agreeing is not a coincidence; it is why the panel
-        // and the site share one composer.
+        // ⚠ Under `draft: true` Payload matches the DRAFT version's slug, so a draft that renames
+        // its slug is reachable at its new URL — exactly the URL SahajCloud's `buildPageWebPath`
+        // composes for the panel, which is why the two share one composer.
         draft: isPreview,
         limit: 1,
         // Depth 3 so relationships embedded in `content` blocks (showcase,
@@ -81,29 +77,16 @@ export async function getPageBySlug(
 }
 
 /**
- * One page's per-locale publish state, `{ en: 'published', de: 'draft' }`,
- * for `advertisedLocales` to turn into an `hreflang` cluster.
+ * One page's per-locale publish state, `{ en: 'published', de: 'draft' }`, for
+ * `advertisedLocales` to turn into an `hreflang` cluster.
  *
- * A **second, locale-agnostic read** beside the content read, not a
- * replacement for it. `locale: 'all'` turns every localized field into a
- * `{ locale: value }` map, which every consumer of `Page` would have to
- * unpick; this read selects `_status` alone, so the content read keeps its
- * ordinary single-locale shape. It sends no locale, so every locale of a
- * page issues the same URL and shares one edge entry.
+ * A **second, locale-agnostic read** beside the content read, never a replacement: `locale: 'all'`
+ * turns every localized field into a `{ locale: value }` map, which every consumer of `Page` would
+ * have to unpick, so this selects `_status` alone and sends no locale, sharing one edge entry
+ * across locales. It answers `{}`, never `null`, and degrades to `{}` after a single attempt.
  *
- * Returns `{}` — never `null` — for a page that is missing or has no
- * status, so `advertisedLocales` has a map to walk either way.
- *
- * Degrades to `{}` on failure, after a single attempt. The page content is
- * already in hand by then, and retrying for seconds to decorate the head
- * would cost more than the decoration is worth.
- *
- * The one cast sits here, at the boundary where `locale: 'all'` is applied:
- * the generated `Page._status` spells the field as the plain string a
- * single-locale read returns, and this is the only read that asks for the
- * map. `advertisedLocales` keeps its own runtime guard regardless — the
- * sitemap hands it a `_status` straight off a generated document type, and
- * meditations and lectures really do return a string or nothing there.
+ * The one cast sits at that boundary: the generated `Page._status` spells the field as the plain
+ * string a single-locale read returns, and this is the only read asking for the map.
  */
 export async function getPageLocaleStatus(options: {
   slug: string

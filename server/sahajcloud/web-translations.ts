@@ -1,6 +1,4 @@
-/**
- * Reads the `wm-web-translations` global.
- */
+/** Reads the `wm-web-translations` global. */
 
 import { createPayloadClient } from './payload-client'
 import type { Locale } from '@/types/sahajcloud'
@@ -11,18 +9,14 @@ import {
 import { withRetryUnlessPreview } from './query'
 
 /**
- * Gets the UI strings for a locale, from the `wm-web-translations` global.
+ * Gets the UI strings for a locale, from the `wm-web-translations` global. SahajCloud fills every
+ * declared key on an API-client read (SahajCloud #1377) — the locale's published override, then
+ * its committed machine translation, then English — so the site does no merge of its own and a
+ * locale nobody published still serves machine text rather than `{}`.
  *
- * SahajCloud fills every declared key on an API-client read (SahajCloud #1377)
- * — the locale's published override, then its committed machine translation,
- * then English — so the site does no merge of its own, and a locale nobody
- * published still serves machine text rather than `{}`.
- *
- * Errors propagate; `loadSiteContext` degrades to the declared English rather
- * than failing the page.
- *
- * The result holds no screen-reader strings: SahajCloud declares none, and
- * `loadTranslations` mounts them from `lib/i18n/a11y/`.
+ * Errors propagate; `loadSiteContext` degrades to the declared English. The result holds no
+ * screen-reader strings: SahajCloud declares none, and `loadTranslations` mounts them from
+ * `lib/i18n/a11y/`.
  *
  * @param options.locale - The locale to retrieve strings in
  * @param options.preview - If true, fetch with preview credentials

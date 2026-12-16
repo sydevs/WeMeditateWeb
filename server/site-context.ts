@@ -1,19 +1,11 @@
 /**
- * One read of each site global per request.
+ * One read of each site global per request. Every page needs `wm-web-translations`, and every
+ * chromed page also needs `wm-web-config`.
  *
- * Every page needs `wm-web-translations` (every UI string), and every
- * chromed page also needs `wm-web-config` (navigation, audiences, the
- * locale set). Each `+data.ts` used to call `getWebConfig` itself, so
- * adding a second global would have doubled the per-request reads.
- *
- * The two globals are memoised **separately**. That split matters:
- * `+onBeforeRender` runs for every route including the embed ones, which
- * deliberately fetch no config ("there is no nav to populate"). Loading them
- * together would have made every iframe embed pay for a populated config read
- * it never renders.
- *
- * Both go through `perRequest` (`server/request-memo.ts`), which owns the
- * keying and the lifetime.
+ * The two are memoised **separately**, through `perRequest` (`server/request-memo.ts`), which owns
+ * the keying and the lifetime. That split matters: `+onBeforeRender` runs for every route, the
+ * embed ones included, which deliberately fetch no config — loading them together would make
+ * every iframe embed pay for a populated config read it never renders.
  */
 
 import { render } from 'vike/abort'
@@ -51,24 +43,16 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
 }
 
 /**
- * Loads the locale's UI strings, once per request.
+ * Loads the locale's UI strings, once per request, degrading to the declared English where the
+ * read fails or answers an empty global.
  *
- * Degrades to the declared English in two cases:
+ * ⚠ SahajCloud fills every declared key from code — the locale's override, its machine
+ * translation, then English (SahajCloud #1377) — so a short answer is an upstream fault, never a
+ * half-published locale, and nothing here merges. Either degrade is met on every render, so each
+ * reaches Sentry through `warnOnce`.
  *
- * - the read fails, and
- * - the read succeeds but the global is empty. A global with nothing in it is
- *   not usable at all.
- *
- * ⚠ SahajCloud fills every declared key from code — the locale's override, its
- * machine translation, then English (SahajCloud #1377). So a short answer is an
- * upstream fault, never a half-published locale, and nothing here merges.
- *
- * Either degrade is met on every render, so each reaches Sentry through
- * `warnOnce` — one event per locale and reason per isolate. `console.warn`
- * still records every occurrence.
- *
- * Whichever strings result, the locale's screen-reader strings are mounted on
- * them last, so even the English fallback speaks the visitor's language there.
+ * Whichever strings result, the locale's screen-reader strings are mounted last, so even the
+ * English fallback speaks the visitor's language there.
  */
 export function loadTranslations(pageContext: PageContextServer): Promise<WebTranslations> {
   const locale = pageContext.locale
@@ -108,30 +92,22 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
 }
 
 /**
- * Loads the site config and the locale's UI strings, once per request.
+ * Loads the site config and the locale's UI strings, once per request. Throws Vike's 404 where the
+ * URL carries a locale the site does not offer; `getWebConfig` normalises an unconfigured
+ * `availableLocales` to `['en']`, so English always resolves. A failed config read propagates —
+ * without it there is no navigation and no home page, so the error page is the honest answer.
  *
- * Throws Vike's 404 when the URL carries a locale the site does not offer.
- * `getWebConfig` normalises an unconfigured `availableLocales` to `['en']`,
- * so English always resolves.
- *
- * A config read that fails still propagates — without it there is no
- * navigation and no home page, so the error page is the honest answer.
- *
- * `everyLocale` lifts the 404 for a route that answers in every locale
- * SahajCloud defines, offered here or not: the atlas, whose other language
- * pages SahajCloud links to `/{locale}/map` on this site
+ * `everyLocale` lifts the 404 for a route that answers in every locale SahajCloud defines, offered
+ * here or not: the atlas, whose other language pages SahajCloud links to `/{locale}/map`
  * (sydevs/SahajAtlasWeb#667).
  */
 export function loadSiteContext(
   pageContext: PageContextServer,
   { everyLocale = false }: { everyLocale?: boolean } = {},
 ): Promise<SiteContext> {
-  // ⚠ The memo keys on the request alone, so the flag belongs to whichever
-  // caller asks first. Each route's `data()` is the only one today; a second
-  // caller in a map request would inherit the lift, and one added ahead of
-  // `data()` would take it away. Keying the memo on the flag instead would
-  // load the globals twice for the one request it is meant to load them once
-  // for.
+  // ⚠ The memo keys on the request alone, so the flag belongs to whichever caller asks first —
+  // each route's `data()` is the only one today. Keying the memo on the flag instead would load
+  // the globals twice for the one request it is meant to load them once for.
   return perRequest(contextCache, pageContext, async () => {
     const locale = pageContext.locale
 
@@ -142,14 +118,12 @@ export function loadSiteContext(
       loadTranslations(pageContext),
     ])
 
-    // A locale prefix the site does not offer is not a page. 404 rather than
-    // rendering English under a French URL.
-    //
-    // ⚠ **Except under preview.** `availableLocales` is an operator's list, so
-    // a translator working in a locale nobody has added yet would 404 before
-    // rendering a single string — the one case they most need to see. The list
-    // exists to stop the PUBLIC meeting a half-translated site; an
-    // authenticated preview is precisely who it should not apply to.
+    // A locale prefix the site does not offer is not a page: 404 rather than rendering English
+    // under a French URL.
+
+    // ⚠ **Except under preview.** `availableLocales` is an operator's list, so a translator
+    // working in a locale nobody has added yet would 404 before rendering a single string. The
+    // list exists to stop the PUBLIC meeting a half-translated site.
     if (!everyLocale && !preview.active && !settings.availableLocales.includes(locale)) {
       throw render(404, `Locale "${locale}" is not available.`)
     }

@@ -1,28 +1,14 @@
 /**
- * SahajCloud query functions for the PayloadCMS REST API.
+ * SahajCloud query functions for the PayloadCMS REST API, each taking its apiKey and baseURL from
+ * the request context rather than from its caller.
  *
- * Each function gets its config (apiKey, baseURL) from the request context.
- * Callers do not pass these values.
+ * No cache here. A subrequest to `cloud.sydevelopers.com` is a read through that zone's
+ * Cloudflare cache, which SahajCloud purges by `Cache-Tag` on every write — the only cache these
+ * reads have, and the only one an editor's save can reach (#98).
  *
- * ## Caching
- *
- * None here. A subrequest to `cloud.sydevelopers.com` is a read through
- * that zone's Cloudflare cache, which SahajCloud purges by `Cache-Tag` on
- * every write. That is the only cache these reads have, and the only one
- * an editor's save can reach (#98).
- *
- * ## Error handling
- *
- * Errors propagate so error-utils.ts can retry them:
- * - Single-item queries (getPageBySlug, getDocumentById) return null for an
- *   empty result, then let errors propagate. `getDocumentById` also answers a
- *   404 with null: an id the collection does not hold is an empty result the
- *   SDK happens to report as a throw.
- * - The global query (getWebConfig) lets errors propagate. The SDK throws a
- *   PayloadSDKError carrying the status, so error-utils.ts classifies it.
- *
- * error-utils.ts classifies by HTTP status where the error carries one, and
- * falls back to message patterns for errors that do not (a network TypeError).
+ * Errors propagate so error-utils.ts can classify and retry them, by HTTP status where the error
+ * carries one and by message pattern where it does not. A single-item query answers `null` for an
+ * empty result, `getDocumentById` reading a 404 as one of those.
  */
 
 import { withRetry } from '@/server/error-utils'

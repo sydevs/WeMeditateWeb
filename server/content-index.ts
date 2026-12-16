@@ -1,18 +1,12 @@
 /**
- * Server-side pre-resolution for `content-index` blocks.
+ * Server-side pre-resolution for `content-index` blocks, so the renderer has their cards during
+ * SSR.
  *
- * A `content-index` block carries a SahajCloud-computed virtual `apiEndpoint`
- * (path, filters, and limit) that describes the live list it should show.
- * An API client cannot fetch that endpoint as-is: a collection read
- * requires `select`, and the lectures `/for-audience` endpoint needs
- * runtime audience context. So this module takes the computed endpoint,
- * appends the `select`, `locale`, and `depth` the backend requires,
- * fetches it, and attaches the resulting cards to the block. The renderer
- * can then display them synchronously during SSR.
- *
- * Anything it cannot resolve — an unknown type, a failed fetch, lectures
- * with no audiences — degrades to an empty list, so the block renders
- * nothing instead of breaking the page.
+ * A block carries a SahajCloud-computed virtual `apiEndpoint` describing the live list it should
+ * show, which an API client cannot fetch as-is: a collection read requires `select`, and the
+ * lectures `/for-audience` endpoint needs runtime audience context. This appends what the backend
+ * requires and attaches the cards. Anything it cannot resolve — an unknown type, a failed fetch,
+ * lectures with no audiences — degrades to an empty list rather than breaking the page.
  */
 
 import { sahajCloudFetch } from './sahajcloud/fetch'
@@ -33,12 +27,9 @@ import { audienceIdList } from './sahajcloud'
 import type { Track } from '@/lib/media/audio'
 
 /**
- * Per-type query fragments, appended to the SahajCloud-computed endpoint:
- * - `select` is mandatory. The backend rejects an API-client read without it.
- * - `populate` returns the fields of related docs a card or track needs:
- *   song album credit, artwork, and tags, or lecture user-choice titles.
- * - `depth` reaches those relations (songs need depth 2, for album to
- *   artwork).
+ * Per-type query fragments, appended to the SahajCloud-computed endpoint. `select` is mandatory:
+ * the backend rejects an API-client read without it. `populate` returns the related fields a card
+ * or track needs, and `depth` reaches them — songs need 2, for album to artwork.
  */
 const QUERY_BY_TYPE: Record<
   Exclude<ContentIndexBlockFields['type'], 'user-choices'>,
@@ -48,13 +39,10 @@ const QUERY_BY_TYPE: Record<
     select: 'select[title]=true&select[slug]=true&select[meta]=true&select[tags]=true',
     depth: 1,
   },
-  // A `meditations` block resolves to user-choice categories (a
-  // duration/mood picker), not meditation docs. Select each category's
-  // title (the filter-pill label) and its four time-of-day meditation
-  // slots. Then populate those meditations (title, label, thumbnail,
-  // duration) and their thumbnail images. `url` needs `filename` too: the
-  // upload virtual-field gotcha. depth 2 reaches category, then meditation,
-  // then image. See `meditationCardsFromUserChoices`.
+  // A `meditations` block resolves to user-choice categories — a duration/mood picker — not
+  // meditation docs, so depth 2 reaches category, then meditation, then image.
+  // `url` needs `filename` too: the upload virtual-field gotcha. See
+  // `meditationCardsFromUserChoices`.
   meditations: {
     select:
       'select[title]=true&select[morningMeditation]=true&select[afternoonMeditation]=true&select[eveningMeditation]=true&select[nightMeditation]=true',
@@ -68,12 +56,10 @@ const QUERY_BY_TYPE: Record<
     depth: 1,
   },
   songs: {
-    // A Song is an upload. `url` and `thumbnailURL` are virtual fields the
-    // upload afterRead hook derives from `filename`. Select `filename`, or
-    // both fields return null and every track drops (an empty
-    // MusicLibrary). The same applies to related image uploads:
-    // `populate[images][filename]` lets the album artwork's url compute. A
-    // url-only populate returns null.
+    // A Song is an upload, so `url` and `thumbnailURL` are virtual fields the afterRead hook
+    // derives from `filename`: select `filename`, or both return null and every track drops. The
+    // same applies to a related image upload, where `populate[images][filename]` is what lets the
+    // album artwork's url compute.
     select:
       'select[title]=true&select[album]=true&select[url]=true&select[tags]=true&select[duration]=true&select[thumbnailURL]=true&select[filename]=true',
     populate:
@@ -98,11 +84,9 @@ interface ResolveOptions {
 }
 
 /**
- * Drops every `key=…` param from a path-and-query string. The
- * SahajCloud-computed endpoint sometimes bakes in its own `depth` (for example,
- * the meditations user-choices feed). The per-type `depth` here must be
- * the only one: a duplicate `depth` param parses to an array, and the
- * backend then 400s ("populate required when depth > 1").
+ * Drops every `key=…` param from a path-and-query string. The SahajCloud-computed endpoint
+ * sometimes bakes in its own `depth`, and the per-type one here must be the only one: a duplicate
+ * parses to an array, and the backend then 400s ("populate required when depth > 1").
  */
 function stripQueryParam(endpoint: string, key: string): string {
   const [path, query = ''] = endpoint.split('?')

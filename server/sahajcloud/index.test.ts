@@ -29,11 +29,9 @@ vi.mock('./context', () => ({
 const { captureMessage } = vi.hoisted(() => ({ captureMessage: vi.fn() }))
 
 vi.mock('@sentry/cloudflare', () => ({ captureMessage }))
-// The stub runs the read once, so no test waits on real backoff.
-// `retrySpy` keeps the config visible to the tests that assert one, and
-// `retried.error` the error the ladder was handed, which is what decides
-// whether a real withRetry would try again.
-// error-utils.test.ts covers what withRetry itself does.
+// The stub runs the read once, so no test waits on real backoff. `retrySpy` keeps the config
+// visible to the tests that assert one, and `retried.error` the error the ladder was handed,
+// which decides whether a real withRetry would try again. error-utils.test.ts covers withRetry.
 const { retrySpy, retried } = vi.hoisted(() => ({
   retrySpy: vi.fn(),
   retried: { error: undefined as unknown },

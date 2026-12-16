@@ -1,41 +1,13 @@
 /**
- * `POST /api/live-preview/populate` — Payload's population round trip, run
- * server-side.
+ * `POST /api/live-preview/populate` — Payload's population round trip, run server-side because
+ * the browser cannot: `SAHAJCLOUD_API_KEY` is a server-only secret, and the SDK's handler POSTs
+ * with `credentials: 'include'` while SahajCloud answers a wildcard `Access-Control-Allow-Origin`
+ * with no `Allow-Credentials`, which browsers refuse. The wildcard is load-bearing for the atlas
+ * widget on third-party hosts, so the request moves rather than the CORS header.
  *
- * ## Why it exists
- *
- * A live-preview message carries the admin form's unsaved document, in which
- * every relationship is a bare id. `mergeData` sends that document back to the
- * SahajCloud to have the relationships populated, and the answer is what the page
- * renders. Two things stop the browser doing it directly:
- *
- * - **the credential.** `SAHAJCLOUD_API_KEY` is a server-only secret, and the
- *   SahajCloud answers an unauthenticated read with a 403 (verified against
- *   production).
- * - **CORS.** The SDK's default handler POSTs with `credentials: 'include'`
- *   while SahajCloud answers `Access-Control-Allow-Origin: *` with no
- *   `Allow-Credentials`, a pairing browsers refuse. The wildcard is
- *   load-bearing for the atlas widget on third-party hosts, so it is the
- *   request that moves, not the CORS header.
- *
- * Same-origin, both problems are gone: no preflight, and the key never leaves
- * the server.
- *
- * ## The gate
- *
- * ⚠ **The token is re-verified here, and nothing else guards this route.**
- * The API key is attached on OUR side, so a caller who reaches the forward has
- * SahajCloud's unpublished content. A refusal is a bare 403 with no body: a
- * caller learns that it was refused, never why, and never whether the document
- * they named exists.
- *
- * ## The read shape
- *
- * `documentReadArgs` repeats what the server render asked for. SahajCloud
- * requires `select` from an API client and `populate` at depth > 1, and prunes
- * its answer to `select` — all three verified against production. The shape
- * goes in the BODY, not the query string: under the method override the body
- * wins, so a `depth` in the query would be silently overridden by Payload's.
+ * ⚠ **The token is re-verified here, and nothing else guards this route.** The API key is attached
+ * on our side, so a caller who reaches the forward has SahajCloud's unpublished content. A refusal
+ * is a bare 403 with no body.
  */
 
 import type { Hono } from 'hono'
@@ -55,17 +27,10 @@ import { parseLocale } from '@/lib/i18n/locales'
 const HTTP_METHOD_OVERRIDE_HEADER = 'X-Payload-HTTP-Method-Override'
 
 /**
- * One document the populate proxy will read, or `null` for anything else.
- *
- * `mergeData` spells its endpoint `<collectionSlug>/<id>`, or
- * `globals/<slug>`. Only the collections `getDocumentById` already reads are
- * accepted, which is a closed list rather than a shape test: it rules out a
- * traversal, an unrelated collection, and every global at once.
- *
- * Globals are refused on purpose and nothing is lost by it. SahajCloud emits
- * `scope=` for a global preview, `useDocumentPreviewActive()` is false under a
- * scope, and so no subscriber for a global is ever mounted (see
- * `lib/live-preview/document.tsx`).
+ * One document the populate proxy will read, or `null` for anything else. Only the collections
+ * `getDocumentById` already reads are accepted, which is a closed list rather than a shape test:
+ * it rules out a traversal, an unrelated collection, and every global at once. Nothing is lost by
+ * refusing a global — no subscriber for one is ever mounted (`lib/live-preview/document.tsx`).
  */
 function parsePopulateEndpoint(raw: string | undefined) {
   const [collection, id, ...rest] = (raw ?? '').split('/')
@@ -116,6 +81,10 @@ export function registerLivePreviewPopulate(app: Hono<SahajCloudEnv>): void {
           // The incoming document has already had its locales flattened.
           flattenLocales: false,
           locale: parseLocale(locale),
+          // What the server render asked for, repeated: SahajCloud requires `select` from an API
+          // client and `populate` at depth > 1, and prunes its answer to `select`. In the BODY,
+          // not the query string — under the method override the body wins, so a query `depth`
+          // would be silently overridden by Payload's.
           ...documentReadArgs(target.collection),
         },
         init: { headers: { [HTTP_METHOD_OVERRIDE_HEADER]: 'GET' } },

@@ -1,6 +1,4 @@
-/**
- * Reads the `wm-web-config` global, and keeps only the nav pages that are published.
- */
+/** Reads the `wm-web-config` global, and keeps only the nav pages that are published. */
 
 import { createPayloadClient } from './payload-client'
 import { warnOnce } from '@/server/error-utils'
@@ -38,20 +36,13 @@ export function partitionPublishedPages(pages: (number | NavPage)[] | null | und
 }
 
 /**
- * Gets the WebConfig (site configuration).
+ * Gets the WebConfig, the singleton global holding the site's important page references. It drops
+ * an unresolved reference, believed unpublished, so the layout never renders a dead `/undefined`
+ * link, and reports each drop so the SahajCloud data gap stays visible.
  *
- * This singleton global holds references to important pages across the
- * site: the home page, featured pages, class pages, and more.
- *
- * This function drops unresolved page references (believed unpublished), so
- * the layout never renders a dead `/undefined` link, and reports each drop
- * to Sentry so the underlying SahajCloud data gap stays visible.
- *
- * This global has no drafts, so there is no preview variant to read. It
- * carried a `preview` flag only to bypass a 24 h KV entry; the edge cache
- * that replaced it expires within 600s on its own, so an editor sees a nav
- * or home-page change without one. The upstream purge-on-write only
- * shortens that wait — see CACHING.md, it is best-effort.
+ * The global has no drafts, so there is no preview variant to read: the edge cache expires within
+ * 600s on its own, so an editor sees a nav or home-page change without one. The upstream
+ * purge-on-write only shortens that wait — CACHING.md says it is best-effort.
  *
  * @returns The web configuration with populated page relationships
  */
