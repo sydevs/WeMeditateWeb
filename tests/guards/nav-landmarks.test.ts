@@ -1,16 +1,11 @@
 /**
- * Every `<nav>` carries an accessible name.
+ * Every `<nav>` carries an accessible name. A page opens several navigation landmarks, and a
+ * screen reader lists them all under one name unless each says which it is — "navigation,
+ * navigation, navigation" as the whole menu structure (axe `landmark-unique`, #278).
  *
- * A page here opens several navigation landmarks: the main menu, the footer's
- * links, its languages, and on `/map` a breadcrumb trail. A screen reader
- * lists them all under one name unless each says which it is, so
- * "navigation, navigation, navigation" is the whole menu structure (axe
- * `landmark-unique`). Three were unnamed when this landed (#278).
- *
- * Run it against the source, not the render: a landmark is a fact about the
- * code, and the next nav is added in a component no test happens to render.
- * `sourceFiles` drops stories and specs, which open unnamed demo navs on
- * purpose.
+ * Run against the source, not the render: a landmark is a fact about the code, and the next nav
+ * is added in a component no test happens to render. `sourceFiles` drops stories and specs, which
+ * open unnamed demo navs on purpose.
  */
 
 import { describe, it, expect } from 'vitest'

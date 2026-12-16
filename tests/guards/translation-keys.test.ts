@@ -1,26 +1,13 @@
 /**
- * The declaration and the call sites must name the same keys.
+ * The declaration and the call sites must name the same keys. `tsc` catches one direction only: a
+ * key a call site asks for but nothing declares is a compile error, because `TranslationKey`
+ * derives from the declaration. A key the declaration carries that nothing reads is not — it
+ * stays in SahajCloud, and a translator keeps paying for a string no page renders.
  *
- * `lib/i18n/schema.json` is the site's own list of the words it needs
- * translated, so it can drift in two directions, and `tsc` catches only one of
- * them. A key a call site asks for but nothing declares is a compile error,
- * because `TranslationKey` derives from the declaration. A key the declaration
- * carries that nothing reads any more is not: it stays in SahajCloud, and a
- * translator keeps paying for a string no page renders.
- *
- * `lib/i18n/a11y/en.json` drifts the same two ways, and nothing upstream
- * sweeps it, so both families are checked here against one scan of the call
- * sites. That one scan serves two directions with opposite tolerances: a key
- * it misses asks for a deletion, and a string it wrongly takes for a key asks
- * for a declaration. It is scoped to a `t()` call's first argument for the
- * second reason, and searches the whole of it for the first.
- *
- * This guard also checks that each declared leaf carries the two things a
- * translator needs — English to work from, and a note saying where the words
- * appear.
- *
- * It reads the source rather than importing it, so it covers every call site
- * without rendering anything.
+ * `lib/i18n/a11y/en.json` drifts the same two ways and nothing upstream sweeps it, so both
+ * families are checked against one scan of the call sites. That scan serves two directions with
+ * opposite tolerances, which is why it is scoped to a `t()` call's first argument and searches the
+ * whole of it. It reads the source rather than importing it, so it covers every call site.
  */
 
 import { describe, it, expect } from 'vitest'
@@ -60,12 +47,9 @@ function isTranslator(expression: ts.LeftHandSideExpression): boolean {
 }
 
 /**
- * Every key reached through a lookup table rather than a literal.
- *
- * A key indexed out of a table is invisible to the source scan. Each table
- * here is a `Record<…, TranslationKey>`, so adding one means adding it to this
- * list — and the unread direction below reads it, so an omitted table makes
- * the guard demand the deletion of a key the site does render.
+ * Every key reached through a lookup table rather than a literal, which the source scan cannot
+ * see. The unread direction below reads this list, so an omitted table makes the guard demand the
+ * deletion of a key the site does render.
  */
 const TABLED: TranslationKey[] = [
   ...Object.values(ErrorType).flatMap((type) => [errorTitleKey(type), errorMessageKey(type)]),
@@ -80,13 +64,10 @@ interface CallSite {
 }
 
 /**
- * Every key literal a `t()` call names. One scan: it globs and reads 300-odd
- * files.
- *
- * Read from the syntax tree rather than matched off the text, because the key
- * is not always the next token after `t(` — `ColumnCarousel` picks between two
- * by a ternary. A key the scan cannot see is a key the unread direction below
- * asks to delete, so the whole argument is searched.
+ * Every key literal a `t()` call names, in one scan of 300-odd files. Read from the syntax tree
+ * rather than matched off the text, because the key is not always the next token after `t(`. A key
+ * the scan cannot see is one the unread direction below asks to delete, so the whole argument is
+ * searched.
  */
 const QUOTED: CallSite[] = sourceFiles(SOURCE_GLOBS).flatMap((path) => {
   const file = relative(repoRoot, path)
@@ -114,13 +95,9 @@ const QUOTED: CallSite[] = sourceFiles(SOURCE_GLOBS).flatMap((path) => {
 const DECLARED = DECLARED_LEAVES.map(({ path, node }) => ({ key: path.join('.'), node }))
 
 /**
- * Every screen-reader key, spelled the way a call site passes it.
- *
- * Taken from `context.json` rather than flattened out of `en.json`, because a
- * translator note is written per key and a plural family gets one note, so this
- * file already holds the family by its base — the spelling `t()` takes with a
- * `count`. `a11y.test.ts` pins it to English's own keys, so one collapse serves
- * both, and no second plural strip can drift from `StripPlural`'s.
+ * Every screen-reader key, spelled the way a call site passes it. Taken from `context.json` rather
+ * than flattened out of `en.json`, because a plural family gets one note, so that file already
+ * holds the family by its base — the spelling `t()` takes with a `count`.
  */
 const DECLARED_A11Y = Object.entries(a11yContext).flatMap(([tab, group]) =>
   Object.keys(group).map((key) => `${tab}.a11y.${key}`),
@@ -130,27 +107,18 @@ const DECLARED_A11Y = Object.entries(a11yContext).flatMap(([tab, group]) =>
 const READ = new Set<string>([...QUOTED.map(({ key }) => key), ...TABLED])
 
 /**
- * Screen-reader keys a branch in flight reads, which no scan of `main` can see.
- *
- * `TABLED` above names what the scan cannot follow; this names what it cannot
- * reach. Deleting one of these would take every locale file with it and break the
- * branch that reads it, so each is held against the work that lands it. The
- * second test below is the expiry: an entry fails once the app reads its key.
+ * Screen-reader keys a branch in flight reads, which no scan of `main` can see. `TABLED` names
+ * what the scan cannot follow; this names what it cannot reach. Deleting one would take every
+ * locale file with it, so each is held against the work that lands it, and the second test below
+ * is the expiry: an entry fails once the app reads its key.
  */
 const HELD: Record<string, string> = {}
 
 /**
- * Visible keys nothing reads since the design was removed ahead of the
- * redesign (#404), kept declared on purpose.
- *
- * A screen-reader key's words live in this repo, so deleting one loses nothing
- * `git` cannot return. A visible key's words live in SahajCloud, and its save
- * hook drops a stored value for a key the schema no longer declares
- * (`onlyDeltas`, sydevs/SahajCloud#1377). Nobody has shown that an editor's
- * wording survives a key leaving this file and coming back, so these stay
- * until the redesign (#403) either reads each one again or decides it is gone.
- * The second test below is the expiry: an entry fails once the app reads its
- * key, or once the key is no longer declared.
+ * Visible keys nothing reads since the design was removed ahead of the redesign (#404), kept
+ * declared on purpose: a visible key's words live in SahajCloud, whose save hook drops a stored
+ * value for a key the schema no longer declares (`onlyDeltas`, sydevs/SahajCloud#1377). The
+ * second test below is the expiry.
  */
 const HELD_DECLARED = new Set([
   'common.general.show_more',
@@ -188,13 +156,9 @@ const HELD_DECLARED = new Set([
 ])
 
 /**
- * True when the key resolves to real copy.
- *
- * This asks the runtime accessor rather than re-walking the declaration, so
- * the guard cannot drift from what `createT` actually does — including its
- * plural-family fallback, which `count` exercises. `createT` returns the
- * key path itself when it finds nothing, which is the failure being
- * detected.
+ * True when the key resolves to real copy. This asks the runtime accessor rather than re-walking
+ * the declaration, so the guard cannot drift from what `createT` does, its plural-family fallback
+ * included. `createT` returns the key path itself when it finds nothing, which is the failure.
  */
 function resolves(key: string): boolean {
   return enT(key as TranslationKey, { count: 1 }) !== key

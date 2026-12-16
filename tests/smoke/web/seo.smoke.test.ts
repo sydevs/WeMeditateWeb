@@ -1,15 +1,11 @@
 /**
- * Smoke specs for the share metadata and JSON-LD every content route serves,
- * against the deployed Cloudflare preview.
- *
- * The unit guard proves a built document reaches the markup. Only the
- * preview proves the route built one from real SahajCloud content, through
- * the real data hooks — a page, a meditation and a lecture each reach
+ * Smoke specs for the share metadata and JSON-LD every content route serves, against the deployed
+ * preview. The unit guard proves a built document reaches the markup; only the preview proves the
+ * route built one from real SahajCloud content, and a page, a meditation and a lecture each reach
  * `lib/seo/content-seo.ts` by a different path.
  *
- * ⚠ `og:url` on the indexable host cannot be checked here: a preview serves
- * its own `workers.dev` origin, and the canonical is the request origin by
- * design. sydevs/WeMeditateWeb#160's post-switch check covers that.
+ * ⚠ `og:url` on the indexable host cannot be checked here: a preview serves its own `workers.dev`
+ * origin, and the canonical is the request origin by design (sydevs/WeMeditateWeb#160).
  */
 import { describe, it, expect } from 'vitest'
 import {

@@ -1,27 +1,13 @@
 /**
- * A utility naming an undeclared token compiles to no CSS, and nothing says so:
- * not the build, not the linter, not the suite. #176's dead classes were visible
- * all the same, because v4 defaults a border colour and an SVG `fill` to
- * `currentColor`, so the element silently took the inherited text colour.
+ * A utility naming an undeclared token compiles to no CSS, and nothing says so: not the build, not
+ * the linter, not the suite. #176's dead classes were visible all the same, because v4 defaults a
+ * border colour and an SVG `fill` to `currentColor`.
  *
- * Tailwind itself decides what is dead here. `candidatesToCss` compiles a
- * candidate against the real stylesheet and answers `null` when it emits
- * nothing, so the guard models no token sets, no keywords, no variants and no
- * arbitrary-value syntax. That is what the hand-rolled rule could not do: it
- * matched colour utilities by scale, which left a token off a numeric scale
- * (`error-light` beside the declared `error-dark`) and every non-colour
- * namespace unchecked, and it needed a special case for `font-stretch-*`
- * because that prefix carries keywords as well as tokens.
- *
- * Tailwind decides the **reach** too, for the colour namespace: a root takes a
- * colour exactly when `<root>-<a declared colour token>` compiles. So the list
- * follows a version bump on its own, and covers roots a hand-written one missed
- * (`mask-*-from`, `scrollbar-thumb`, `border-x`).
- *
- * Three shapes are deliberately out of scope. An arbitrary value (`text-[16px]`,
- * `bg-(--var)`) names no token, a match preceded by `<word>-` is a slug rather
- * than a utility — `how-to-begin` is not a gradient stop — and a match followed
- * by `:` or `=` is CSS rather than a class.
+ * Tailwind itself decides what is dead: `candidatesToCss` compiles a candidate against the real
+ * stylesheet and answers `null` when it emits nothing, so the guard models no token sets, no
+ * keywords, no variants and no arbitrary-value syntax. It decides the **reach** too — a root takes
+ * a colour exactly when `<root>-<a declared colour token>` compiles — so the list follows a
+ * version bump on its own.
  */
 
 import { describe, it, expect } from 'vitest'
@@ -63,21 +49,10 @@ const WATCHED_PREFIXES = ((): string[] => {
 })()
 
 /**
- * Longest root first, so `mask-x-from` wins over the `from` it contains. A
- * variant prefix is dropped rather than matched: it cannot make a dead utility
- * live, or a live one dead. A trailing `/50` opacity and `!` important belong
- * to the candidate, so the compiler is handed both.
- *
- * The token must open and close on an alphanumeric, and nothing class-shaped
- * may follow it. That is what keeps an interpolated `` `bg-teal-${step}` `` out:
- * matched loosely it yields `bg-teal-`, or `bg-teal` on a retry, and neither is
- * a utility anyone wrote.
- *
- * A `:` or `=` next is the other exclusion, and it covers the larger surface:
- * 44 kebab-case CSS property names sit under a watched root and compile to
- * nothing, `stroke-width` and `font-family` among them. A declaration, an
- * arbitrary property (`[stroke-width:2px]`) and an SVG attribute all put a
- * separator straight after the name; a class never has one there.
+ * Longest root first, so `mask-x-from` wins over the `from` it contains. A variant prefix is
+ * dropped: it cannot make a dead utility live, or a live one dead. The token opens and closes on
+ * an alphanumeric with nothing class-shaped after, which keeps `` `bg-teal-${step}` `` out, and a
+ * `:` or `=` next excludes the 44 CSS property names under a root that compile to nothing.
  */
 const CANDIDATE = new RegExp(
   `(?<![a-z0-9-])(?:${[...WATCHED_PREFIXES]
@@ -92,14 +67,10 @@ interface DeadUtility {
 }
 
 /**
- * The two regions where a component writes CSS rather than classes. An inline
- * `<style>` block is a stylesheet, so `stroke-width` there is a property name;
- * no component has one today. A `style` prop holds CSS values, and
- * `border-box`, `text-top` and `text-bottom` sit under watched roots — React
- * spells the keys beside them in camelCase, so no class can be in there.
- *
- * Non-greedy to the first `}}`, which can only end the prop early: a `}}` the
- * object does not close cannot exist before the one that closes it.
+ * The two regions where a component writes CSS rather than classes. An inline `<style>` block is a
+ * stylesheet, so `stroke-width` there is a property name. A `style` prop holds CSS values, and
+ * `border-box`, `text-top` and `text-bottom` sit under watched roots — React spells the keys
+ * beside them in camelCase, so no class can be in there.
  */
 const CSS_REGIONS = [/<style\b[^>]*>[\s\S]*?<\/style>/g, /\bstyle=\{\{[\s\S]*?\}\}/g]
 
@@ -200,20 +171,10 @@ describe('theme utilities', () => {
   })
 
   /**
-   * `source(none)` turns a harmless failure — extra CSS ships — into a silent
-   * one: a directory outside the scan set compiles no classes at all, and the
-   * symptom is an unstyled element on first render. So the set is checked
-   * against the tree rather than only described in prose.
-   *
-   * Bounded to the literal `className` in a `.ts`/`.tsx`, as the name says. An
-   * asset is outside it: an exported SVG can carry Illustrator's `class="cls-N"`
-   * and style those itself, so it needs no `@source` line. `.claude` is ignored
-   * because `git worktree add .claude/worktrees/<slug>` puts a whole second
-   * checkout there, which `globSync` walks and `.gitignore` does not stop.
-   *
-   * The literal is matched anywhere in the file, so a helper that only *reads*
-   * a class list trips this by naming a parameter `className`. Name it
-   * something else rather than widening the scan set.
+   * `source(none)` turns a harmless failure — extra CSS ships — into a silent one: a directory
+   * outside the scan set compiles no classes at all. `.claude` is ignored because a worktree there
+   * is a second checkout `globSync` walks and `.gitignore` does not stop. The literal is matched
+   * anywhere in the file, so rename a parameter called `className` rather than widen the set.
    */
   it('scans every directory whose .ts/.tsx authors a className', () => {
     const ignored = new Set(['node_modules', 'dist', 'build', '.git', '.claude'])

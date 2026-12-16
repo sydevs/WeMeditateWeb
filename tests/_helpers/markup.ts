@@ -1,20 +1,14 @@
 /**
- * Assertion primitives for `renderToStaticMarkup` output.
+ * Assertion primitives for `renderToStaticMarkup` output. A server render is a string, not a DOM
+ * (`docs/rules/testing.md`), so a test that cares *which* element carries an attribute has to
+ * narrow the HTML string itself.
  *
- * A server render is a string, not a DOM (`docs/rules/testing.md`), so a test
- * that cares *which* element carries an attribute has to narrow the HTML
- * string itself.
- *
- * Each returns the empty string when nothing matches, so assert something
- * positive about the result before asserting an absence: `not.toContain`
- * passes on the empty string whatever it is given. A class list is a
- * space-separated string, so `split(' ')` before asserting membership —
- * `toContain('order-1')` over the string also passes on `order-10`.
+ * Each returns the empty string when nothing matches, so assert something positive about the
+ * result before asserting an absence: `not.toContain` passes on the empty string whatever it is
+ * given.
  */
 
-/**
- * The opening `<a>` tag carrying this href, or the empty string.
- */
+/** The opening `<a>` tag carrying this href, or the empty string. */
 export function anchorFor(html: string, href: string): string {
   const at = html.indexOf(`href="${href}"`)
 

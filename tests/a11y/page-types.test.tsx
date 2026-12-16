@@ -1,21 +1,9 @@
 // @vitest-environment jsdom
 /**
- * The blocking accessibility gate: axe over each page type a visitor browses,
- * plus the two embedded players handed to other sites.
- *
- * Any violation fails. Nothing is reported as a warning — a check that can
- * pass with findings stops nothing from shipping (sydevs/WeMeditateWeb#162,
- * decision of 2026-10-09).
- *
- * **It renders the real chrome.** Only vike's own plumbing is stubbed: the
- * route data, `useConfig`, and `ClientOnly`, which drops its children on the
- * server. The menu, the footer's links and its language links all render for
- * real, because the chrome is where the landmark defects lived.
- *
- * **Two rules are off by name, not by accident.** jsdom computes no layout, so
- * `color-contrast` and `target-size` can only answer "unknown" here. The
- * decision of 2026-10-21 moved both to the keyboard walk-through
- * (`docs/accessibility-walkthrough.md`), which measures them on a drawn page.
+ * The blocking accessibility gate: axe over each page type a visitor browses, plus the two
+ * embedded players. Any violation fails and nothing is a warning (sydevs/WeMeditateWeb#162). It
+ * renders the real chrome, because that is where the landmark defects lived; the rules jsdom
+ * cannot decide go to `docs/accessibility-walkthrough.md`.
  */
 
 import { describe, it, expect, vi, afterAll, beforeEach, afterEach } from 'vitest'
@@ -57,17 +45,10 @@ const { Page: MeditationEmbedPage } = await import('@/pages/meditations/[id]/emb
 const { Page: LectureEmbedPage } = await import('@/pages/lectures/[id]/embed/+Page')
 
 /**
- * Rules jsdom cannot decide, disabled by name so they are visibly out of scope
- * rather than silently not firing.
- *
- * `color-contrast` and `target-size` need a drawn box, and the decision of
- * 2026-10-21 moved both to the walk-through. `page-has-heading-one` and
- * `landmark-one-main` are different: axe cannot confirm it is looking at a top
- * frame here, so it answers `incomplete` for both **even when the `<h1>` and
- * the `<main>` are present** — measured against axe-core@4.14.0. Leaving them
- * on would fail every target forever, and counting `incomplete` as a pass
- * would make them decorative. `the structural contract` below asserts both
- * directly instead, which is stronger: it counts the elements.
+ * Rules jsdom cannot decide, disabled by name so they are visibly out of scope rather than
+ * silently not firing. `page-has-heading-one` and `landmark-one-main` are not among the two
+ * needing a drawn box: axe cannot confirm it is looking at a top frame here, so it answers
+ * `incomplete` for both **even when both are present** (axe-core@4.14.0).
  */
 const UNDECIDABLE = ['color-contrast', 'target-size', 'page-has-heading-one', 'landmark-one-main']
 
@@ -228,12 +209,10 @@ async function violationsFor(target: (typeof TARGETS)[number]): Promise<string[]
     document,
     axeOptions(target.chrome ? UNDECIDABLE : [...UNDECIDABLE, ...CHROME_ONLY]),
   )
-  // `incomplete` counts too. axe decides `page-has-heading-one` and
-  // `landmark-one-main` from a check that answers `undefined` rather than
-  // `false`, so both land there and never in `violations` — and they are two of
-  // this goal's own lines. The two rules that genuinely cannot be decided
-  // without layout are already off by name, so anything left here is a finding
-  // a reviewer owes an answer, not noise.
+  // `incomplete` counts too: axe decides `page-has-heading-one` and `landmark-one-main` from a
+  // check answering `undefined` rather than `false`, so both land there and never in
+  // `violations`. The rules that genuinely cannot be decided without layout are already off by
+  // name, so anything left here is a finding a reviewer owes an answer.
   const violations = [
     ...describeResults(result.violations, 'violation'),
     ...describeResults(result.incomplete, 'needs review'),
@@ -289,11 +268,9 @@ describe('accessibility · page types', () => {
   })
 
   it('keeps the Popover atom on the path the gate walks', () => {
-    // `nested-interactive` is one of this gate's own lines, and the popover
-    // atom is where that defect lived. The meditation player's audio settings
-    // and the embed button are what render through it now, so without this the
-    // rule could go on passing over a tree that no longer holds the element it
-    // is aimed at.
+    // `nested-interactive` is one of this gate's own lines and the popover atom is where that
+    // defect lived, so without this the rule could go on passing over a tree that no longer
+    // holds the element it is aimed at.
     const meditationTarget = TARGETS.find((target) => target.name === 'meditation')
 
     if (!meditationTarget) throw new Error('the meditation target is gone')

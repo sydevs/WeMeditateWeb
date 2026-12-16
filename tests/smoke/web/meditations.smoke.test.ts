@@ -1,16 +1,8 @@
 /**
- * Smoke specs for the meditation routes, against the deployed Cloudflare
- * preview.
- *
- * Targets a real meditation id. This is discovered from the production
- * SahajCloud when the SAHAJCLOUD_API_KEY secret is set, otherwise crawled from
- * the homepage links. Skips cleanly when no id is discoverable (for
- * example, a forked PR without the secret and no meditation linked from
- * home), instead of failing.
- *
- * Note: this only verifies that the server renders the page. Audio and
- * video playback are client-side, and out of scope for fetch smoke (see
- * issue comments on #26).
+ * Smoke specs for the meditation routes, against the deployed Cloudflare preview. The id comes
+ * from production SahajCloud where the SAHAJCLOUD_API_KEY secret is set, else from the homepage
+ * links, and the spec skips cleanly where none is discoverable rather than failing. It verifies
+ * only that the server renders the page: playback is client-side, out of scope here (#26).
  */
 import { describe, it, expect } from 'vitest'
 import {
