@@ -267,8 +267,8 @@ export function FormBuilder({
         className="p-6 sm:p-8 bg-teal-50 rounded-lg text-center"
         role="status"
       >
-        {/* This panel replaces the form, its own `h2` title included, so on a
-            page whose body is the form an `h3` skipped a level (#289). */}
+        {/* The panel replaces the form, its own `h2` title included, so its
+            heading takes that level rather than a deeper one (#289). */}
         <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">
           {t('forms.general.thank_you')}
         </h2>
