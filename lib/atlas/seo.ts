@@ -1,18 +1,13 @@
 /**
- * The `<head>` an atlas page publishes, from the SEO document the C3 endpoint
- * serves.
+ * The `<head>` an atlas page publishes, from the SEO document the endpoint serves. The server owns
+ * the `<head>` and the widget owns the body: the widget never writes to a host's head, so these
+ * tags are all a crawler sees.
  *
- * The server owns the `<head>` and the widget owns the body: the widget never
- * writes to a host's head, so these tags are all a crawler or a scraper sees.
- *
- * ⚠ **Everything comes from the endpoint, the canonical and the hreflang
- * cluster included.** Both are SahajCloud's answer for this page's language —
- * `/fr/map/…` canonicalises to itself, or to the French page of the site that
- * owns the region — never recomputed: the ownership walk that produces them
- * lives upstream, and a second implementation would be free to disagree.
- *
- * This only adapts that answer to the {@link SeoDocument} every other route
- * builds, so one generator renders every head (`lib/seo/head-html.ts`).
+ * ⚠ **Everything comes from the endpoint, the canonical and the hreflang cluster included.** Both
+ * are SahajCloud's answer for this page's language — `/fr/map/…` canonicalises to itself, or to
+ * the French page of the site that owns the region — never recomputed, because the ownership walk
+ * lives upstream. This only adapts it to the {@link SeoDocument} every other route builds, so one
+ * generator renders every head (`lib/seo/head-html.ts`).
  */
 
 import type { AtlasSeoResponse } from '@/types/atlas'

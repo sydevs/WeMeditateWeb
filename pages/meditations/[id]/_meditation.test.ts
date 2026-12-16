@@ -1,6 +1,4 @@
-/**
- * The loader both meditation routes share.
- */
+/** The loader both meditation routes share. */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PageContextServer } from 'vike/types'

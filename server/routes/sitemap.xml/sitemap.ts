@@ -45,23 +45,13 @@ export function xmlEscape(value: string): string {
 }
 
 /**
- * A sitemap document.
+ * A sitemap document: one file, no index and no pagination, because the whole surface is a few
+ * thousand URLs against the 50,000 and 50 MB one sitemap allows. Duplicates are collapsed, because
+ * the same URL arriving from two sources is a validation warning rather than a harmless repeat.
  *
- * One file, with no index and no pagination. The whole surface, pages,
- * meditations, lectures, and the atlas, is a few thousand URLs. This
- * comfortably fits inside the limits a single sitemap allows: 50,000 URLs
- * and 50 MB.
- *
- * This function collapses duplicates, because the same URL arriving from
- * two sources is a validation warning, not a harmless repeat. Both halves
- * arrive in one spelling, so two rows for one document compare equal.
- *
- * ⚠ The `xhtml` namespace is declared on `<urlset>` unconditionally, not
- * only when an entry carries alternates. An `xhtml:link` child under an
- * undeclared prefix makes the whole document invalid, and Search Console
- * then rejects every URL in it — the same silent, total failure `xmlEscape`
- * exists to prevent. Declaring it always costs one attribute and removes
- * the ordering hazard entirely.
+ * ⚠ The `xhtml` namespace is declared on `<urlset>` unconditionally, not only when an entry
+ * carries alternates: an `xhtml:link` child under an undeclared prefix makes the whole document
+ * invalid, and Search Console then rejects every URL in it.
  */
 export function buildSitemapXml(urls: SitemapUrl[]): string {
   const seen = new Set<string>()

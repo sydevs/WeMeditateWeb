@@ -1,17 +1,13 @@
 /**
- * Guarantees `pageContext.locale` on the error page.
+ * Guarantees `pageContext.locale` on the error page. A thrown `render(<status>)` forks the
+ * pre-routing pageContext, so `+onBeforeRoute` never runs for that render and its `locale` is
+ * missing; Vike runs this hook on that fork too, before `data()`.
  *
- * A thrown `render(<status>)` forks the pre-routing pageContext, so
- * `+onBeforeRoute` never runs for that render and its `locale` is missing.
- * Vike runs this hook on that fork too, before `data()`.
+ * ⚠ Derive from `urlOriginal`, never `urlParsed`. On the nominal path `+onBeforeRoute` has
+ * already stripped the prefix, so `urlParsed.pathname` would report `en` for every localized page.
  *
- * ⚠ Derive from `urlOriginal`, never `urlParsed`. On the nominal path
- * `+onBeforeRoute` has already stripped the prefix, so `urlParsed.pathname`
- * would report `en` for every localized page.
- *
- * `.server.ts` on purpose: Vike re-runs `+onBeforeRoute` in the browser on
- * hydration and on every client-side navigation, so the client already has
- * the locale.
+ * `.server.ts` on purpose: the client already has the locale, because Vike re-runs
+ * `+onBeforeRoute` in the browser.
  *
  * https://vike.dev/onCreatePageContext
  */

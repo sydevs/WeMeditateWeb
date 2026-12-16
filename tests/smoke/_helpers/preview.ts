@@ -196,21 +196,10 @@ export interface SahajCloudSamples {
   meditationId: string | null
   lectureId: string | null
   /**
-   * The locales the site offers, from `wm-web-config.availableLocales`,
-   * normalised the way `getWebConfig` normalises it.
-   *
-   * The non-English spec used to hardcode `/es`. That asserted a SahajCloud
-   * setting an editor controls, so it would fail the day Spanish stopped
-   * being offered — and it fails today on a site whose `availableLocales`
-   * is still empty. Reading the real set makes the spec test the site's
-   * own configuration instead of an assumption about it.
-   *
-   * An empty array is production's value today, and it does **not** mean
-   * the site offers nothing: `getWebConfig` reads it as English only,
-   * because `loadSiteContext` 404s every locale outside the set and an
-   * empty one would 404 the whole site. A spec that compared a rendered
-   * page against the raw array would read the English the Worker serves
-   * as a locale the site does not offer.
+   * The locales the site offers, from `wm-web-config.availableLocales`, normalised the way
+   * `getWebConfig` normalises it. An empty array is production's value today and does **not** mean
+   * the site offers nothing: `getWebConfig` reads it as English only, because `loadSiteContext`
+   * 404s every locale outside the set and an empty one would 404 the whole site.
    */
   availableLocales: string[]
 }
@@ -263,12 +252,10 @@ export async function nonEnglishLocale(): Promise<Locale | null> {
 }
 
 /**
- * The page parsed as a browser would, so an assertion reads what the markup
- * claims rather than how a generator happened to spell it.
- *
- * ⚠ A pattern over the raw string read Unhead's graph as no graph at all once
- * its `<script>` carried a `data-hid` attribute, and every assertion over it
- * passed vacuously. One page is parsed once, however many helpers read it.
+ * The page parsed as a browser would, so an assertion reads what the markup claims rather than how
+ * a generator happened to spell it. ⚠ A pattern over the raw string read Unhead's graph as no
+ * graph at all once its `<script>` carried a `data-hid` attribute, and every assertion over it
+ * passed vacuously.
  */
 let parsed: { html: string; document: Document } | null = null
 

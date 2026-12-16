@@ -7,13 +7,10 @@ import { hookViews } from '@/tests/_helpers/page-context'
 import { loadLivePreview, verifyLivePreviewToken } from './live-preview'
 
 /**
- * The consumer half of a cross-repo format.
- *
- * SahajCloud mints these tokens; this repo verifies them and imports nothing
- * from there. So the format is written twice, and these cases mint with the
- * **same construction** SahajCloud's `mintLivePreviewToken` uses — an EdDSA
- * compact JWS carrying only `exp`, with no `iat`. A change on either side
- * fails here before it breaks live preview in production.
+ * The consumer half of a cross-repo format. SahajCloud mints these tokens and this repo imports
+ * nothing from there, so the format is written twice: these cases mint with the **same
+ * construction** SahajCloud's `mintLivePreviewToken` uses, an EdDSA compact JWS carrying only
+ * `exp`. A change on either side fails here before it breaks live preview in production.
  */
 
 const NOW = 1_800_000_000
@@ -105,13 +102,10 @@ describe('verifyLivePreviewToken', () => {
 })
 
 /**
- * One verification per request, across hooks that are handed different objects.
- *
- * `data()` and `+onBeforeRender` never share a `pageContext`: vike wraps the
- * request's object in a fresh proxy for each. Keying the memo on the argument
- * therefore verified the token twice on every preview render (#108). Counting
- * `importKey` is what measures it — the memo's point is that the crypto does
- * not run again, and that the two hooks cannot reach different verdicts.
+ * One verification per request, across hooks handed different objects. `data()` and
+ * `+onBeforeRender` never share a `pageContext`, so keying the memo on the argument verified the
+ * token twice on every preview render (#108). Counting `importKey` measures it: the memo's point
+ * is that the crypto does not run again, and that the two hooks cannot disagree.
  */
 describe('loadLivePreview', () => {
   /** One request carrying a preview token, as vike's two hooks see it.

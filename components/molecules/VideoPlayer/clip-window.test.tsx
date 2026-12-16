@@ -1,13 +1,9 @@
 // @vitest-environment jsdom
 /**
- * What a clip player's control bar announces.
- *
- * A label that fails to resolve is read aloud as its key rather than dropped, so nothing visible
- * changes and no other test fails (#324).
- *
- * The player mounts, rather than server-rendering: `index.tsx` wraps it in `ClientOnly`, so an
- * SSR string carries the poster and no control at all. It is composed here instead of rendering
- * `VideoPlayer`, whose `HlsJsVideo` wants media APIs jsdom does not have.
+ * What a clip player's control bar announces. A label that fails to resolve is read aloud as its
+ * key rather than dropped, so nothing visible changes and no other test fails (#324). The player
+ * mounts rather than server-rendering, because `index.tsx` wraps it in `ClientOnly`, and it is
+ * composed here rather than as `VideoPlayer`, whose `HlsJsVideo` wants media APIs jsdom lacks.
  */
 
 import { describe, it, expect } from 'vitest'
@@ -76,11 +72,9 @@ describe('a clip player labels its three time controls', () => {
   })
 
   // Asserted as "not English" rather than against the Russian words, which are upstream's to
-  // reword: what this repo owns is that a loaded pack reaches these three controls.
-  //
-  // The pack arrives on its own path — `useLazyTranslations` awaits a dynamic `import()` — so a
-  // mounted control says nothing about whether it has landed. Assert inside `waitFor`, or this
-  // races the import and reads the descriptors' English.
+  // reword: what this repo owns is that a loaded pack reaches these three controls. The pack
+  // arrives on its own path, `useLazyTranslations` awaiting a dynamic `import()`, so assert
+  // inside `waitFor` or this races the import and reads the descriptors' English.
   it('reads from the pack where one loads', async () => {
     const container = await clipPlayer('ru')
 

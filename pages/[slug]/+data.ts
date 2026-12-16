@@ -20,14 +20,11 @@ export interface PageData {
   locale: Locale
   slug: string
   /**
-   * Everything the `<head>` publishes for this URL. Built here, where the
-   * document is in hand, and rendered by `lib/seo/head-html.ts`.
+   * Everything the `<head>` publishes for this URL, rendered by `lib/seo/head-html.ts`.
    *
-   * shortcut: the whole document, graph descriptors included, rides `data`
-   * to the browser, which reads only its title and description — 1.5 KB on a
-   * plain page, 5.7 KB on a listing with two content indexes. Move the
-   * render-only half onto `pageContext` once a page's payload is measured as
-   * a problem.
+   * shortcut: the whole document, graph descriptors included, rides `data` to the browser, which
+   * reads only its title and description — 5.7 KB on a listing with two content indexes. Move the
+   * render-only half onto `pageContext` once a page's payload measures as a problem.
    */
   seo: SeoDocument
 }
@@ -70,16 +67,10 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     getPageLocaleStatus({ slug: pageSlug }),
   ])
 
-  // `homePage` is served at `/`, so its own slug is a second URL for one
-  // document. That slug is empty today, but an editor can fill it in, so the
-  // answer comes from the config rather than from the emptiness holding.
-  //
-  // 302, not `/index`'s 301: a routing spelling is permanent, an editor's
-  // slug is not, and a cached 301 would outlive a `homePage` change.
-  //
-  // ⚠ Never for `index`, which is `/` itself after `+onBeforeRoute`. A home
-  // page an editor slugged `index` would otherwise redirect `/` to `/`, and
-  // the site's front page would answer only a redirect loop.
+  // `homePage` is served at `/`, so its own slug is a second URL for one document. A 302, not
+  // `/index`'s 301: an editor's slug is not permanent, and a cached 301 would outlive a change.
+  // ⚠ Never for `index`, which is `/` itself after `+onBeforeRoute` — a home page an editor
+  // slugged `index` would redirect `/` to `/`, leaving the front page a redirect loop.
   if (slug !== 'index' && settings.homePage?.slug && slug === settings.homePage.slug) {
     throw redirect(localePath(locale, '/'), 302)
   }

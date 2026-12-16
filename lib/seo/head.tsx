@@ -1,16 +1,11 @@
 /**
- * SEO `<head>` types, for every route that publishes a URL.
+ * SEO `<head>` types, for every route that publishes a URL. `title` and `description` are
+ * vike-react settings (`lib/seo/head-settings.ts`), which vike re-applies on a client-side
+ * navigation; everything else is raw head HTML generated once per request by Unhead
+ * (`lib/seo/head-html.ts`), because `useConfig` emits no `<link>` and no `<script>`.
  *
- * - `title` and `description` are vike-react settings (`lib/seo/head-settings.ts`),
- *   which vike re-applies on a client-side navigation.
- * - Everything else is raw head HTML generated once per request on the server
- *   by Unhead (`lib/seo/head-html.ts`), because `useConfig` emits no `<link>`
- *   and no `<script>`.
- *
- * Both read one {@link SeoDocument}, built in the route's `+data.ts`. A route
- * that builds none — an `embed` route, the error page — publishes no URL claim.
- *
- * See https://vike.dev/head-tags
+ * Both read one {@link SeoDocument}, built in the route's `+data.ts`. A route that builds none
+ * publishes no URL claim. See https://vike.dev/head-tags
  */
 
 import type { Link, Meta, UseSeoMetaInput } from 'unhead/types'

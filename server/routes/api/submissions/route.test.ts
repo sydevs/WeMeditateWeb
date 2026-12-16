@@ -7,12 +7,10 @@ import { SUBMISSION_BODY_LIMIT, submissionSchema } from './schema'
 import { sdkError, submitRequest } from '@/server/routes/api/_testing'
 
 /**
- * ⚠ `/api/submissions` attaches `SAHAJCLOUD_API_KEY` on our side, so what it
- * forwards and what it hands back are both part of the gate. Every case below
- * asserts one of three things: the body is re-validated before SahajCloud is
- * called at all, the forwarded header set is exactly the captcha token and the
- * visitor's address, and a refusal carries the intake's code and never its
- * prose.
+ * ⚠ `/api/submissions` attaches `SAHAJCLOUD_API_KEY` on our side, so what it forwards and what it
+ * hands back are both part of the gate. Every case asserts one of three things: the body is
+ * re-validated before SahajCloud is called, the forwarded header set is exactly the captcha token
+ * and the visitor's address, and a refusal carries the intake's code and never its prose.
  */
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }))
@@ -73,13 +71,10 @@ describe('POST /api/submissions — the forward', () => {
   })
 
   it('forwards the captcha token and the visitor, and nothing the browser sent', async () => {
-    // Origin and Referer must not cross over: a server-to-server call is
-    // exempt from the client's allowedDomains allowlist, and forwarding the
-    // browser's host would put this site through it.
-    //
-    // Both names are spelled out rather than read from their constants. An
-    // assertion built from the symbol it is checking stays green through a
-    // rename that silently drops the header upstream.
+    // Origin and Referer must not cross over: a server-to-server call is exempt from the client's
+    // allowedDomains allowlist, and forwarding the browser's host would put this site through it.
+    // Both names are spelled out rather than read from their constants, because an assertion built
+    // from the symbol it checks stays green through a rename that drops the header upstream.
     await submit({ token: 'turnstile-token', clientIp: '203.0.113.7' })
 
     expect(request.mock.calls[0][0].init.headers).toEqual({

@@ -8,11 +8,10 @@ import { Playlist, visibleTracks, type MusicFilter } from './Playlist'
 import type { Track } from '@/lib/media/audio'
 import { Music } from 'lucide-react'
 
-// `tags[].id` is the SongTag slug, which is also the `MusicFilter.id` a pill
-// reports — verified against `contentIndexTrack` in lib/content/blocks.ts and
-// `songMusicFilters` in components/organisms/RichText/blockConverters.tsx.
-// The two facets interleave, so a filtered row's position in the rendered list
-// never matches its position here.
+// `tags[].id` is the SongTag slug, which is also the `MusicFilter.id` a pill reports — checked
+// against `contentIndexTrack` in lib/content/blocks.ts and `songMusicFilters` in
+// components/organisms/RichText/blockConverters.tsx. The two facets interleave, so a filtered
+// row's position in the rendered list never matches its position here.
 const tracks: Track[] = [
   {
     url: 'https://cdn.example.com/raga.mp3',

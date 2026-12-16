@@ -1,33 +1,18 @@
 /**
- * Shared Zod validation schemas for route parameters.
- *
- * Use `.parse()` to validate and throw on error.
- *
- * @example
- * import { slugSchema, idSchema } from './validation'
- * import { render } from 'vike/abort'
- *
- * try {
- *   const slug = slugSchema.parse(routeParams.slug)
- * } catch (error) {
- *   throw render(404, error instanceof Error ? error.message : 'Invalid slug')
- * }
+ * Shared Zod validation schemas for route parameters, each thrown by `.parse()` and caught into a
+ * `render(404)` (docs/rules/zod-validation.md).
  */
 
 import { z } from 'zod'
 
 /**
- * Schema for validating page/content slugs.
- *
- * The class is `slugPattern` in SahajCloud's `atlas-url-contract.json`, and
- * what `lib/urls/slugify.ts` emits: a lowercased letter in any script, a mark
- * or a digit, in runs joined by single hyphens. Vike hands `urlPathname` over
- * decoded (`decodePathname`, segment by segment), so the letters arrive
+ * A page or content slug. The class is `slugPattern` in SahajCloud's `atlas-url-contract.json`,
+ * and what `lib/urls/slugify.ts` emits: a lowercased letter in any script, a mark or a digit, in
+ * runs joined by single hyphens. Vike hands `urlPathname` over decoded, so the letters arrive
  * native rather than escaped.
  *
- * ⚠ What this refuses 404s. SahajCloud#1269 keeps native letters in every
- * `slugField`, so narrowing the class back to ASCII leaves `/über-uns` with
- * no page at all.
+ * ⚠ What this refuses 404s. SahajCloud#1269 keeps native letters in every `slugField`, so
+ * narrowing the class back to ASCII leaves `/über-uns` with no page at all.
  */
 export const slugSchema = z
   .string()

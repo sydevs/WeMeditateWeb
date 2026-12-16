@@ -5,16 +5,10 @@ import { AtlasContent } from './_components/AtlasContent'
 /**
  * An atlas page: `/map`, `/map/:region-path`, or `/map/:region-path/:eventId`.
  *
- * The architecture in one component. The server owns the `<head>`, built in
- * `+data.ts` from the endpoint's SEO document like every other route's. The
- * children own the body: the content renders inside `<sahaj-atlas>`, which
- * the loader adopts. React's own `createRoot` then replaces the content when
- * the widget mounts.
- *
- * So the same URL serves both audiences from one document. A crawler, a
- * social scraper, or a no-JS visitor reads real HTML. A visitor with
- * JavaScript gets the interactive atlas in its place. The widget never
- * writes to a host's head, which is what makes the split safe, not a race.
+ * The server owns the `<head>`, built in `+data.ts` from the endpoint's SEO document. The children
+ * own the body: the content renders inside `<sahaj-atlas>`, which the loader adopts and
+ * `createRoot` then replaces. So one document serves both audiences, and the widget never writes
+ * to a host's head — which is what makes the split safe rather than a race.
  */
 export function Page() {
   const { atlas, base } = useData<MapPageData>()
@@ -22,49 +16,23 @@ export function Page() {
 
   return (
     <>
-      {/* `block` plus a definite height is the opt-in for the widget's
-          contained map mode (SahajAtlasWeb#170). It makes the element the
-          containing block for the map's fixed descendants, and a stacking
-          context, so our sticky header floats above the map instead of the
-          map escaping to cover the viewport. Unsized, the map fills the
-          window, and our `z-50` nav paints over it.
-
-          ⚠ Use `height`, never `min-height`. A `min-height` box has a
-          non-zero rect, so containment engages. But the widget's own
-          `height: 100%` then resolves against an `auto` parent as zero. It
-          checks its own box, finds nothing, and renders uncontained.
-
-          `overflow-y-auto` keeps the server-rendered content reachable
-          for a no-JS visitor, when a region lists more classes than the
-          box fits. Crawlers read the DOM regardless of overflow. */}
+      {/* `block` plus a definite height opts into the widget's contained map mode
+          (SahajAtlasWeb#170). ⚠ `height`, never `min-height`: the widget's own `height: 100%`
+          then resolves to zero against an `auto` parent, and it renders uncontained, filling the
+          window under our `z-50` nav. `overflow-y-auto` keeps the content reachable with no JS. */}
       <sahaj-atlas className="block h-full overflow-y-auto">
         {atlas && <AtlasContent seo={atlas} />}
       </sahaj-atlas>
 
-      {/* `type="module"` is required, because the loader is an ES module.
-          `async` and `defer` are omitted, per its documented contract. The
-          module type already nulls `document.currentScript`, so the
-          loader finds its own tag by filename either way. Omitting them
-          costs nothing, and keeps this on the supported path. Without a
-          key, the page is still a complete, indexable document. It just
-          does not upgrade.
-
-          `auto.js` is the published loader. `embed.js` exists, but it is
-          what the loader fetches, and installing it is the documented way
-          to get a 404. The contract is SahajAtlasWeb's `docs/embedding.md`.
-
-          `routing=path` keeps the route in this site's pathname, under
-          `base`: `/map` in English, `/fr/map` in French. Under the default
-          `query` mode the widget finds no `?atlas=` on `/map/nl/amsterdam`,
-          opens the atlas root, and replaces the content just
-          server-rendered. `base` is this page's own declaration of where
-          its routes start (sydevs/SahajAtlasWeb#667), so it holds on every
-          host this Worker answers and in every locale folder.
-
-          Deliberately no `atlas` or `home`. Both set the view the bare
-          `/map` shows, so a page's own route there would fold every deep
-          link back to `/map`. We Meditate's client has no home region, so
-          `/map` is the world list. */}
+      {/* `type="module"` is required and `async` and `defer` are omitted, per the loader's
+          documented contract. `auto.js` is the published loader, and installing the `embed.js` it
+          fetches is the documented way to get a 404 — the contract is SahajAtlasWeb's
+          `docs/embedding.md`. `routing=path` keeps the route in this site's pathname under
+          `base`, this page's own declaration of where its routes start
+          (sydevs/SahajAtlasWeb#667); under the default `query` mode the widget finds no `?atlas=`
+          on `/map/nl/amsterdam` and replaces the content just server-rendered. Deliberately no
+          `atlas` or `home`: both set the view the bare `/map` shows, so a route of this page's
+          own there would fold every deep link back to it. */}
       {embedKey && (
         <script
           src={`https://sahajatlas.com/auto.js?${new URLSearchParams({ key: embedKey, routing: 'path', base })}`}

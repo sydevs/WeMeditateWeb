@@ -1,25 +1,10 @@
 /**
- * A control faded out of sight is faded out of the keyboard's way only when
- * its action is unavailable.
+ * A control faded out of sight is faded out of the keyboard's way only when its action is
+ * unavailable (WCAG 2.1 SC 2.4.7). Which of the two opposite fixes is right, and which component
+ * is which case, is the table in `docs/rules/design-system.md` (#278).
  *
- * `opacity-0 pointer-events-none` takes an element out of the pointer flow
- * while it is invisible. The tab order is not pointer flow, so a focusable
- * child keeps its stop and a keyboard lands on something nobody can see —
- * WCAG 2.1 SC 2.4.7. The two fixes are opposites, and which one is right
- * depends on whether the action can still be taken:
- *
- * - **The action is available**, and the fade is chrome over something else.
- *   Restore both properties on `focus-within:`, so the stop becomes visible
- *   when focus arrives. The meditation player's play/pause is this case: it is
- *   the only play/pause a keyboard can reach, so dropping the stop drops the
- *   function (#278).
- * - **The action is unavailable**, so there is nothing to reach. Drop the stop
- *   and the a11y tree with it — `tabIndex` and `aria-hidden` on the same
- *   element. A carousel arrow is this case: it hides at its own end of the
- *   row, where it would do nothing.
- *
- * Run it against the source: a fade is a fact about the class list, and jsdom
- * computes no CSS, so neither branch is visible to a render.
+ * Run against the source: a fade is a fact about the class list, and jsdom computes no CSS, so
+ * neither branch is visible to a render.
  */
 
 import { describe, it, expect } from 'vitest'

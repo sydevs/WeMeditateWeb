@@ -32,11 +32,9 @@ export async function loadMeditation(pageContext: PageContextServer): Promise<Me
     throw render(404, error instanceof Error ? error.message : 'Invalid ID')
   }
 
-  // Fetch the meditation and its background-music tracks in parallel. Both the
-  // full and embed routes call this, so music reaches both.
-  // ⚠ Without this the panel 404s on every draft. `getDocumentById` rejects a
-  // draft outright unless asked for one, so an editor previewing unpublished
-  // work would see the error page, not their document.
+  // ⚠ Without this the preview panel 404s on every draft: `getDocumentById` rejects a draft
+  // unless asked for one, so an editor previewing unpublished work would see the error page
+  // rather than their document.
   const preview = await loadLivePreview(pageContext)
 
   const [meditation, musicTracks] = await Promise.all([

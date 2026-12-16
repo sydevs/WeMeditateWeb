@@ -1,16 +1,12 @@
 /**
- * The server-rendered body of an atlas page.
+ * The server-rendered body of an atlas page: what a crawler, a scraper and a no-JS visitor read,
+ * and what a visitor with JavaScript sees only until the widget replaces it. So it is written for
+ * the reader who never gets the upgrade — real headings, real links, real text, and no
+ * interactivity that is not really there.
  *
- * This markup is what a crawler, a social scraper, and a no-JS visitor
- * read. A visitor with JavaScript sees it only until the widget mounts,
- * which replaces it. So this is written for the reader who never gets the
- * upgrade: real headings, real links, real text, and no interactivity
- * that is not really there.
- *
- * Nothing here is HTML from SahajCloud. Descriptions arrive as
- * `content.paragraphs`, plain text, one entry per block. Upstream
- * converts Lexical to text, precisely so no consumer has to sanitize it.
- * Render them as text, never as `dangerouslySetInnerHTML`.
+ * Nothing here is HTML from SahajCloud. Descriptions arrive as `content.paragraphs`, plain text,
+ * one entry per block, because upstream converts Lexical to text precisely so no consumer has to
+ * sanitize it. Render them as text, never as `dangerouslySetInnerHTML`.
  */
 
 import type {
@@ -42,21 +38,14 @@ function upstreamUrl(url: string | null | undefined): string | null {
 /**
  * Where a region or class link should point.
  *
- * The canonical wins when there is one. Ownership is per-subtree, so a
- * region's canonical can legitimately live on another client's domain.
- * Linking anywhere else would build a link graph that points at URLs
- * this app itself declares non-canonical. The `/map` path is the
- * fallback. It keeps a region with no publishable owner reachable,
- * instead of rendering dead text.
+ * The canonical wins when there is one. Ownership is per-subtree, so a region's canonical can
+ * legitimately live on another client's domain, and linking anywhere else would build a graph
+ * pointing at URLs this app itself declares non-canonical. The `/map` path is the fallback,
+ * keeping a region with no publishable owner reachable instead of rendering dead text.
  *
- * A canonical we serve ourselves comes back as its path, so `Link` can
- * carry the visitor's locale onto it. The absolute form cannot: it is one
- * URL, and the atlas publishes it locale-free, which would drop a French
- * visitor into English on every rung.
- *
- * `Link` leaves a same-origin absolute href alone by design
- * (sydevs/WeMeditateWeb#160 question 1), so resolving the canonical is
- * this function's job, not a gap in `Link`.
+ * A canonical we serve ourselves comes back as its path, so `Link` spells it the way every other
+ * link on the page is spelled. `Link` leaves a same-origin absolute href alone by design
+ * (sydevs/WeMeditateWeb#160 question 1), so resolving it is this function's job.
  */
 export function atlasHref(
   link: { route: string | null; url: string | null },
@@ -281,19 +270,16 @@ function RootContent({ title, content }: { title: string; content: AtlasSeoRootC
 }
 
 /**
- * Dispatch on the answer's `type`. This is what the discriminated union
- * is for: narrow once, and the content shape for that variant follows.
+ * Dispatch on the answer's `type` — narrow once, and the content shape for that variant follows.
  *
- * ⚠ The `never` assignment is what makes a new upstream variant a compile
- * error. Without it the switch still type-checks: `noImplicitReturns` is off,
- * and React accepts the `undefined` a missing branch returns. The page would
- * then serve a head describing content its body never rendered.
+ * ⚠ The `never` assignment is what makes a new upstream variant a compile error. Without it the
+ * switch still type-checks: `noImplicitReturns` is off, and React accepts the `undefined` a
+ * missing branch returns, so the page would serve a head describing content its body never
+ * rendered.
  *
- * It cannot be the only guard, though. `AtlasSeoResponse` is hand-mirrored and
- * the read casts, so a new variant reaches this switch at runtime before it
- * ever reaches `tsc` — as `root` just did. Returning the narrowed value would
- * hand React an object, which throws in SSR and 500s a route `+Page.tsx`
- * wraps in no boundary. Render nothing and keep the head.
+ * It cannot be the only guard: `AtlasSeoResponse` is hand-mirrored and the read casts, so a new
+ * variant reaches this switch at runtime before it reaches `tsc`. Render nothing and keep the
+ * head — returning the narrowed value hands React an object, which throws in SSR.
  */
 export function AtlasContent({ seo }: { seo: AtlasSeoResponse }) {
   switch (seo.type) {

@@ -5,11 +5,10 @@ import type { SahajCloudEnv } from '@/server/sahajcloud/context'
 import { registerRoutes } from '@/server/routes'
 
 /**
- * server/routes/ is the route list: each route lives in the `route.ts` of the
- * folder its path names, every `route.ts` registers one, every other file
- * belongs to a route's folder or is a shared `_` file, and `index.ts`
- * registers them all. A route added anywhere else, a stray file, or a route
- * `index.ts` forgets fails here.
+ * server/routes/ is the route list: each route lives in the `route.ts` of the folder its path
+ * names, every other file belongs to a route's folder or is a shared `_` file, and `index.ts`
+ * registers them all. A route added anywhere else, a stray file, or a route `index.ts` forgets
+ * fails here.
  */
 
 type RouteModule = Record<string, unknown>

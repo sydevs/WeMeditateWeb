@@ -23,12 +23,9 @@ import {
 
 /**
  * The control-bar row the packaged skin lays its three time controls out in, and the attribute
- * that marks ours apart from them.
- *
- * The class is emitted by `@videojs/react`'s video preset and documented nowhere, so
- * `VideoPlayer.test.tsx` reads the shipped stylesheet and fails when an upgrade drops it.
- * Upstream's own three controls are dropped by `skin-overrides.css`, so the row keeps its gap,
- * its padding and its container queries with ours in their place.
+ * marking ours apart. The class is emitted by `@videojs/react`'s video preset and documented
+ * nowhere, so `VideoPlayer.test.tsx` reads the shipped stylesheet and fails when an upgrade drops
+ * it. `skin-overrides.css` drops upstream's three, so the row keeps its gap and container queries.
  */
 const TIME_SLIDER_GROUP = '.video-time-slider-group'
 const CLIP_CONTROL = { 'data-wm-clip': '' }
@@ -67,13 +64,10 @@ const TIME_READOUT = {
 } as const
 
 /**
- * One of the window's two time readouts: where playback sits in it, or how long it runs. Both
- * replace a media time the skin would otherwise show.
- *
- * A `<time>` carrying an `aria-label` and a `dateTime`, which is what the skin's own
- * `Time.Value` renders — a plain `<div>` has a generic role, and a generic role cannot be named,
- * so the label would be dropped. The class list is upstream's, so this keeps the skin's
- * typography and the container query that hides a readout on a narrow player.
+ * One of the window's two time readouts: where playback sits in it, or how long it runs. A
+ * `<time>` carrying an `aria-label` and a `dateTime`, as the skin's own `Time.Value` renders —
+ * a plain `<div>` has a generic role, which cannot be named, so the label would be dropped. The
+ * class list is upstream's, so it keeps the skin's typography and its container query.
  */
 function ClipTime({ type, window }: ClipTimeProps & { type: keyof typeof TIME_READOUT }) {
   const translate = useTranslator()
@@ -95,17 +89,10 @@ function ClipTime({ type, window }: ClipTimeProps & { type: keyof typeof TIME_RE
 }
 
 /**
- * The percent hotkeys, rescaled to the window.
- *
- * `0`–`9`, `Home` and `End` seek by a share of the *media* in the skin's own hotkeys, so `5` on
- * a clip would land outside the window and the clamp would turn it into a pause. The packaged
- * skin takes no prop that disables three of its twelve bindings, so these win instead: the
- * coordinator dispatches the first match in registration order and stops, and a skin mounts its
- * `children` before its own controls. Mounting this anywhere but inside the skin reverses that.
- * The rest of the skin's hotkeys need no change — a step, a toggle and the volume keys all mean
- * the same thing inside a window.
- *
- * Each pattern is registered on its own: `useHotkey` takes one, and only `0-9` expands.
+ * The percent hotkeys, rescaled to the window. `0`–`9`, `Home` and `End` seek by a share of the
+ * *media* in the skin's own hotkeys, so `5` on a clip would land outside the window and the clamp
+ * would turn it into a pause. The skin disables none of them, so these win by registration order
+ * — a skin mounts `children` before its own controls, so mounting this outside it reverses that.
  */
 function ClipHotkeys({ window }: ClipTimeProps) {
   const seek = usePlayer((state) => state.seek)
@@ -118,6 +105,7 @@ function ClipHotkeys({ window }: ClipTimeProps) {
     }
   }
 
+  // One pattern per call: `useHotkey` takes one, and only `0-9` expands.
   useHotkey({ keys: '0-9', onActivate: (_event, key) => seekToKey(key) })
   useHotkey({ keys: 'Home', onActivate: () => seekToKey('Home') })
   useHotkey({ keys: 'End', onActivate: () => seekToKey('End') })
@@ -126,16 +114,10 @@ function ClipHotkeys({ window }: ClipTimeProps) {
 }
 
 /**
- * A time slider over the window rather than the media.
- *
- * `TimeSlider` marks `min`, `max` and `value` `@internal` — "not user-settable", each derived
- * from the player store — so a window needs the generic `Slider` and an offset of our own:
- * `min` of 0, `max` of the window length, and a seek that adds the start back. The skin's own
- * slider classes dress it, so it draws as the media slider it replaces.
- *
- * `--media-slider-buffer` is set here because only `TimeSlider` computes one: `SliderCore`
- * tracks fill and pointer, so the generic `Slider` would leave the buffer at 0 and a clip's
- * scrubber would show no buffered range where a full lecture's does.
+ * A time slider over the window rather than the media. `TimeSlider` marks `min`, `max` and
+ * `value` `@internal`, each derived from the player store, so a window needs the generic `Slider`
+ * and an offset of our own, dressed in the skin's slider classes. `--media-slider-buffer` is set
+ * here because only `TimeSlider` computes one, and the generic `Slider` would leave it at 0.
  */
 function ClipTimeSlider({ window }: ClipTimeProps) {
   const seek = usePlayer((state) => state.seek)

@@ -5,12 +5,9 @@ import type { EmbeddedForm } from '@/types/sahajcloud'
 import { enT } from '@/lib/i18n/i18n'
 
 /**
- * `useEffect` does not run under `renderToStaticMarkup`, so the captcha here
- * is an empty container — which is exactly the unsolved state the submit gate
- * keys on.
- *
- * The fixture is `satisfies EmbeddedForm`, so it is checked against the fields
- * an embedded `forms` relationship actually returns.
+ * `useEffect` does not run under `renderToStaticMarkup`, so the captcha here is an empty
+ * container — exactly the unsolved state the submit gate keys on. The fixture is `satisfies
+ * EmbeddedForm`, so it is checked against the fields an embedded `forms` relationship returns.
  */
 
 const form = {

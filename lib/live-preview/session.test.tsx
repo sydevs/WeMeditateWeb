@@ -29,12 +29,10 @@ describe('sahajCloudOrigin', () => {
 })
 
 /**
- * The accessors read `pageContext`, which vike-react publishes through a React
- * context. Outside a Vike render — Ladle, and every SSR-string test in this
- * repo, including `layouts/LayoutRoot.test.tsx` — there is no provider, and
- * `usePageContext` returns `undefined`. Taking the root layout down over a
- * preview flag would be a poor trade, so these report "not a preview"
- * instead.
+ * The accessors read `pageContext`, which vike-react publishes through a React context. Outside a
+ * Vike render — Ladle, and every SSR-string test here, `layouts/LayoutRoot.test.tsx` included —
+ * there is no provider and `usePageContext` returns `undefined`, so these report "not a preview"
+ * rather than taking the root layout down over a preview flag.
  */
 describe('the live-preview accessors, with no Vike provider', () => {
   function Probe() {

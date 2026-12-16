@@ -6,20 +6,16 @@ import { pathToFileURL } from 'node:url'
 import type { PageContextServer } from 'vike/types'
 
 /**
- * The two `pageContext` objects vike hands one request's hooks.
- *
- * Built with vike's own wrapper, never a stand-in: the whole point of the memo
- * in `server/request-memo.ts` is that these two are different objects over one
- * target, and a hand-rolled proxy would pin what `memoKey` reads today rather
- * than what vike does (#108).
- *
- * vike exports neither the wrapper nor its own `package.json`, so the package
- * root is walked up from the main entry and the import goes around the
- * `exports` map. Only the `dist/` layout is assumed, and a move says so.
+ * The two `pageContext` objects vike hands one request's hooks, built with vike's own wrapper and
+ * never a stand-in: the whole point of the memo in `server/request-memo.ts` is that these two are
+ * different objects over one target, and a hand-rolled proxy would pin what `memoKey` reads today
+ * rather than what vike does (#108).
  */
 
 const require = createRequire(import.meta.url)
 
+// vike exports neither the wrapper nor its own `package.json`, so the root is walked up from the
+// main entry and only the `dist/` layout is assumed.
 function vikeRoot(): string {
   let dir = dirname(require.resolve('vike'))
 

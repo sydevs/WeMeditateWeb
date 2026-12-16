@@ -1,28 +1,13 @@
 /**
- * `POST /api/submissions` — the public intake, proxied same-origin.
+ * `POST /api/submissions` — the public intake, proxied same-origin because the browser cannot post
+ * to `POST /api/user-submissions` itself: the create is authenticated with `SAHAJCLOUD_API_KEY`,
+ * and SahajCloud answers a wildcard CORS origin with no credentials.
  *
- * The browser cannot post to `POST /api/user-submissions` itself: the create
- * is authenticated with `SAHAJCLOUD_API_KEY`, a server-only secret, and
- * SahajCloud answers a wildcard CORS origin with no credentials
- * (`live-preview/populate/` meets the same pairing).
- *
- * ⚠ **Two headers cross over: the captcha token, and the visitor's address.**
- * Forwarding the browser's `Origin` or `Referer` would put this site's own
- * host through the client's `allowedDomains` allowlist, which a
- * server-to-server call is deliberately exempt from — the API key is the gate
- * there. Everything else in the body is re-validated by the collection per
- * type.
- *
- * The address is this Worker's own `cf-connecting-ip`, because SahajCloud
- * would otherwise read our egress address for Turnstile's `remoteip`. It is
- * omitted rather than blanked when we have none: upstream scores without it.
- *
- * Nothing of the created row is echoed back. An API client holds create and
- * no read on `user-submissions` on purpose, and the browser needs only
- * whether it landed.
- *
- * A body is refused unread past `SUBMISSION_BODY_LIMIT`, and unparsed unless
- * it is declared JSON, so neither costs a buffer the schema would refuse.
+ * ⚠ **Two headers cross over: the captcha token, and the visitor's address.** Forwarding the
+ * browser's `Origin` or `Referer` would put this site's own host through the client's
+ * `allowedDomains` allowlist, which a server-to-server call is deliberately exempt from. The
+ * address is this Worker's own `cf-connecting-ip`, because SahajCloud would otherwise read our
+ * egress address for Turnstile's `remoteip`; it is omitted rather than blanked where we have none.
  */
 
 import type { Context, Hono } from 'hono'
@@ -38,16 +23,10 @@ import {
 import { reportProxyFailure, upstreamRefusal } from '@/server/routes/api/_proxy-failure'
 
 /**
- * A refused submission, as one code and one status the browser may see.
- *
- * The **code** is forwarded and the **message** is not: the message is
- * SahajCloud's own English, written for an integrator reading a log, while the
- * visitor's copy is SahajCloud-owned and rendered from a translation key.
- *
- * A client error (a failed captcha, a disposable address, a key the form never
- * declared) is the caller's and keeps its status. Anything else — a 500, an
- * unreachable SahajCloud, a thrown non-SDK error — is ours, and reads as 502 so a
- * browser never sees our upstream's fault as its own bad request.
+ * A refused submission, as one code and one status the browser may see. The **code** is forwarded
+ * and the **message** is not: the message is SahajCloud's own English, written for a log, while
+ * the visitor's copy is SahajCloud-owned and rendered from a translation key. A client error keeps
+ * its status; anything else reads as 502, so a browser never sees our upstream's fault as its own.
  */
 function submissionFailure(error: unknown): { code?: string; status: 400 | 403 | 429 | 502 } {
   const { code, status } = upstreamRefusal(error)

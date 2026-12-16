@@ -1,6 +1,4 @@
-/**
- * Reads the related-content cards SahajCloud ranks for a lecture or a meditation.
- */
+/** Reads the related-content cards SahajCloud ranks for a lecture or a meditation. */
 
 import { degrade, withRetry } from '@/server/error-utils'
 import { sahajCloudFetchOptional } from './fetch'
@@ -53,23 +51,14 @@ async function readRelatedCards(path: string, label: string): Promise<RelatedDoc
 
 /**
  * Gets the meditations related to a lecture, from the shaped nested route
- * `GET /api/lectures/:id/related-meditations` (SahajCloud #523).
+ * `GET /api/lectures/:id/related-meditations` (SahajCloud #523). Like `/songs` this is no
+ * collection `find`: the server ranks by node overlap with a recency top-up and answers a fixed
+ * card projection, ignoring `select`, `populate` and `depth`.
  *
- * Like `/songs`, this is not a collection `find`. The server does the
- * subtle-system-node-overlap ranking, with a recency-based top-up fallback,
- * and returns a fixed card projection. It ignores `select`, `populate`, and
- * `depth` (it does honor `locale` and `limit`). The SDK cannot model it, so
- * this function issues a raw authenticated fetch, wrapped in the shared
- * retry layer.
- *
- * The endpoint drops any card with no public title, duration, or thumbnail,
- * so the internal `label` never leaks. Meditation titles are not localized,
- * so the endpoint returns an empty list for a non-English locale. The
- * caller then renders no related section — this is graceful, not an error.
- * The function also returns `[]` for an unknown lecture ID (404).
- *
- * `null` is a failure that survived the retries, never an empty answer: the
- * route caches an answer and must not cache that.
+ * It drops any card with no public title, duration or thumbnail, so the internal `label` never
+ * leaks, and meditation titles are not localized, so a non-English locale gets an empty list and
+ * the caller renders no section. `[]` also covers an unknown lecture id. `null` is a failure that
+ * survived the retries, never an empty answer: the route caches an answer and must not cache that.
  *
  * @param options.id - The lecture document ID (the anchor)
  * @param options.locale - The locale to retrieve meditation cards in
@@ -110,18 +99,13 @@ export async function getRelatedMeditations(
 }
 
 /**
- * Gets the lectures related to a meditation, from the shaped nested route
- * `GET /api/meditations/:id/related-lectures` (the mirror of the endpoint
- * above). Unlike `/related-meditations`, this endpoint is audience-gated: it
- * requires the site's `audiences`, and 400s without them. With none
- * configured, this function returns `[]` immediately, instead of issuing a
- * request that would 400.
+ * Gets the lectures related to a meditation, the mirror of the endpoint above. Unlike it, this one
+ * is audience-gated: it requires the site's `audiences` and 400s without them, so with none
+ * configured this answers `[]` immediately rather than issuing a request that would 400.
  *
- * The endpoint returns the full lecture player projection, ranked by node
- * overlap with an audience-and-recency fallback. This function returns only
- * the card subset: ID, title, thumbnail, and playable duration. It returns
- * `[]` for an unknown meditation ID (404), and `null` for a failure that
- * survives retries, as {@link getRelatedMeditations} does.
+ * The endpoint returns the full lecture player projection and this narrows it to the card subset.
+ * `[]` covers an unknown meditation id, and `null` a failure that survives retries, as
+ * {@link getRelatedMeditations} does.
  *
  * @param options.id - The meditation document ID (the anchor)
  * @param options.locale - The locale to retrieve lecture cards in

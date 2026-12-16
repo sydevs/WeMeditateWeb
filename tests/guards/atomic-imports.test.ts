@@ -90,16 +90,10 @@ describe('atomic imports', () => {
 })
 
 /**
- * A level is entered through its barrel, and the barrel is what a reader of
- * `components/<level>/index.ts` can trust: every line is a component the rest
- * of the repo renders, and nothing else at that level is reachable. `pnpm
- * knip` holds the other direction — a line no caller imports fails the gate —
- * so the two together keep the barrel from drifting into a list of whatever
- * someone happened to import through it (#430).
- *
- * A story and a spec are exempt, as they are from the owned-package bans in
- * `eslint.config.js`: each reaches for the implementation its subject wraps.
- * `sourceFiles` drops both.
+ * A level is entered through its barrel (components/AGENTS.md), so every line of
+ * `components/<level>/index.ts` is a component the rest of the repo renders and nothing else at
+ * that level is reachable. `pnpm knip` holds the other direction (#430). A story and a spec are
+ * exempt, as they are from the owned-package bans, and `sourceFiles` drops both.
  */
 describe('the level barrel', () => {
   const files = sourceFiles([

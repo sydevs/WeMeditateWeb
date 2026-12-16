@@ -1,51 +1,14 @@
 /**
- * No component may ship content that the server's HTML renders invisible.
+ * No component may ship content the server's HTML renders invisible. Three gated an element on
+ * `opacity-0` until a client load event fired, so their text and image arrived fully transparent
+ * and never appeared with JavaScript off (#145, #149). Read from the source.
  *
- * Three components independently gated an element on `opacity-0` until a
- * client load event fired, so their title, body text and image arrived fully
- * transparent from the server and never appeared at all with JavaScript off.
- * A human reading a page found each one (#145, #149), and each fix brought a
- * per-component SSR test — which covers the components someone remembered and
- * nothing else.
+ * **Two conditions, because neither alone discriminates:** the first render can select the
+ * `opacity-0` arm **and** the file wires a load event, which no affordance does.
  *
- * Run it against the source, not a render: a first-render `opacity-0` is a
- * fact about the code, so this catches it in a component no test happens to
- * render. A `no-restricted-syntax` selector cannot take its place, because the
- * verdict needs a flag's initialiser resolved from elsewhere in the file, and
- * no single-node selector reaches that far. `ts.createSourceFile` is a
- * syntax-only parse — no program, no type checker — so it costs a parse per
- * file and reaches the initialiser directly.
- *
- * **Two conditions, because neither alone discriminates.** Every legitimate
- * reveal — a hover overlay, an accordion, a carousel arrow — is also a flag
- * that starts off before load, so condition 1 on its own finds affordances and
- * nothing else. A site is reported only when
- *
- * 1. the first render can select the `opacity-0` arm, **and**
- * 2. the file wires a load event — `onLoad`, `onError`, or an `img.complete`
- *    check.
- *
- * An affordance never waits on a load event and a fade-in gate must, so the
- * pair separates them without naming a single site. A per-site exemption would
- * be one chance per affordance to wave a real bug through.
- *
- * Condition 2 is read per file, not per element: a load event and the gate it
- * drives often sit in different components of one file, and pairing them by
- * element would miss that. Give a file that already reveals something on a flag
- * a load event for some unrelated reason and its existing reveal is reported. The verdict on
- * that site is then this guard's to change, never an exemption's.
- *
- * One gap is deliberate: a flag whose initial value the file does not bind —
- * a hook's return, or an import — is skipped rather than reported. #154
- * decision 3 chose this, so the guard never asks an author to annotate correct
- * code. An in-file expression that may take either value is still reported, so
- * `useState(!hasImageSrc)` is not waved through.
- *
- * ⚠ The two shapes below are its whole coverage. A third — `flag &&
- * 'opacity-0'`, with no arm to compare — is not matched, and the class names
- * inside an arm are read as text, so a variant-prefixed `md:opacity-0` is out
- * of scope. A pass means "neither covered shape", never proof that the
- * server's markup is visible.
+ * ⚠ The two shapes below are its whole coverage: `flag && 'opacity-0'` is not matched, and class
+ * names inside an arm are read as text, so `md:opacity-0` is out of scope. A pass means "neither
+ * covered shape", never proof that the server's markup is visible.
  */
 
 import ts from 'typescript'
@@ -77,7 +40,11 @@ type Arm = 'consequent' | 'alternate'
 const lineOf = (file: ts.SourceFile, position: number): number =>
   file.getLineAndCharacterOfPosition(position).line + 1
 
-/** Condition 2 — a load event wired anywhere in the file. */
+/**
+ * Condition 2 — a load event wired anywhere in the file, not paired with an element: a load event
+ * and the gate it drives often sit in different components of one file. No per-site exemption
+ * either, which would be one chance per affordance to wave a real bug through.
+ */
 function wiresLoadEvent(file: ts.SourceFile): boolean {
   let wired = false
 
@@ -218,12 +185,10 @@ function rootIdentifier(expression: ts.Expression): ts.Identifier | null {
 }
 
 /**
- * The truth an initialiser carries. A read rooted outside the file is the shape
- * decision 3 skips: a hook's return is not a fact about the line using it. Any
- * other in-file expression may take either value, which is the shape the guard
- * exists for — the `useState(!hasImageSrc)` gate #153 removed. That is why an
- * operand is never resolved here: `hasImageSrc` is derived from a prop, so
- * resolving it would skip the one site the guard was written for.
+ * The truth an initialiser carries. A read rooted outside the file is skipped: a hook's return is
+ * not a fact about the line using it. Any other in-file expression may take either value, the
+ * shape the guard exists for — the `useState(!hasImageSrc)` gate #153 removed. Resolving an
+ * operand would skip that site, so none is resolved here.
  */
 function initialTruth(initial: ts.Expression, at: ts.Node, seen: ReadonlySet<string>): Truth {
   const expression = unwrap(initial)
@@ -269,14 +234,10 @@ function flagTruth(flag: string, at: ts.Node, seen: ReadonlySet<string>): Truth 
 }
 
 /**
- * Whether `condition` holds on the first render. `'either'` means the file
- * binds every flag it reads, but to an expression, so both arms are reachable.
- * `'unknown'` means a value comes from outside the file.
- *
- * A comparison's operands are resolved, never evaluated: `condensed ||
- * isScrolledPast` reads `'either'` and is reported, which is #154's verdict 2.
- * A call or a member read anywhere in the condition decides the whole of it,
- * because `state.isPlaying` is not a fact this file holds.
+ * Whether `condition` holds on the first render. `'either'` means the file binds every flag it
+ * reads, but to an expression, so both arms are reachable; `'unknown'` means a value comes from
+ * outside the file. A comparison's operands are resolved, never evaluated, so `condensed ||
+ * isScrolledPast` reads `'either'` and is reported (#154 verdict 2).
  */
 function firstRenderTruth(condition: ts.Expression): Truth {
   const expression = unwrap(condition)
@@ -339,6 +300,8 @@ function scanTernaries(file: ts.SourceFile): Finding[] {
 
     const truth = firstRenderTruth(node.condition)
 
+    // #154 decision 3: a flag the file does not bind is skipped rather than reported, so the
+    // guard never asks an author to annotate correct code.
     if (truth === 'unknown') return
     if (!reachableArms(truth).some((which) => hidden[which])) return
 

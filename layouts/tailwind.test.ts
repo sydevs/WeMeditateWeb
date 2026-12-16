@@ -57,12 +57,10 @@ describe('surfaces', () => {
     expect(props(rule(css, ':root'))).toEqual(light)
   })
 
-  // The light surface's own background: `--color-bg-warm` is declared but has
-  // no call site, which `blockConverters.test.tsx` asserts, so white is the
-  // only light background a surface token is read against.
-  //
-  // 4.5:1 is WCAG 2.1 SC 1.4.3 for normal-size text. Every one of these drew
-  // text under it before #179 — `gray-700` 4.23, `teal-600` 3.85.
+  // `--color-bg-warm` is declared with no call site, which `blockConverters.test.tsx` asserts,
+  // so white is the only light background a surface token is read against. 4.5:1 is WCAG 2.1 SC
+  // 1.4.3 for normal-size text, and every one of these drew text under it before #179 —
+  // `gray-700` 4.23, `teal-600` 3.85.
   it.each([
     ['--surface-fg', '#fff'],
     ['--surface-fg-muted', '#fff'],

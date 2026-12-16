@@ -1,22 +1,13 @@
 /**
- * The translation accessor.
+ * The translation accessor. Every string a visitor sees comes from the SahajCloud
+ * `wm-web-translations` global and every string only a screen reader speaks from `lib/i18n/a11y/`;
+ * both arrive together in `pageContext.translations`, which this turns into `t('tab.sub.key')`.
+ * English is not special: it is the English declared in `lib/i18n/schema.json` beside each key.
  *
- * Every UI string a visitor sees comes from the SahajCloud `wm-web-translations`
- * global; every string only a screen reader speaks comes from `lib/i18n/a11y/`,
- * mounted at `<tab>.a11y`. Both arrive together in `pageContext.translations`,
- * and this module turns that object into `t('tab.sub.key', params)`.
- *
- * English is not special here. It is the English declared in
- * `lib/i18n/schema.json` beside each key, plus the English screen-reader file.
- *
- * Lookup, `%{name}` interpolation and plural selection are i18next's, with
- * the `%{`/`}` delimiters and `_one`/`_few`/`_many`/`_other` keys that
- * SahajAtlasWeb's `src/config/i18n-options.ts` also uses, so a string renders
- * the same in the atlas and on the site. SahajCloud's emails do not share them
- * yet — they still render through `emailStrings.ts`, and join these delimiters
- * in sydevs/SahajCloud#1320. The fallback differs from the atlas's on purpose:
- * a key the locale has no copy for falls to the declared English, and only a
- * key nothing declares shows its path.
+ * Lookup, `%{name}` interpolation and plural selection are i18next's, with the delimiters and
+ * plural keys SahajAtlasWeb's `src/config/i18n-options.ts` also uses, so a string renders the same
+ * in the atlas and on the site (sydevs/SahajCloud#1320 joins the emails). The fallback differs: a
+ * key with no copy falls to the declared English, and only an undeclared key shows its path.
  */
 
 import i18next, { type PostProcessorModule } from 'i18next'
@@ -58,31 +49,23 @@ export interface TFunction {
 }
 
 /**
- * The language tag the declared English is resourced under.
- *
- * A private-use subtag, so an English page's live copy and the floor stay two
- * separate languages in one fallback chain: `fallbackLng: 'en'` would resource
- * both under `en` and leave an English page with no floor at all. `Intl` reads
- * the subtag as English regardless, which is what makes the floor pick
- * English's plural form — French selects `one` for 2, and would otherwise
- * render "year" for two years.
+ * The language tag the declared English is resourced under. A private-use subtag, so an English
+ * page's live copy and the floor stay two languages in one fallback chain — `fallbackLng: 'en'`
+ * would resource both under `en` and leave an English page with no floor. `Intl` reads the subtag
+ * as English regardless, which makes the floor pick English's plural form.
  */
+// French selects `one` for 2, so without the subtag the floor would render "year" for two years.
 const FLOOR_LANGUAGE = 'en-x-declared'
 
 /**
- * Builds the accessor for one locale's translations.
+ * Builds the accessor for one locale's translations. A key the locale has no copy for renders the
+ * English declared beside it in `lib/i18n/schema.json`, so a key can reach a call site before
+ * SahajCloud has it. That English is the chain's second language rather than a second instance,
+ * because i18next picks a plural form by the language it resolved the key in, not by `lng`. Only
+ * a key nothing declares resolves to its own path.
  *
- * A key the locale has no copy for renders the English declared beside it in
- * `lib/i18n/schema.json`, so a key can reach a call site before SahajCloud has
- * it and a half-translated locale shows words rather than a key path. The
- * declared English is the chain's second language rather than a second
- * instance, because i18next picks a plural form by the language it resolved
- * the key in, not by `lng`. Only a key nothing declares resolves to its own
- * path, which is a gap visible in the page; in development that case also
- * warns.
- *
- * A plural family is read by its base key with a `count`: i18next picks
- * `<key>_<category>` by the locale's `Intl.PluralRules`, then `<key>_other`.
+ * A plural family is read by its base key with a `count`: i18next picks `<key>_<category>` by the
+ * locale's `Intl.PluralRules`, then `<key>_other`.
  */
 export function createT(
   translations: WebTranslations,
@@ -146,12 +129,9 @@ export function createT(
 }
 
 /**
- * One accessor per (translations, locale) pair.
- *
- * Each accessor is an i18next instance, and `useT()` is called by more than
- * forty components, once per card in a grid. The translations object is
- * stable for a request, so the whole tree shares one accessor. The outer map
- * is weak, so a request's entry goes when its translations do.
+ * One accessor per (translations, locale) pair. Each is an i18next instance, and `useT()` is
+ * called by more than forty components, once per card in a grid, so the whole tree shares one for
+ * a request. The outer map is weak, so a request's entry goes when its translations do.
  */
 const ACCESSORS = new WeakMap<WebTranslations, Map<Locale, TFunction>>()
 

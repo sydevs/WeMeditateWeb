@@ -11,11 +11,9 @@ const { captureMessage } = vi.hoisted(() => ({ captureMessage: vi.fn() }))
 
 vi.mock('@sentry/cloudflare', () => ({ captureMessage }))
 
-// The stub runs the read once, so no test waits on real backoff.
-// `retrySpy` keeps the call visible to the tests that assert one, and
-// `thrownSpy` the error the ladder was handed, which is what decides
-// whether a real withRetry would try again.
-// error-utils.test.ts covers what withRetry itself does.
+// The stub runs the read once, so no test waits on real backoff. `retrySpy` keeps the call
+// visible to the tests that assert one, and `thrownSpy` the error the ladder was handed, which
+// decides whether a real withRetry would try again. error-utils.test.ts covers withRetry itself.
 const { retrySpy, thrownSpy } = vi.hoisted(() => ({ retrySpy: vi.fn(), thrownSpy: vi.fn() }))
 
 vi.mock('@/server/error-utils', async (importOriginal) => {
@@ -334,12 +332,9 @@ describe('getAtlasSeo', () => {
 
 describe('getAtlasSitemapUrls', () => {
   /**
-   * A `GET /api/atlas/sitemap` body.
-   *
-   * Shape mirrored from SahajCloud's `src/endpoints/responseTypes.ts` and
-   * built by `src/endpoints/atlas/sitemap/sitemapUrls.ts`: `loc` is the
-   * document's own `webUrl`, so it is absolute and carries the client's
-   * `/map` mount, and every row has a `lastmod` and a `route`.
+   * A `GET /api/atlas/sitemap` body, mirrored from SahajCloud's `src/endpoints/responseTypes.ts`
+   * and built by `src/endpoints/atlas/sitemap/sitemapUrls.ts`: `loc` is the document's own
+   * `webUrl`, so it is absolute and carries the client's `/map` mount.
    */
   function sitemapResponse(urls: { loc: string; lastmod?: string }[]) {
     return fetchResponse(200, {

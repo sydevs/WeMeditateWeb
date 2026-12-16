@@ -39,15 +39,11 @@ const ARIA_LABEL = /aria-label=(?:"([^"]*)"|\{((?:[^{}]|\{[^{}]*\})*)\})/g
 const QUOTED = /(?:'([^']*)'|"([^"]*)"|`([^`$]*)`)/g
 
 /**
- * A resolved lookup — `t('a.b.c')`, `t.rich('a.b.c')`, `errorTitleKey(…)`.
- * The quoted key inside one is an identifier, not prose, so it is removed
- * before the expression is searched for literals.
+ * A resolved lookup — `t('a.b.c')`, `t.rich('a.b.c')`, `errorTitleKey(…)`. The quoted key inside
+ * one is an identifier, not prose, so it is removed before the expression is searched.
  *
- * `translate(…)` is the same thing for the video player's own control labels,
- * which come from Video.js's locale packs rather than from SahajCloud. The two
- * names are kept apart on purpose: `tests/guards/translation-keys.test.ts`
- * checks every `t()` key against the declared English, where a player key
- * would not be found.
+ * `translate(…)` is the same for the video player's control labels, which come from Video.js's
+ * packs — kept apart because `tests/guards/translation-keys.test.ts` would not find one.
  */
 const RESOLVED_CALL =
   /\b(?:t(?:\.rich)?|translate)\(\s*(['"])[^'"]*\1(?:\s*,(?:[^()]|\([^()]*\))*)?\)/g

@@ -1,16 +1,12 @@
 #!/usr/bin/env node
 /**
- * Reads the vitest JSON report a smoke run wrote and puts its counts in the
- * job summary. A smoke spec that calls `ctx.skip(...)` (no discoverable page,
- * no SAHAJCLOUD_API_KEY) is reported by vitest as a pass of the run, so a leg
- * where every spec skipped is a green check that asserted nothing. This makes
- * that visible: a count always, and a warning annotation when nothing ran or
- * nothing asserted.
+ * Reads the vitest JSON report a smoke run wrote and puts its counts in the job summary. A spec
+ * that calls `ctx.skip(...)` is reported by vitest as a pass, so a leg where every spec skipped
+ * is a green check that asserted nothing: this counts them, and annotates a warning where
+ * nothing ran or nothing asserted. It never fails the job — `require_preview` in ci.yml decides
+ * whether a missing preview is red.
  *
  * Usage: node scripts/smoke-skip-summary.mjs <report.json> <target>
- *
- * It only reports and never fails the job. Whether a missing preview is red is
- * the `require_preview` policy in ci.yml.
  */
 
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'

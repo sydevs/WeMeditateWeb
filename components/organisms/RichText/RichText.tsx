@@ -51,17 +51,10 @@ function urlLink(url: string | null | undefined, newTab: unknown, children: Reac
 }
 
 /**
- * Converter overrides layered on top of the library defaults. The defaults
- * handle paragraphs, text formatting, lists, blockquotes, and line breaks.
- * This file overrides the nodes that need app-specific behavior — anchored
- * headings, locale-aware links, embedded forms, Cloudflare-optimized images —
- * and makes every node it has no converter for render nothing.
- *
- * It draws no design: the current one was removed ahead of a redesign (#404),
- * and a node renders as the plain element that names it.
- *
- * This builds once at module scope, not through a per-render factory,
- * because the overrides do not depend on render state.
+ * Converter overrides layered on the library defaults, for the nodes needing app-specific
+ * behaviour — anchored headings, locale-aware links, embedded forms, Cloudflare-optimized images
+ * — with every node it has no converter for rendering nothing. It draws no design: the current
+ * one was removed ahead of a redesign (#404), so a node renders as the plain element naming it.
  */
 const CONVERTERS: JSXConverters = {
   ...defaultJSXConverters,
@@ -135,11 +128,9 @@ const CONVERTERS: JSXConverters = {
     )
   },
 
-  // Upload images render through the Cloudflare-aware Image atom, inside a
-  // <figure>, with the image's credit and the editor's caption beneath it.
-  // The image keeps its own ratio: its width and height reserve the box when
-  // SahajCloud knows them. The editor's alignment field is not read, because
-  // alignment is design.
+  // Inside a <figure>, with the image's credit and the editor's caption beneath it. The image
+  // keeps its own ratio: its width and height reserve the box where SahajCloud knows them. The
+  // editor's alignment field is not read, because alignment is design.
   upload: ({ node }) => {
     const image = populatedImage(node.value)
 

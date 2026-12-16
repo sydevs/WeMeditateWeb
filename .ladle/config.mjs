@@ -6,7 +6,6 @@ export default {
   // Port for Ladle dev server
   port: 61000,
 
-  // Customize the title
   title: 'WeMeditate Component Library',
 
   // Enable hot module replacement

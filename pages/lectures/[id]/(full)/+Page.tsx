@@ -7,18 +7,14 @@ import { LivePreviewDocument } from '@/lib/live-preview/document'
 import type { Locale, ResolvedLecture } from '@/types/sahajcloud'
 
 /**
- * Full lecture page (/lectures/:id) — rendered with site chrome. LectureTemplate
- * wraps the player with a title and duration, and shows the Embed button.
- *
- * The head is the route's `+data.ts`, not `LectureTemplate`, which the embed
- * route and the live preview also render.
+ * Full lecture page (/lectures/:id), with site chrome. The head is the route's `+data.ts`, not
+ * `LectureTemplate`, which the embed route and the live preview also render.
  *
  * ## It is also what the SahajCloud preview panel points at
  *
- * `/lectures/:id/embed` is not a preview target, so this subscriber is the
- * lecture's only one. It mounts unconditionally, as `/[slug]`'s and the
- * meditation embed's do: `LivePreviewDocument` owns the off-preview case and
- * then renders `children(initialData)` with no subscription at all.
+ * `/lectures/:id/embed` is not a preview target, so this subscriber is the lecture's only one. It
+ * mounts unconditionally, as `/[slug]`'s and the meditation embed's do: `LivePreviewDocument`
+ * owns the off-preview case and then renders `children(initialData)` with no subscription.
  */
 export function Page() {
   const { lecture, locale } = useData<LecturePageData>()

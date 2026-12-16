@@ -1,16 +1,10 @@
 /**
- * Named without the `+` its subject carries. Vike loads every `+`-prefixed
- * file under `pages/` as a config file, and rejects one that exports no
- * `route` and no `default`. That failure shows up in the build, not the test
- * run. This test still lives next to its subject.
- *
  * ## The fixture is a raw Lecture, not a ResolvedLecture
  *
- * That is the whole change here, so a fixture in the resolved shape would
- * pass against the bug. `LECTURE_SELECT` and `LECTURE_POPULATE`
- * (`server/sahajcloud/`) are what the server render and the populate
- * round trip both ask for, so a clip's `fullLecture` arrives as a populated
- * document carrying the parent's `metadata`. The clip below is that shape.
+ * A fixture in the resolved shape would pass against the bug this pins. `LECTURE_SELECT` and
+ * `LECTURE_POPULATE` (`server/sahajcloud/`) are what the server render and the populate round
+ * trip both ask for, so a clip's `fullLecture` arrives as a populated document carrying the
+ * parent's `metadata`. The clip below is that shape.
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'

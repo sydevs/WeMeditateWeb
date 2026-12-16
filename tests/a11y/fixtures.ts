@@ -1,20 +1,13 @@
 /**
- * The pages `page-types.test.tsx` runs axe over.
+ * The pages `page-types.test.tsx` runs axe over. Each is the smallest document that still renders
+ * the real chrome — the main menu with its knowledge group, the footer's links and its language
+ * links — because stubbing those away leaves the gate measuring the fixture instead of the site.
  *
- * Each fixture is the smallest document that still renders the real chrome:
- * the main menu with its knowledge group, the footer's links and its language
- * links. Stubbing those away would leave the gate measuring the fixture
- * instead of the site.
- *
- * **Pre-mortem.** These assume a `WebConfig` whose `featuredPages`,
- * `knowledgePages`, `classPages` and `infoPages` are arrays of pages carrying
- * `title` and `slug`, and that the chrome reads only those four plus
- * `availableLocales`, a list of locale codes the footer offers. Checked
- * against `layouts/useSiteNav.ts`, `layouts/SiteMenu.tsx` and
- * `layouts/LayoutChrome.tsx`, which are the only readers; `types/sahajcloud.ts`
- * types each page field as a page relationship. The content fixtures assume
- * the serialized-Lexical shape `components/organisms/RichText/RichText.tsx`
- * reads: a root of nodes, whose `block` children carry `fields.blockType`.
+ * **Pre-mortem.** These assume a `WebConfig` whose four page lists carry `title` and `slug`, and
+ * that the chrome reads only those plus `availableLocales`. Checked against
+ * `layouts/useSiteNav.ts`, `layouts/SiteMenu.tsx` and `layouts/LayoutChrome.tsx`, the only
+ * readers. The content fixtures assume the serialized-Lexical shape
+ * `components/organisms/RichText/RichText.tsx` reads.
  */
 
 import type { AtlasSeoResponse } from '@/types/atlas'

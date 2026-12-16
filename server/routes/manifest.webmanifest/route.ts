@@ -1,6 +1,4 @@
-/**
- * `GET /manifest.webmanifest`, and its locale-prefixed spelling.
- */
+/** `GET /manifest.webmanifest`, and its locale-prefixed spelling. */
 
 import type { Context, Hono } from 'hono'
 import { getT } from '@/lib/i18n/i18n'

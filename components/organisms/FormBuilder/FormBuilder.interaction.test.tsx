@@ -7,14 +7,10 @@ import { openSelect, pickOption } from '@/tests/_helpers/select'
 import type { EmbeddedForm } from '@/types/sahajcloud'
 
 /**
- * What a visitor's submit does: which answers reach `/api/submissions`, which
- * stop at the field, and what a refusal or a redirect leaves on screen.
- *
- * The widget is replaced by one the test solves, with a token numbered by
- * mount, so a spent token and a fresh challenge are observable. It is solved
- * inside `act`, never on mount: the widget a refusal remounts would otherwise
- * hand over its token outside `act`, and a submit made before React commits
- * it still sends the previous render's token.
+ * What a visitor's submit does: which answers reach `/api/submissions`, which stop at the field,
+ * and what a refusal or a redirect leaves on screen. The widget is replaced by one the test
+ * solves, with a token numbered by mount, so a spent token and a fresh challenge are observable.
+ * It is solved inside `act`: a submit made before React commits it sends the previous token.
  */
 
 const turnstile = vi.hoisted(() => ({ mounts: 0, solve: (): void => undefined }))

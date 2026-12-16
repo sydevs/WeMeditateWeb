@@ -1,3 +1,14 @@
+/**
+ * The SahajCloud `wm-web-translations` preview session: a translator's unsaved words on the real
+ * page as they type, and an outline round the string whose row they focus. The server already
+ * rendered the page from the global's draft (`previewArgs` in `server/live-preview.ts`); this adds
+ * Payload's handshake, after which the admin posts the whole form on every change.
+ *
+ * ⚠ **Nothing is marked until the browser has hydrated.** The server HTML and the first client
+ * render use the plain accessor, so they match. Marks are characters a `.length`, a comparison or
+ * a `split` sees, so they exist only inside this session, never in server output.
+ */
+
 import { ready } from '@payloadcms/live-preview'
 import type { PostProcessorModule } from 'i18next'
 import {
@@ -22,21 +33,10 @@ import {
 } from './translation-preview'
 
 /**
- * The SahajCloud `wm-web-translations` preview session: a translator's unsaved words on the real
- * page as they type, and an outline round the string whose row they focus.
- *
- * The server already rendered the page from the global's draft (`previewArgs` in
- * `server/live-preview.ts`). This adds Payload's handshake, after which the admin posts the whole
- * form on every change, and the invisible key marks the highlighter finds.
- *
- * ⚠ **Nothing is marked until the browser has hydrated.** The server HTML and the first client
- * render use the plain accessor, so they match. Marks are characters a `.length`, a comparison or
- * a `split` sees, so they exist only inside this session, never in server output.
- *
  * ⚠ **Every route's client entry holds this module**, because `useT` and `LayoutRoot` both import
  * it: the session, the mark codec and the highlighter add ~1.6 KB gzipped to the chunk every page
  * already loads. Lazy-loading `Session` would move them behind a `Suspense` boundary wrapping
- * every page, which is the worse trade at this size.
+ * every page, the worse trade at this size.
  */
 
 const GLOBAL_SLUG = 'wm-web-translations'

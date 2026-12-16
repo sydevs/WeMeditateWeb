@@ -1,16 +1,8 @@
 /**
- * Smoke specs for the WeMeditate web app (Workers preview) page rendering.
- *
- * Verifies the Worker loads real content from the production SahajCloud: the
- * homepage, a real SahajCloud page, a non-English locale homepage, the
- * default-locale canonical redirect, the SEO head tags, and the 404 path.
- * These are always-present surfaces. They should never silently break.
- *
- * Conventions confirmed against the deployed Worker:
- *  - A locale root has no trailing slash. "/es/" 301s to "/es".
- *  - The default locale is stripped. "/en" 301s to "/", the homepage itself.
- *  - "/index" is the router's own spelling of "/", not a URL. It 301s to "/".
- *  - An unknown path returns a real 404 (the ErrorFallback "Content Not Found" page).
+ * Smoke specs for the Workers preview's page rendering: that the Worker loads real content from
+ * production SahajCloud across the homepage, a SahajCloud page, a non-English locale, the
+ * default-locale redirect, the head tags and the 404 path. The redirect conventions each spec
+ * asserts are listed in `docs/cloudflare-previews-ci.md`, confirmed against the deployed Worker.
  */
 import { describe, it, expect } from 'vitest'
 import {
@@ -91,11 +83,9 @@ describe('web preview pages', () => {
   })
 
   it('a 404 thrown from a data hook keeps the locale of its URL', async (ctx) => {
-    // The affected flavour: the route matches, the data hook throws
-    // `render(404)`, and Vike renders the error page from the PRE-routing
-    // pageContext — the one +onBeforeRoute never touched. Missing the
-    // locale there drops <html lang> and reads the translations global
-    // with no locale, which then caches under a key every locale shares.
+    // The route matches, the data hook throws `render(404)`, and Vike renders the error page from
+    // the PRE-routing pageContext, which `+onBeforeRoute` never touched. Missing the locale there
+    // drops `<html lang>` and reads the translations global under a key every locale shares.
     const locale = await nonEnglishLocale()
 
     ctx.skip(!locale, 'the site offers English only (or no SahajCloud key); no prefix to check')

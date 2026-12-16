@@ -10,15 +10,10 @@
 import type { Locale } from '@/types/sahajcloud'
 
 /**
- * The language's name in itself, capitalised by its own rules.
- *
- * `Intl.DisplayNames` returns a lower-case name in most languages
- * ("français", "italiano"). The picker reads better capitalised, and
- * `toLocaleUpperCase(locale)` does that with the locale's own casing rules
- * — Turkish `i` uppercases to `İ`, not `I`.
- *
- * Falls back to the raw code if the runtime has no name for it, which is
- * still a usable picker entry.
+ * The language's name in itself, capitalised by its own rules. `Intl.DisplayNames` returns a
+ * lower-case name in most languages, and `toLocaleUpperCase(locale)` capitalises it with the
+ * locale's own rules — Turkish `i` uppercases to `İ`, not `I`. Falls back to the raw code where
+ * the runtime has no name for it, which is still a usable picker entry.
  */
 const ENDONYMS = new Map<Locale, string>()
 

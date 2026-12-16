@@ -30,23 +30,17 @@ import type { PagesSelect, MeditationsSelect, LecturesSelect } from '@/types/pay
 const CONTENT_READ_LIMIT = 500
 
 /**
- * Pages one collection's walk may take. The atlas half takes up to 45,000 of
- * the 50,000 URLs one sitemap file may hold (`SITEMAP_URL_CAP`), so the three
- * collections share the other 5,000: 3 × 3 × 500 = 4,500.
- *
- * shortcut: a collection past 1,500 documents (4,500 for all three) is listed
- * to here and reported, so split the sitemap into an index before one gets there.
+ * Pages one collection's walk may take. The atlas half takes up to 45,000 of the 50,000 URLs one
+ * sitemap file may hold (`SITEMAP_URL_CAP`), so the three collections share the other 5,000.
+ * shortcut: a collection past 1,500 documents is listed to here and reported, so split the
+ * sitemap into an index before one gets there.
  */
 const MAX_CONTENT_PAGES = 3
 
 /**
- * Field selections for the sitemap reads.
- *
- * Typed against the generated `*Select` interfaces, per
- * `server/AGENTS.md`: `select` is mandatory for API clients. Typing it
- * here turns a SahajCloud schema change into a compile error, instead of a
- * silent 400 at runtime. `updatedAt` feeds `<lastmod>`. Every doc carries
- * its id regardless of the selection.
+ * Field selections for the sitemap reads, typed against the generated `*Select` interfaces per
+ * `server/AGENTS.md`, so a SahajCloud schema change is a compile error rather than a silent 400 at
+ * runtime. `updatedAt` feeds `<lastmod>`, and every doc carries its id regardless.
  */
 const PAGE_SITEMAP_SELECT = {
   slug: true,
@@ -62,14 +56,10 @@ function lastmodOf(doc: { updatedAt?: string | null }): string | null {
 }
 
 /**
- * What the sitemap needs from the site config: the locales it offers, and
- * which page `/` serves.
- *
- * The one read the annotation adds, and cheap in practice: the rendered
- * sitemap carries an hour of `max-age`, and the config read behind it is
- * edge-cached and shared with every page render. A failure degrades to an
- * English-only cluster and an unannotated `/` — never wrong, only less
- * complete.
+ * What the sitemap needs from the site config: the locales it offers, and which page `/` serves.
+ * The one read the annotation adds, and cheap — the rendered sitemap carries an hour of
+ * `max-age`, and the config read behind it is edge-cached and shared with every page render. A
+ * failure degrades to an English-only cluster and an unannotated `/`, never to a wrong one.
  */
 async function getSiteAnnotation(): Promise<{ offered: Locale[]; homeSlug: string | null }> {
   try {
@@ -140,20 +130,10 @@ async function readContentDocs() {
 }
 
 /**
- * Site-content URLs (pages, meditations, and lectures), each annotated with
- * its `hreflang` cluster.
- *
- * The path shapes mirror `ROUTE_BUILDERS` in `lib/urls/document-routes.ts`, which
- * owns the inverse direction (`/:slug`, `/meditations/:id`,
- * `/lectures/:id`).
- *
- * **One row per document, carrying an `xhtml:link` per locale** — not one
- * row per locale variant. That is what the alternates annotation is for,
- * and the `<head>` of every variant carries the full reciprocal cluster.
- *
- * Meditations and lectures list a bare URL: neither collection opts into
- * per-locale publish state upstream, so neither has a per-document
- * translation claim to make.
+ * Site-content URLs (pages, meditations, and lectures), each annotated with its `hreflang`
+ * cluster. The path shapes mirror `ROUTE_BUILDERS` in `lib/urls/document-routes.ts`, which owns
+ * the inverse direction. **One row per document, carrying an `xhtml:link` per locale**, never one
+ * row per locale variant — and a bare URL for a collection with no per-locale publish state.
  */
 async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
   // How a URL of ours is spelled is `lib/urls/urls.ts`'s answer, never a
@@ -189,12 +169,9 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
         lastmod: home ? lastmodOf(home) : null,
         alternates: cluster('/', home?._status),
       },
-      // An unpublished page returns with no slug. It has no URL to list.
-      //
-      // The home document is listed once, as `/`. `pages/[slug]/+data.ts`
-      // 302s `/${homeSlug}` there, and a sitemap that listed a redirect
-      // would hand a crawler two URLs for one document — the
-      // duplicate-content shape this annotation exists to avoid.
+      // An unpublished page returns with no slug, so it has no URL to list. The home document is
+      // listed once, as `/`: `pages/[slug]/+data.ts` 302s `/${homeSlug}` there, and a sitemap
+      // listing a redirect would hand a crawler two URLs for one document.
       ...docs.pages
         .filter((doc) => typeof doc.slug === 'string' && doc.slug.length > 0)
         .filter((doc) => doc !== home)

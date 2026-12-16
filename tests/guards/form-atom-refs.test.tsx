@@ -1,16 +1,12 @@
 /**
- * Every form atom hands its caller's `ref` to every element it renders.
+ * Every form atom hands its caller's `ref` to every element it renders. `FormBuilder` and
+ * `react-hook-form` register a field by its ref, so an atom that drops one takes its field out of
+ * the form without failing a render, and React 19's ordinary-prop `ref` reports a break only when
+ * it is destructured and never used.
  *
- * `FormBuilder` and `react-hook-form` register a field by its ref, so an atom
- * that drops one takes its field out of the form without failing a render.
- * `forwardRef` used to carry that contract in the type; React 19 passes `ref`
- * as an ordinary prop, and what is left reports a break only when the ref is
- * destructured and never used, as `no-unused-vars`.
- *
- * A ref never attaches under `renderToStaticMarkup`, so the wiring is read
- * from the source the way `ssr-visibility.test.ts` reads one. The render below
- * is a compile-time claim instead: `tsc --noEmit` rejects it if an atom stops
- * accepting a ref, or starts accepting the wrong element.
+ * A ref never attaches under `renderToStaticMarkup`, so the wiring is read from the source the
+ * way `ssr-visibility.test.ts` reads one. The render below is a compile-time claim instead:
+ * `tsc --noEmit` rejects it if an atom stops accepting a ref, or accepts the wrong element.
  */
 
 import ts from 'typescript'
