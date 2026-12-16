@@ -36,6 +36,11 @@ So the atlas surface 403s locally by design, even with a valid key. `GET /api/at
 Verify which case applies with `GET /api/clients/me` — it returns the record and its roles —
 before you rotate a key that is not the problem. Tracked in sydevs/WeMeditateWeb#62.
 
+⚠ **The two `/api/atlas/*` reads no longer ask on this key at all** where `PUBLIC__SAHAJ_ATLAS_KEY`
+is set: they sign with the widget service's key, which owns the atlas subtree (#443). So a local
+`/map` that renders its server-side text is that key answering, not this record gaining a role. The
+collection reads above keep the server key, so `/api/regions` and `/api/events` still refuse.
+
 ## The two site globals are edge-cached for 600 seconds
 
 `getWebConfig()` and `getWebTranslations()` read `/api/globals/` through the Cloudflare cache in

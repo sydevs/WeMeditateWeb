@@ -52,6 +52,14 @@ URLs that client owns, by SahajCloud's nearest-ancestor ownership walk, so
 here (#123). **An empty `urls` list is an answer, not a failure**: a client owning no subtree has
 nothing to list.
 
+⚠ **Only the two atlas reads send a key of their own, and nothing else may.** Because both
+`/api/atlas/*` endpoints answer for the calling key's client, they ask as the service that owns the
+atlas subtree — `PUBLIC__SAHAJ_ATLAS_KEY`, the widget's own key, falling back to the server key
+where the build has none (#443). That is the whole of `sahajCloudFetch`'s optional third argument.
+Every other read omits it and signs with `SAHAJCLOUD_API_KEY`: the atlas key is printed in the map
+page's HTML, so a content read that accepted it would be a read anyone could make. `atlasApiKey` in
+[atlas.ts](atlas.ts) is the one place that key is resolved.
+
 Three rules still apply:
 
 - **Degrade on failure, through `degrade`** ([error-utils.ts](../error-utils.ts)), which owns how
