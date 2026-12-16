@@ -15,15 +15,10 @@ const ORIGIN = 'https://wemeditate.com'
 const SHARE_VARIANT = `${CF_BASE}/width=1024`
 
 /**
- * Fixtures mirror what a real read returns.
- *
- * - An image relationship arrives populated to the fields `IMAGE_POPULATE`
- *   names (`server/sahajcloud/`), spelled `…/<id>/public` as
- *   SahajCloud sends it.
- * - `knowledgePages` arrives as `NavPage[]`, which `NAV_PAGE_SELECT` narrows
- *   to `title`, `slug` and `meta` (`types/sahajcloud.ts`).
- * - `tags` values come from the `Page['tags']` enum in
- *   `types/payload/payload-types.ts`, which `PAGE_SELECT` now requests.
+ * Fixtures mirror what a real read returns: an image relationship populated to the fields
+ * `IMAGE_POPULATE` names (`server/sahajcloud/`) and spelled `…/<id>/public`, `knowledgePages` as
+ * the `NavPage[]` `NAV_PAGE_SELECT` narrows (`types/sahajcloud.ts`), and `tags` from the
+ * `Page['tags']` enum `PAGE_SELECT` requests.
  */
 /** A populated upload, narrowed to the fields `IMAGE_POPULATE` returns. */
 const CF_IMAGE = {
@@ -72,12 +67,9 @@ function metaValues(seo: SeoDocument, key: string) {
 }
 
 /**
- * The `@graph` a document publishes, rendered as the route serves it.
- *
- * The builders here describe their nodes as plain data; Unhead mints the
- * `@id`s and the links between them (`lib/seo/head-html.ts`). Asserting the
- * rendered graph is what keeps these cases about what a crawler reads, rather
- * than about the shape of a descriptor.
+ * The `@graph` a document publishes, rendered as the route serves it. The builders describe their
+ * nodes as plain data and Unhead mints the `@id`s between them (`lib/seo/head-html.ts`), so
+ * asserting the rendered graph keeps these cases about what a crawler reads.
  */
 function graph(seo: SeoDocument): { '@type': string; [key: string]: unknown }[] {
   const html = render(seo)

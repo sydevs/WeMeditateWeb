@@ -1,21 +1,12 @@
 /**
- * Live preview: the vocabulary both halves share.
+ * Live preview: the vocabulary both halves agree on. `server/live-preview.ts` holds the credential
+ * — it reads `?live-preview=`, verifies the Ed25519 signature and holds the token, and is never
+ * bundled for the browser. `lib/live-preview/*` holds the browser behaviours, and so is never
+ * allowed to see the token.
  *
- * Live preview is split in two, and this file is what the two agree on.
- *
- * - **`server/live-preview.ts` — the credential.** Reads `?live-preview=` off
- *   the request, verifies the Ed25519 signature against a committed public
- *   key, and holds the token. It is never bundled for the browser.
- * - **`lib/live-preview/*` — the browser behaviours.** The unsaved-edit
- *   stream, the translations session, the link guard, the `location.href`
- *   scrub and the meditation frame channel. These are bundled for the browser, and so are never allowed to
- *   see the token.
- *
- * Everything in this file is client-safe by construction: parameter names, a
- * closed set of scope slugs, and the shape of the verdict. No secret, no
- * `crypto`, no `pageContext`. Both halves import it, which is the point — the
- * parameter name used to be spelled once here and once in the server module,
- * with a comment asking the two to stay in step.
+ * Everything here is client-safe by construction: parameter names, a closed set of scope slugs, and
+ * the shape of the verdict. No secret, no `crypto`, no `pageContext`. Both halves import it, which
+ * is the point — the parameter name used to be spelled once here and once in the server module.
  */
 
 /** The query parameter carrying the token. Matches SahajAtlasWeb's spelling. */

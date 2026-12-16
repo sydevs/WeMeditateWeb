@@ -1,44 +1,24 @@
 /**
- * Resolves an atlas route (the `/nl/amsterdam` string under this site's
- * `/map` prefix) to the region, event, or atlas root it names.
- *
- * ⚠ This is a deliberate port, not an independent implementation. The rule
- * is mirrored from `parseAtlasRoute` in SahajCloud
- * (`src/endpoints/atlas/seo/atlasRoute.ts`), which in turn mirrors
- * `resolveStack` in SahajAtlasWeb (`src/lib/shape/path.ts`). All three must
- * agree on what a route is of: the page this site server-renders, the
- * endpoint that describes it, and the widget that upgrades over it. If
- * they disagree, a page's canonical describes a different document than
- * its body, the exact failure canonicals exist to prevent. Change this
- * only in step with the other two.
- *
- * This function parses locally, instead of asking the endpoint, because the
- * answer decides whether to call at all: a string this site refuses to read
- * names nothing to ask about. Every route the endpoint will read is read,
- * the atlas root included.
- *
- * This module is pure and env-free. It decides what to read.
+ * Resolves an atlas route — the `/nl/amsterdam` string under this site's `/map` prefix — to the
+ * region, event or atlas root it names. Pure and env-free: it decides what to read, and
  * {@link getAtlasSeo} does the read.
+ *
+ * ⚠ A deliberate port, not an independent implementation, mirrored from `parseAtlasRoute` in
+ * SahajCloud (`src/endpoints/atlas/seo/atlasRoute.ts`), which mirrors `resolveStack` in
+ * SahajAtlasWeb (`src/lib/shape/path.ts`). All three must agree on what a route is of, or a page's
+ * canonical describes a different document than its body. Change this only in step with the other
+ * two, and note it parses locally because the answer decides whether to call at all.
  */
 
 /**
- * Words that never name a region, dropped wherever they appear.
+ * Words that never name a region, dropped wherever they appear: each is a view of the entity
+ * beside it, so dropping it leaves the entity the page is about, and the legacy Atlas prefixes
+ * resolve an old inbound link to the same document its modern route does. `/calendar/week` is the
+ * root as `/calendar` is.
  *
- * `search`, `calendar`, `week`, `filters`, `register`, `share`, `online`,
- * `add`, and `correct` are the widget's own routed views. `week` is the
- * calendar's second view, so `/calendar/week` is the root as `/calendar` is. `preview` is its
- * live-preview boot route. Each is a view of the entity beside it, so
- * dropping it leaves the entity the page is actually about
- * (`/gb/london/1204/register` becomes event 1204, `/gb/london/add` becomes
- * london, and `/gb/london/1204/correct` becomes event 1204). `events`,
- * `areas`, `regions`, and `venues` are legacy Atlas URL prefixes with no
- * view of their own, so dropping them makes an old inbound link resolve to
- * the same document its modern route does. `world` is the world list's own
- * spelling, which is the root for a client with no home region.
- *
- * The same set as `RESERVED_SLUGS` in the widget, matched case-insensitively.
- * ⚠ SahajCloud owns it: `route.test.ts` pins it to `reservedSegments` in the
- * copied URL contract (`atlas-url-contract.json`), in both directions.
+ * ⚠ SahajCloud owns the set: `route.test.ts` pins it to `reservedSegments` in the copied URL
+ * contract (`atlas-url-contract.json`), in both directions, and the widget spells it
+ * `RESERVED_SLUGS`.
  */
 export const ATLAS_RESERVED_SEGMENTS: ReadonlySet<string> = new Set([
   'search',
@@ -72,16 +52,12 @@ const MAX_ATLAS_ROUTE_SEGMENTS = 12
 const MAX_EVENT_ID = 2147483647
 
 /**
- * What a route names.
- *
- * `region` and `event` are keyed by the terminal segment alone. This is the
- * widget's and the endpoint's rule: a region slug is globally unique, and
- * an event ID needs no ancestry. Everything before the terminal segment is
- * ancestry, the part of a URL that goes stale when a region moves in the
- * tree, or a country is re-slugged to its ISO code. Ignoring ancestry
- * means an old inbound link still resolves, and the answer's `route` and
- * `canonical` name the URL to redirect to. Refusing it would 404 every
- * link into a restructured subtree.
+ * What a route names. `region` and `event` are keyed by the terminal segment alone, which is the
+ * widget's and the endpoint's rule: a region slug is globally unique and an event id needs no
+ * ancestry. Everything before it is ancestry, the part of a URL that goes stale when a region
+ * moves or a country is re-slugged, so ignoring it keeps an old inbound link resolving — and the
+ * answer's `route` and `canonical` name the URL to redirect to. Refusing it would 404 every link
+ * into a restructured subtree.
  */
 export type AtlasRouteTarget =
   { kind: 'root' } | { kind: 'region'; slug: string } | { kind: 'event'; id: number }
@@ -96,17 +72,13 @@ function safeDecode(segment: string): string {
 }
 
 /**
- * One spelling of an atlas route: raw Unicode, NFC, never percent-encoded.
- *
- * Vike hands `/map/bg/%D1%81...` over decoded (`decodePathname`, segment by
- * segment), SahajCloud's `webPath` is raw, and a caller may still hold the
- * encoded form. Decoding each segment here, once, means the `?route=` read
- * upstream, which encodes it exactly once, can never double-encode. A
+ * One spelling of an atlas route: raw Unicode, NFC, never percent-encoded. Vike hands the path
+ * over decoded, SahajCloud's `webPath` is raw, and a caller may still hold the encoded form, so
+ * decoding each segment here once means the `?route=` read upstream can never double-encode. A
  * decoded `/` stays encoded, so a segment cannot split in two.
  *
- * ⚠ **Call this at the boundary only** — {@link matchMapRoute} is the one that
- * runs it. A second pass is not a no-op: a segment spelling a literal escape
- * (`/bg/%25D1%2581`) decodes to `%D1%81` on the first pass and to `с` on the
+ * ⚠ **Call this at the boundary only** — {@link matchMapRoute} is the one that runs it. A second
+ * pass is not a no-op: `/bg/%25D1%2581` decodes to `%D1%81` on the first pass and to `с` on the
  * next, so the route a visitor asked for silently becomes another one.
  */
 export function canonicalAtlasRoute(route: string): string {
@@ -178,23 +150,13 @@ export function parseAtlasRoute(route: string): AtlasRouteTarget | null {
 export const MAP_PREFIX = '/map'
 
 /**
- * Matches an incoming URL against the `/map` routes, and returns the
- * atlas route it carries, or `false` when the URL does not belong to this
- * site.
+ * Matches an incoming URL against the `/map` routes and returns the atlas route it carries — `/map`
+ * is `'/'`, `/map/nl/amsterdam` is `'/nl/amsterdam'` — or `false` where the URL is not this site's.
  *
- * ```
- * /map                    → '/'
- * /map/nl/amsterdam       → '/nl/amsterdam'
- * /map/nl/amsterdam/1204  → '/nl/amsterdam/1204'
- * ```
- *
- * Depth is variable, which is why `pages/map/` uses a route function,
- * instead of a filesystem route: an atlas route runs from zero to five
- * segments, and Vike's filesystem router matches a fixed shape.
- *
- * No locale prefix, for the reason `matchDocumentRoute` takes none:
- * `+onBeforeRoute` strips a real one before the router runs, so `/zz/map`
- * must 404 rather than serve the atlas at a second address.
+ * Depth is variable, zero to five segments, which is why `pages/map/` uses a route function rather
+ * than a filesystem route. No locale prefix, for the reason `matchDocumentRoute` takes none:
+ * `+onBeforeRoute` strips a real one before the router runs, so `/zz/map` must 404 rather than
+ * serve the atlas at a second address.
  */
 export function matchMapRoute(
   urlPathname: string,

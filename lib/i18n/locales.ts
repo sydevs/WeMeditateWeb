@@ -6,12 +6,9 @@
 import type { Locale } from '@/types/sahajcloud'
 
 /**
- * Every locale SahajCloud defines, as a lookup. Derived from `Locale`, so a
- * locale added upstream becomes a compile error here until it is listed.
- *
- * This is the set of codes that may appear as a URL prefix. It is not the
- * set the site offers — that is `WebConfig.availableLocales`, which an
- * editor controls per project.
+ * Every locale SahajCloud defines, as a lookup. Derived from `Locale`, so a locale added upstream
+ * is a compile error here until it is listed. This is the set of codes that may appear as a URL
+ * prefix, not the set the site offers — that is `WebConfig.availableLocales`.
  */
 const KNOWN_LOCALES: Record<Locale, true> = {
   en: true,

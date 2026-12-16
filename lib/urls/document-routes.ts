@@ -1,24 +1,13 @@
 /**
  * Single source of truth for the web app's document routes, in both directions:
- * - building a path from a collection and a document ({@link documentHref}), and
- * - matching an incoming URL back to its route params ({@link matchDocumentRoute}).
+ * {@link documentHref} builds a path from a collection and a document, and
+ * {@link matchDocumentRoute} matches an incoming URL back to its route params. One table means a
+ * new route is wired up in one place rather than hunted through converters.
  *
- * `documentHref` is used by the RichText renderer (internal links and inline
- * relationship nodes), and reused by the `showcase` and `content-index`
- * blocks. `matchDocumentRoute` is used by the meditation and lecture
- * `+route.ts` files. Keeping the mapping in one place means a new route
- * (for example, lectures, albums) gets wired up by editing a single
- * table, instead of hunting through converters.
- *
- * A collection with no public web route (forms, app-cards), or a
- * document that lacks the field needed to build a link (an unpublished
- * page returns as a bare id with no slug), returns `null`. Callers
- * degrade gracefully: they render the link text unwrapped, instead of
- * emitting a dead `/undefined`.
- *
- * A `forms` reference never becomes a path, and it is not a degraded link
- * either: RichText renders the form inline through `FormBuilder`, which is why
- * that reference is handled before this mapper is consulted.
+ * A collection with no public web route, or a document lacking the field a link needs — an
+ * unpublished page returns as a bare id with no slug — returns `null`, and callers render the
+ * link text unwrapped rather than emitting a dead `/undefined`. A `forms` reference is not that
+ * case: RichText renders the form inline through `FormBuilder`, before this mapper is consulted.
  */
 
 import { isPopulated } from '@/lib/content/payload-relationships'
@@ -118,21 +107,14 @@ export function documentEmbedHref(
 }
 
 /**
- * Matches an incoming URL path against a collection's document route, and
- * returns the Vike route params (`{ id }`), or `false`. The matching
- * inverse of {@link documentHref} for the full and embed routes, so the path
- * shapes live in one tested place:
+ * Matches an incoming URL path against a collection's document route and returns the Vike route
+ * params, or `false` — the inverse of {@link documentHref} for the full `/meditations/:id` and
+ * embed `/meditations/:id/embed` routes, so both path shapes live in one tested place. The id is a
+ * single path segment, so the full matcher never swallows the embed route.
  *
- * - full:  `/meditations/:id`
- * - embed: `/meditations/:id/embed`
- *
- * The id is a single path segment (`[^/]+`), so the full matcher never
- * swallows the embed route, and the embed matcher requires the trailing
- * `/embed`.
- *
- * ⚠ No locale prefix: Vike hands a route the path `+onBeforeRoute` left after
- * stripping a real one, so a prefix that still reaches here is not a locale.
- * Tolerating one would serve `/zz/meditations/105` as a second address of the page.
+ * ⚠ No locale prefix: Vike hands a route the path `+onBeforeRoute` left after stripping a real
+ * one, so a prefix reaching here is not a locale, and tolerating one would serve
+ * `/zz/meditations/105` as a second address of the page.
  */
 export function matchDocumentRoute(
   collection: string,

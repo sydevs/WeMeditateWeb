@@ -1,22 +1,16 @@
 /**
- * Cloudflare Images utilities.
+ * Cloudflare Images utilities. A SahajCloud URL already carries a variant segment
+ * (`…/<image_id>/public`), so a resized variant replaces that segment rather than being appended
+ * (sydevs/SahajCloud `src/plugins/storage/cloudflareImagesAdapter.ts`).
  *
- * A SahajCloud URL already carries a variant segment (`…/<image_id>/public`), so
- * a resized variant replaces that segment rather than being appended
- * (sydevs/SahajCloud `src/plugins/storage/cloudflareImagesAdapter.ts`). The
- * result is an optimized, format-negotiated image from Cloudflare's CDN.
- *
- * Variants are flexible (`width=800`), so no width needs a dashboard entry. This
- * relies on the account's flexible-variants setting, which never works for an
- * image that requires a signed URL. Named variants are not a drop-in fallback:
- * Cloudflare answers `400 malformed URL` for a hyphenated name like `video-800`.
+ * Variants are flexible, so no width needs a dashboard entry. That relies on the account's
+ * flexible-variants setting, which never works for an image requiring a signed URL, and a named
+ * variant is no drop-in fallback: Cloudflare answers `400 malformed URL` for `video-800`.
  */
 
-// The variant segment is matched loosely, because a flexible variant carries `=`
-// and `,` (`format=auto,width=320`). Cloudflare permits a `/` inside a custom
-// image id, but SahajCloud slugifies every id (sydevs/SahajCloud
-// `src/plugins/storage/filenameUtils.ts`), so anchoring the base to two segments
-// is safe here.
+// Matched loosely, because a flexible variant carries `=` and `,`. Cloudflare permits a `/` inside
+// a custom image id, but SahajCloud slugifies every id (sydevs/SahajCloud
+// `src/plugins/storage/filenameUtils.ts`), so anchoring the base to two segments is safe.
 const CLOUDFLARE_URL_PATTERN = /^(https:\/\/imagedelivery\.net\/[^/]+\/[^/]+)(?:\/[^/]*)?$/
 
 /** The variant-less base of a Cloudflare Images URL, or null for any other URL. */

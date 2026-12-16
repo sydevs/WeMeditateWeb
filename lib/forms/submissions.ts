@@ -1,15 +1,9 @@
 /**
- * The wire contract for SahajCloud's unified `user-submissions` intake
- * (sydevs/SahajCloud#695).
- *
- * `type` comes from the form's `actionType`, `senderEmail` is a real column
- * lifted out of the authored email field, and `submissionData` carries the
- * flat remainder as `[{ field, value }]` text pairs. Only the keys the
- * collection allows may appear in it — the base context set, the type's own,
- * and whatever the form's author named — so a pair invented here comes back
- * as a 400 naming the key.
- *
- * Pure, so the whole matrix is testable without rendering.
+ * The wire contract for SahajCloud's unified `user-submissions` intake (sydevs/SahajCloud#695).
+ * `type` comes from the form's `actionType`, `senderEmail` is a real column lifted out of the
+ * authored email field, and `submissionData` carries the flat remainder as `[{ field, value }]`
+ * pairs. Only the keys the collection allows may appear in it, so a pair invented here comes back
+ * as a 400 naming the key. Pure, so the whole matrix is testable without rendering.
  */
 
 import type { EmbeddedForm } from '@/types/sahajcloud'
@@ -73,25 +67,20 @@ export interface SubmissionResult {
 }
 
 /**
- * The authored field whose answer becomes the `senderEmail` column.
- *
- * ⚠ The sender's name is not matched this way. `prepareUserSubmission`
- * upstream reads the literal key `name`, and the plugin has no name block
- * type to match on instead — so a field called `fullName` leaves the `users`
- * row named off the email's local part, on first contact and for good.
- * Documented for authors in `components/organisms/FormBuilder/README.md`.
+ * The authored field whose answer becomes the `senderEmail` column. ⚠ The sender's name is not
+ * matched this way: `prepareUserSubmission` upstream reads the literal key `name` and the plugin
+ * has no name block type, so a field called `fullName` leaves the `users` row named off the
+ * email's local part, for good (`components/organisms/FormBuilder/README.md` tells authors).
  */
 function emailFieldName(form: EmbeddedForm): string | undefined {
   return form.fields?.find((field) => field.blockType === 'email')?.name
 }
 
 /**
- * A submitted value as the collection stores it: one text pair, or nothing.
- *
- * `value` is a textarea upstream, so a checkbox arrives as `'true'` / `'false'`
- * and `parseOptIn` reads the first as yes. An empty answer is dropped rather
- * than stored as a blank pair, which keeps the entry count under the
- * collection's cap and the admin list readable.
+ * A submitted value as the collection stores it: one text pair, or nothing. `value` is a textarea
+ * upstream, so a checkbox arrives as `'true'` / `'false'` and `parseOptIn` reads the first as yes.
+ * An empty answer is dropped rather than stored as a blank pair, which keeps the entry count
+ * under the collection's cap.
  */
 function pairValue(value: string | boolean | number): string | null {
   if (typeof value === 'number' && !Number.isFinite(value)) return null
@@ -101,17 +90,13 @@ function pairValue(value: string | boolean | number): string | null {
 }
 
 /**
- * The create body for one submission, from the form and the answers keyed by
- * field name.
+ * The create body for one submission, from the form and the answers keyed by field name. The email
+ * field's answer is lifted to `senderEmail` and its pair dropped: the column is what screening,
+ * delivery and the sender's cross-intake history all read, and duplicating it would put the same
+ * address in two places that can disagree.
  *
- * The email field's answer is lifted to `senderEmail` and its pair dropped:
- * the column is what screening, delivery and the sender's cross-intake history
- * all read, and duplicating it into the blob would put the same address in two
- * places that can disagree.
- *
- * `locale` and `path` are two of the base keys every type accepts, and both are
- * exempt from the collection's URL scan — a form on `/en/contact`
- * legitimately names the page it was sent from.
+ * `locale` and `path` are base keys every type accepts, both exempt from the collection's URL
+ * scan, because a form on `/en/contact` legitimately names the page it was sent from.
  */
 export function submissionBody({
   form,

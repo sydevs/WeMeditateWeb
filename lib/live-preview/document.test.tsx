@@ -35,17 +35,10 @@ afterEach(() => {
 })
 
 /**
- * ⚠ The invariant that replaces the document filter deleted from the old
- * hand-written stream.
- *
- * `useLivePreview` cannot be told which document a page shows, so it merges any
- * message carrying either slug. What keeps that safe is that a subscriber
- * exists at all only for an UNSCOPED session: SahajCloud emits
- * `scope=wm-web-config` / `scope=wm-web-translations` when the panel is editing
- * a global, and a globals preview must leave the page itself published.
- *
- * Mounting it unconditionally would also attach a listener and fire the
- * `ready()` handshake on every ordinary page view.
+ * ⚠ The invariant replacing the document filter the old hand-written stream carried.
+ * `useLivePreview` merges any message carrying either slug, and what keeps that safe is that a
+ * subscriber exists only for an UNSCOPED session — a globals preview must leave the page
+ * published, and mounting one unconditionally would handshake on every page view.
  */
 describe('LivePreviewDocument', () => {
   function render() {

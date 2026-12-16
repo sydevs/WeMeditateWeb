@@ -1,19 +1,12 @@
 /**
- * The screen-reader strings: the one set of UI strings this repo owns.
+ * The screen-reader strings: the one set of UI strings this repo owns. A string only ever spoken
+ * lives here, in `lib/i18n/a11y/<locale>.json`, machine-translated by whoever adds it, so adding
+ * one needs no SahajCloud schema change, migration or type sync.
  *
- * Every string a sighted visitor reads comes from SahajCloud. A string that is
- * only ever spoken — an `aria-label`, an `sr-only` span, a live-region
- * announcement — lives here instead, in `lib/i18n/a11y/<locale>.json`, and is
- * machine-translated by whoever adds it. Translators never see these, and
- * adding one needs no SahajCloud schema change, migration or type sync.
- *
- * Each file holds `<tab>.<key>`, and the strings are mounted at
- * `<tab>.a11y.<key>` on the translations object, so `t('media.a11y.play')`
- * reads one exactly as it reads a SahajCloud string. The rule is the path: a
- * key with an `a11y` segment comes from here, and SahajCloud declares none.
- *
- * This module imports English alone, so it is safe to reach from the browser.
- * The other locales load in `catalog.ts`, on the server only.
+ * Each file holds `<tab>.<key>`, mounted at `<tab>.a11y.<key>`, so `t('media.a11y.play')` reads
+ * one exactly as it reads a SahajCloud string. The rule is the path: a key with an `a11y` segment
+ * comes from here, and SahajCloud declares none. This module imports English alone, so it is safe
+ * to reach from the browser; the other locales load in `catalog.ts`, on the server only.
  */
 
 import en from './en.json'

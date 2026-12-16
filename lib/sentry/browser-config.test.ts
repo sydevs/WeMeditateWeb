@@ -3,15 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { sentryBrowserConfig } from './browser-config'
 
 /**
- * The invariant: **the live-preview token is out of `location.href` before
- * Sentry initialises.**
- *
- * This used to rest on the order of two calls in `pages/+client.ts`, written
- * above their own imports and working only by ESM hoisting — a comment was the
- * whole enforcement, and any import-sorting rule would have undone it with
- * nothing turning red. `sentryBrowserConfig` now scrubs as its own first
- * statement, and these specs are what fails if that statement moves below
- * `Sentry.init` or is deleted.
+ * The invariant: **the live-preview token is out of `location.href` before Sentry initialises.**
+ * `sentryBrowserConfig` scrubs as its own first statement, and these specs are what fails if that
+ * statement moves below `Sentry.init` or is deleted.
  */
 
 const { hrefAtInit, init } = vi.hoisted(() => ({

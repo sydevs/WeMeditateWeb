@@ -3,11 +3,10 @@ import { submissionBody } from './submissions'
 import type { EmbeddedForm } from '@/types/sahajcloud'
 
 /**
- * The fixture is typed `satisfies EmbeddedForm`, so it is checked against the
- * fields an embedded `forms` relationship actually returns — which is tied to
- * `EMBEDDED_FORM_SELECT` in `server/sahajcloud/selects.ts`. A field renamed upstream,
- * or dropped from that select, fails `tsc` here instead of passing a test that
- * describes a form the read no longer produces.
+ * The fixture is typed `satisfies EmbeddedForm`, so it is checked against the fields an embedded
+ * `forms` relationship returns, which `EMBEDDED_FORM_SELECT` in `server/sahajcloud/selects.ts`
+ * ties down. A field renamed upstream fails `tsc` here instead of passing a test describing a
+ * form the read no longer produces.
  */
 
 /** A Lexical document holding one paragraph of text. */

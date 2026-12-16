@@ -1,16 +1,11 @@
 /**
- * How this site spells a URL: which locale a path is served in, the
- * locale-free path, and the absolute URL a given locale serves that path at.
+ * How this site spells a URL: which locale a path is served in, the locale-free path, and the
+ * absolute URL a given locale serves that path at.
  *
- * These rules belong to routing, not to any one consumer. `+onBeforeRoute`
- * creates the `/index` spelling and 301s `/en/x` to `/x`, out of the same
- * derivation the read side inverts here. The language dropdown
- * (`layouts/LayoutChrome.tsx`), the canonical (`lib/seo/head.tsx`) and the
- * `hreflang` cluster (`lib/seo/hreflang.ts`) all need the same answer, so they
- * read it from here rather than each restating the routing rule.
- *
- * Nothing here does I/O. A path is a string operation on a path the caller
- * already holds.
+ * These rules belong to routing, not to any one consumer. The language dropdown
+ * (`layouts/LayoutChrome.tsx`), the canonical (`lib/seo/head.tsx`) and the `hreflang` cluster
+ * (`lib/seo/hreflang.ts`) all need the same answer, so they read it from here rather than each
+ * restating the routing rule. Nothing here does I/O.
  */
 
 import type { Locale } from '@/types/sahajcloud'
@@ -71,18 +66,12 @@ export function localeFromPath(pathname: string): PathLocale {
 /**
  * True if the URL parses and uses an http(s) scheme.
  *
- * ⚠ **A gate on a URL this site did not author itself**, and the strictest of
- * the three: it admits nothing but http(s), so a configured `javascript:` or
- * `data:` value cannot run in our origin. Reach for it where the URL must be
- * absolute — an `href` takes {@link isSafeLinkHref} instead. Three callers
- * need it today: the status-page link (`ErrorFallback`), an authored form's
- * redirect (`FormBuilder`, through {@link isSafeNavigationUrl}), which reaches
- * `window.location.href` on a successful submission, and everything the atlas
- * sends — a region's canonical and a class's own room or website link
+ * ⚠ **A gate on a URL this site did not author itself**, and the strictest of the three: it admits
+ * nothing but http(s), so a configured `javascript:` or `data:` value cannot run in our origin.
+ * Reach for it where the URL must be absolute — an `href` takes {@link isSafeLinkHref} instead.
+ * Its callers are the status-page link, an authored form's redirect, which reaches
+ * `window.location.href`, and everything the atlas sends
  * (`pages/map/_components/AtlasContent.tsx`).
- *
- * It lives here because a scheme is how a URL is spelled, which this module
- * owns.
  */
 export function isSafeHttpUrl(url: string): boolean {
   try {
@@ -95,17 +84,13 @@ export function isSafeHttpUrl(url: string): boolean {
 }
 
 /**
- * True if the URL is safe to navigate the browser to: an http(s) URL, or a
- * root-relative path on this site.
+ * True if the URL is safe to navigate the browser to: an http(s) URL, or a root-relative path on
+ * this site — wider than {@link isSafeHttpUrl} by exactly the editor's most likely case, since
+ * `new URL` alone cannot parse `/thank-you`.
  *
- * Wider than {@link isSafeHttpUrl} by exactly one case, and an editor's most
- * likely one — `/thank-you` is a path, which `new URL` alone cannot parse.
- *
- * ⚠ **This gates the scheme, not the destination.** An editor is allowed to
- * send a visitor to another site, so an off-site URL passes — but by its own
- * spelling. {@link isSitePath} decides what counts as a path here, so
- * `//host` is read as the origin it names rather than as a path, and
- * {@link isSafeLinkHref} cannot answer the same string differently.
+ * ⚠ **This gates the scheme, not the destination.** An editor may send a visitor to another site,
+ * so an off-site URL passes, but by its own spelling: {@link isSitePath} decides what counts as a
+ * path, so `//host` reads as the origin it names.
  *
  * `/\host`, which browsers fold to `//host`, still reads as a path. That is
  * {@link isSitePath}'s limit, not a second view of one here.
@@ -120,21 +105,13 @@ const LINK_SCHEMES = new Set(['http:', 'https:', 'mailto:', 'tel:'])
 /**
  * True if the href is one the `Link` atom may render.
  *
- * ⚠ **The gate on every href the site did not author**, and the widest of the
- * three: an editor's link legitimately spells a site path, a bare `#anchor`,
- * `mailto:` or `tel:`, all of which {@link isSafeHttpUrl} and
- * {@link isSafeNavigationUrl} reject. `Link` is where every such href
- * converges, so this is what keeps a configured `javascript:` or `data:` value
- * out of an `href` in our origin.
+ * ⚠ **The gate on every href the site did not author**, and the widest of the three: an editor's
+ * link legitimately spells a site path, a bare `#anchor`, `mailto:` or `tel:`, all of which the
+ * other two reject. `Link` is where every such href converges, so this is what keeps a configured
+ * `javascript:` or `data:` value out of an `href` in our origin. A scheme is the whole test.
  *
- * A scheme is the whole test. Where the link goes is the editor's business,
- * as on {@link isSafeNavigationUrl}.
- *
- * Two spellings fall outside the allowlist on purpose. A protocol-relative
- * `//host` names another origin and inherits our scheme; the plain `https://`
- * spelling of the same destination is already allowed. And an empty href
- * reloads the current page, which is never what an unset SahajCloud field
- * meant.
+ * Two spellings fall outside the allowlist on purpose: a protocol-relative `//host`, whose plain
+ * `https://` spelling is already allowed, and an empty href, which reloads the current page.
  */
 export function isSafeLinkHref(href: string): boolean {
   if (href.startsWith('#') || isSitePath(href)) {
@@ -174,18 +151,13 @@ export function normalizeContentPath(pathname: string | null | undefined): strin
 }
 
 /**
- * Percent-encodes what a URL may not carry raw: every character outside
- * printable ASCII (`/bg/софия` becomes `/bg/%D1%81...`), and nothing else.
+ * Percent-encodes what a URL may not carry raw: every character outside printable ASCII, and
+ * nothing else. Vike hands a route its pathname decoded and SahajCloud's `webPath` is raw Unicode,
+ * while a canonical, an `hreflang` href and a sitemap `<loc>` must be encoded. Idempotent, and
+ * reserved characters are left as written, so it is safe on a whole URL.
  *
- * Vike hands a route its pathname decoded, and SahajCloud's `webPath` is raw
- * Unicode, while `webUrl`, a canonical, an `hreflang` href and a sitemap
- * `<loc>` must be encoded. Idempotent, so an already-encoded URL passes
- * through and is never encoded twice (`%D1` is ASCII). Reserved characters
- * (`?`, `#`, `&`, `/`) are left as written, so it is safe on a whole URL.
- *
- * A replace, not `new URL(url).href`: that throws on a malformed URL and
- * resolves `..`, and `lib/atlas/seo.ts` hands this an upstream canonical it
- * must pass through rather than recompute or refuse.
+ * A replace, not `new URL(url).href`: that throws on a malformed URL and resolves `..`, and
+ * `lib/atlas/seo.ts` hands this an upstream canonical it must pass through.
  */
 export function encodeUrl(url: string): string {
   return url.replace(/[^\x21-\x7e]/gu, encodeURIComponent)
@@ -203,17 +175,13 @@ export function isSitePath(href: string): boolean {
 }
 
 /**
- * The path underneath an absolute URL, when that URL is on this origin.
+ * The path underneath an absolute URL, when that URL is on this origin. A caller holding a URL it
+ * did not build — an upstream canonical, most of all — gets back either a path it may
+ * locale-prefix or `null`, and never compares origins itself; `null` covers an unknown `origin`
+ * too, as outside a Vike app.
  *
- * A caller holding a URL it did not build — an upstream canonical, most of
- * all — gets back either a path it may locale-prefix or `null`, and never
- * compares origins itself. `null` covers an unknown `origin` too, which is
- * the case outside a Vike app.
- *
- * The path comes back in `normalizeContentPath`'s spelling, so it meets
- * {@link localePath}'s precondition whether or not the caller reaches it
- * through {@link localeHref}. The query and fragment survive: they name a
- * different document, not a respelling.
+ * The path comes back in `normalizeContentPath`'s spelling, so it meets {@link localePath}'s
+ * precondition either way. The query and fragment survive: they name a different document.
  */
 export function sitePathFromUrl(url: string, origin: string | null | undefined): string | null {
   if (!origin) {
@@ -294,17 +262,13 @@ export function absoluteHref(origin: string, locale: Locale, href: string): stri
 }
 
 /**
- * The href to render for whatever a component or an editor wrote — the one
- * entry point for a caller that cannot promise `localePath`'s
- * already-normalized input.
+ * The href to render for whatever a component or an editor wrote — the one entry point for a
+ * caller that cannot promise `localePath`'s already-normalized input.
  *
- * ⚠ **`isSitePath` reads the href as written.** Classify first, transform
- * second: `normalizeContentPath('')` is `/`, so normalizing ahead of the guard
- * would turn an unset href into a link to the home page.
- *
- * Only the path is normalized. A query and a fragment go back on untouched,
- * because a slash inside one is content — `?url=https://example.com/` is a
- * value, not a path that ends in a separator.
+ * ⚠ **`isSitePath` reads the href as written.** Classify first, transform second:
+ * `normalizeContentPath('')` is `/`, so normalizing ahead of the guard would turn an unset href
+ * into a link to the home page. Only the path is normalized, because a slash inside a query or a
+ * fragment is content.
  */
 export function localeHref(locale: Locale, href: string): string {
   if (!isSitePath(href)) {

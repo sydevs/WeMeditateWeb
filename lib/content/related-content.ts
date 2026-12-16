@@ -1,16 +1,11 @@
 /**
- * Maps the shaped related-content endpoint cards (SahajCloud #523) to the
- * shared `ResolvedCardItem` grid shape that `RelatedContent` and
- * `ContentGrid` render.
+ * Maps the shaped related-content endpoint cards (SahajCloud #523) to the `ResolvedCardItem` grid
+ * shape `RelatedContent` and `ContentGrid` render. The endpoints already shape and filter their
+ * docs on the server, and the server/sahajcloud/related.ts fetchers guard the rendered fields
+ * again, so these mappers only translate shape.
  *
- * The endpoints already shape and filter their docs on the server
- * (dropping any card with no public title, duration, or thumbnail), and
- * the server/sahajcloud/related.ts fetchers guard the rendered fields again. So these
- * mappers only translate shape, with no further filtering.
- *
- * Both card types use `aspectRatio: 'video'`. Meditation thumbnails are
- * about 16:9 (`imagedelivery.net/.../public`), and lecture thumbnails are
- * YouTube `mqdefault` (320×180, exactly 16:9).
+ * Both card types use `aspectRatio: 'video'`: meditation thumbnails are about 16:9, and lecture
+ * thumbnails are YouTube `mqdefault`, exactly 16:9.
  */
 
 import type { RelatedMeditationCard, RelatedLectureCard } from '@/types/sahajcloud'
