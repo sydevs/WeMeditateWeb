@@ -58,18 +58,10 @@ export async function getMeditationSongs(
 }
 
 /**
- * The published meditations among `ids`, keyed by id, in one read rather than one `findByID`
- * each: a content-index list names up to three meditations per choice.
+ * The published meditations among `ids`, keyed by id, in one read rather than one `findByID` each.
  *
- * ⚠ **`locale: 'all'`, never a single locale.** `filterMeditationsByLocale` appends
- * `{ locale: { equals } }` to every `find` on the collection and each row belongs to one locale,
- * so a read at any single non-English locale answers `totalDocs: 0` — and `locale: 'en'` answers
- * while dropping a localized row, because a French choice may name a French meditation. See
- * AGENTS.md.
- *
- * **Published is the API's doing, not a filter here.** A client read carries
- * `_status: published` from SahajCloud's access config, so a draft arrives as an absent id and the
- * caller drops it exactly as it drops a deleted one.
+ * ⚠ **`locale: 'all'`, never a single locale** — AGENTS.md says why no other spelling answers.
+ * Published is the API's doing and not a filter here, so a draft arrives as an absent id.
  *
  * It answers `null` for a failure, which the caller must tell from "nothing published": an empty
  * map would drop every entry and warn once per entry, for one outage.

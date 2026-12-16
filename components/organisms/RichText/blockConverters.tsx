@@ -41,11 +41,9 @@ function songMusicFilters(tracks: Track[]): MusicFilter[] {
 }
 
 /**
- * The moods as list entries, each pointing at the meditation for the visitor's own time of day, or
- * at its earliest slot where that hour has none — which covers both a mood the editor filled for
- * one hour only and a request Cloudflare resolved no zone for. A mood with no slot at all is
- * dropped rather than rendered inert: words inviting a click that goes nowhere are worse than no
- * element.
+ * The moods as list entries, each at the meditation for the visitor's hour, or at its earliest
+ * slot where that hour has none. A mood with no slot at all is dropped rather than rendered
+ * inert: words inviting a click that goes nowhere are worse than no element.
  */
 function moodEntries(
   moods: ResolvedMood[],

@@ -70,11 +70,8 @@ function slotRefs(doc: Record<string, unknown>): Partial<Record<TimeOfDay, strin
 
 /**
  * Each choice with the meditations its slots open, or `null` where the read failed — which a
- * caller must tell from "nothing published", since an empty answer would drop every entry and
- * report once per entry for one outage.
- *
- * Both block types resolve through here, so the one read, the one drop rule and the one report of
- * a slot nobody can open live in a single place.
+ * caller must tell from "nothing published", or one outage reports once per entry. Both block
+ * types resolve through here, so the read, the drop rule and the report happen once.
  */
 async function resolveChoiceSlots(docs: Record<string, unknown>[]): Promise<ChoiceSlots[] | null> {
   const refs = docs.map(slotRefs)
