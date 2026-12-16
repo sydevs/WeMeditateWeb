@@ -109,6 +109,7 @@ export async function fetchWithErrorDetails(
 async function requestSahajCloud(
   path: string,
   quietStatuses: readonly number[],
+  apiKey?: string,
 ): Promise<Response> {
   // The path is concatenated, not resolved, so an `@` or `//` prefix moves the
   // authority — and the API key goes with it.
@@ -116,11 +117,11 @@ async function requestSahajCloud(
     throw new Error(`sahajCloudFetch needs a site-relative path, got: ${path}`)
   }
 
-  const { apiKey, baseURL } = getSahajCloudContext()
+  const context = getSahajCloudContext()
 
   return fetchWithErrorDetails(
-    `${baseURL}${path}`,
-    { headers: sahajCloudAuthHeaders(apiKey) },
+    `${context.baseURL}${path}`,
+    { headers: sahajCloudAuthHeaders(apiKey ?? context.apiKey) },
     quietStatuses,
   )
 }
@@ -139,9 +140,11 @@ function throwIfNotOk(response: Response, label: string): void {
  *
  * @param path - Path and query from the leading slash, e.g. `/api/atlas/seo?route=…`
  * @param label - What failed, e.g. `getAtlasSeo(/gb/london)`
+ * @param apiKey - Which service to ask as, where that is not this site. Only the atlas reads
+ *   send one; `server/sahajcloud/AGENTS.md` owns why, and nothing else may.
  */
-export async function sahajCloudFetch<T>(path: string, label: string): Promise<T> {
-  const response = await requestSahajCloud(path, [])
+export async function sahajCloudFetch<T>(path: string, label: string, apiKey?: string): Promise<T> {
+  const response = await requestSahajCloud(path, [], apiKey)
 
   throwIfNotOk(response, label)
 
@@ -156,9 +159,15 @@ export async function sahajCloudFetch<T>(path: string, label: string): Promise<T
  * ladder and never reaches Sentry as an exception. Its body is logged without
  * a dump for the same reason — it carries none of the field-level detail the
  * dump exists for, and the request line still records it.
+ *
+ * @param apiKey - As in {@link sahajCloudFetch}.
  */
-export async function sahajCloudFetchOptional<T>(path: string, label: string): Promise<T | null> {
-  const response = await requestSahajCloud(path, [404])
+export async function sahajCloudFetchOptional<T>(
+  path: string,
+  label: string,
+  apiKey?: string,
+): Promise<T | null> {
+  const response = await requestSahajCloud(path, [404], apiKey)
 
   if (response.status === 404) {
     return null

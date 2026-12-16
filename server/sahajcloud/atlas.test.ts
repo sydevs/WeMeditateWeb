@@ -499,3 +499,53 @@ describe('getAtlasSitemapUrls', () => {
     expect(detectErrorType(thrownSpy.mock.calls[0][0])).toBe(ErrorType.CLIENT)
   })
 })
+
+/**
+ * Which service each read asks as. Both endpoints answer for the calling key's client, and this
+ * site's own client owns no atlas subtree — so the server key makes `/api/atlas/sitemap` a valid
+ * empty list, with nothing logged (#443).
+ *
+ * The unit lane sets no `PUBLIC__` value, so every case above is already the unset half.
+ */
+describe('the asking service', () => {
+  const authOf = (call: [unknown, RequestInit | undefined] | unknown[]) =>
+    (call[1] as RequestInit).headers
+
+  it('sends the widget service key on both reads where the build has one', async () => {
+    vi.stubEnv('PUBLIC__SAHAJ_ATLAS_KEY', 'we-meditate-key')
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(fetchResponse(200, { urls: [] }) as unknown as Response)
+
+    await getAtlasSitemapUrls('https://wemeditate.com')
+    await getAtlasSeo({ route: '/gb/london', locale: 'en' })
+
+    expect(fetchSpy.mock.calls.map(authOf)).toEqual([
+      { Authorization: 'clients API-Key we-meditate-key' },
+      { Authorization: 'clients API-Key we-meditate-key' },
+    ])
+
+    vi.unstubAllEnvs()
+  })
+
+  it('falls back to the server key on both reads where it has none', async () => {
+    // An empty value is what an `.env` line with no value compiles to, and it
+    // signs nothing: it must read as unset, not as a key of zero length.
+    vi.stubEnv('PUBLIC__SAHAJ_ATLAS_KEY', '')
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(fetchResponse(200, { urls: [] }) as unknown as Response)
+
+    await getAtlasSitemapUrls('https://wemeditate.com')
+    await getAtlasSeo({ route: '/gb/london', locale: 'en' })
+
+    expect(fetchSpy.mock.calls.map(authOf)).toEqual([
+      { Authorization: 'clients API-Key test-key' },
+      { Authorization: 'clients API-Key test-key' },
+    ])
+
+    vi.unstubAllEnvs()
+  })
+})

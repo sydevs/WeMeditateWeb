@@ -5,10 +5,11 @@
  *
  * ## Access
  *
- * The endpoints require the `sahaj-atlas-client` role, which production's client holds and the
- * LOCAL client does not, so these reads 403 in local dev and work on the deploy (SahajCloud #646;
- * `docs/local-environment.md` describes the same asymmetry for a stale key). A 403 must therefore
- * degrade rather than 500: an atlas page still renders its widget and its own `<head>`.
+ * The endpoints require the `sahaj-atlas-client` role of whichever key asks — see
+ * {@link atlasApiKey} for which one that is. The LOCAL client lacks the role, so these reads 403
+ * in local dev and work on the deploy (SahajCloud #646; `docs/local-environment.md` describes the
+ * same asymmetry for a stale key). A 403 must therefore degrade rather than 500: an atlas page
+ * still renders its widget and its own `<head>`.
  */
 
 import { sahajCloudFetch, sahajCloudFetchOptional } from './fetch'
@@ -18,6 +19,21 @@ import type { AtlasSeoResponse, AtlasSitemapResponse } from '@/types/atlas'
 import type { SitemapUrl } from '@/server/routes/sitemap.xml/sitemap'
 import { parseAtlasRoute } from '@/lib/atlas/route'
 import { encodeUrl } from '@/lib/urls/urls'
+
+/**
+ * Which service these two reads speak for: the one whose atlas pages they are about.
+ *
+ * Both endpoints answer for the calling key's client, and the atlas subtree belongs to the widget's
+ * service, not to this site's own — which owns none, so a sitemap signed with the server key is a
+ * valid empty list (#443). Undefined falls back to that server key, so an unconfigured build keeps
+ * today's behaviour rather than losing the reads.
+ *
+ * Read per call, not once: `import.meta.env` is inlined at build time, and a module-level constant
+ * could not be stubbed per test.
+ */
+function atlasApiKey(): string | undefined {
+  return import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY || undefined
+}
 
 /**
  * Gets the SEO document for one atlas route, or `null` when there is nothing to render
@@ -64,6 +80,7 @@ export async function getAtlasSeo(options: {
             `&locale=${encodeURIComponent(options.locale)}` +
             (options.page ? `&page=${encodeURIComponent(options.page)}` : ''),
           `getAtlasSeo(${upstreamRoute})`,
+          atlasApiKey(),
         ),
       { reportFailure: false },
     )
@@ -131,6 +148,7 @@ export async function getAtlasSitemapUrls(origin: string): Promise<SitemapUrl[]>
     const body = await sahajCloudFetch<AtlasSitemapResponse>(
       '/api/atlas/sitemap',
       'getAtlasSitemapUrls',
+      atlasApiKey(),
     )
 
     // A 200 whose shape drifted reads exactly like a client that owns no

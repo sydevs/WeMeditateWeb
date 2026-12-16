@@ -31,6 +31,32 @@ describe('sahajCloudFetch', () => {
     expect((init as RequestInit).headers).toEqual({ Authorization: 'clients API-Key test-key' })
   })
 
+  it('signs with the key it is given, so a read can ask as another service', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response('{}', { status: 200 }))
+
+    await sahajCloudFetch('/api/atlas/sitemap', 'getAtlasSitemapUrls', 'atlas-key')
+
+    const [url, init] = fetchSpy.mock.calls[0]
+
+    // The base URL still comes from the context: only the key moves.
+    expect(url).toBe('https://sahajcloud.test/api/atlas/sitemap')
+    expect((init as RequestInit).headers).toEqual({ Authorization: 'clients API-Key atlas-key' })
+  })
+
+  it('falls back to the context key on an empty one, which is an unconfigured build', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response('{}', { status: 200 }))
+
+    await sahajCloudFetch('/api/atlas/sitemap', 'getAtlasSitemapUrls', undefined)
+
+    expect((fetchSpy.mock.calls[0][1] as RequestInit).headers).toEqual({
+      Authorization: 'clients API-Key test-key',
+    })
+  })
+
   it('logs every request in the form the debugging workflow reads', async () => {
     const logSpy = vi.spyOn(console, 'log')
 
@@ -133,6 +159,21 @@ describe('sahajCloudFetchOptional', () => {
     )
 
     expect(await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)')).toEqual({ id: 5 })
+  })
+
+  it('signs with the key it is given, and with the context key without one', async () => {
+    // A fresh Response per call: one body cannot be read twice.
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => new Response('{}', { status: 200 }))
+
+    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', 'atlas-key')
+    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)')
+
+    expect(fetchSpy.mock.calls.map(([, init]) => (init as RequestInit).headers)).toEqual([
+      { Authorization: 'clients API-Key atlas-key' },
+      { Authorization: 'clients API-Key test-key' },
+    ])
   })
 })
 
