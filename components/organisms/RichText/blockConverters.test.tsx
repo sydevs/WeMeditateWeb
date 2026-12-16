@@ -32,7 +32,7 @@ describe('content-index block converter — dispatch', () => {
     )
 
     expect(html).toMatch(
-      /^<ul><li><a [^>]*href="\/what-is-meditation"[^>]*>What Is Meditation\?<\/a><\/li><\/ul>$/,
+      /^<ul role="list"><li><a [^>]*href="\/what-is-meditation"[^>]*>What Is Meditation\?<\/a><\/li><\/ul>$/,
     )
     expect(html).not.toContain('Wisdom')
     expect(html).not.toContain('<img')

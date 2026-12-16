@@ -32,7 +32,7 @@ export function RelatedContent({ title, items }: RelatedContentProps) {
   return (
     <section aria-labelledby={headingId}>
       <h2 id={headingId}>{title}</h2>
-      <ul>
+      <ul role="list">
         {items.map((item) => (
           <li key={item.id}>
             <Link href={item.href} variant="unstyled">
