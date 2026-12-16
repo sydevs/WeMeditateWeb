@@ -471,15 +471,8 @@ export default defineConfig([
     rules: { '@eslint-react/dom-no-script-url': 'off' },
   },
   {
-    // Visitor-facing copy is SahajCloud-owned and reaches the markup through
-    // `useT()` (AGENTS.md). The guards under `tests/guards/` match source text,
-    // so neither sees a JSX text node or a quoted prop at all; these selectors
-    // do (#165).
-    //
-    // The combinator is `>` and never a descendant: the key inside
-    // `title={t('a.b')}` is a Literal too, just not the attribute's own child.
-    // A value these selectors cannot read — an identifier, or a call's return —
-    // passes, so this bounds the spellings rather than proving intent.
+    // The guards under `tests/guards/` match source text, so none of them sees a JSX text node
+    // or a quoted prop at all. These selectors do (#165).
     files: COMPONENT_FILES,
     // A tree that is not visitor copy at all goes here: `pages/sentry/**` is a
     // developer's error-trigger page. Scoping it out, not disabling the rule in
@@ -487,6 +480,9 @@ export default defineConfig([
     // shared-id problem the `local` rules below are named to escape.
     ignores: ['**/*.stories.tsx', '**/*.test.tsx', 'components/ladle/**', 'pages/sentry/**'],
     rules: {
+      // Every combinator below is `>` and never a descendant: the key inside `title={t('a.b')}`
+      // is a Literal too, just not the attribute's own child. A value a selector cannot read —
+      // an identifier, or a call's return — passes, so this bounds spellings, not intent.
       'no-restricted-syntax': [
         'error',
         {
