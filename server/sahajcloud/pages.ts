@@ -118,7 +118,6 @@ export async function getPageLocaleStatus(options: {
       message: 'Per-locale publish state read failed; emitting no hreflang cluster',
       // No key: a slug is a visitor's route, so each kind of failure is one
       // event for the source, and the slug rides in `extra`.
-      subject: options.slug,
       fallback: {},
       extra: { slug: options.slug },
     },

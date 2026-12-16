@@ -382,6 +382,17 @@ describe('warnOnce', () => {
     })
   })
 
+  it('logs every occurrence, naming the source and the detail, while reporting one', () => {
+    // The bound is on the Sentry event, never on the level: a standing gap
+    // that stops being logged is a gap nobody can see from the request log.
+    warnOnce('gap-log', 'A gap', { source: 'warnOnce.test.log', extra: { id: 7 } })
+    warnOnce('gap-log', 'A gap', { source: 'warnOnce.test.log', extra: { id: 7 } })
+
+    expect(console.warn).toHaveBeenCalledTimes(2)
+    expect(console.warn).toHaveBeenCalledWith('[warnOnce.test.log] A gap', { id: 7 })
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps two sources apart when their signatures match', () => {
     warnOnce('gap-b', 'A gap', { source: 'warnOnce.test.one' })
     warnOnce('gap-b', 'A gap', { source: 'warnOnce.test.two' })
@@ -461,12 +472,12 @@ describe('degrade', () => {
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(3)
   })
 
-  it('reports a keyless failure once per kind, and names its subject in every log line', async () => {
-    const atlas = (subject: string) => ({
+  it('reports a keyless failure once per kind, and names its route in every log line', async () => {
+    const atlas = (route: string) => ({
       source: 'degrade.test.keyless',
       message: 'Atlas failed; rendering the widget alone',
-      subject,
       fallback: null,
+      extra: { route },
     })
     const refused = Object.assign(new Error('refused'), { status: 403 })
 
@@ -480,8 +491,8 @@ describe('degrade', () => {
     // A 403 and a 401 are both CLIENT, and still two causes.
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(2)
     expect(console.warn).toHaveBeenCalledWith(
-      'Atlas failed; rendering the widget alone (/nl/amsterdam):',
-      refused,
+      '[degrade.test.keyless] Atlas failed; rendering the widget alone',
+      expect.objectContaining({ route: '/nl/amsterdam', error: 'refused' }),
     )
   })
 })

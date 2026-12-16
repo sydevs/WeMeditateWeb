@@ -17,7 +17,7 @@ import type { UserChoice } from '@/types/payload/payload-types'
 import { ALL_TIMES_OF_DAY, type TimeOfDay } from '@/lib/content/time-of-day'
 import { documentHref, refId, type RelationValue } from '@/lib/urls/document-routes'
 import { cssUrl } from '@/lib/urls/urls'
-import { reportGap } from './error-utils'
+import { warnOnce } from './error-utils'
 import { getPublishedMeditations } from './sahajcloud'
 
 const WARN_SOURCE = 'resolveUserChoices'
@@ -94,7 +94,7 @@ async function resolveChoiceSlots(docs: Record<string, unknown>[]): Promise<Choi
       if (meditation === undefined) {
         // Named by the choice, missing from the read: unpublished, trashed or gone. Naming the
         // choice and the slot is what lets an engineer tell the editor which one to fix.
-        reportGap(`meditation:${ref}`, 'a user choice names a meditation nothing can open', {
+        warnOnce(`meditation:${ref}`, 'a user choice names a meditation nothing can open', {
           source: WARN_SOURCE,
           extra: {
             choiceId: doc.id ?? null,
@@ -143,7 +143,7 @@ export async function moodsFromChoices(docs: Record<string, unknown>[]): Promise
       // meditation is expected. A mood naming none is the editor mistake that empties the whole
       // list, and it must not be the one that reports nothing.
       if (asText(doc.type) === 'mood') {
-        reportGap(`no-slot:${id}`, 'a mood names no meditation for any time of day', {
+        warnOnce(`no-slot:${id}`, 'a mood names no meditation for any time of day', {
           source: WARN_SOURCE,
           extra: { choiceId: id, choiceTitle: title },
         })
@@ -160,7 +160,7 @@ export async function moodsFromChoices(docs: Record<string, unknown>[]): Promise
     const iconUrl = url === '' ? null : cssUrl(url)
 
     if (url !== '' && iconUrl === null) {
-      reportGap(`icon:${id}`, 'a mood icon is not a URL a stylesheet can draw', {
+      warnOnce(`icon:${id}`, 'a mood icon is not a URL a stylesheet can draw', {
         source: WARN_SOURCE,
         extra: { choiceId: id, choiceTitle: title },
       })
@@ -210,7 +210,7 @@ export async function meditationCardsFromChoices(
       const card = contentIndexCard(meditation, 'meditations')
 
       if (card === null) {
-        reportGap(`unlistable:${key}`, 'a meditation has no public title to list it under', {
+        warnOnce(`unlistable:${key}`, 'a meditation has no public title to list it under', {
           source: WARN_SOURCE,
           extra: { choiceId: facet.id, choiceTitle, meditationId: key },
         })

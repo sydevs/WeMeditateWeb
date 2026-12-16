@@ -94,8 +94,6 @@ export function reportDroppedImages(
   }
   const refs = dropped.map(({ node, id }) => `${node}:${id ?? 'missing'}`).join(',')
 
-  console.warn(`[SahajCloud] page "${page.slug}" (${locale}) drops unresolved images: ${refs}`)
-
   // Keyed per locale: a page's content is localized, so each locale's dangling
   // reference is its own fix, and a deleted image reads as `missing` in all.
   warnOnce(

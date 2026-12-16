@@ -29,9 +29,10 @@ objects with a non-empty slug before building links (`partitionPublishedPages` i
 SahajCloud's data: never hide it, never throw a 500.
 
 ⚠ **A warning on a read is on the hot path, so bound its volume.** These reads run per render and
-nothing caches them, so every warning goes through `reportGap`
-([error-utils.ts](../error-utils.ts)), which logs each occurrence and reports one per isolate;
-`warnOnce` under it owns that bound. Lower the volume, never the level — a warning nobody can
+nothing caches them, so every warning goes through `warnOnce`
+([error-utils.ts](../error-utils.ts)), which logs each occurrence and reports one per isolate.
+Never write a `console.warn` beside it, and keep the occurrence's own detail in `extra`: the
+`message` is the Sentry group key. Lower the volume, never the level — a warning nobody can
 afford to leave on gets turned off, and the gap goes invisible again.
 
 ## Custom root endpoints are not collection reads

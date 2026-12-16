@@ -207,7 +207,7 @@ describe('translations degrade reporting', () => {
 
     expect(Sentry.captureMessage).toHaveBeenCalledWith(
       'Translations read failed; rendering the declared English',
-      expect.objectContaining({ extra: { locale: 'ru' } }),
+      expect.objectContaining({ extra: { locale: 'ru', error: 'SahajCloud down' } }),
     )
   })
 })

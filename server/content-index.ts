@@ -11,7 +11,7 @@
 
 import { sahajCloudFetch } from './sahajcloud/fetch'
 import { tryGetContext } from './sahajcloud/context'
-import { degrade, reportGap, withRetry } from './error-utils'
+import { degrade, warnOnce, withRetry } from './error-utils'
 import { meditationCardsFromChoices, moodsFromChoices, SLOT_FIELDS } from './user-choices'
 import { timeOfDaySlot, type TimeOfDay } from '@/lib/content/time-of-day'
 import type { Audience } from '@/types/payload/payload-types'
@@ -147,7 +147,7 @@ async function fetchContentIndexDocs(
   // the lookup, not a list of known types, covers the next type too.
   // `Object.hasOwn`: an inherited key such as `toString` would resolve.
   if (!Object.hasOwn(QUERY_BY_TYPE, type)) {
-    reportGap(type, 'content-index block has no query for its type', {
+    warnOnce(type, 'content-index block has no query for its type', {
       source: 'fetchContentIndexDocs',
       extra: { type },
     })
