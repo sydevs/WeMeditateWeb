@@ -29,20 +29,14 @@ const LOCAL_PLUGIN = { local: { rules: localRules } }
  */
 const WORKER_ENTRY = '+server.ts'
 
-const ALIAS_FILES = [
-  '{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}',
-  WORKER_ENTRY,
-]
+const ALIAS_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
 
 /**
  * Where a Zod schema may appear. The same set as `ALIAS_FILES` today, spelled
  * again on purpose: that one names the `@/` import concern, so borrowing it
  * would let an edit there move this rule's scope silently.
  */
-const SCHEMA_FILES = [
-  '{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}',
-  WORKER_ENTRY,
-]
+const SCHEMA_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
 const UP_A_FOLDER = {
   group: ['../*'],
   message: 'Import from outside this folder through `@/` (the repo root).',
