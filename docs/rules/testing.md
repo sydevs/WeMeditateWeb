@@ -47,7 +47,7 @@ import { Image } from './Image'
 
 it('emits a responsive srcSet for Cloudflare URLs', () => {
   const html = renderToStaticMarkup(
-    <Image src="https://imagedelivery.net/acct/id/public" alt="x" aspectRatio="video" />,
+    <Image src="https://imagedelivery.net/acct/id/public" alt="x" aspectRatio="video" sizes="100vw" />,
   )
   expect(html).toContain('width=800 800w')
   expect(html).toContain('srcSet=') // React keeps this attribute camelCase
