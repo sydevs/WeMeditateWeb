@@ -62,8 +62,8 @@ function tryGetContext(): Context<SahajCloudEnv> | undefined {
  *
  * Configuration sources:
  * - apiKey: Cloudflare Workers context (runtime secret), or `SAHAJCLOUD_API_KEY` from Vite's
- *   env in dev — never spelled after `import.meta.env.`, comments included: Vike inlines
- *   the value
+ *   env in dev. That name follows `import.meta.env.` in code only, never in prose: Vike
+ *   inlines the value there too
  * - baseURL: `import.meta.env.PUBLIC__SAHAJCLOUD_URL` (build-time, from .env.production or
  *   .env.local); only development falls back to a local SahajCloud
  *
