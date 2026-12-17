@@ -218,8 +218,9 @@ stall an unattended run that tries to update it. **Do not move a rule body back 
 it sits in and read by Codex and Cursor as well as Claude Code. Run
 `find . -name AGENTS.md -not -path './node_modules/*'` for the inventory.
 
-**Skills** (`.claude/skills/`) are multi-step procedures, loaded when the model judges one
-relevant.
+**Skills** are the `workflow` plugin's multi-step procedures, loaded when the model judges one
+relevant. This repo declares none of its own: `.claude/skills/` holds only `pr-prep/check.sh`, the
+lean gate's script.
 
 **Reference docs** are long-form: [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md),
 [STORYBOOK.md](docs/STORYBOOK.md), [MCP_USAGE.md](docs/MCP_USAGE.md),
