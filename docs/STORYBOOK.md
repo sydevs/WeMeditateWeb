@@ -5,7 +5,11 @@ Storybook — to develop and document components in isolation. It supports Compo
 (CSF), Tailwind CSS, React 19, and TypeScript.
 
 Run `pnpm ladle` to start it at [http://localhost:61000/](http://localhost:61000/). Run
-`pnpm ladle:build` to build a static copy into `build/`.
+`pnpm ladle:build` to build a static copy into `build/`. The `workflow` plugin's
+`dev-server.sh start library` gives each worktree a port of its own from 61000 up, and prints it.
+
+Restart it after adding a story file, a component folder or a new story title: the running server
+updates files it knows and does not see new ones, so the story answers "Story not found".
 
 The setup and the story format stay in parity with
 [SahajAtlasWeb](https://github.com/sydevs/SahajAtlasWeb)'s `STORYBOOK.md`: the same helper

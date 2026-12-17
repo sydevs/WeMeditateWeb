@@ -61,5 +61,10 @@ the page twice and count the second.
 
 `pnpm dev` (Vike/Vite) sometimes serves a stale module or render after an edit. For example, a
 request that makes zero SahajCloud calls can still render the old nav. For a data-layer change,
-prefer a unit test plus CI verification over trusting one dev-server probe. To restart cleanly:
-`lsof -ti:5173 | xargs kill -9 && pnpm dev`.
+prefer a unit test plus CI verification over trusting one dev-server probe. Restart through the
+`workflow` plugin's `dev-server.sh restart`: it serves each worktree on `basePort + hash % 20`, so
+killing a fixed 5173 stops a server this session never started.
+
+Restart it rather than trusting HMR after adding a page or route file, after editing `+config.ts`
+or `+route.ts`, after changing `.env`, and when a Workers binding does not take: the running server
+updates files it already knows and does not see new ones.

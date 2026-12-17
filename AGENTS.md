@@ -43,7 +43,7 @@ tells a stale key from a missing role.
 pnpm check:wrangler
 
 # The lean gate before push: lint + typecheck + test:run (--full adds pnpm build).
-# Not a skill: /finalize-pr runs it from `leanGate` in .claude/workflow.json.
+# Not a skill: /workflow:finalize-pr runs it from `leanGate` in .claude/workflow.json.
 .claude/skills/pr-prep/check.sh
 ```
 
@@ -158,8 +158,6 @@ These apply whether or not the matching rule or skill is loaded.
     line pays rent once a caller imports through the barrel, and a caller outside the level has no
     other way in ([components/AGENTS.md](components/AGENTS.md)). Land the component and its caller
     together, and add the `Props` re-export only once something outside the file reads it.
-    ⚠ The `component-development` skill still prescribes both lines unconditionally; it lives
-    under `.claude/`, so correcting it needs an attended run.
 - **Test a batch edit on one file before running it everywhere.** Pipe the substitution through
   `diff` against a single file, and run `perl -i` on the full set only once that output is right.
 - **Never stop a Chrome debugging process (port 9222), or any process you did not start.** Other
@@ -190,14 +188,14 @@ These apply whether or not the matching rule or skill is loaded.
 Three phases, to batch CI runs: every push re-triggers the `gate` and `smoke` jobs and both
 Cloudflare preview builds.
 
-1. **Implement.** `/implement-ticket <n>` plans, branches, implements, tests, runs the lean local
-   gate, then hands off to `/finalize-pr`.
-2. **Adjust.** On an **open PR**, commit each change locally and do not push. This overrides the
-   usual "commit and push only when asked" default: commit unasked, never push. The user can say
-   "hold off" to pause it.
-3. **Finalize.** `/finalize-pr` ships the batch, once the PR is ready for review or merge.
+1. **Start.** `/workflow:start-change` for a small change, a ticket or a bug,
+   `/workflow:start-feature` for anything larger, `/workflow:continue-pr` for an open PR. Each shows
+   you the change running, then hands off to `/workflow:finalize-pr`.
+2. **Adjust.** Commit each change locally, unasked, and push them together in step 3. A visible
+   change is pushed only once the person has approved it. The user can say "hold off" to pause it.
+3. **Finalize.** `/workflow:finalize-pr` ships the batch as one push.
 
-Neither waits for CI. Skills come from the **`workflow` plugin** (`sydevs/claude-workflow`), so
+None of them waits for CI. Skills come from the **`workflow` plugin** (`sydevs/claude-workflow`), so
 each exists in one place with no parity spec to sync.
 
 **Commit and PR conventions**: Conventional Commits, with a scope already in
@@ -220,8 +218,9 @@ stall an unattended run that tries to update it. **Do not move a rule body back 
 it sits in and read by Codex and Cursor as well as Claude Code. Run
 `find . -name AGENTS.md -not -path './node_modules/*'` for the inventory.
 
-**Skills** (`.claude/skills/`) are multi-step procedures, loaded when the model judges one
-relevant.
+**Skills** are the `workflow` plugin's multi-step procedures, loaded when the model judges one
+relevant. This repo declares none of its own: `.claude/skills/` holds only `pr-prep/check.sh`, the
+lean gate's script.
 
 **Reference docs** are long-form: [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md),
 [STORYBOOK.md](docs/STORYBOOK.md), [MCP_USAGE.md](docs/MCP_USAGE.md),
