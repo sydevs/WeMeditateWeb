@@ -35,7 +35,7 @@ export function SiteHeader({ nav }: { nav: SiteNav }) {
   return (
     <header>
       <nav aria-label={t('common.a11y.primary_navigation')}>
-        <ul>
+        <ul role="list">
           <li>
             <Link href="/" variant="unstyled">
               {t('common.general.site_title')}
@@ -45,7 +45,7 @@ export function SiteHeader({ nav }: { nav: SiteNav }) {
           {nav.knowledge.length > 0 ? (
             <li>
               {t('navigation.about_meditation')}
-              <ul>
+              <ul role="list">
                 <MenuItems links={nav.knowledge} />
               </ul>
             </li>
@@ -73,7 +73,7 @@ export function SiteFooter({ nav, year }: { nav: SiteNav; year: number }) {
       {nav.info.length > 0 ? (
         <nav aria-labelledby={infoHeadingId}>
           <h2 id={infoHeadingId}>{t('footer.info')}</h2>
-          <ul>
+          <ul role="list">
             <MenuItems links={nav.info} />
           </ul>
         </nav>
@@ -82,7 +82,7 @@ export function SiteFooter({ nav, year }: { nav: SiteNav; year: number }) {
       {nav.languages.length > 0 ? (
         <nav aria-labelledby={languagesHeadingId}>
           <h2 id={languagesHeadingId}>{t('footer.languages')}</h2>
-          <ul>
+          <ul role="list">
             {nav.languages.map((language) => (
               <li key={language.code}>
                 <Link

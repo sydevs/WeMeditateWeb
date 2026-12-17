@@ -71,7 +71,7 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
   // so a click anywhere on it still plays; the link is positioned too, and
   // later in the tree, so it paints above the button and takes its own clicks.
   return (
-    <div
+    <li
       className={`relative p-3 rounded transition-all ${
         isCurrentTrack
           ? 'bg-teal-700 text-white shadow-md'
@@ -86,9 +86,9 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
       />
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0 flex flex-col justify-center">
-          <h4 className="text-sm font-medium truncate" id={titleId}>
+          <span className="text-sm font-medium truncate" id={titleId}>
             {track.title}
-          </h4>
+          </span>
           <Link
             external
             className={`relative text-xs truncate self-start mt-1 ${
@@ -111,7 +111,7 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
           </span>
         )}
       </div>
-    </div>
+    </li>
   )
 }
 
@@ -138,9 +138,10 @@ export function Playlist({
 }: PlaylistProps) {
   return (
     <div className={`relative h-full flex flex-col ${className}`} {...props}>
-      {/* Playlist header */}
+      {/* `/music-for-meditation`'s body is this list alone, so a level below
+          `h2` here skips one after the page's `h1` (#289). */}
       <div className="relative mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+        <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
       </div>
 
       {/* Filters row (if provided) */}
@@ -165,10 +166,16 @@ export function Playlist({
         </div>
       )}
 
+      {/* The rows are a list rather than 27 headings: a screen reader then
+          announces the count and each row's position, which heading navigation
+          only imitates (#289). Each row names its button from its own title. */}
       {/* A scroll container clips at its padding box, and each row's focus
           ring draws 4px outside it: `p-1` makes that room, `-m-1` keeps the
           rows where they were. */}
-      <div className="relative flex-1 overflow-y-auto space-y-2 -m-1 p-1">
+      {/* `role="list"` is load-bearing: Tailwind's preflight sets
+          `list-style: none`, and VoiceOver then drops the list semantics this
+          markup exists for. */}
+      <ul className="relative flex-1 overflow-y-auto space-y-2 -m-1 p-1" role="list">
         {visibleTracks(tracks, selectedFilter).map(({ track, index }) => (
           <PlaylistItem
             // shortcut: Track carries no id, so the audio url stands in as the
@@ -180,7 +187,7 @@ export function Playlist({
             onTrackClick={onTrackClick}
           />
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

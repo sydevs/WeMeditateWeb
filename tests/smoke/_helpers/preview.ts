@@ -38,9 +38,10 @@ export interface PageResult {
 /** Fetch a path on the preview, and return the status, body, and response headers. */
 export async function fetchPage(
   path: string,
-  init: { redirect?: RequestRedirect } = {},
+  init: { redirect?: RequestRedirect; method?: 'GET' | 'HEAD' } = {},
 ): Promise<PageResult> {
   const res = await fetch(`${getBaseUrl()}${path}`, {
+    method: init.method ?? 'GET',
     redirect: init.redirect ?? 'follow',
     signal: AbortSignal.timeout(20_000),
     headers: { 'User-Agent': 'wemeditate-smoke' },

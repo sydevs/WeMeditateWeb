@@ -96,7 +96,9 @@ describe('LayoutChrome', () => {
       expect(header).toContain(`href="${href}"`)
     }
     // The knowledge pages sit under their group's label, in a list of their own.
-    expect(header).toMatch(/<li>About Meditation<ul><li><a [^>]*href="\/about-meditation\/history"/)
+    expect(header).toMatch(
+      /<li>About Meditation<ul role="list"><li><a [^>]*href="\/about-meditation\/history"/,
+    )
   })
 
   it('leaves the knowledge group out when there are no knowledge pages', () => {
