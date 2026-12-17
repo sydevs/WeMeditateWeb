@@ -43,7 +43,7 @@ tells a stale key from a missing role.
 pnpm check:wrangler
 
 # The lean gate before push: lint + typecheck + test:run (--full adds pnpm build).
-# Not a skill: /finalize-pr runs it from `leanGate` in .claude/workflow.json.
+# Not a skill: /workflow:finalize-pr runs it from `leanGate` in .claude/workflow.json.
 .claude/skills/pr-prep/check.sh
 ```
 
@@ -193,11 +193,11 @@ Cloudflare preview builds.
 1. **Start.** `/workflow:start-change` for a small change, a ticket or a bug,
    `/workflow:start-feature` for anything larger, `/workflow:continue-pr` for an open PR. Each shows
    you the change running, then hands off to `/workflow:finalize-pr`.
-2. **Adjust.** Commit each change locally, unasked. A visible change is pushed only after the person
-   has seen it. The user can say "hold off" to pause it.
+2. **Adjust.** Commit each change locally, unasked, and push them together in step 3. A visible
+   change is pushed only after the person has seen it. The user can say "hold off" to pause it.
 3. **Finalize.** `/workflow:finalize-pr` ships the batch as one push.
 
-Neither waits for CI. Skills come from the **`workflow` plugin** (`sydevs/claude-workflow`), so
+None of them waits for CI. Skills come from the **`workflow` plugin** (`sydevs/claude-workflow`), so
 each exists in one place with no parity spec to sync.
 
 **Commit and PR conventions**: Conventional Commits, with a scope already in
