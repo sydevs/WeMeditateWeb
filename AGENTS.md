@@ -158,8 +158,6 @@ These apply whether or not the matching rule or skill is loaded.
     line pays rent once a caller imports through the barrel, and a caller outside the level has no
     other way in ([components/AGENTS.md](components/AGENTS.md)). Land the component and its caller
     together, and add the `Props` re-export only once something outside the file reads it.
-    ⚠ The `component-development` skill still prescribes both lines unconditionally; it lives
-    under `.claude/`, so correcting it needs an attended run.
 - **Test a batch edit on one file before running it everywhere.** Pipe the substitution through
   `diff` against a single file, and run `perl -i` on the full set only once that output is right.
 - **Never stop a Chrome debugging process (port 9222), or any process you did not start.** Other
