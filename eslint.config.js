@@ -22,6 +22,13 @@ const COMPONENT_FILES = ['components/**/*.tsx', 'layouts/**/*.tsx', 'pages/**/*.
 /** One object, because flat config refuses two different ones under `local`. */
 const LOCAL_PLUGIN = { local: { rules: localRules } }
 
+/**
+ * The Worker entry. Vike resolves `server` only from a global config location — one every page
+ * inherits — so a `server/` path warns and the file sits at the root, outside every `server/**`
+ * glob below. `tests/guards/lint-scope.test.ts` holds it to the same Worker-scoped rules.
+ */
+const WORKER_ENTRY = '+server.ts'
+
 const ALIAS_FILES = ['{components,hooks,layouts,lib,pages,server,tests,types}/**/*.{ts,tsx}']
 
 /**
@@ -43,7 +50,7 @@ const SERVER_ONLY = {
 const WORKER_SENTRY = {
   group: ['@sentry/*', '!@sentry/cloudflare'],
   message:
-    'server/ runs in the Worker: import Sentry from @sentry/cloudflare, which withSentry in server/entry.ts initialises per request.',
+    'This runs in the Worker: import Sentry from @sentry/cloudflare, which withSentry in +server.ts initialises per request.',
 }
 
 /**
@@ -541,7 +548,7 @@ export default defineConfig([
   {
     // The Worker is the only side that stamps a response. `cache-headers.ts`
     // owns the two values; a spec asserting one is pinning it, not writing it.
-    files: ['server/**'],
+    files: ['server/**', WORKER_ENTRY],
     ignores: ['server/cache-headers.ts', ...SPECS],
     plugins: LOCAL_PLUGIN,
     rules: { 'local/no-cache-lifetime': 'error' },
@@ -611,7 +618,7 @@ export default defineConfig([
     rules: tree(),
   },
   {
-    files: ['server/**'],
+    files: ['server/**', WORKER_ENTRY],
     ignores: SPECS,
     rules: tree(undefined, WORKER_SENTRY),
   },

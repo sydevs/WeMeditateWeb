@@ -178,8 +178,9 @@ describe('web preview pages', () => {
   })
 
   it('answers a HEAD, which uptime monitors and link checkers send', async () => {
-    // vike-photon registers its page handler for GET alone, so a regression here is every page
-    // at once (#436). `/sitemap.xml` is the control: a server/routes/ path was never affected.
+    // The page handler answers a HEAD only through the adapter's GET fallback, so a regression
+    // here is every page at once (#436). `/sitemap.xml` is the control: a server/routes/ path
+    // was never affected.
     const [home, map, missing, sitemap] = await Promise.all([
       fetchPage('/', { method: 'HEAD' }),
       fetchPage('/map', { method: 'HEAD' }),

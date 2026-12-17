@@ -59,6 +59,10 @@ value comes from.
 
 The Worker holds no bindings and no persistent state.
 
+**Its entry is [+server.ts](+server.ts), at the root.** It sits outside `server/`, so the rules
+governing it load from nowhere by path: read [server/AGENTS.md](server/AGENTS.md) before editing
+it, for the Sentry credential scrubber and the live-preview response headers it holds.
+
 A second, assets-only Worker serves the Ladle playground, on `design.wemeditate.com`
 (sydevs/SahajAtlasWeb#266) and every PR preview. Its
 [wrangler.design.jsonc](wrangler.design.jsonc) is a filename wrangler does not auto-discover, so

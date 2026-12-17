@@ -1,44 +1,37 @@
 /**
- * What `entry.ts` hands `withSentry`: the Sentry options, and the Worker handler. Photon's `apply`
- * stands in for the page catch-all and the SDK is stubbed, so the handler is the real Hono app.
+ * The server's Sentry options, and which handler answers a request. The adapter and the SDK are
+ * stubbed, so this reads what `+server.ts` hands each of them, and drives the app it built.
  */
 
 import { describe, it, expect, vi } from 'vitest'
-import type { CloudflareOptions, ErrorEvent, Event } from '@sentry/cloudflare'
 import type { Hono } from 'hono'
+import type { CloudflareOptions, ErrorEvent, Event } from '@sentry/cloudflare'
 
-const { withSentry } = vi.hoisted(() => ({ withSentry: vi.fn() }))
+const { withSentry, vike, PAGE } = vi.hoisted(() => ({
+  withSentry: vi.fn(),
+  vike: { app: null as Hono | null },
+  PAGE: 'stand-in for the page handler',
+}))
 
-// Stands in for `@universal-middleware/hono`'s `applyCatchAll`: one `app.all` catch-all whose
-// universal router answers `vike-photon`'s GET-only page handler and otherwise falls through to
-// Hono's 404. The real `apply` imports a `virtual:photon:*` module no test run can resolve.
-vi.mock('@photonjs/hono', () => ({
-  apply: (app: Hono) =>
-    app.all('/*', async (c, next) => {
-      if (c.req.raw.method !== 'GET') return next()
-
-      const { pathname } = new URL(c.req.url)
-
-      if (pathname === '/moved') return c.redirect('/', 301)
-      if (pathname === '/missing') return c.html('<html>gone</html>', 404)
-
-      return c.html('<html>page</html>', 200, { 'Cache-Control': 'public, max-age=600' })
-    }),
-  serve: (app: Hono) => ({ fetch: app.fetch }),
+// A stand-in on `app.notFound()`, where the real adapter mounts Vike's page handler, so the
+// spec can tell which handler answered. Reproducing the adapter's own startup check instead
+// would only give that rule a copy to drift from, and it throws on `pnpm dev` and `pnpm build`.
+vi.mock('@vikejs/hono', () => ({
+  default: (app: Hono) => {
+    vike.app = app
+    app.notFound(() => new Response(PAGE, { status: 404 }))
+  },
 }))
 vi.mock('@sentry/cloudflare', () => ({ withSentry }))
 
-await import('./entry')
+await import('./+server')
 
 // ⚠ Read at import time. Vitest clears every mock's recorded calls before each
-// test (`clearMocks`, on by default since 5.0), and `entry.ts` calls
+// test (`clearMocks`, on by default since 5.0), and `+server.ts` calls
 // `withSentry` once, as it loads.
 const optionsFor = withSentry.mock.calls[0][0] as (env: { SENTRY_DSN: string }) => CloudflareOptions
 
-/** The Worker handler `entry.ts` wraps: the Hono app, with every middleware and route on it. */
-const handler = withSentry.mock.calls[0][1] as { fetch: (request: Request) => Promise<Response> }
-
-/** The options `entry.ts` hands `withSentry`, for the given Worker env. */
+/** The options `+server.ts` hands `withSentry`, for the given Worker env. */
 function serverOptions(): CloudflareOptions {
   return optionsFor({
     SENTRY_DSN: 'https://k@sentry.test/1',
@@ -119,48 +112,45 @@ describe('server Sentry', () => {
   })
 })
 
-describe('a HEAD request', () => {
-  /** The response to `method` at `path`, through the Worker handler `entry.ts` exports. */
-  function request(path: string, method: 'GET' | 'HEAD'): Promise<Response> {
-    return handler.fetch(new Request(`https://wemeditate.com${path}`, { method }))
-  }
+/**
+ * Registering the routes after `vike(app)` is what the adapter requires, so what matters is that
+ * they still answer ahead of the page handler.
+ */
+describe('which handler answers', () => {
+  const app = () => vike.app as Hono
 
-  it('answers a page with the GET status, headers and body-less response', async () => {
-    const head = await request('/about-meditation', 'HEAD')
-    const get = await request('/about-meditation', 'GET')
-
-    expect(head.status).toBe(get.status)
-    expect(head.status).toBe(200)
-    expect(head.headers.get('content-type')).toBe(get.headers.get('content-type'))
-    expect(head.headers.get('cache-control')).toBe('public, max-age=600')
-    expect(await head.text()).toBe('')
-    expect(await get.text()).toContain('<html>page</html>')
-  })
-
-  it("answers a missing page with the rendered 404, not Hono's own", async () => {
-    const head = await request('/missing', 'HEAD')
-    const get = await request('/missing', 'GET')
-
-    // Hono's `notFound` answers 404 too, in `text/plain`. The content type is what tells a page
-    // that rendered its own 404 from a page that never ran.
-    expect(head.status).toBe(404)
-    expect(head.headers.get('content-type')).toBe(get.headers.get('content-type'))
-  })
-
-  it('keeps the redirect status and Location the GET sends', async () => {
-    const head = await request('/moved', 'HEAD')
-    const get = await request('/moved', 'GET')
-
-    expect(head.status).toBe(301)
-    expect(head.headers.get('location')).toBe(get.headers.get('location'))
-  })
-
-  it('carries the live-preview headers, which keep a draft out of a cache', async () => {
-    const res = await request('/about-meditation?live-preview=tok123', 'HEAD')
+  it('answers a server route from that route', async () => {
+    const res = await app().request('/robots.txt')
 
     expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toBe('text/plain; charset=utf-8')
+    expect(await res.text()).not.toBe(PAGE)
+  })
+
+  it('falls through to the page handler for a path no route owns', async () => {
+    const res = await app().request('/__no_route_owns_this__')
+
+    expect(await res.text()).toBe(PAGE)
+  })
+})
+
+/**
+ * The live-preview headers are written after `next()`, over a response the page handler produced
+ * through `app.notFound()` — the one path whose mechanism the move to `+server.ts` changed.
+ */
+describe('a live-preview response', () => {
+  it('is kept out of every cache and index', async () => {
+    const res = await (vike.app as Hono).request('/__a_page__?live-preview=tok123')
+
     expect(res.headers.get('cache-control')).toBe('no-store')
     expect(res.headers.get('x-robots-tag')).toBe('noindex')
     expect(res.headers.get('referrer-policy')).toBe('no-referrer')
+  })
+
+  it('leaves a request without the parameter untouched', async () => {
+    const res = await (vike.app as Hono).request('/__a_page__')
+
+    expect(res.headers.get('cache-control')).toBeNull()
+    expect(res.headers.get('x-robots-tag')).toBeNull()
   })
 })

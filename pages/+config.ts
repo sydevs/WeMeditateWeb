@@ -1,5 +1,4 @@
 import type { Config } from 'vike/types'
-import vikePhoton from 'vike-photon/config'
 import vikeReact from 'vike-react/config'
 import Layout from '@/layouts/LayoutRoot.js'
 // ⚠ The import attribute is load-bearing: Vike executes an import of a plain `.ts` file in a
@@ -38,11 +37,6 @@ export default {
   // in a preview so the link guard mounts, and must not learn the credential.
   passToClient: ['translations', 'livePreview'],
 
-  extends: [vikeReact, vikePhoton],
+  extends: [vikeReact],
   port: 5173,
-
-  // https://vike.dev/vike-photon
-  photon: {
-    server: '../server/entry.ts',
-  },
 } satisfies Config

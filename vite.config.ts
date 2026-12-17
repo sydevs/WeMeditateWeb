@@ -1,3 +1,4 @@
+import { cloudflare } from '@cloudflare/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import { sentryVitePlugin } from '@sentry/vite-plugin'
 import react from '@vitejs/plugin-react'
@@ -7,6 +8,9 @@ import { fileURLToPath } from 'node:url'
 
 export default defineConfig(({ command }) => ({
   plugins: [
+    // ⚠ `viteEnvironment` must name vike's own SSR environment. Left out, the entry Worker's
+    // environment is named after `wrangler.toml`'s `name` instead and nothing builds into `ssr`.
+    cloudflare({ viteEnvironment: { name: 'ssr' } }),
     vike(),
     react(),
     // Sentry uploads source maps only for production builds. Skip it in the
