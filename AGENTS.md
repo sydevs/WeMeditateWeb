@@ -194,7 +194,7 @@ Cloudflare preview builds.
    `/workflow:start-feature` for anything larger, `/workflow:continue-pr` for an open PR. Each shows
    you the change running, then hands off to `/workflow:finalize-pr`.
 2. **Adjust.** Commit each change locally, unasked, and push them together in step 3. A visible
-   change is pushed only after the person has seen it. The user can say "hold off" to pause it.
+   change is pushed only once the person has approved it. The user can say "hold off" to pause it.
 3. **Finalize.** `/workflow:finalize-pr` ships the batch as one push.
 
 None of them waits for CI. Skills come from the **`workflow` plugin** (`sydevs/claude-workflow`), so
