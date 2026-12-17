@@ -56,6 +56,46 @@ function scrubCredentials<E extends Event>(event: E): E {
   return event
 }
 
+const app = new Hono<SahajCloudEnv>()
+
+// Enable context storage for AsyncLocalStorage-based config access
+// This MUST be registered before other middleware
+app.use(contextStorage())
+
+// A live-preview response must never be stored or indexed, and without `Referrer-Policy` the
+// token would ride the `Referer` of every subresource the preview page requests.
+
+// ⚠ **Registered before the routes.** Hono runs handlers in registration order and a route
+// handler returns without calling `next()`, so middleware added after `registerRoutes` would
+// never run for those paths at all.
+
+// ⚠ **After `next()`, not before.** `registerRoutes`' JSON routes set their own
+// `Cache-Control: public, max-age=300` inside the handler, so a header written on the way in is
+// overwritten on the way out.
+app.use('*', async (c, next) => {
+  await next()
+
+  // Presence of the parameter, not its validity: this runs outside the Vike render and has no
+  // verdict to read, and a bogus token earning `no-store` costs only a colder cache, where a
+  // draft stored because the token was malformed does not.
+
+  if (!c.req.query(LIVE_PREVIEW_PARAM)) return
+
+  c.header('Cache-Control', 'no-store')
+  c.header('X-Robots-Tag', 'noindex')
+  c.header('Referrer-Policy', 'no-referrer')
+})
+
+// ⚠ **Before the routes, which the adapter requires.** `vike()` throws on a concrete route
+// registered ahead of it; an `ALL` wildcard `use` above is exempt. It mounts the page
+// handler on `app.notFound()`, so the routes below still win without being registered first.
+
+// shortcut: every server/routes/ path now runs Vike's two `ALL` middlewares first, its
+// deferred global-context init among them; revisit if route latency shows the cost
+vike(app)
+
+registerRoutes(app)
+
 // ⚠ `withSentry` instruments the handler's own `fetch` in place, so the object handed to it
 // must already carry one — and vike keeps a `fetch` this export already has, filling in its
 // own only where there is none. Every server-side `Sentry.capture*` rides on that.
@@ -73,49 +113,5 @@ export default withSentry(
     beforeSend: scrubCredentials,
     beforeSendTransaction: scrubCredentials,
   }),
-  createServer(),
+  { fetch: app.fetch } satisfies Server,
 )
-
-function createServer(): Server {
-  const app = new Hono<SahajCloudEnv>()
-
-  // Enable context storage for AsyncLocalStorage-based config access
-  // This MUST be registered before other middleware
-  app.use(contextStorage())
-
-  // A live-preview response must never be stored or indexed, and without `Referrer-Policy` the
-  // token would ride the `Referer` of every subresource the preview page requests.
-
-  // ⚠ **Registered before the routes.** Hono runs handlers in registration order and a route
-  // handler returns without calling `next()`, so middleware added after `registerRoutes` would
-  // never run for those paths at all.
-
-  // ⚠ **After `next()`, not before.** `registerRoutes`' JSON routes set their own
-  // `Cache-Control: public, max-age=300` inside the handler, so a header written on the way in is
-  // overwritten on the way out.
-  app.use('*', async (c, next) => {
-    await next()
-
-    // Presence of the parameter, not its validity: this runs outside the Vike render and has no
-    // verdict to read, and a bogus token earning `no-store` costs only a colder cache, where a
-    // draft stored because the token was malformed does not.
-
-    if (!c.req.query(LIVE_PREVIEW_PARAM)) return
-
-    c.header('Cache-Control', 'no-store')
-    c.header('X-Robots-Tag', 'noindex')
-    c.header('Referrer-Policy', 'no-referrer')
-  })
-
-  // ⚠ **Before the routes, which the adapter requires.** `vike()` throws on a concrete route
-  // registered ahead of it; an `ALL` wildcard `use` above is exempt. It mounts the page
-  // handler on `app.notFound()`, so the routes below still win without being registered first.
-
-  // shortcut: every server/routes/ path now runs Vike's two `ALL` middlewares first, its
-  // deferred global-context init among them; revisit if route latency shows the cost
-  vike(app)
-
-  registerRoutes(app)
-
-  return { fetch: app.fetch }
-}
