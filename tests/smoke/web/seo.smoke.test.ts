@@ -17,9 +17,20 @@ import {
   titleOf,
   type PageResult,
 } from '@/tests/smoke/_helpers/preview'
+import { isCanonicalOrigin } from '@/lib/seo/canonical-origin'
 
 /** A URL without its trailing slash, so `https://host/` and `https://host` compare equal. */
 const bare = (url: string) => url.replace(/\/$/, '')
+
+/**
+ * The `robots` value the host that served this page owes, as `lib/seo/head-html.ts` decides it.
+ *
+ * Read off the response rather than pinned: a spec pinned to `noindex` passes on every preview and
+ * reds on the indexable host, which is the one run that matters (#443).
+ */
+function robotsFor(page: PageResult): string {
+  return isCanonicalOrigin(new URL(page.finalUrl).origin) ? 'max-image-preview:large' : 'noindex'
+}
 
 /**
  * The assertions every content route owes, whatever it serves.
@@ -213,15 +224,18 @@ describe('web preview share metadata', () => {
     expect(canonicals, 'the canonical appears once').toHaveLength(1)
     expect(map.html.match(/application\/ld\+json/g) ?? [], 'one graph').toHaveLength(1)
     expect(jsonLdGraph(map.html).length, 'the upstream graph parses').toBeGreaterThan(0)
-    expect(metaContent(map.html, 'robots'), 'a preview is not the real site').toEqual(['noindex'])
+    expect(metaContent(map.html, 'robots'), 'the host decides what may be indexed').toEqual([
+      robotsFor(map),
+    ])
   })
 
-  it('a preview host refuses crawlers in the markup too', async () => {
+  it('refuses crawlers in the markup on a preview, and invites them on the real site', async () => {
     const home = await fetchPage('/')
 
-    // `robots.txt` already refuses this host wholesale. The meta is what a
-    // crawler reaching the URL some other way reads.
-    expect(metaContent(home.html, 'robots')).toEqual(['noindex'])
+    // On a preview, `robots.txt` already refuses the host wholesale and the meta is what a crawler
+    // arriving some other way reads. On the canonical origin the same tag must not say `noindex`,
+    // or the switch would publish a site that refuses to be indexed.
+    expect(metaContent(home.html, 'robots')).toEqual([robotsFor(home)])
   })
 
   it('an embed route publishes no URL claim at all', async (ctx) => {

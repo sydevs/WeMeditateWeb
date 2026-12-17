@@ -134,6 +134,21 @@ describe('sahajCloudFetchOptional', () => {
 
     expect(await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)')).toEqual({ id: 5 })
   })
+
+  it('signs with the key it is given, and with the context key without one', async () => {
+    // A fresh Response per call: one body cannot be read twice.
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => new Response('{}', { status: 200 }))
+
+    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', 'atlas-key')
+    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)')
+
+    expect(fetchSpy.mock.calls.map(([, init]) => (init as RequestInit).headers)).toEqual([
+      { Authorization: 'clients API-Key atlas-key' },
+      { Authorization: 'clients API-Key test-key' },
+    ])
+  })
 })
 
 describe('fetchWithErrorDetails', () => {

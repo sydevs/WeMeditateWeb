@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { getAtlasSeo, getAtlasSitemapUrls } from './atlas'
 import * as Sentry from '@sentry/cloudflare'
 import { forgetReportedWarnings } from '@/server/error-utils'
@@ -74,6 +74,10 @@ beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
 })
 
 describe('getAtlasSeo', () => {
@@ -497,5 +501,32 @@ describe('getAtlasSitemapUrls', () => {
       expect.objectContaining({ level: 'warning' }),
     )
     expect(detectErrorType(thrownSpy.mock.calls[0][0])).toBe(ErrorType.CLIENT)
+  })
+})
+
+/**
+ * Which service each read asks as. Both endpoints answer for the calling key's client, and this
+ * site's own client owns no atlas subtree — `AGENTS.md` beside this file owns the rest.
+ */
+describe('the asking service', () => {
+  // The unit lane sets no `PUBLIC__` value, so the cases above already cover an absent one. These
+  // two cover a configured key, and the empty string an `.env` line with no value compiles to.
+  it.each([
+    ['the widget service key where the build has one', 'we-meditate-key', 'we-meditate-key'],
+    ['the server key where it has none', '', 'test-key'],
+  ])('sends %s, on both reads', async (_label, configured, expected) => {
+    vi.stubEnv('PUBLIC__SAHAJ_ATLAS_KEY', configured)
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(fetchResponse(200, { urls: [] }) as unknown as Response)
+
+    await getAtlasSitemapUrls('https://wemeditate.com')
+    await getAtlasSeo({ route: '/gb/london', locale: 'en' })
+
+    expect(fetchSpy.mock.calls.map(([, init]) => (init as RequestInit).headers)).toEqual([
+      { Authorization: `clients API-Key ${expected}` },
+      { Authorization: `clients API-Key ${expected}` },
+    ])
   })
 })
