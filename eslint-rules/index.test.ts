@@ -442,19 +442,15 @@ describe('local/no-bare-import-meta-env', () => {
   })
 })
 
-// One case per tree in the rule's own `files`: Vike transforms all seven, and
-// `COMPONENT_FILES` reaches only three of them.
+// The rule's `files` is the whole root, so the case that pins it is a tree no
+// other rule names — a directory added tomorrow faults on the same day.
 describe('local/no-bare-import-meta-env, as the repo config wires it', () => {
   const BARE = 'export const a = import.meta.env?.DEV\n'
 
   it.each([
     ['components/organisms/Sample/Sample.tsx'],
-    ['hooks/probe.ts'],
-    ['layouts/probe.ts'],
     ['lib/i18n/probe.ts'],
-    ['pages/probe/+data.ts'],
-    ['server/probe.ts'],
-    ['types/probe.ts'],
+    ['widgets/probe.ts'],
   ])('faults a bare import.meta.env in %s', async (filePath) => {
     expect(await faults(BARE, filePath)).toContain('local/no-bare-import-meta-env')
   })
