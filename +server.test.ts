@@ -133,3 +133,24 @@ describe('which handler answers', () => {
     expect(await res.text()).toBe(PAGE)
   })
 })
+
+/**
+ * The live-preview headers are written after `next()`, over a response the page handler produced
+ * through `app.notFound()` — the one path whose mechanism the move to `+server.ts` changed.
+ */
+describe('a live-preview response', () => {
+  it('is kept out of every cache and index', async () => {
+    const res = await (vike.app as Hono).request('/__a_page__?live-preview=tok123')
+
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    expect(res.headers.get('x-robots-tag')).toBe('noindex')
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer')
+  })
+
+  it('leaves a request without the parameter untouched', async () => {
+    const res = await (vike.app as Hono).request('/__a_page__')
+
+    expect(res.headers.get('cache-control')).toBeNull()
+    expect(res.headers.get('x-robots-tag')).toBeNull()
+  })
+})
