@@ -59,8 +59,7 @@ value comes from.
 
 The Worker holds no bindings and no persistent state.
 
-**Its entry is [+server.ts](+server.ts), at the root** — Vike resolves the `server` config only
-from a global config location, which `server/` is not. It sits outside `server/`, so the rules
+**Its entry is [+server.ts](+server.ts), at the root.** It sits outside `server/`, so the rules
 governing it load from nowhere by path: read [server/AGENTS.md](server/AGENTS.md) before editing
 it, for the Sentry credential scrubber and the live-preview response headers it holds.
 

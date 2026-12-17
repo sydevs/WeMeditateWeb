@@ -1,8 +1,8 @@
 # Server (`server/`)
 
 The routes the Worker answers ahead of Vike, and the SahajCloud reads both they and the pages'
-server hooks make. The entry itself is [+server.ts](../+server.ts) at the repo root, where Vike
-resolves the `server` config from; `eslint.config.js` names it beside every `server/**` glob.
+server hooks make. The entry itself is [+server.ts](../+server.ts), at the repo root;
+`eslint.config.js` names it beside every `server/**` glob.
 
 ## A route is one folder at its own path
 
