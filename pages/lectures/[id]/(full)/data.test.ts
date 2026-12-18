@@ -1,5 +1,5 @@
 /**
- * What the full lecture route reads to name its canonical, and when it does not.
+ * What the full lecture route does with a lecture nobody has translated, and when it does not.
  *
  * No `+` prefix on the filename: Vike loads every `+`-prefixed file under `pages/` as a config
  * file. See docs/rules/testing.md.
@@ -8,76 +8,106 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PageContextServer } from 'vike/types'
 
-const getLectureTitleLocales = vi.fn()
+const getLecture = vi.fn()
 const preview = { active: false, scope: null, token: null }
 
 vi.mock('@/server/sahajcloud', () => ({
-  getLectureTitleLocales: (...args: unknown[]) => getLectureTitleLocales(...args),
-}))
-vi.mock('@/pages/lectures/[id]/_lecture', () => ({
-  loadLecture: async (pageContext: PageContextServer) => ({
-    lecture: { id: 5, type: 'full', title: 'Talk', metadata: { hlsUrl: 'https://v.test/a.m3u8' } },
-    locale: pageContext.locale,
-    id: '5',
-  }),
+  getLecture: (...args: unknown[]) => getLecture(...args),
 }))
 vi.mock('@/server/site-context', () => ({
   loadSiteContext: async () => ({ settings: {}, t: () => '' }),
 }))
-vi.mock('@/server/live-preview', () => ({ loadLivePreview: async () => preview }))
+vi.mock('@/server/live-preview', () => ({
+  loadLivePreview: async () => preview,
+  previewArgs: () => ({ preview: preview.active }),
+}))
 
 const { data } = await import('./+data')
 
-/** A request for lecture `id` in `locale`. */
-function request(locale: string, id = '5'): PageContextServer {
+interface AbortError {
+  _pageContextAbort?: { _urlRedirect?: { url: string; statusCode: number } }
+}
+
+/** A request for lecture 5 in `locale`. */
+function request(locale: string, search = ''): PageContextServer {
+  const prefix = locale === 'en' ? '' : `/${locale}`
+
   return {
     locale,
-    routeParams: { id },
+    routeParams: { id: '5' },
     urlPathname: '/lectures/5',
-    urlParsed: { origin: 'https://wemeditate.com' },
+    urlParsed: {
+      origin: 'https://wemeditate.com',
+      href: `https://wemeditate.com${prefix}/lectures/5${search}`,
+    },
   } as unknown as PageContextServer
 }
 
+/** The redirect a request throws, or `null` when it renders. */
+async function redirectOf(pageContext: PageContextServer) {
+  try {
+    await data(pageContext)
+  } catch (error) {
+    const target = (error as AbortError)._pageContextAbort?._urlRedirect
+
+    if (!target) throw error
+
+    return { url: target.url, status: target.statusCode }
+  }
+
+  return null
+}
+
+const lecture = (title: string | null) => ({
+  id: 5,
+  type: 'full',
+  title,
+  metadata: { hlsUrl: 'https://v.test/a.m3u8' },
+})
+
 beforeEach(() => {
-  getLectureTitleLocales.mockReset().mockResolvedValue(['en'])
+  getLecture.mockReset().mockResolvedValue(lecture('Vortrag'))
   preview.active = false
 })
 
 describe('the full lecture route', () => {
-  it('serves a German request with the English canonical until the title is translated', async () => {
-    const { seo } = await data(request('de'))
+  it('answers 302 to the English address, query kept, when the title is not written there', async () => {
+    getLecture.mockResolvedValue(lecture(null))
 
-    expect(seo.canonical).toBe('https://wemeditate.com/lectures/5')
-    expect(getLectureTitleLocales).toHaveBeenCalledWith({ id: '5' })
+    expect(await redirectOf(request('de', '?utm_source=x'))).toEqual({
+      url: 'https://wemeditate.com/lectures/5?utm_source=x',
+      status: 302,
+    })
   })
 
-  it('is its own canonical once the title is written in German', async () => {
-    getLectureTitleLocales.mockResolvedValue(['en', 'de'])
+  it('reads the lecture once, with the fallback off, so the check costs no request', async () => {
+    getLecture.mockResolvedValue(lecture('  '))
 
-    expect((await data(request('de'))).seo.canonical).toBe('https://wemeditate.com/de/lectures/5')
+    expect(await redirectOf(request('de'))).toMatchObject({ status: 302 })
+    expect(getLecture).toHaveBeenCalledTimes(1)
+    expect(getLecture).toHaveBeenCalledWith(
+      expect.objectContaining({ locale: 'de', fallbackLocale: 'none' }),
+    )
   })
 
-  it('claims nothing where the read failed, which is not the same as "written nowhere"', async () => {
-    getLectureTitleLocales.mockResolvedValue(null)
+  it('renders in its own locale, with a self-referential canonical', async () => {
+    const page = await data(request('de'))
 
-    expect((await data(request('de'))).seo.canonical).toBe('https://wemeditate.com/de/lectures/5')
+    expect(page.seo.canonical).toBe('https://wemeditate.com/de/lectures/5')
   })
 
-  it('reads nothing for English, which names itself', async () => {
-    expect((await data(request('en'))).seo.canonical).toBe('https://wemeditate.com/lectures/5')
-    expect(getLectureTitleLocales).not.toHaveBeenCalled()
+  it('never redirects English, which would loop, and leaves the fallback on', async () => {
+    getLecture.mockResolvedValue(lecture(null))
+
+    expect(await redirectOf(request('en'))).toBeNull()
+    expect(getLecture.mock.calls[0][0].fallbackLocale).toBeUndefined()
   })
 
-  it('reads nothing inside a live-preview session', async () => {
+  it('never redirects inside a live-preview session, and leaves the fallback on', async () => {
     preview.active = true
+    getLecture.mockResolvedValue(lecture(null))
 
-    expect((await data(request('de'))).seo.canonical).toBe('https://wemeditate.com/de/lectures/5')
-    expect(getLectureTitleLocales).not.toHaveBeenCalled()
-  })
-
-  it('reads nothing for an id the loader will refuse', async () => {
-    await data(request('de', 'abc'))
-
-    expect(getLectureTitleLocales).not.toHaveBeenCalled()
+    expect(await redirectOf(request('de'))).toBeNull()
+    expect(getLecture.mock.calls[0][0].fallbackLocale).toBeUndefined()
   })
 })

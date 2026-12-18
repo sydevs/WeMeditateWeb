@@ -1,17 +1,10 @@
-/**
- * Reads one lecture, resolved to the view model the player renders, and the locales its title is
- * written in.
- */
+/** Reads one lecture, resolved to the view model the player renders. */
 
 import { resolveLecture } from '@/lib/content/lecture-shape'
-import { readStatus } from '@/lib/errors/error-type'
-import { isLocale } from '@/lib/i18n/locales'
-import { degrade, warnOnce, withRetry } from '@/server/error-utils'
-import type { Lecture, Locale } from '@/types/sahajcloud'
+import { warnOnce } from '@/server/error-utils'
+import type { Lecture } from '@/types/sahajcloud'
 import { getDocumentById } from './documents'
-import { createPayloadClient } from './payload-client'
 import type { LocalizedQueryOptions } from './query'
-import { LECTURE_TITLE_SELECT } from './selects'
 
 /**
  * Gets a lecture by ID.
@@ -24,12 +17,14 @@ import { LECTURE_TITLE_SELECT } from './selects'
  *
  * @param options.id - The lecture document ID
  * @param options.locale - The locale to retrieve the lecture in
+ * @param options.fallbackLocale - `'none'` leaves a `title` nobody wrote in `locale` empty
  * @param options.preview - If true, fetch draft data
  * @returns The lecture document, or null if not found
  */
 export async function getLecture(
   options: LocalizedQueryOptions & {
     id: string
+    fallbackLocale?: 'none'
     preview?: boolean
     previewToken?: string
   },
@@ -57,57 +52,4 @@ export async function getLecture(
   }
 
   return lecture
-}
-
-/**
- * The locales one lecture's `title` is written in, or `null` where that is not known.
- *
- * A lecture has no language of its own and no per-locale publish state, so this is the only thing
- * that says whether a reader's language has been translated: a read in an untranslated locale
- * answers the English title through Payload's fallback and looks translated. The `locale: 'all'`
- * map holds only what an editor wrote. It is a second, locale-agnostic read beside the content
- * read, for the reason `getPageLocaleStatus` is (./pages): it decorates the `<head>`, so one
- * attempt, and a failure answers `null` rather than a claim either way.
- */
-export async function getLectureTitleLocales(options: { id: string }): Promise<Locale[] | null> {
-  const read = async () => {
-    const client = createPayloadClient()
-
-    let found: { title?: unknown } | null
-
-    try {
-      found = (await client.findByID({
-        collection: 'lectures',
-        id: options.id,
-        locale: 'all',
-        depth: 0,
-        select: LECTURE_TITLE_SELECT,
-      })) as { title?: unknown } | null
-    } catch (error) {
-      // An id the collection does not hold is the content read's 404, not a failure of this one.
-      if (readStatus(error) === 404) return null
-
-      throw error
-    }
-
-    // The generated `Lecture.title` is the plain string a single-locale read returns; this is the
-    // one read asking for the map, so the shape is checked here rather than trusted.
-    const title = found?.title
-
-    if (!title || typeof title !== 'object' || Array.isArray(title)) {
-      return null
-    }
-
-    return Object.entries(title).flatMap(([locale, value]) =>
-      isLocale(locale) && typeof value === 'string' && value.trim() !== '' ? [locale] : [],
-    )
-  }
-
-  return degrade(() => withRetry(read, { maxAttempts: 1, reportFailure: false }), {
-    source: 'getLectureTitleLocales',
-    message: 'Lecture title locales read failed; publishing a self-referential canonical',
-    subject: options.id,
-    fallback: null,
-    extra: { id: options.id },
-  })
 }

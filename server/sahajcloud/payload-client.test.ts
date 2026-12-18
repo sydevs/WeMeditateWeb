@@ -61,3 +61,38 @@ describe('a non-OK SahajCloud response', () => {
     expect(detectErrorType(error)).toBe(ErrorType.SERVER)
   })
 })
+
+/**
+ * Pins how a read turns Payload's fallback to English off: the SDK sends `fallback-locale` only for
+ * a truthy value, so `false` (which its type admits) sends nothing and the fallback stays on.
+ */
+describe('a read with the locale fallback off', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  async function urlOfRead(fallbackLocale: unknown) {
+    const fetchMock = vi.fn(async () => new Response('{"id":1}', { status: 200 }))
+
+    vi.stubGlobal('fetch', fetchMock)
+    await createPayloadClient().findByID({
+      collection: 'lectures',
+      id: '1',
+      locale: 'de',
+      fallbackLocale: fallbackLocale as never,
+    })
+
+    return new URL((fetchMock.mock.calls[0] as unknown as [string])[0])
+  }
+
+  it('sends fallback-locale=none, which Payload reads as no fallback', async () => {
+    const url = await urlOfRead('none')
+
+    expect(url.searchParams.get('locale')).toBe('de')
+    expect(url.searchParams.get('fallback-locale')).toBe('none')
+  })
+
+  it('sends nothing for false, so the string is the only spelling that works', async () => {
+    expect((await urlOfRead(false)).searchParams.has('fallback-locale')).toBe(false)
+  })
+})

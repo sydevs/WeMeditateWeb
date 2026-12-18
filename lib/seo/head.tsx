@@ -14,10 +14,7 @@ import type { SeoSchema } from './schema'
 
 /** The `<head>` tags a URL contributes beyond vike-react's own settings. */
 export interface SeoHead {
-  /**
-   * The URL's canonical, or null where it publishes none. Self-referential, unless the page
-   * repeats another language's and names that address (`canonicalLocale` in `content-seo.ts`).
-   */
+  /** The URL's self-referential canonical, or null where it publishes none. */
   canonical: string | null
   alternates: readonly Alternate[]
   /** Open Graph and Twitter in Unhead's flat spelling (`ogImage`, `twitterCard`, …). */

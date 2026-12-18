@@ -223,12 +223,6 @@ export const LECTURE_SELECT = {
 } satisfies LecturesSelect<true>
 
 /**
- * The one field the lecture-language read needs, read with `locale: 'all'` so `title` comes back
- * as a `{ locale: value }` map holding only the locales an editor wrote it in.
- */
-export const LECTURE_TITLE_SELECT = { title: true } satisfies LecturesSelect<true>
-
-/**
  * Populate map for a Lecture read at depth 2. `lectures: LECTURE_SELECT`
  * self-populates a clip's `fullLecture` relationship with the parent's
  * fields, most importantly `metadata`. This lets a clip resolve its HLS

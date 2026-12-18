@@ -599,21 +599,6 @@ describe('lectureSeo', () => {
     seo.schema?.nodes.find((node) => node.type === 'video') as
       Extract<SeoNode, { type: 'audio' | 'video' }> | undefined
 
-  it('names another locale’s address as its canonical where the route says so', () => {
-    const german = route({ path: '/lectures/1', locale: 'de' })
-
-    expect(lectureSeo({ lecture: lecture(), route: german }).canonical).toBe(
-      `${ORIGIN}/de/lectures/1`,
-    )
-
-    const seo = lectureSeo({ lecture: lecture(), route: german, canonicalLocale: 'en' })
-
-    expect(seo.canonical).toBe(`${ORIGIN}/lectures/1`)
-    expect(metaValues(seo, 'og:url')).toEqual([`${ORIGIN}/lectures/1`])
-    // Only the canonical moves: the page is still the German URL and claims no cluster.
-    expect(seo.alternates).toEqual([])
-  })
-
   it('serves its own name and the video page type', () => {
     const seo = seoFor()
 

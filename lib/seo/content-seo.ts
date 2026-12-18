@@ -154,8 +154,6 @@ function baseDocument(
     ogType: UseSeoMetaInput['ogType']
     /** The locales the `hreflang` cluster advertises. */
     locales: readonly Locale[]
-    /** The locale the canonical names, where that is not the URL's own. */
-    canonicalLocale?: Locale
     nodes: readonly SeoNode[]
     /** Open Graph beyond what every route carries: an article's dates. */
     seoMeta?: UseSeoMetaInput
@@ -167,7 +165,7 @@ function baseDocument(
   const { image, playerUrl } = options
   const siteName = t('common.general.site_title')
   // Also `og:url` and the `url` every JSON-LD node points at.
-  const canonical = origin ? localeUrl(origin, options.canonicalLocale ?? locale, path) : null
+  const canonical = origin ? localeUrl(origin, locale, path) : null
   const player: UseSeoMetaInput = playerUrl
     ? {
         // ⚠ Twitter refuses a player card with no dimensions and falls back to a link.
@@ -395,16 +393,10 @@ export function meditationSeo(options: { meditation: Meditation; route: SeoRoute
 /**
  * The head document for `/lectures/:id`.
  *
- * `lectures` omits `_status` upstream, so the URL claims no translations. `canonicalLocale` is for
- * a page that repeats another language's: the canonical names that address, and the URL still
- * claims none.
+ * `lectures` omits `_status` upstream, so the URL claims no translations.
  */
-export function lectureSeo(options: {
-  lecture: ResolvedLecture
-  route: SeoRoute
-  canonicalLocale?: Locale
-}): SeoDocument {
-  const { lecture, route, canonicalLocale } = options
+export function lectureSeo(options: { lecture: ResolvedLecture; route: SeoRoute }): SeoDocument {
+  const { lecture, route } = options
   const { t } = route
   // `resolveLecture` hands back a URL, not a relationship, so no geometry is known.
   const poster = lecture.thumbnailUrl
@@ -420,7 +412,6 @@ export function lectureSeo(options: {
     image: shareImage(route, poster ? { url: poster } : undefined),
     ogType: 'video.other',
     locales: [],
-    canonicalLocale,
     nodes: [
       // The poster is the video's still, not a picture of the page.
       { type: 'webPage', name: title, description },

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   getDocumentById,
   getLecture,
-  getLectureTitleLocales,
   getMeditationSongs,
   getPageBySlug,
   getPageLocaleStatus,
@@ -620,6 +619,19 @@ describe('every custom-endpoint read', () => {
 describe('getLecture', () => {
   beforeEach(resetReadState)
 
+  it('passes a fallback of none to the one read, and nothing by default', async () => {
+    const findByID = vi.fn().mockResolvedValue({ id: 5, type: 'full', title: 'Talk' })
+
+    vi.mocked(createPayloadClient).mockReturnValue({ findByID } as never)
+
+    await getLecture({ id: '5', locale: 'de', fallbackLocale: 'none' })
+    await getLecture({ id: '5', locale: 'de' })
+
+    expect(findByID).toHaveBeenCalledTimes(2)
+    expect(findByID.mock.calls[0][0]).toMatchObject({ locale: 'de', fallbackLocale: 'none' })
+    expect(findByID.mock.calls[1][0].fallbackLocale).toBeUndefined()
+  })
+
   /** A clip whose parent lecture came back as a bare id: no HLS source to play. */
   function orphanClip(id: number) {
     const findByID = vi.fn().mockResolvedValue({ id, type: 'clip', fullLecture: 1 })
@@ -654,59 +666,5 @@ describe('getLecture', () => {
     await getLecture({ id: '8003', locale: 'en' })
 
     expect(captureMessage).toHaveBeenCalledTimes(2)
-  })
-})
-
-describe('getLectureTitleLocales', () => {
-  beforeEach(resetReadState)
-
-  const answering = (title: unknown) => {
-    const findByID = vi.fn().mockResolvedValue({ id: 9, title })
-
-    vi.mocked(createPayloadClient).mockReturnValue({ findByID } as never)
-
-    return findByID
-  }
-
-  it('asks for the title across every locale, and keeps the ones an editor wrote', async () => {
-    const findByID = answering({ en: 'Talk', de: 'Vortrag', fr: '  ', it: null, xx: 'Stray' })
-
-    expect(await getLectureTitleLocales({ id: '9' })).toEqual(['en', 'de'])
-    expect(findByID).toHaveBeenCalledWith(
-      expect.objectContaining({
-        collection: 'lectures',
-        id: '9',
-        locale: 'all',
-        select: { title: true },
-      }),
-    )
-  })
-
-  it('answers null for a shape it cannot read, rather than claiming no translation', async () => {
-    answering('Talk')
-
-    expect(await getLectureTitleLocales({ id: '9' })).toBeNull()
-  })
-
-  it('answers null when the read fails, and says so', async () => {
-    vi.mocked(createPayloadClient).mockReturnValue({
-      findByID: vi.fn().mockRejectedValue(new Error('boom')),
-    } as never)
-
-    expect(await getLectureTitleLocales({ id: '9' })).toBeNull()
-    expect(console.warn).toHaveBeenCalled()
-  })
-
-  it('answers null for an unknown id without a word: the content read 404s it', async () => {
-    const notFound = Object.assign(new Error('The requested resource was not found.'), {
-      status: 404,
-    })
-
-    vi.mocked(createPayloadClient).mockReturnValue({
-      findByID: vi.fn().mockRejectedValue(notFound),
-    } as never)
-
-    expect(await getLectureTitleLocales({ id: '999999' })).toBeNull()
-    expect(console.warn).not.toHaveBeenCalled()
   })
 })
