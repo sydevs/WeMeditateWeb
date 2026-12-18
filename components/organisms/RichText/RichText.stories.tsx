@@ -198,6 +198,24 @@ const reference = editorState([
   relationshipNode('pages', { id: 9, slug: 'techniques', title: 'Meditation Techniques' }),
 ])
 
+// SahajCloud stamps each entry with its `occurrence` among the headings sharing its slug.
+const tableOfContents = editorState([
+  block('table-of-contents', {
+    title: 'In this article',
+    headings: [
+      { slug: 'benefits', text: 'Benefits', level: 2, occurrence: 0 },
+      { slug: 'practice', text: 'Practice', level: 2, occurrence: 0 },
+      { slug: 'benefits', text: 'Benefits', level: 2, occurrence: 1 },
+    ],
+  }),
+  heading('h2', 'Benefits'),
+  paragraph([text('Clarity, calm and a steadier mood.')]),
+  heading('h2', 'Practice'),
+  paragraph([text('Sit comfortably and let your attention rest.')]),
+  heading('h2', 'Benefits'),
+  paragraph([text('The same words as the first heading, so the link reaches this one.')]),
+])
+
 // The server fetches the list and attaches it; this fixture stands in for that read.
 const contentIndex = editorState([
   block('content-index', {
@@ -243,15 +261,6 @@ const undrawnBlocks = editorState([
     subtitle: 'Making a start is easier than you think.',
     actionText: 'Try it now',
     actionURL: '#',
-  }),
-  block('table-of-contents', {
-    title: 'In this article',
-    headings: [
-      { slug: 'what-is-meditation', text: 'What is Meditation?', level: 2 },
-      { slug: 'how-to-begin', text: 'How to Begin', level: 2 },
-      { slug: 'finding-a-quiet-space', text: 'Finding a Quiet Space', level: 3 },
-      { slug: 'going-deeper', text: 'Going Deeper', level: 2 },
-    ],
   }),
   // Text box: all three image positions (left, right side layouts, and overlay)
   block('textbox', {
@@ -487,7 +496,14 @@ export const Default: Story = () => (
     </StorySection>
 
     <StorySection
-      description="The one custom block drawn today. A list of songs renders the music library: see its own story."
+      description="Plain links to the headings. A heading that repeats another's words takes a `--2` suffix, so its link reaches it and not the first."
+      title="Table of contents"
+    >
+      <RichText content={tableOfContents} />
+    </StorySection>
+
+    <StorySection
+      description="A list resolved by the server. A list of songs renders the music library: see its own story."
       title="Content index"
     >
       <RichText content={contentIndex} />

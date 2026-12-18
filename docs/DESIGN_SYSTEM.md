@@ -195,8 +195,8 @@ separate atom instead.
 
 `components/organisms/RichText/` renders SahajCloud's Lexical content through
 `@payloadcms/richtext-lexical/react`, with converters for headings, links, relationships and
-uploads. Custom Page blocks are keyed by `blockType` in `blockConverters.tsx`; only
-`content-index` has an entry today, and a block with none renders nothing.
+uploads. Custom Page blocks are keyed by `blockType` in `blockConverters.tsx`; a block with no
+entry renders nothing.
 
 ## Locale-aware components
 

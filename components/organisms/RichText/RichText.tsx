@@ -58,9 +58,8 @@ function urlLink(url: string | null | undefined, newTab: unknown, children: Reac
 const CONVERTERS: JSXConverters = {
   ...defaultJSXConverters,
 
-  // Custom Page blocks, keyed by `blockType`. Only the blocks whose data the
-  // server resolves have an entry; every other block falls through to the
-  // `unknown` converter and renders nothing.
+  // Custom Page blocks, keyed by `blockType`. A block with no entry in
+  // `blockConverters` falls through to the `unknown` converter and renders nothing.
   blocks: blockConverters,
 
   // Headings get a slugified anchor id so a table of contents can link to
