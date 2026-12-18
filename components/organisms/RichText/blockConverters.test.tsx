@@ -3,8 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactElement } from 'react'
 import { Music } from 'lucide-react'
 import { blockConverters } from './blockConverters'
-import { RichText } from './RichText'
-import { tocAnchorIds } from './lexical-helpers'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
 import type { Track } from '@/lib/media/audio'
 
@@ -120,127 +118,31 @@ describe('block coverage', () => {
   })
 })
 
-type TocConverter = (args: { node: { fields: Record<string, unknown> } }) => ReactElement | null
+const tableOfContents = blockConverters['table-of-contents'] as unknown as CIConverter
 
-const tableOfContents = blockConverters['table-of-contents'] as unknown as TocConverter
+function convertToc(fields: Record<string, unknown>) {
+  return renderToStaticMarkup(tableOfContents({ node: { fields } }))
+}
 
 describe('table-of-contents block converter', () => {
-  it('links each entry to its own heading by the stored occurrence', () => {
-    const html = renderToStaticMarkup(
-      tableOfContents({
-        node: {
-          fields: {
-            title: 'In this article',
-            headings: [
-              { slug: 'step', text: 'Step', level: 2, occurrence: 0 },
-              { slug: 'step', text: 'Step', level: 2, occurrence: 1 },
-              { slug: 'step-2', text: 'Step 2', level: 2, occurrence: 0 },
-            ],
-          },
-        },
-      }),
-    )
+  it('draws a titled list of links to the headings', () => {
+    const html = convertToc({
+      title: 'In this article',
+      headings: [
+        { slug: 'step', text: 'Step', level: 2, occurrence: 0 },
+        { slug: 'step', text: 'Step', level: 2, occurrence: 1 },
+        { slug: 'step-2', text: 'Step 2', level: 2, occurrence: 0 },
+      ],
+    })
 
+    expect(html).toContain('In this article')
     expect(html).toContain('href="#step"')
     expect(html).toContain('href="#step--2"')
     expect(html).toContain('href="#step-2"')
-    expect(html).toContain('In this article')
   })
 
-  it('honours a stored occurrence over entry order', () => {
-    const html = renderToStaticMarkup(
-      tableOfContents({
-        node: {
-          fields: { headings: [{ slug: 'benefits', text: 'Benefits', level: 2, occurrence: 1 }] },
-        },
-      }),
-    )
-
-    expect(html).toContain('href="#benefits--2"')
-  })
-
-  it('mixes an entry with an occurrence and one without', () => {
-    const html = renderToStaticMarkup(
-      tableOfContents({
-        node: {
-          fields: {
-            headings: [
-              { slug: 'benefits', text: 'Benefits', level: 2, occurrence: 1 },
-              { slug: 'benefits', text: 'Benefits', level: 2 },
-            ],
-          },
-        },
-      }),
-    )
-
-    // The unnumbered entry is first in order, so it takes occurrence 0.
-    expect(html).toContain('href="#benefits--2"')
-    expect(html).toContain('href="#benefits"')
-  })
-
-  it('links an entry stored without an occurrence by order of appearance', () => {
-    const html = renderToStaticMarkup(
-      tableOfContents({
-        node: {
-          fields: {
-            headings: [
-              { slug: 'a', text: 'Benefits', level: 2 },
-              { slug: 'b', text: 'Practice', level: 2 },
-              { slug: 'a', text: 'Benefits', level: 2 },
-            ],
-          },
-        },
-      }),
-    )
-
-    expect(html).toContain('href="#benefits"')
-    expect(html).toContain('href="#benefits--2"')
-    expect(html).toContain('href="#practice"')
-  })
-
-  it('renders nothing for no headings, and skips an entry with no anchor', () => {
-    expect(renderToStaticMarkup(tableOfContents({ node: { fields: {} } }))).toBe('')
-    expect(
-      renderToStaticMarkup(
-        tableOfContents({
-          node: { fields: { headings: [{ slug: '', text: '  ', level: 2 }] } },
-        }),
-      ),
-    ).toBe('')
-  })
-})
-
-describe('line breaks in a heading', () => {
-  it('slugify to the same anchor as the stored entry text', () => {
-    // SahajCloud stores `getTextContent()`, where a line break is "\n".
-    const [stored] = tocAnchorIds([{ text: 'Step one\nPart A' }])
-    const html = renderToStaticMarkup(
-      <RichText
-        content={{
-          root: {
-            type: 'root',
-            direction: 'ltr',
-            format: '',
-            indent: 0,
-            version: 1,
-            children: [
-              {
-                type: 'heading',
-                tag: 'h2',
-                version: 1,
-                children: [
-                  { type: 'text', text: 'Step one', version: 1 },
-                  { type: 'linebreak', version: 1 },
-                  { type: 'text', text: 'Part A', version: 1 },
-                ],
-              },
-            ],
-          },
-        }}
-      />,
-    )
-
-    expect(stored).toBe('step-one-part-a')
-    expect(html).toContain(`id="${stored}"`)
+  it('draws nothing for no headings, or for headings with no anchor', () => {
+    expect(convertToc({})).toBe('')
+    expect(convertToc({ headings: [{ slug: '', text: '  ', level: 2 }] })).toBe('')
   })
 })

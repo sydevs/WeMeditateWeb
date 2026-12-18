@@ -6,7 +6,7 @@
 import { isPopulated } from '@/lib/content/payload-relationships'
 import { slugify } from '@/lib/urls/slugify'
 
-/** One Lexical node, as far as text extraction cares. */
+/** One Lexical node, as far as text extraction and heading numbering care. */
 interface TextualNode {
   type?: unknown
   text?: unknown
@@ -39,15 +39,9 @@ function getNodeText(nodes: unknown): string {
     .join('')
 }
 
-/** One top-level node, as far as heading numbering cares. */
-interface MaybeHeadingNode {
-  type?: unknown
-  children?: unknown
-}
-
 /** The anchor slug of a heading node, or `''` for a node that is not one. */
 function headingSlug(node: unknown): string {
-  return isPopulated<MaybeHeadingNode>(node) && node.type === 'heading'
+  return isPopulated<TextualNode>(node) && node.type === 'heading'
     ? slugify(getNodeText(node.children))
     : ''
 }
@@ -73,17 +67,13 @@ export function headingAnchorId(node: unknown, parent: unknown, childIndex: numb
     return ''
   }
 
+  // shortcut: a heading outside the root (a block's own editor, or a second `<RichText>` on the
+  // page) is not numbered, so it can share an id with a top-level one. Upgrade when an editor reports it.
   const siblings =
-    isPopulated<MaybeHeadingNode>(parent) && parent.type === 'root' ? parent.children : null
-  let occurrence = 0
-
-  if (Array.isArray(siblings)) {
-    for (let i = 0; i < childIndex; i++) {
-      if (headingSlug(siblings[i]) === slug) {
-        occurrence++
-      }
-    }
-  }
+    isPopulated<TextualNode>(parent) && parent.type === 'root' && Array.isArray(parent.children)
+      ? parent.children
+      : []
+  const occurrence = siblings.slice(0, childIndex).filter((s) => headingSlug(s) === slug).length
 
   return anchorFor(slug, occurrence)
 }
@@ -95,44 +85,40 @@ interface TocEntry {
 }
 
 /**
- * The heading id each stored table-of-contents entry links to, `''` for an
- * entry whose text has no anchor. An entry carrying its `occurrence` takes the
- * id of that heading directly. One stored before the ordinal existed has none,
- * so it takes the lowest occurrence of its slug no other entry claims, in entry order: right
- * unless the editor left an alike heading out of the list.
+ * The links a stored table of contents draws, each to the id of its own heading. An entry with no
+ * anchor in its text is left out. One carrying its `occurrence` takes that heading's id; one stored
+ * without it takes the lowest occurrence of its slug that no other entry claims, so the two never
+ * resolve to the same heading.
+ *
+ * shortcut: an entry without an `occurrence` is placed by order among the entries, wrong when an
+ * alike heading was left out of the list. Upgrade once every stored list carries its occurrences.
  */
-export function tocAnchorIds(entries: readonly TocEntry[]): string[] {
-  const hasOrdinal = (entry: TocEntry): entry is TocEntry & { occurrence: number } =>
-    typeof entry.occurrence === 'number' && entry.occurrence >= 0
-  const taken = new Map<string, Set<number>>()
+export function tocLinks(entries: readonly TocEntry[]): { id: string; text: string }[] {
+  const slugs = entries.map((entry) => slugify(entry.text ?? ''))
+  const stored = entries.map((entry, i) =>
+    slugs[i] &&
+    typeof entry.occurrence === 'number' &&
+    Number.isInteger(entry.occurrence) &&
+    entry.occurrence >= 0
+      ? anchorFor(slugs[i], entry.occurrence)
+      : '',
+  )
+  const claimed = new Set(stored)
 
-  for (const entry of entries) {
-    const slug = slugify(entry.text ?? '')
+  return entries.flatMap((entry, i) => {
+    let id = stored[i]
 
-    if (slug && hasOrdinal(entry)) {
-      taken.set(slug, (taken.get(slug) ?? new Set()).add(entry.occurrence))
+    if (!id && slugs[i]) {
+      let occurrence = 0
+
+      while (claimed.has(anchorFor(slugs[i], occurrence))) {
+        occurrence++
+      }
+      id = anchorFor(slugs[i], occurrence)
+      claimed.add(id)
     }
-  }
 
-  return entries.map((entry) => {
-    const slug = slugify(entry.text ?? '')
-
-    if (!slug) {
-      return ''
-    }
-    if (hasOrdinal(entry)) {
-      return anchorFor(slug, entry.occurrence)
-    }
-
-    const used = taken.get(slug) ?? new Set<number>()
-    let occurrence = 0
-
-    while (used.has(occurrence)) {
-      occurrence++
-    }
-    taken.set(slug, used.add(occurrence))
-
-    return anchorFor(slug, occurrence)
+    return id ? [{ id, text: entry.text ?? '' }] : []
   })
 }
 

@@ -36,6 +36,14 @@ const paragraph = (children: unknown[]) => ({
   version: 1,
 })
 
+/** A serialized `<h2>` heading with one text leaf. */
+const heading = (value: string) => ({
+  type: 'heading',
+  tag: 'h2',
+  children: [text(value)],
+  version: 1,
+})
+
 /** A serialized custom-block node (`fields.blockType` + the block's fields). */
 const block = (blockType: string, fields: Record<string, unknown>) => ({
   type: 'block',
@@ -88,12 +96,6 @@ describe('<RichText>', () => {
   })
 
   it('numbers headings that slugify alike, counting only top-level headings', () => {
-    const heading = (value: string) => ({
-      type: 'heading',
-      tag: 'h2',
-      children: [text(value)],
-      version: 1,
-    })
     const html = renderToStaticMarkup(
       <RichText
         content={editorState([
@@ -117,12 +119,6 @@ describe('<RichText>', () => {
   })
 
   it('keeps a heading whose own words slugify to a suffixed id apart from the suffixed one', () => {
-    const heading = (value: string) => ({
-      type: 'heading',
-      tag: 'h2',
-      children: [text(value)],
-      version: 1,
-    })
     const html = renderToStaticMarkup(
       <RichText content={editorState([heading('Step'), heading('Step 2'), heading('Step')])} />,
     )
@@ -130,6 +126,38 @@ describe('<RichText>', () => {
     expect(html).toBe(
       '<h2 id="step">Step</h2><h2 id="step-2">Step 2</h2><h2 id="step--2">Step</h2>',
     )
+  })
+
+  it('numbers only top-level headings, as SahajCloud stamps them', () => {
+    const quote = {
+      type: 'quote',
+      children: [heading('Benefits'), heading('Benefits')],
+      version: 1,
+    }
+    const html = renderToStaticMarkup(
+      <RichText content={editorState([heading('Benefits'), quote, heading('Benefits')])} />,
+    )
+
+    // A nested heading takes no suffix and does not advance the count, so the last
+    // top-level heading is still the second one a stored entry means.
+    expect(html).toBe(
+      '<h2 id="benefits">Benefits</h2>' +
+        '<blockquote><h2 id="benefits">Benefits</h2><h2 id="benefits">Benefits</h2></blockquote>' +
+        '<h2 id="benefits--2">Benefits</h2>',
+    )
+  })
+
+  it('reads a line break in a heading as a newline, as the stored entry text does', () => {
+    const lineBreak = { type: 'linebreak', version: 1 }
+    const html = renderToStaticMarkup(
+      <RichText
+        content={editorState([
+          { type: 'heading', tag: 'h2', children: [text('Step one'), lineBreak, text('Part A')] },
+        ])}
+      />,
+    )
+
+    expect(html).toContain('<h2 id="step-one-part-a"')
   })
 
   it('downgrades an h1 heading to h2 to avoid colliding with the page title', () => {

@@ -17,7 +17,7 @@ import type { Track } from '@/lib/media/audio'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
 import type { ContentIndexBlockFields } from '@/lib/content/blocks'
 import type { TableOfContentsBlock } from '@/types/payload/payload-types'
-import { tocAnchorIds } from './lexical-helpers'
+import { tocLinks } from './lexical-helpers'
 
 /** The block-converter map shape expected by `@payloadcms/richtext-lexical`. */
 export type BlockConverters = NonNullable<JSXConverters['blocks']>
@@ -78,16 +78,16 @@ export const blockConverters: BlockConverters = {
       </ul>
     )
   },
-  // table-of-contents → plain links to the page's headings. Each stored entry resolves to the
-  // id the heading converter gives its heading (`tocAnchorIds`), so alike headings stay apart.
+  // table-of-contents → plain links to the page's headings, each to the id the heading converter
+  // gives its heading (`tocLinks`), so alike headings stay apart.
   'table-of-contents': ({ node }) => {
     const fields = node.fields as unknown as TableOfContentsBlock
-    const headings = fields.headings ?? []
-    const ids = tocAnchorIds(headings)
-    const entries = headings.flatMap((heading, i) =>
-      ids[i] ? [{ id: ids[i], text: heading.text }] : [],
-    )
 
-    return <TableOfContents entries={entries} title={fields.title ?? undefined} />
+    return (
+      <TableOfContents
+        entries={tocLinks(fields.headings ?? [])}
+        title={fields.title ?? undefined}
+      />
+    )
   },
 }
