@@ -15,6 +15,7 @@ import type { UseSeoMetaInput } from 'unhead/types'
 import type { Locale, Meditation, Page, ResolvedLecture, WebConfig } from '@/types/sahajcloud'
 import type { SeoDocument } from './head'
 import type { TFunction } from '@/lib/i18n/i18n'
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { buildAlternates } from './hreflang'
 import { isKnowledgePage } from '@/lib/content/featured-nav'
 import { contentIndexBlocks, type ResolvedCardItem } from '@/lib/content/blocks'
@@ -154,6 +155,11 @@ function baseDocument(
     ogType: UseSeoMetaInput['ogType']
     /** The locales the `hreflang` cluster advertises. */
     locales: readonly Locale[]
+    /**
+     * The locale the canonical names, where that is not the URL's own. A canonical is
+     * self-referential unless a route says the reader's address repeats another language's.
+     */
+    canonicalLocale?: Locale
     nodes: readonly SeoNode[]
     /** Open Graph beyond what every route carries: an article's dates. */
     seoMeta?: UseSeoMetaInput
@@ -165,7 +171,7 @@ function baseDocument(
   const { image, playerUrl } = options
   const siteName = t('common.general.site_title')
   // Also `og:url` and the `url` every JSON-LD node points at.
-  const canonical = origin ? localeUrl(origin, locale, path) : null
+  const canonical = origin ? localeUrl(origin, options.canonicalLocale ?? locale, path) : null
   const player: UseSeoMetaInput = playerUrl
     ? {
         // ⚠ Twitter refuses a player card with no dimensions and falls back to a link.
@@ -393,10 +399,18 @@ export function meditationSeo(options: { meditation: Meditation; route: SeoRoute
 /**
  * The head document for `/lectures/:id`.
  *
- * `lectures` omits `_status` upstream, so the URL claims no translations.
+ * `lectures` omits `_status` upstream, so the URL claims no translations. A lecture has no
+ * language of its own either, only a localized `title`: until that is written in the reader's
+ * locale, the page repeats the English one and its canonical names it. `titleLocales` is
+ * `getLectureTitleLocales`' answer, and `null` where it is not known, which leaves the canonical
+ * self-referential rather than claim either way.
  */
-export function lectureSeo(options: { lecture: ResolvedLecture; route: SeoRoute }): SeoDocument {
-  const { lecture, route } = options
+export function lectureSeo(options: {
+  lecture: ResolvedLecture
+  route: SeoRoute
+  titleLocales: readonly Locale[] | null
+}): SeoDocument {
+  const { lecture, route, titleLocales } = options
   const { t } = route
   // `resolveLecture` hands back a URL, not a relationship, so no geometry is known.
   const poster = lecture.thumbnailUrl
@@ -412,6 +426,8 @@ export function lectureSeo(options: { lecture: ResolvedLecture; route: SeoRoute 
     image: shareImage(route, poster ? { url: poster } : undefined),
     ogType: 'video.other',
     locales: [],
+    canonicalLocale:
+      titleLocales && !titleLocales.includes(route.locale) ? DEFAULT_LOCALE : undefined,
     nodes: [
       // The poster is the video's still, not a picture of the page.
       { type: 'webPage', name: title, description },

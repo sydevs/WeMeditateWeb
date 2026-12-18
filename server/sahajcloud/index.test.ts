@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   getDocumentById,
   getLecture,
+  getLectureTitleLocales,
   getMeditationSongs,
   getPageBySlug,
   getPageLocaleStatus,
@@ -653,5 +654,45 @@ describe('getLecture', () => {
     await getLecture({ id: '8003', locale: 'en' })
 
     expect(captureMessage).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('getLectureTitleLocales', () => {
+  beforeEach(resetReadState)
+
+  const answering = (title: unknown) => {
+    const findByID = vi.fn().mockResolvedValue({ id: 9, title })
+
+    vi.mocked(createPayloadClient).mockReturnValue({ findByID } as never)
+
+    return findByID
+  }
+
+  it('asks for the title across every locale, and keeps the ones an editor wrote', async () => {
+    const findByID = answering({ en: 'Talk', de: 'Vortrag', fr: '  ', it: null })
+
+    expect(await getLectureTitleLocales({ id: '9' })).toEqual(['en', 'de'])
+    expect(findByID).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'lectures',
+        id: '9',
+        locale: 'all',
+        select: { title: true },
+      }),
+    )
+  })
+
+  it('answers null for a shape it cannot read, rather than claiming no translation', async () => {
+    answering('Talk')
+
+    expect(await getLectureTitleLocales({ id: '9' })).toBeNull()
+  })
+
+  it('answers null when the read fails', async () => {
+    vi.mocked(createPayloadClient).mockReturnValue({
+      findByID: vi.fn().mockRejectedValue(new Error('boom')),
+    } as never)
+
+    expect(await getLectureTitleLocales({ id: '9' })).toBeNull()
   })
 })

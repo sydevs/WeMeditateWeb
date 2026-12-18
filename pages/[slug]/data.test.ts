@@ -12,7 +12,7 @@ const getPageBySlug = vi.fn()
 const getPageLocaleStatus = vi.fn()
 const settings = {
   homePage: null as { slug: string } | null,
-  availableLocales: ['en'],
+  availableLocales: ['en'] as string[],
   audiences: [],
   // `getWebConfig` always returns an array here, so the head reads one.
   knowledgePages: [],
@@ -89,8 +89,24 @@ async function redirectOf(
   return null
 }
 
+/** Whether the request renders the 404 state: a `render()` abort, which is not a redirect. */
+async function renders404(slug: string, locale = 'en', options: { path?: string } = {}) {
+  try {
+    await data(request(slug, locale, options))
+  } catch (error) {
+    const abort = (
+      error as { _pageContextAbort?: { _urlRedirect?: unknown; abortStatusCode?: number } }
+    )._pageContextAbort
+
+    return abort?.abortStatusCode === 404 && abort._urlRedirect === undefined
+  }
+
+  return false
+}
+
 beforeEach(() => {
   settings.homePage = null
+  settings.availableLocales = ['en']
   preview.active = false
   getPageBySlug.mockResolvedValue({ id: 7, slug: 'about', path: 'about', content: [] })
   getPageLocaleStatus.mockResolvedValue({})
@@ -244,5 +260,113 @@ describe('Pages data', () => {
     )
     expect(getPageLocaleStatus).toHaveBeenLastCalledWith({ slug: '' })
     expect(result.page).toMatchObject({ id: 1 })
+  })
+})
+
+describe('a page the reader’s language has no published translation of', () => {
+  beforeEach(() => {
+    settings.availableLocales = ['en', 'it']
+    getPageBySlug.mockResolvedValue(null)
+    getPageLocaleStatus.mockResolvedValue({ en: 'published' })
+  })
+
+  it('answers 302 to the English address, not a 404', async () => {
+    // A 301 would be cached, so publishing the translation later could not change where the
+    // address lands.
+    expect(await redirectOf('about', 'it')).toEqual({ url: '/about', status: 302 })
+  })
+
+  it('keeps the whole query string', async () => {
+    expect(await redirectOf('about', 'it', { search: '?utm_source=x&utm_medium=y' })).toEqual({
+      url: '/about?utm_source=x&utm_medium=y',
+      status: 302,
+    })
+  })
+
+  it('keeps a nested page’s whole address', async () => {
+    expect(await redirectOf('kundalini', 'it', { path: '/subtle-system/kundalini' })).toEqual({
+      url: '/subtle-system/kundalini',
+      status: 302,
+    })
+  })
+
+  it('is the hop a language link to this locale reaches', async () => {
+    // `useSiteNav` links every offered language to the current path, and `Link` spells it
+    // `/it/about`; `+onBeforeRoute` strips the prefix, and this is what then answers.
+    expect(await redirectOf('about', 'it')).toMatchObject({ url: '/about' })
+  })
+
+  it('answers 404 where the status read failed', async () => {
+    // `getPageLocaleStatus` answers `{}` on failure: nothing is known, so nothing is claimed.
+    getPageLocaleStatus.mockResolvedValue({})
+
+    expect(await renders404('about', 'it')).toBe(true)
+  })
+
+  it('answers 404 where English is published but the site does not offer it', async () => {
+    settings.availableLocales = ['it']
+
+    expect(await renders404('about', 'it')).toBe(true)
+  })
+
+  it('answers 404 where English is not published either', async () => {
+    getPageLocaleStatus.mockResolvedValue({ it: 'draft' })
+
+    expect(await renders404('about', 'it')).toBe(true)
+  })
+
+  it('answers 404 for English itself, which has nothing to fall back to', async () => {
+    expect(await renders404('about', 'en')).toBe(true)
+  })
+
+  it('answers 404 inside a live-preview session, which keeps its credential', async () => {
+    preview.active = true
+
+    expect(await renders404('about', 'it')).toBe(true)
+  })
+
+  it('adds no second SahajCloud read', async () => {
+    await redirectOf('about', 'it')
+
+    expect(getPageLocaleStatus).toHaveBeenCalledTimes(1)
+    expect(getPageBySlug).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a front page the reader’s language has not published', () => {
+  // `getWebConfig` nulls `homePage` when the relationship arrives as a bare id.
+  beforeEach(() => {
+    settings.availableLocales = ['en', 'ru']
+    settings.homePage = null
+  })
+
+  it('answers 302 from `/ru` to `/`, keeping the query string', async () => {
+    expect(await redirectOf('index', 'ru', { search: '?utm_source=x' })).toEqual({
+      url: '/?utm_source=x',
+      status: 302,
+    })
+  })
+
+  it('serves `/ru` where the home page is published in Russian', async () => {
+    settings.homePage = { slug: 'welcome' }
+    getPageBySlug.mockResolvedValue({ id: 1, slug: 'welcome', path: 'welcome', content: [] })
+
+    expect(await redirectOf('index', 'ru')).toBeNull()
+  })
+
+  it('answers 404 for `/` itself, which would loop', async () => {
+    expect(await renders404('index', 'en')).toBe(true)
+  })
+
+  it('answers 404 where the site does not offer English', async () => {
+    settings.availableLocales = ['ru']
+
+    expect(await renders404('index', 'ru')).toBe(true)
+  })
+
+  it('answers 404 inside a live-preview session', async () => {
+    preview.active = true
+
+    expect(await renders404('index', 'ru')).toBe(true)
   })
 })

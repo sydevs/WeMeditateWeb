@@ -21,6 +21,31 @@ refuses an `@/server/*` import anywhere a browser can load; only `pages/**/+data
 `+onBeforeRender.ts` and the `_` loaders they call may reach in. The SahajCloud read rules are in
 [sahajcloud/AGENTS.md](sahajcloud/AGENTS.md).
 
+## An untranslated address falls back to English in one step
+
+A locale prefix the site offers is not a promise the document is published there. Each content
+route settles that in its `+data.ts`, with a **302 that keeps the query string**
+(`localeRedirectUrl` in [locale-redirect.ts](locale-redirect.ts)), never a 301: publishing the
+translation must change where the address lands. **None of them fires in a live-preview session**,
+whose credential rides in the query, or for English itself, where it would loop.
+
+- **A page** unpublished in the requested locale goes to its English address when English is
+  published **and** offered (`advertisedLocales`). The status read is the one already in the hook.
+  A failed read answers `{}` and claims nothing, so the 404 stands. `/` does the same where
+  `getWebConfig` nulled `homePage` (a bare id: unpublished in this locale), knowing only that
+  English is offered, because the page is never read there.
+- **A meditation** is spoken in one language. On the full route only, a request in another locale
+  goes to that locale's address when the site offers it, and to English when not. The embed route
+  is framed on other sites and is left alone.
+- **A lecture** has no language, only a localized `title`. It answers at the reader's address, and
+  its canonical names English until `getLectureTitleLocales` finds the title written there. That
+  read answering `null` leaves the canonical self-referential. Both are why a canonical is **not**
+  always self-referential: a meditation or lecture makes no `hreflang` claim but does name a
+  language.
+
+The one permitted chain: an old address may 301 to `/it/<slug>` from the redirect list, then 302 to
+`/<slug>` here. Collapsing it would cache a language choice that must change with the translation.
+
 ## The one write: a public submission, proxied same-origin
 
 Every contact and subscribe form posts to `POST /api/submissions`

@@ -67,8 +67,10 @@ export function useSiteNav(settings: WebConfig, currentSlug?: string): SiteNav {
 
   // Each language links to the current page, not to its locale's home page. `Link` spells each
   // href through `lib/urls/urls.ts`, and so does the hreflang cluster, so the two agree on
-  // spelling. They can still disagree on WHICH locales they name: this list is every locale the
-  // site offers, the cluster only those the page is published in.
+  // spelling. They disagree on WHICH locales they name: this list is every locale the site offers,
+  // the cluster only those the page is published in. An entry for a locale the page is not
+  // published in is no dead link: `pages/[slug]/+data.ts` answers it with a 302 to the English
+  // page, and the lecture and meditation routes settle the same way (server/AGENTS.md).
   const languages = (settings.availableLocales ?? []).map((code) => ({
     code,
     label: localeEndonym(code),

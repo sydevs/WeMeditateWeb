@@ -94,9 +94,14 @@ Use it only for a locale-agnostic fact. Today there is one: which locales a page
 is a second read, not a replacement.
 
 **Only `pages` (and `app-cards`) carry the map.** `meditations` returns `_status` as a plain
-string and `lectures` omits it; neither makes a per-locale claim, so `advertisedLocales`
-(`lib/seo/hreflang.ts`) answers an empty list.
+string and `lectures` omits it; neither claims a translation in a `hreflang` cluster, so
+`advertisedLocales` (`lib/seo/hreflang.ts`) answers an empty list. They are not canonical-neutral
+for that: a meditation's address redirects to its recording's language and a lecture's canonical
+names English until its title is translated, both described in
+[../AGENTS.md](../AGENTS.md#an-untranslated-address-falls-back-to-english-in-one-step).
 
 The API enforces it too: a read at a locale the page is not published in returns **zero docs**,
 not a fallback. So a page renders only in a locale it is published in, and its canonical is
-self-referential.
+self-referential. A lecture is the one `locale=all` read of a localized field that is not a
+status: `getLectureTitleLocales` reads `title` that way, because a single-locale read of an
+untranslated title answers the English one and looks translated.

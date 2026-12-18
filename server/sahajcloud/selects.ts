@@ -192,8 +192,12 @@ export const WEB_CONFIG_POPULATE = {
   pages: NAV_PAGE_SELECT,
 }
 
-/** Fields rendered for a Meditation (MeditationTemplate) plus draft status. */
+/**
+ * Fields rendered for a Meditation (MeditationTemplate) plus draft status. `locale` is not
+ * rendered: it is the language the recording was made in, which the full route sends a reader to.
+ */
 export const MEDITATION_SELECT = {
+  locale: true,
   url: true,
   filename: true,
   title: true,
@@ -217,6 +221,12 @@ export const LECTURE_SELECT = {
   metadata: true,
   fullLecture: true,
 } satisfies LecturesSelect<true>
+
+/**
+ * The one field the lecture-language read needs, read with `locale: 'all'` so `title` comes back
+ * as a `{ locale: value }` map holding only the locales an editor wrote it in.
+ */
+export const LECTURE_TITLE_SELECT = { title: true } satisfies LecturesSelect<true>
 
 /**
  * Populate map for a Lecture read at depth 2. `lectures: LECTURE_SELECT`

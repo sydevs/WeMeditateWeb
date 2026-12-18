@@ -67,6 +67,23 @@ describe('useSiteNav', () => {
     ])
   })
 
+  it('lists every offered language, whether or not the page is published in it', () => {
+    // The hook knows the site's offered locales and nothing of one page's publish state. An entry
+    // for a locale the page lacks reaches the English page through the 302 in
+    // `pages/[slug]/+data.ts`, whose spec holds that half.
+    const { result } = renderHook(() =>
+      useSiteNav({
+        ...settings(['History']),
+        availableLocales: ['en', 'fr', 'it'],
+      } as unknown as WebConfig),
+    )
+
+    expect(result.current.languages.map((language) => language.code)).toEqual(['en', 'fr', 'it'])
+    expect(new Set(result.current.languages.map((language) => language.href))).toEqual(
+      new Set(['/page-1']),
+    )
+  })
+
   it('leaves out a page with no address, and survives a config with no lists', () => {
     // SahajCloud answers `path: null` for a page with no slug yet, and for one
     // whose ancestor chain it could not resolve.

@@ -11,10 +11,11 @@ import type { SeoDocument } from '@/lib/seo/head'
 import { pageTagLabels } from '@/lib/content/page-tag-labels'
 import { resolveContentIndexBlocks } from '@/server/content-index'
 import { slugSchema } from '@/server/validation'
-import { localePath, normalizeContentPath } from '@/lib/urls/urls'
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
+import { normalizeContentPath } from '@/lib/urls/urls'
+import { localeRedirectUrl } from '@/server/locale-redirect'
 import { documentHref } from '@/lib/urls/document-routes'
 import { redirect, render } from 'vike/abort'
-import { modifyUrl } from 'vike/modifyUrl'
 
 export interface PageData {
   page: Page
@@ -46,10 +47,16 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const preview = await loadLivePreview(pageContext)
   const site = loadSiteContext(pageContext)
 
-  // Keeps the query string: a `?utm_source` survives the hop, and live
-  // preview's credential rides there.
-  const redirectTo = (path: string) =>
-    modifyUrl(pageContext.urlParsed.href, { pathname: localePath(locale, path) })
+  // Keeps the query string (`localeRedirectUrl`), and lands in the request's own locale unless
+  // told otherwise.
+  const redirectTo = (path: string, to: Locale = locale) => localeRedirectUrl(pageContext, to, path)
+
+  // ⚠ An untranslated page answers 302 to its English address, never 301: publishing the
+  // translation must change where the address lands. Not under a live-preview session, whose
+  // credential rides in the query and whose `getPageLocaleStatus` reports published state only,
+  // so the redirect would end the session on a page the editor is looking at. Not for English
+  // itself, where it would loop.
+  const mayFallBackToEnglish = !preview.active && locale !== DEFAULT_LOCALE
 
   // One answer to "does this request read drafts", shared by the page read and
   // the canonical redirect below.
@@ -66,9 +73,16 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   let pageSlug = slug
 
   if (isHome) {
-    const { homePage } = (await site).settings
+    const { homePage, availableLocales } = (await site).settings
 
     if (!homePage) {
+      // `getWebConfig` nulls `homePage` when it arrives as a bare id, which is exactly a home
+      // page unpublished in this locale, and the page is never read, so the status read that
+      // `/about` consults is not in hand. Only whether English is offered is known here.
+      if (mayFallBackToEnglish && availableLocales.includes(DEFAULT_LOCALE)) {
+        throw redirect(redirectTo('/', DEFAULT_LOCALE), 302)
+      }
+
       throw render(404, 'Homepage not configured.')
     }
     pageSlug = homePage.slug
@@ -89,6 +103,16 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // leaving the front page a redirect loop.
   if (!isHome && settings.homePage?.slug && slug === settings.homePage.slug) {
     throw redirect(redirectTo('/'), 302)
+  }
+
+  if (
+    !page &&
+    mayFallBackToEnglish &&
+    // Published in English **and** offered, from the read already in hand: a failed status read
+    // answers `{}` and claims nothing, and an English page the site does not offer has no URL.
+    advertisedLocales(status, settings.availableLocales).includes(DEFAULT_LOCALE)
+  ) {
+    throw redirect(redirectTo(normalizeContentPath(pageContext.urlPathname), DEFAULT_LOCALE), 302)
   }
 
   if (!page) {

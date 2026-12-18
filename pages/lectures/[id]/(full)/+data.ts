@@ -1,6 +1,9 @@
 import type { PageContextServer } from 'vike/types'
 import type { WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
+import { loadLivePreview } from '@/server/live-preview'
+import { getLectureTitleLocales } from '@/server/sahajcloud'
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { loadLecture, type LectureData } from '@/pages/lectures/[id]/_lecture'
 import { lectureSeo, seoRoute } from '@/lib/seo/content-seo'
 import { resolveLecture } from '@/lib/content/lecture-shape'
@@ -25,7 +28,18 @@ export interface LecturePageData extends LectureData {
  * (RelatedContentLoader, through the template's showRelated flag).
  */
 export async function data(pageContext: PageContextServer): Promise<LecturePageData> {
-  const [base, site] = await Promise.all([loadLecture(pageContext), loadSiteContext(pageContext)])
+  const [base, site, preview] = await Promise.all([
+    loadLecture(pageContext),
+    loadSiteContext(pageContext),
+    loadLivePreview(pageContext),
+  ])
+
+  // Whether the title is written in this locale decides only the canonical, and English names
+  // itself. A preview publishes none, so it asks nothing.
+  const titleLocales =
+    preview.active || base.locale === DEFAULT_LOCALE
+      ? null
+      : await getLectureTitleLocales({ id: base.id })
 
   return {
     ...base,
@@ -35,6 +49,7 @@ export async function data(pageContext: PageContextServer): Promise<LecturePageD
     seo: lectureSeo({
       lecture: resolveLecture(base.lecture),
       route: seoRoute(pageContext, site.t),
+      titleLocales,
     }),
   }
 }
