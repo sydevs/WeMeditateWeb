@@ -38,9 +38,12 @@ vi.mock('@/server/content-index', () => ({
 
 const { data } = await import('./+data')
 
-/** Vike stamps a thrown `redirect()` with the target it resolved. */
+/** Vike stamps a thrown `redirect()` with its target, and a `render()` with its status. */
 interface AbortError {
-  _pageContextAbort?: { _urlRedirect?: { url: string; statusCode: number } }
+  _pageContextAbort?: {
+    _urlRedirect?: { url: string; statusCode: number }
+    abortStatusCode?: number
+  }
 }
 
 /**
@@ -90,15 +93,11 @@ async function redirectOf(
 }
 
 /** Whether the request renders the 404 state: a `render()` abort, which is not a redirect. */
-async function renders404(slug: string, locale = 'en', options: { path?: string } = {}) {
+async function renders404(slug: string, locale: string) {
   try {
-    await data(request(slug, locale, options))
+    await data(request(slug, locale))
   } catch (error) {
-    const abort = (
-      error as { _pageContextAbort?: { _urlRedirect?: unknown; abortStatusCode?: number } }
-    )._pageContextAbort
-
-    return abort?.abortStatusCode === 404 && abort._urlRedirect === undefined
+    return (error as AbortError)._pageContextAbort?.abortStatusCode === 404
   }
 
   return false
@@ -272,7 +271,8 @@ describe('a page the reader’s language has no published translation of', () =>
 
   it('answers 302 to the English address, not a 404', async () => {
     // A 301 would be cached, so publishing the translation later could not change where the
-    // address lands.
+    // address lands. This is where the language list's bare link to `/it/about` ends
+    // (`layouts/useSiteNav.ts`): `+onBeforeRoute` strips the prefix, and this answers.
     expect(await redirectOf('about', 'it')).toEqual({ url: '/about', status: 302 })
   })
 
@@ -290,39 +290,33 @@ describe('a page the reader’s language has no published translation of', () =>
     })
   })
 
-  it('is the hop a language link to this locale reaches', async () => {
-    // `useSiteNav` links every offered language to the current path, and `Link` spells it
-    // `/it/about`; `+onBeforeRoute` strips the prefix, and this is what then answers.
-    expect(await redirectOf('about', 'it')).toMatchObject({ url: '/about' })
-  })
-
-  it('answers 404 where the status read failed', async () => {
+  it.each([
     // `getPageLocaleStatus` answers `{}` on failure: nothing is known, so nothing is claimed.
-    getPageLocaleStatus.mockResolvedValue({})
+    ['the status read failed', 'it', () => getPageLocaleStatus.mockResolvedValue({})],
+    [
+      'English is published but the site does not offer it',
+      'it',
+      () => {
+        settings.availableLocales = ['it']
+      },
+    ],
+    [
+      'English is not published either',
+      'it',
+      () => getPageLocaleStatus.mockResolvedValue({ it: 'draft' }),
+    ],
+    ['the request is English itself, which has nothing to fall back to', 'en', () => undefined],
+    [
+      'a live-preview session is open, which keeps its credential',
+      'it',
+      () => {
+        preview.active = true
+      },
+    ],
+  ])('answers 404 where %s', async (_why, locale, arrange) => {
+    arrange()
 
-    expect(await renders404('about', 'it')).toBe(true)
-  })
-
-  it('answers 404 where English is published but the site does not offer it', async () => {
-    settings.availableLocales = ['it']
-
-    expect(await renders404('about', 'it')).toBe(true)
-  })
-
-  it('answers 404 where English is not published either', async () => {
-    getPageLocaleStatus.mockResolvedValue({ it: 'draft' })
-
-    expect(await renders404('about', 'it')).toBe(true)
-  })
-
-  it('answers 404 for English itself, which has nothing to fall back to', async () => {
-    expect(await renders404('about', 'en')).toBe(true)
-  })
-
-  it('answers 404 inside a live-preview session, which keeps its credential', async () => {
-    preview.active = true
-
-    expect(await renders404('about', 'it')).toBe(true)
+    expect(await renders404('about', locale)).toBe(true)
   })
 
   it('adds no second SahajCloud read', async () => {
@@ -337,7 +331,6 @@ describe('a front page the reader’s language has not published', () => {
   // `getWebConfig` nulls `homePage` when the relationship arrives as a bare id.
   beforeEach(() => {
     settings.availableLocales = ['en', 'ru']
-    settings.homePage = null
   })
 
   it('answers 302 from `/ru` to `/`, keeping the query string', async () => {
@@ -354,19 +347,25 @@ describe('a front page the reader’s language has not published', () => {
     expect(await redirectOf('index', 'ru')).toBeNull()
   })
 
-  it('answers 404 for `/` itself, which would loop', async () => {
-    expect(await renders404('index', 'en')).toBe(true)
-  })
+  it.each([
+    ['the request is `/` itself, which would loop', 'en', () => undefined],
+    [
+      'the site does not offer English',
+      'ru',
+      () => {
+        settings.availableLocales = ['ru']
+      },
+    ],
+    [
+      'a live-preview session is open',
+      'ru',
+      () => {
+        preview.active = true
+      },
+    ],
+  ])('answers 404 where %s', async (_why, locale, arrange) => {
+    arrange()
 
-  it('answers 404 where the site does not offer English', async () => {
-    settings.availableLocales = ['ru']
-
-    expect(await renders404('index', 'ru')).toBe(true)
-  })
-
-  it('answers 404 inside a live-preview session', async () => {
-    preview.active = true
-
-    expect(await renders404('index', 'ru')).toBe(true)
+    expect(await renders404('index', locale)).toBe(true)
   })
 })

@@ -28,7 +28,6 @@ function document(lecture: ResolvedLecture = LECTURE) {
       { urlParsed: { origin: ORIGIN }, urlPathname: '/lectures/163', locale: 'en' },
       enT,
     ),
-    titleLocales: null,
   })
 }
 

@@ -3,9 +3,8 @@ import { redirect } from 'vike/abort'
 import type { WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
 import { loadLivePreview } from '@/server/live-preview'
-import { localeRedirectUrl } from '@/server/locale-redirect'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
-import { normalizeContentPath } from '@/lib/urls/urls'
+import { localeRedirectUrl } from '@/lib/urls/urls'
 import { loadMeditation, type MeditationData } from '@/pages/meditations/[id]/_meditation'
 import { meditationSeo, seoRoute } from '@/lib/seo/content-seo'
 import type { SeoDocument } from '@/lib/seo/head'
@@ -29,36 +28,33 @@ export interface MeditationPageData extends MeditationData {
  * (RelatedContentLoader, through the template's showRelated flag).
  */
 export async function data(pageContext: PageContextServer): Promise<MeditationPageData> {
+  // `loadMeditation` reads the document and its songs together, so a redirect, which needs only the
+  // document, has paid for an edge-cached songs read it does not use. Splitting them would put the
+  // songs behind the document for every reader to spare that rare one.
   const [base, site, preview] = await Promise.all([
     loadMeditation(pageContext),
     loadSiteContext(pageContext),
     loadLivePreview(pageContext),
   ])
+  const route = seoRoute(pageContext, site.t)
 
-  // A meditation is spoken in one language, so the address in its own language is the one that
-  // answers, and any other locale's goes there; one the site does not offer goes to English.
-  // 302, not 301: `locale` is an editor's field and can change.
-  //
-  // Not under a live-preview session, whose credential rides in the query, and not in the embed
-  // route, which is framed on other sites and so is left exactly as it is.
+  // A meditation is spoken in one language, so a request in any other locale goes to the address
+  // in its own, or to English where the site does not offer that one. Not in the embed route, which
+  // is framed on other sites, and not under a live-preview session, whose credential rides in the
+  // query.
   const recorded = base.meditation.locale
 
-  if (!preview.active && recorded !== base.locale) {
-    const target = site.settings.availableLocales.includes(recorded) ? recorded : DEFAULT_LOCALE
+  // ⚠ 302, not 301: `locale` is an editor's field and can change. Never a hop to the locale
+  // already asked for, which an unoffered recording asked for in English would otherwise be.
+  const target = site.settings.availableLocales.includes(recorded) ? recorded : DEFAULT_LOCALE
 
-    // ⚠ Never a hop to the locale already asked for: an unoffered recording asked for in English
-    // would otherwise redirect `/meditations/1` to itself.
-    if (target !== base.locale) {
-      throw redirect(
-        localeRedirectUrl(pageContext, target, normalizeContentPath(pageContext.urlPathname)),
-        302,
-      )
-    }
+  if (!preview.active && target !== base.locale) {
+    throw redirect(localeRedirectUrl(pageContext.urlParsed.href, target, route.path), 302)
   }
 
   return {
     ...base,
     settings: site.settings,
-    seo: meditationSeo({ meditation: base.meditation, route: seoRoute(pageContext, site.t) }),
+    seo: meditationSeo({ meditation: base.meditation, route }),
   }
 }

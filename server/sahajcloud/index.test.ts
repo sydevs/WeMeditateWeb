@@ -669,7 +669,7 @@ describe('getLectureTitleLocales', () => {
   }
 
   it('asks for the title across every locale, and keeps the ones an editor wrote', async () => {
-    const findByID = answering({ en: 'Talk', de: 'Vortrag', fr: '  ', it: null })
+    const findByID = answering({ en: 'Talk', de: 'Vortrag', fr: '  ', it: null, xx: 'Stray' })
 
     expect(await getLectureTitleLocales({ id: '9' })).toEqual(['en', 'de'])
     expect(findByID).toHaveBeenCalledWith(
@@ -688,11 +688,25 @@ describe('getLectureTitleLocales', () => {
     expect(await getLectureTitleLocales({ id: '9' })).toBeNull()
   })
 
-  it('answers null when the read fails', async () => {
+  it('answers null when the read fails, and says so', async () => {
     vi.mocked(createPayloadClient).mockReturnValue({
       findByID: vi.fn().mockRejectedValue(new Error('boom')),
     } as never)
 
     expect(await getLectureTitleLocales({ id: '9' })).toBeNull()
+    expect(console.warn).toHaveBeenCalled()
+  })
+
+  it('answers null for an unknown id without a word: the content read 404s it', async () => {
+    const notFound = Object.assign(new Error('The requested resource was not found.'), {
+      status: 404,
+    })
+
+    vi.mocked(createPayloadClient).mockReturnValue({
+      findByID: vi.fn().mockRejectedValue(notFound),
+    } as never)
+
+    expect(await getLectureTitleLocales({ id: '999999' })).toBeNull()
+    expect(console.warn).not.toHaveBeenCalled()
   })
 })

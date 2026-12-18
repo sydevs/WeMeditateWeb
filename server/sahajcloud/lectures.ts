@@ -1,6 +1,11 @@
-/** Reads one lecture, resolved to the view model the player renders. */
+/**
+ * Reads one lecture, resolved to the view model the player renders, and the locales its title is
+ * written in.
+ */
 
 import { resolveLecture } from '@/lib/content/lecture-shape'
+import { readStatus } from '@/lib/errors/error-type'
+import { isLocale } from '@/lib/i18n/locales'
 import { degrade, warnOnce, withRetry } from '@/server/error-utils'
 import type { Lecture, Locale } from '@/types/sahajcloud'
 import { getDocumentById } from './documents'
@@ -65,40 +70,44 @@ export async function getLecture(
  * attempt, and a failure answers `null` rather than a claim either way.
  */
 export async function getLectureTitleLocales(options: { id: string }): Promise<Locale[] | null> {
-  return degrade(
-    () =>
-      withRetry(
-        async () => {
-          const client = createPayloadClient()
+  const read = async () => {
+    const client = createPayloadClient()
 
-          const found = (await client.findByID({
-            collection: 'lectures',
-            id: options.id,
-            locale: 'all',
-            depth: 0,
-            select: LECTURE_TITLE_SELECT,
-          })) as { title?: unknown } | null
+    let found: { title?: unknown } | null
 
-          // The generated `Lecture.title` is the plain string a single-locale read returns; this is
-          // the one read asking for the map, so the shape is checked here rather than trusted.
-          const title = found?.title
+    try {
+      found = (await client.findByID({
+        collection: 'lectures',
+        id: options.id,
+        locale: 'all',
+        depth: 0,
+        select: LECTURE_TITLE_SELECT,
+      })) as { title?: unknown } | null
+    } catch (error) {
+      // An id the collection does not hold is the content read's 404, not a failure of this one.
+      if (readStatus(error) === 404) return null
 
-          if (!title || typeof title !== 'object' || Array.isArray(title)) {
-            return null
-          }
+      throw error
+    }
 
-          return Object.entries(title)
-            .filter(([, value]) => typeof value === 'string' && value.trim() !== '')
-            .map(([locale]) => locale as Locale)
-        },
-        { maxAttempts: 1, reportFailure: false },
-      ),
-    {
-      source: 'getLectureTitleLocales',
-      message: 'Lecture title locales read failed; publishing a self-referential canonical',
-      subject: options.id,
-      fallback: null,
-      extra: { id: options.id },
-    },
-  )
+    // The generated `Lecture.title` is the plain string a single-locale read returns; this is the
+    // one read asking for the map, so the shape is checked here rather than trusted.
+    const title = found?.title
+
+    if (!title || typeof title !== 'object' || Array.isArray(title)) {
+      return null
+    }
+
+    return Object.entries(title).flatMap(([locale, value]) =>
+      isLocale(locale) && typeof value === 'string' && value.trim() !== '' ? [locale] : [],
+    )
+  }
+
+  return degrade(() => withRetry(read, { maxAttempts: 1, reportFailure: false }), {
+    source: 'getLectureTitleLocales',
+    message: 'Lecture title locales read failed; publishing a self-referential canonical',
+    subject: options.id,
+    fallback: null,
+    extra: { id: options.id },
+  })
 }

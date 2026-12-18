@@ -9,7 +9,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PageContextServer } from 'vike/types'
 
 const getLectureTitleLocales = vi.fn()
-const settings = { availableLocales: ['en', 'de'], knowledgePages: [] }
 const preview = { active: false, scope: null, token: null }
 
 vi.mock('@/server/sahajcloud', () => ({
@@ -23,18 +22,19 @@ vi.mock('@/pages/lectures/[id]/_lecture', () => ({
   }),
 }))
 vi.mock('@/server/site-context', () => ({
-  loadSiteContext: async () => ({ settings, t: () => '' }),
+  loadSiteContext: async () => ({ settings: {}, t: () => '' }),
 }))
 vi.mock('@/server/live-preview', () => ({ loadLivePreview: async () => preview }))
 
 const { data } = await import('./+data')
 
-function request(locale: string): PageContextServer {
+/** A request for lecture `id` in `locale`. */
+function request(locale: string, id = '5'): PageContextServer {
   return {
     locale,
-    routeParams: { id: '5' },
+    routeParams: { id },
     urlPathname: '/lectures/5',
-    urlParsed: { origin: 'https://wemeditate.com', href: 'https://wemeditate.com/lectures/5' },
+    urlParsed: { origin: 'https://wemeditate.com' },
   } as unknown as PageContextServer
 }
 
@@ -48,10 +48,17 @@ describe('the full lecture route', () => {
     const { seo } = await data(request('de'))
 
     expect(seo.canonical).toBe('https://wemeditate.com/lectures/5')
+    expect(getLectureTitleLocales).toHaveBeenCalledWith({ id: '5' })
   })
 
   it('is its own canonical once the title is written in German', async () => {
     getLectureTitleLocales.mockResolvedValue(['en', 'de'])
+
+    expect((await data(request('de'))).seo.canonical).toBe('https://wemeditate.com/de/lectures/5')
+  })
+
+  it('claims nothing where the read failed, which is not the same as "written nowhere"', async () => {
+    getLectureTitleLocales.mockResolvedValue(null)
 
     expect((await data(request('de'))).seo.canonical).toBe('https://wemeditate.com/de/lectures/5')
   })
@@ -65,6 +72,12 @@ describe('the full lecture route', () => {
     preview.active = true
 
     expect((await data(request('de'))).seo.canonical).toBe('https://wemeditate.com/de/lectures/5')
+    expect(getLectureTitleLocales).not.toHaveBeenCalled()
+  })
+
+  it('reads nothing for an id the loader will refuse', async () => {
+    await data(request('de', 'abc'))
+
     expect(getLectureTitleLocales).not.toHaveBeenCalled()
   })
 })

@@ -12,8 +12,7 @@ import { pageTagLabels } from '@/lib/content/page-tag-labels'
 import { resolveContentIndexBlocks } from '@/server/content-index'
 import { slugSchema } from '@/server/validation'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
-import { normalizeContentPath } from '@/lib/urls/urls'
-import { localeRedirectUrl } from '@/server/locale-redirect'
+import { localeRedirectUrl, normalizeContentPath } from '@/lib/urls/urls'
 import { documentHref } from '@/lib/urls/document-routes'
 import { redirect, render } from 'vike/abort'
 
@@ -47,15 +46,21 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const preview = await loadLivePreview(pageContext)
   const site = loadSiteContext(pageContext)
 
-  // Keeps the query string (`localeRedirectUrl`), and lands in the request's own locale unless
-  // told otherwise.
-  const redirectTo = (path: string, to: Locale = locale) => localeRedirectUrl(pageContext, to, path)
+  const { href } = pageContext.urlParsed
 
-  // ⚠ An untranslated page answers 302 to its English address, never 301: publishing the
-  // translation must change where the address lands. Not under a live-preview session, whose
-  // credential rides in the query and whose `getPageLocaleStatus` reports published state only,
-  // so the redirect would end the session on a page the editor is looking at. Not for English
-  // itself, where it would loop.
+  // The address as asked, its locale prefix already stripped by `+onBeforeRoute`.
+  const requestedPath = normalizeContentPath(pageContext.urlPathname)
+
+  // Keeps the query string: a `?utm_source` survives the hop, and live
+  // preview's credential rides there.
+  const redirectTo = (path: string) => localeRedirectUrl(href, locale, path)
+
+  // ⚠ 302, never 301: publishing the translation must change where the address lands.
+  const toEnglish = () => redirect(localeRedirectUrl(href, DEFAULT_LOCALE, requestedPath), 302)
+
+  // Not under a live-preview session, whose credential rides in the query and whose
+  // `getPageLocaleStatus` reports published state only: the hop would end the session on a page
+  // the editor is looking at. Not for English itself, where it would loop.
   const mayFallBackToEnglish = !preview.active && locale !== DEFAULT_LOCALE
 
   // One answer to "does this request read drafts", shared by the page read and
@@ -65,7 +70,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // ⚠ From the path, not from `slug`: the 301 away from a requested `/index`
   // anchors on the whole pathname, so `/anything/index` arrives with the
   // terminal slug `index` and is not the root.
-  const isHome = normalizeContentPath(pageContext.urlPathname) === '/'
+  const isHome = requestedPath === '/'
 
   // `/` serves the config's home page, so its slug is known only once the
   // config is in. It is then read, and advertises its locales, exactly as the
@@ -80,7 +85,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
       // page unpublished in this locale, and the page is never read, so the status read that
       // `/about` consults is not in hand. Only whether English is offered is known here.
       if (mayFallBackToEnglish && availableLocales.includes(DEFAULT_LOCALE)) {
-        throw redirect(redirectTo('/', DEFAULT_LOCALE), 302)
+        throw toEnglish()
       }
 
       throw render(404, 'Homepage not configured.')
@@ -97,6 +102,10 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     getPageLocaleStatus({ slug: pageSlug }),
   ])
 
+  // Published in SahajCloud and offered by the site; a failed status read answers `{}`, which
+  // claims nothing. Empty means "no translations", and the page advertises its canonical alone.
+  const advertised = advertisedLocales(status, settings.availableLocales)
+
   // `homePage` is served at `/`, so its own slug is a second URL for one document. A 302, not
   // `/index`'s 301: an editor's slug is not permanent, and a cached 301 would outlive a change.
   // ⚠ Never at `/` itself — a home page an editor slugged `index` would redirect `/` to `/`,
@@ -105,14 +114,11 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     throw redirect(redirectTo('/'), 302)
   }
 
-  if (
-    !page &&
-    mayFallBackToEnglish &&
-    // Published in English **and** offered, from the read already in hand: a failed status read
-    // answers `{}` and claims nothing, and an English page the site does not offer has no URL.
-    advertisedLocales(status, settings.availableLocales).includes(DEFAULT_LOCALE)
-  ) {
-    throw redirect(redirectTo(normalizeContentPath(pageContext.urlPathname), DEFAULT_LOCALE), 302)
+  // shortcut: the hop carries the path as asked, so `/it/wrong/kundalini` and `/it/<homeslug>` each
+  // chain on to a second 302, the English document's `path` and home slug not being in hand.
+  // Upgrade when a crawl reports the chains: read both beside the status.
+  if (!page && mayFallBackToEnglish && advertised.includes(DEFAULT_LOCALE)) {
+    throw toEnglish()
   }
 
   if (!page) {
@@ -133,7 +139,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     // `parent` while `path` is the last autosave's, so this would bounce the
     // iframe off the URL the panel just opened.
     !pageRead.preview &&
-    normalizeContentPath(pageContext.urlPathname) !== canonicalPath
+    requestedPath !== canonicalPath
   ) {
     throw redirect(redirectTo(canonicalPath), 302)
   }
@@ -154,9 +160,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     seo: pageSeo({
       page: resolved,
       settings,
-      // Published in SahajCloud and offered by the site. Empty means "no
-      // translations", and the page then advertises its canonical alone.
-      locales: advertisedLocales(status, settings.availableLocales),
+      locales: advertised,
       route: seoRoute(pageContext, t),
     }),
   }

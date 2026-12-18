@@ -1,8 +1,9 @@
 import type { PageContextServer } from 'vike/types'
-import type { WebConfig } from '@/types/sahajcloud'
+import type { Locale, WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
 import { loadLivePreview } from '@/server/live-preview'
 import { getLectureTitleLocales } from '@/server/sahajcloud'
+import { idSchema } from '@/server/validation'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { loadLecture, type LectureData } from '@/pages/lectures/[id]/_lecture'
 import { lectureSeo, seoRoute } from '@/lib/seo/content-seo'
@@ -28,18 +29,16 @@ export interface LecturePageData extends LectureData {
  * (RelatedContentLoader, through the template's showRelated flag).
  */
 export async function data(pageContext: PageContextServer): Promise<LecturePageData> {
-  const [base, site, preview] = await Promise.all([
+  const [base, site, titleLocales] = await Promise.all([
     loadLecture(pageContext),
     loadSiteContext(pageContext),
-    loadLivePreview(pageContext),
+    readTitleLocales(pageContext),
   ])
 
-  // Whether the title is written in this locale decides only the canonical, and English names
-  // itself. A preview publishes none, so it asks nothing.
-  const titleLocales =
-    preview.active || base.locale === DEFAULT_LOCALE
-      ? null
-      : await getLectureTitleLocales({ id: base.id })
+  // The title is the only language a lecture has, and the page repeats the English one until an
+  // editor writes the reader's. A canonical must not name that copy as its own address.
+  const canonicalLocale =
+    titleLocales && !titleLocales.includes(base.locale) ? DEFAULT_LOCALE : undefined
 
   return {
     ...base,
@@ -49,7 +48,23 @@ export async function data(pageContext: PageContextServer): Promise<LecturePageD
     seo: lectureSeo({
       lecture: resolveLecture(base.lecture),
       route: seoRoute(pageContext, site.t),
-      titleLocales,
+      canonicalLocale,
     }),
   }
+}
+
+/**
+ * The locales the lecture's title is written in, which decide only the canonical. English names
+ * itself and a preview publishes none, so neither asks. This reads beside the lecture, not after
+ * it, so an id `loadLecture` is about to refuse as malformed is skipped here.
+ */
+async function readTitleLocales(pageContext: PageContextServer): Promise<Locale[] | null> {
+  const preview = await loadLivePreview(pageContext)
+  const id = idSchema.safeParse(pageContext.routeParams.id)
+
+  if (preview.active || pageContext.locale === DEFAULT_LOCALE || !id.success) {
+    return null
+  }
+
+  return getLectureTitleLocales({ id: id.data })
 }

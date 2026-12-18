@@ -8,6 +8,7 @@
  * restating the routing rule. Nothing here does I/O.
  */
 
+import { modifyUrl } from 'vike/modifyUrl'
 import type { Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales'
 
@@ -244,6 +245,17 @@ export function localePath(locale: Locale, path: string): string {
  */
 export function localeUrl(origin: string, locale: Locale, path: string): string {
   return encodeUrl(`${origin}${localePath(locale, path)}`)
+}
+
+/**
+ * `href` with its path swapped for `path` in `locale`, for a redirect: the origin and the whole
+ * query string ride along, so a `?utm_source` survives the hop, and live preview's credential too.
+ *
+ * `href` is Vike's `urlParsed.href`: `request.url` on the Worker, always absolute. Only `vike dev`
+ * hands over a bare path, so a doubled-slash `path` (`//evil.com/x`) stays on this site: no guard.
+ */
+export function localeRedirectUrl(href: string, locale: Locale, path: string): string {
+  return modifyUrl(href, { pathname: localePath(locale, path) })
 }
 
 /**

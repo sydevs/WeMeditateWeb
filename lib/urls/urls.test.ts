@@ -8,6 +8,7 @@ import {
   isSitePath,
   localeFromPath,
   localePath,
+  localeRedirectUrl,
   localeUrl,
   normalizeContentPath,
   localeHref,
@@ -123,6 +124,23 @@ describe('localeUrl', () => {
   it('renders the home page as a bare prefix, which the router resolves', () => {
     expect(localeUrl(ORIGIN, 'en', '/')).toBe('https://wemeditate.com/')
     expect(localeUrl(ORIGIN, 'fr', '/')).toBe('https://wemeditate.com/fr')
+  })
+})
+
+describe('localeRedirectUrl', () => {
+  it('spells the path in the locale and keeps the origin and the whole query string', () => {
+    expect(localeRedirectUrl(`${ORIGIN}/about?utm_source=x&a=b`, 'it', '/about')).toBe(
+      `${ORIGIN}/it/about?utm_source=x&a=b`,
+    )
+    expect(localeRedirectUrl(`${ORIGIN}/it/about?a=b`, 'en', '/about')).toBe(`${ORIGIN}/about?a=b`)
+  })
+
+  it('stays on the request’s origin for a path with a doubled slash', () => {
+    // `matchPageRoute` drops empty segments, so `/it//evil.com/about` reaches a page with this
+    // path. The origin in `href` is what keeps the redirect from being protocol-relative.
+    expect(localeRedirectUrl(`${ORIGIN}/it//evil.com/about?x=1`, 'en', '//evil.com/about')).toBe(
+      `${ORIGIN}//evil.com/about?x=1`,
+    )
   })
 })
 

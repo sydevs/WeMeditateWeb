@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { renderSeoHead } from './head-html'
 import type { SeoDocument } from './head'
 import type { SeoNode } from './schema'
-import type { Image, Locale, Meditation, Page, ResolvedLecture } from '@/types/sahajcloud'
+import type { Image, Meditation, Page, ResolvedLecture } from '@/types/sahajcloud'
 import { lectureSeo, meditationSeo, pageSeo, resolveSeoImage, type SeoRoute } from './content-seo'
 import { enT } from '@/lib/i18n/i18n'
 import type { Track } from '@/lib/media/audio'
@@ -592,41 +592,26 @@ describe('lectureSeo', () => {
   })
 
   const seoFor = (overrides: Partial<ResolvedLecture> = {}) =>
-    lectureSeo({
-      lecture: lecture(overrides),
-      route: route({ path: '/lectures/1' }),
-      titleLocales: null,
-    })
-
-  /** A German request for the lecture, with its title written in `titleLocales`. */
-  const germanSeo = (titleLocales: readonly Locale[] | null) =>
-    lectureSeo({
-      lecture: lecture(),
-      route: route({ path: '/lectures/1', locale: 'de' }),
-      titleLocales,
-    })
+    lectureSeo({ lecture: lecture(overrides), route: route({ path: '/lectures/1' }) })
 
   /** The lecture's own media descriptor, which Unhead renders (lib/seo/head-html.ts). */
   const videoNode = (seo: ReturnType<typeof seoFor>) =>
     seo.schema?.nodes.find((node) => node.type === 'video') as
       Extract<SeoNode, { type: 'audio' | 'video' }> | undefined
 
-  it('names the English address until its title is written in the reader’s language', () => {
-    const seo = germanSeo(['en'])
+  it('names another locale’s address as its canonical where the route says so', () => {
+    const german = route({ path: '/lectures/1', locale: 'de' })
+
+    expect(lectureSeo({ lecture: lecture(), route: german }).canonical).toBe(
+      `${ORIGIN}/de/lectures/1`,
+    )
+
+    const seo = lectureSeo({ lecture: lecture(), route: german, canonicalLocale: 'en' })
 
     expect(seo.canonical).toBe(`${ORIGIN}/lectures/1`)
     expect(metaValues(seo, 'og:url')).toEqual([`${ORIGIN}/lectures/1`])
     // Only the canonical moves: the page is still the German URL and claims no cluster.
     expect(seo.alternates).toEqual([])
-  })
-
-  it('is its own canonical once its title is written in the reader’s language', () => {
-    expect(germanSeo(['en', 'de']).canonical).toBe(`${ORIGIN}/de/lectures/1`)
-  })
-
-  it('claims nothing either way where the title’s locales are not known', () => {
-    // A failed read is `null`, which is not the same as "written nowhere".
-    expect(germanSeo(null).canonical).toBe(`${ORIGIN}/de/lectures/1`)
   })
 
   it('serves its own name and the video page type', () => {

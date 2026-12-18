@@ -23,45 +23,25 @@ refuses an `@/server/*` import anywhere a browser can load; only `pages/**/+data
 
 ## An untranslated address falls back to English in one step
 
-A locale prefix the site offers is not a promise the document is published there. Each content
-route settles that in its `+data.ts`, with a **302 that keeps the query string**
-(`localeRedirectUrl` in [locale-redirect.ts](locale-redirect.ts)), never a 301: publishing the
-translation must change where the address lands. **None of them fires in a live-preview session**,
-whose credential rides in the query, or for English itself, where it would loop.
+A locale prefix the site offers is not a promise the document is published there, so each content
+route settles it in its `+data.ts` with a **302** that keeps the query string
+(`localeRedirectUrl` in `lib/urls/urls.ts`). Never a 301: publishing the translation must change
+where the address lands. None fires in a live-preview session, whose credential rides in the
+query, or for English itself, where it would loop.
 
 - **A page** unpublished in the requested locale goes to its English address when English is
-  published **and** offered (`advertisedLocales`). The status read is the one already in the hook.
-  A failed read answers `{}` and claims nothing, so the 404 stands. `/` does the same where
-  `getWebConfig` nulled `homePage` (a bare id: unpublished in this locale), knowing only that
-  English is offered, because the page is never read there.
-- **A meditation** is spoken in one language. On the full route only, a request in another locale
-  goes to that locale's address when the site offers it, and to English when not. The embed route
-  is framed on other sites and is left alone.
-- **A lecture** has no language, only a localized `title`. It answers at the reader's address, and
-  its canonical names English until `getLectureTitleLocales` finds the title written there. That
-  read answering `null` leaves the canonical self-referential. Both are why a canonical is **not**
-  always self-referential: a meditation or lecture makes no `hreflang` claim but does name a
-  language.
+  published **and** offered (`advertisedLocales`, from the status read already in the hook). A
+  failed read claims nothing, so the 404 stands.
+- **A meditation** is spoken in one language: on the full route, any other locale goes to the
+  recording's, or to English where the site does not offer it. The embed route is left alone.
+- **A lecture** has no language, only a localized `title`, so it answers where it is asked and its
+  canonical names English until `getLectureTitleLocales` finds the title written there. Where that
+  read fails, the canonical stays self-referential.
 
-A redirect built from `urlParsed.href` stays on this site whatever the path. The Worker's
-`urlOriginal` is `request.url`, which is always absolute, so `/ru//evil.com/about` (which
-`matchPageRoute` reaches, dropping the empty segment) answers `https://<host>//evil.com/about`
-and never the protocol-relative `//evil.com/about`. Only `vike dev` hands Vike a bare path, so no
-guard belongs here, and `pages/+onBeforeRoute.ts`'s `/en` strip needs none either.
-
-Chains that remain, because ending them takes a second SahajCloud read this hook does not make:
-
-- **`/ru/wrong/kundalini` → `/wrong/kundalini` → the canonical.** The missing page's real path is
-  the English document's, which is not in hand; the hop to English carries the path as asked.
-- **`/ru/<homeslug>` → `/<homeslug>` → `/`**, when the home page is unpublished in Russian: that
-  locale's config names no home page (a bare id), so the slug is unknown here. Where it is
-  published, the home-slug branch above sends the request straight to `/ru`.
-- **An old address 301 to `/it/<slug>` from the redirect list, then 302 to `/<slug>`.** The one
-  permitted chain: collapsing it would cache a language choice that must change with the translation.
-
-The meditation route reads the document, its songs and the site context in parallel before it
-decides. Deciding from the document alone would serialize the songs read for every reader to spare
-the rare redirect, and both reads are edge-cached.
+One chain stays by design: an old address's 301 to `/it/<slug>` from the redirect list, then the
+302 to `/<slug>`. Collapsing it would cache a language choice that must change with the
+translation. The two that stay for want of a read are `shortcut:` comments in
+`pages/[slug]/+data.ts`.
 
 ## The one write: a public submission, proxied same-origin
 

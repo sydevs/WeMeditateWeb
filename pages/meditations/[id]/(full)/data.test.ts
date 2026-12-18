@@ -9,7 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PageContextServer } from 'vike/types'
 
 const loadMeditation = vi.fn()
-const settings = { availableLocales: ['en', 'de', 'fr'] as string[], knowledgePages: [] }
+const settings = { availableLocales: ['en', 'de', 'fr'] as string[] }
 const preview = { active: false, scope: null, token: null }
 
 vi.mock('@/pages/meditations/[id]/_meditation', () => ({
@@ -30,12 +30,10 @@ interface AbortError {
 function request(locale: string, search = ''): PageContextServer {
   return {
     locale,
-    routeParams: { id: '7' },
     urlPathname: '/meditations/7',
     urlParsed: {
       origin: 'https://wemeditate.com',
       href: `https://wemeditate.com/meditations/7${search}`,
-      searchOriginal: search || null,
     },
   } as unknown as PageContextServer
 }
@@ -58,7 +56,7 @@ async function redirectOf(locale: string, search = '') {
 }
 
 /** The loader's answer for a meditation recorded in `recorded`, read at `locale`. */
-function recordedIn(recorded: string, locale: string) {
+function recordedIn(recorded: string | null | undefined, locale: string) {
   loadMeditation.mockResolvedValue({
     meditation: { id: 7, title: 'Morning', locale: recorded },
     musicTracks: [],
@@ -73,62 +71,43 @@ beforeEach(() => {
 })
 
 describe('the full meditation route', () => {
-  it('sends another language to the English address of an English recording', async () => {
-    recordedIn('en', 'de')
-
-    expect(await redirectOf('de')).toEqual({ url: '/meditations/7', status: 302 })
-  })
-
-  it('sends another language to the recording’s own address when the site offers it', async () => {
-    recordedIn('de', 'fr')
-
-    expect(await redirectOf('fr')).toEqual({ url: '/de/meditations/7', status: 302 })
-  })
-
-  it('sends English to the recording’s own language, too', async () => {
-    recordedIn('de', 'en')
-
-    expect(await redirectOf('en')).toEqual({ url: '/de/meditations/7', status: 302 })
-  })
-
-  it('falls to English where the recording’s language is not offered', async () => {
-    recordedIn('ru', 'fr')
-
-    expect(await redirectOf('fr')).toEqual({ url: '/meditations/7', status: 302 })
-  })
-
-  it('does not redirect English to itself where the recording’s language is not offered', async () => {
-    recordedIn('ru', 'en')
-
-    expect(await redirectOf('en')).toBeNull()
-  })
-
-  it('treats a recording with no language as one nobody offers: English', async () => {
+  it.each([
+    [
+      'another language to the English address of an English recording',
+      'en',
+      'de',
+      '/meditations/7',
+    ],
+    [
+      'another language to the recording’s own address when the site offers it',
+      'de',
+      'fr',
+      '/de/meditations/7',
+    ],
+    ['English to the recording’s own language, too', 'de', 'en', '/de/meditations/7'],
+    ['a recording in a language the site does not offer to English', 'ru', 'fr', '/meditations/7'],
     // `locale` is required upstream, but a read that drops it must not strand a reader on a
     // non-English address with no recording language to send them to.
-    loadMeditation.mockResolvedValue({
-      meditation: { id: 7, title: 'Morning' },
-      musicTracks: [],
-      locale: 'de',
-      id: '7',
-    })
+    [
+      'a recording with no language to English, as one nobody offers',
+      undefined,
+      'de',
+      '/meditations/7',
+    ],
+  ])('sends %s', async (_what, recorded, locale, url) => {
+    recordedIn(recorded, locale)
 
-    expect(await redirectOf('de')).toEqual({ url: '/meditations/7', status: 302 })
-
-    loadMeditation.mockResolvedValue({
-      meditation: { id: 7, title: 'Morning', locale: null },
-      musicTracks: [],
-      locale: 'en',
-      id: '7',
-    })
-
-    expect(await redirectOf('en')).toBeNull()
+    expect(await redirectOf(locale)).toEqual({ url, status: 302 })
   })
 
-  it('serves the recording’s own address', async () => {
-    recordedIn('de', 'de')
+  it.each([
+    ['the recording’s own address', 'de', 'de'],
+    ['English where the recording’s language is not offered', 'ru', 'en'],
+    ['English where the recording names no language', null, 'en'],
+  ])('serves %s as it is', async (_what, recorded, locale) => {
+    recordedIn(recorded, locale)
 
-    expect(await redirectOf('de')).toBeNull()
+    expect(await redirectOf(locale)).toBeNull()
   })
 
   it('keeps the query string', async () => {

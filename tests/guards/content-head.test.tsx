@@ -57,7 +57,6 @@ const DOCUMENTS: [string, SeoDocument][] = [
         subtitles: [],
       } satisfies ResolvedLecture,
       route: route('/lectures/1'),
-      titleLocales: null,
     }),
   ],
 ]
