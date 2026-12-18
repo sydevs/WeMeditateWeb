@@ -8,6 +8,7 @@ import {
   isSitePath,
   localeFromPath,
   localePath,
+  localeRedirectUrl,
   localeUrl,
   normalizeContentPath,
   localeHref,
@@ -123,6 +124,32 @@ describe('localeUrl', () => {
   it('renders the home page as a bare prefix, which the router resolves', () => {
     expect(localeUrl(ORIGIN, 'en', '/')).toBe('https://wemeditate.com/')
     expect(localeUrl(ORIGIN, 'fr', '/')).toBe('https://wemeditate.com/fr')
+  })
+})
+
+describe('localeRedirectUrl', () => {
+  it('spells the path in the locale and keeps the origin and the whole query string', () => {
+    expect(localeRedirectUrl(`${ORIGIN}/about?utm_source=x&a=b`, 'it', '/about')).toBe(
+      `${ORIGIN}/it/about?utm_source=x&a=b`,
+    )
+    expect(localeRedirectUrl(`${ORIGIN}/it/about?a=b`, 'en', '/about')).toBe(`${ORIGIN}/about?a=b`)
+  })
+
+  it('encodes a native-letter path for a Location header, and leaves the query and hash alone', () => {
+    // `urlPathname` arrives decoded, and a raw Cyrillic path makes `Headers` throw.
+    const target = localeRedirectUrl(`${ORIGIN}/bg/x?a=%D1%81&b=1#top`, 'en', '/софия/a b')
+
+    expect(target).toBe(`${ORIGIN}/%D1%81%D0%BE%D1%84%D0%B8%D1%8F/a%20b?a=%D1%81&b=1#top`)
+    expect(() => new Headers({ location: target })).not.toThrow()
+  })
+
+  it('answers a path for an href with no origin, as Vike’s client router has it', () => {
+    expect(localeRedirectUrl('/en/about?a=b#c', 'en', '/about')).toBe('/about?a=b#c')
+    expect(localeRedirectUrl('/about?a=b', 'fr', '/about')).toBe('/fr/about?a=b')
+    // A reference starting `//` would name a host.
+    expect(localeRedirectUrl('/en//evil.com/x?a=1', 'en', '//evil.com/x')).toBe('/evil.com/x?a=1')
+    // No origin and no leading slash either: the synthetic base must not reach the answer.
+    expect(localeRedirectUrl('about?a=b', 'fr', '/about')).toBe('/fr/about?a=b')
   })
 })
 
