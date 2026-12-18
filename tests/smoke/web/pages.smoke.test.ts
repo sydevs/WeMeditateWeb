@@ -176,4 +176,32 @@ describe('web preview pages', () => {
     // the _error route must never render with site chrome.
     expectNoChrome(res, '/__smoke_does_not_exist__')
   })
+
+  it('answers a HEAD, which uptime monitors and link checkers send', async () => {
+    // The page handler answers a HEAD only through the adapter's GET fallback, so a regression
+    // here is every page at once (#436). `/sitemap.xml` is the control: a server/routes/ path
+    // was never affected.
+    const [home, map, missing, sitemap] = await Promise.all([
+      fetchPage('/', { method: 'HEAD' }),
+      fetchPage('/map', { method: 'HEAD' }),
+      fetchPage('/__smoke_does_not_exist__', { method: 'HEAD' }),
+      fetchPage('/sitemap.xml', { method: 'HEAD' }),
+    ])
+
+    for (const [path, page] of [
+      ['/', home],
+      ['/map', map],
+    ] as const) {
+      expect(page.status, `HEAD ${path} should return 200`).toBe(200)
+      expect(page.contentType, `HEAD ${path} should be HTML`).toContain('text/html')
+    }
+
+    // Hono's own 404 is `text/plain`, so the content type is what tells the rendered error page
+    // from a page that never ran.
+    expect(missing.status, 'HEAD on an unknown path should 404').toBe(404)
+    expect(missing.contentType, 'HEAD on an unknown path should render the error page').toContain(
+      'text/html',
+    )
+    expect(sitemap.status, 'HEAD /sitemap.xml should still return 200').toBe(200)
+  })
 })

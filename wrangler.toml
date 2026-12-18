@@ -1,7 +1,7 @@
 name = "wemeditate-web"
 compatibility_date = "2026-11-16"
 compatibility_flags = ["nodejs_compat"]
-main = "virtual:photon:cloudflare:server-entry"
+main = "vike:server"
 
 # Environment Variables
 #
@@ -14,7 +14,7 @@ main = "virtual:photon:cloudflare:server-entry"
 # - SAHAJCLOUD_API_KEY (server-side only)
 # - PUBLIC__MAPBOX_ACCESS_TOKEN (browser-accessible, but still secret)
 # - PUBLIC__SENTRY_DSN (browser-accessible, but still secret)
-# - SENTRY_DSN (server-side only, read by withSentry in server/entry.ts)
+# - SENTRY_DSN (server-side only, read by withSentry in +server.ts)
 #
 # Build-time PUBLIC__* variables:
 # - Set in .env.production (tracked in git, no secrets)

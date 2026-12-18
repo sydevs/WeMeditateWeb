@@ -38,9 +38,10 @@ export interface PageResult {
 /** Fetch a path on the preview, and return the status, body, and response headers. */
 export async function fetchPage(
   path: string,
-  init: { redirect?: RequestRedirect } = {},
+  init: { redirect?: RequestRedirect; method?: 'GET' | 'HEAD' } = {},
 ): Promise<PageResult> {
   const res = await fetch(`${getBaseUrl()}${path}`, {
+    method: init.method ?? 'GET',
     redirect: init.redirect ?? 'follow',
     signal: AbortSignal.timeout(20_000),
     headers: { 'User-Agent': 'wemeditate-smoke' },
@@ -277,6 +278,17 @@ export function metaContent(html: string, key: string): string[] {
   return [...documentOf(html).querySelectorAll('meta')]
     .filter((meta) => meta.getAttribute('property') === key || meta.getAttribute('name') === key)
     .map((meta) => meta.getAttribute('content') ?? '')
+}
+
+/**
+ * Every `<loc>` a sitemap document lists, in document order.
+ *
+ * Parsed, not matched: `buildSitemapXml` escapes a `&` in a slug, so a pattern over the raw string
+ * reads `&amp;` as part of the URL. The HTML parser handles the namespaced `xhtml:link` children
+ * fine — only the `<loc>` text is read.
+ */
+export function sitemapLocs(xml: string): string[] {
+  return [...documentOf(xml).querySelectorAll('loc')].map((loc) => loc.textContent ?? '')
 }
 
 /** Every `<link rel="…">` on the page, as its attributes, in document order. */

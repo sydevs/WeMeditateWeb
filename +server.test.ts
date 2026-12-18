@@ -1,24 +1,37 @@
 /**
- * The server's Sentry options. Photon and the SDK are stubbed, so this reads
- * only what `entry.ts` hands `withSentry`.
+ * The server's Sentry options, and which handler answers a request. The adapter and the SDK are
+ * stubbed, so this reads what `+server.ts` hands each of them, and drives the app it built.
  */
 
 import { describe, it, expect, vi } from 'vitest'
+import type { Hono } from 'hono'
 import type { CloudflareOptions, ErrorEvent, Event } from '@sentry/cloudflare'
 
-const { withSentry } = vi.hoisted(() => ({ withSentry: vi.fn() }))
+const { withSentry, vike, PAGE } = vi.hoisted(() => ({
+  withSentry: vi.fn(),
+  vike: { app: null as Hono | null },
+  PAGE: 'stand-in for the page handler',
+}))
 
-vi.mock('@photonjs/hono', () => ({ apply: () => {}, serve: () => ({}) }))
+// A stand-in on `app.notFound()`, where the real adapter mounts Vike's page handler, so the
+// spec can tell which handler answered. Reproducing the adapter's own startup check instead
+// would only give that rule a copy to drift from, and it throws on `pnpm dev` and `pnpm build`.
+vi.mock('@vikejs/hono', () => ({
+  default: (app: Hono) => {
+    vike.app = app
+    app.notFound(() => new Response(PAGE, { status: 404 }))
+  },
+}))
 vi.mock('@sentry/cloudflare', () => ({ withSentry }))
 
-await import('./entry')
+await import('./+server')
 
 // ⚠ Read at import time. Vitest clears every mock's recorded calls before each
-// test (`clearMocks`, on by default since 5.0), and `entry.ts` calls
+// test (`clearMocks`, on by default since 5.0), and `+server.ts` calls
 // `withSentry` once, as it loads.
 const optionsFor = withSentry.mock.calls[0][0] as (env: { SENTRY_DSN: string }) => CloudflareOptions
 
-/** The options `entry.ts` hands `withSentry`, for the given Worker env. */
+/** The options `+server.ts` hands `withSentry`, for the given Worker env. */
 function serverOptions(): CloudflareOptions {
   return optionsFor({
     SENTRY_DSN: 'https://k@sentry.test/1',
@@ -96,5 +109,48 @@ describe('server Sentry', () => {
     expect(event.request?.url).toBe('https://wemeditate.com/about?scope=pages')
     expect(JSON.stringify(event)).not.toContain('tok123')
     expect(JSON.stringify(event)).not.toContain('captcha456')
+  })
+})
+
+/**
+ * Registering the routes after `vike(app)` is what the adapter requires, so what matters is that
+ * they still answer ahead of the page handler.
+ */
+describe('which handler answers', () => {
+  const app = () => vike.app as Hono
+
+  it('answers a server route from that route', async () => {
+    const res = await app().request('/robots.txt')
+
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toBe('text/plain; charset=utf-8')
+    expect(await res.text()).not.toBe(PAGE)
+  })
+
+  it('falls through to the page handler for a path no route owns', async () => {
+    const res = await app().request('/__no_route_owns_this__')
+
+    expect(await res.text()).toBe(PAGE)
+  })
+})
+
+/**
+ * The live-preview headers are written after `next()`, over a response the page handler produced
+ * through `app.notFound()` — the one path whose mechanism the move to `+server.ts` changed.
+ */
+describe('a live-preview response', () => {
+  it('is kept out of every cache and index', async () => {
+    const res = await (vike.app as Hono).request('/__a_page__?live-preview=tok123')
+
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    expect(res.headers.get('x-robots-tag')).toBe('noindex')
+    expect(res.headers.get('referrer-policy')).toBe('no-referrer')
+  })
+
+  it('leaves a request without the parameter untouched', async () => {
+    const res = await (vike.app as Hono).request('/__a_page__')
+
+    expect(res.headers.get('cache-control')).toBeNull()
+    expect(res.headers.get('x-robots-tag')).toBeNull()
   })
 })

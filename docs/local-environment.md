@@ -36,6 +36,11 @@ So the atlas surface 403s locally by design, even with a valid key. `GET /api/at
 Verify which case applies with `GET /api/clients/me` — it returns the record and its roles —
 before you rotate a key that is not the problem. Tracked in sydevs/WeMeditateWeb#62.
 
+⚠ **The two `/api/atlas/*` reads no longer ask on this key at all** where `PUBLIC__SAHAJ_ATLAS_KEY`
+is set: they sign with the widget service's key, which owns the atlas subtree (#443). So a local
+`/map` that renders its server-side text is that key answering, not this record gaining a role. The
+collection reads above keep the server key, so `/api/regions` and `/api/events` still refuse.
+
 ## The two site globals are edge-cached for 600 seconds
 
 `getWebConfig()` and `getWebTranslations()` read `/api/globals/` through the Cloudflare cache in
@@ -61,5 +66,10 @@ the page twice and count the second.
 
 `pnpm dev` (Vike/Vite) sometimes serves a stale module or render after an edit. For example, a
 request that makes zero SahajCloud calls can still render the old nav. For a data-layer change,
-prefer a unit test plus CI verification over trusting one dev-server probe. To restart cleanly:
-`lsof -ti:5173 | xargs kill -9 && pnpm dev`.
+prefer a unit test plus CI verification over trusting one dev-server probe. Restart through the
+`workflow` plugin's `dev-server.sh restart`: it serves each worktree on `basePort + hash % 20`, so
+killing a fixed 5173 stops a server this session never started.
+
+Restart it rather than trusting HMR after adding a page or route file, after editing `+config.ts`
+or `+route.ts`, after changing `.env`, and when a Workers binding does not take: the running server
+updates files it already knows and does not see new ones.

@@ -3,9 +3,9 @@
  * test and anything only it reads beside it and a `_` file shared by the routes around it.
  * `tests/guards/route-files.test.ts` holds the tree and this list to each other.
  *
- * These routes run inside the `contextStorage()` middleware, registered first in entry.ts, so
- * `getSahajCloudContext()` resolves the API key normally — and before Vike's handler, so they win
- * over the page catch-all.
+ * These routes run inside the `contextStorage()` middleware, registered first in `+server.ts`, so
+ * `getSahajCloudContext()` resolves the API key normally. They win over the page catch-all
+ * whatever the registration order, for the reason `+server.ts` gives.
  */
 
 import type { Hono } from 'hono'

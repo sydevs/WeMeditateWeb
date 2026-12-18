@@ -28,6 +28,21 @@ describe('ESLint', () => {
     expect(await eslint.isPathIgnored('lib/urls/urls.ts')).toBe(false)
     expect(await eslint.isPathIgnored('scripts/a11y-summary.mjs')).toBe(false)
   })
+
+  /** Every Worker-scoped rule, not only the `server/**` globs naming `WORKER_ENTRY` today. */
+  it("gives the Worker entry at the root a server file's rules", async () => {
+    const workerScoped = async (file: string) => {
+      const config = await eslint.calculateConfigForFile(file)
+
+      return JSON.stringify([
+        config?.rules?.['local/no-cache-lifetime'],
+        config?.rules?.['no-restricted-imports'],
+      ])
+    }
+
+    expect(await workerScoped('+server.ts')).toBe(await workerScoped('server/routes/index.ts'))
+    expect(await workerScoped('+server.ts')).not.toBe(await workerScoped('lib/urls/urls.ts'))
+  })
 })
 
 describe('Prettier', () => {

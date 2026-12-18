@@ -187,9 +187,39 @@ describe('content-index block converter — dispatch', () => {
 
 describe('block coverage', () => {
   // The design was removed ahead of a redesign (#404). Only the block whose
-  // data the server resolves keeps a converter; the redesign adds the rest
+  // data the server resolves and the table of contents (whose anchors must
+  // match the heading ids, #266) keep a converter; the redesign adds the rest
   // here as it draws each one.
-  it('draws only the block the server resolves', () => {
-    expect(Object.keys(blockConverters)).toEqual(['content-index'])
+  it('draws only the server-resolved block and the table of contents', () => {
+    expect(Object.keys(blockConverters)).toEqual(['content-index', 'table-of-contents'])
+  })
+})
+
+const tableOfContents = blockConverters['table-of-contents'] as unknown as CIConverter
+
+function convertToc(fields: Record<string, unknown>) {
+  return renderToStaticMarkup(tableOfContents({ node: { fields } }))
+}
+
+describe('table-of-contents block converter', () => {
+  it('draws a titled list of links to the headings', () => {
+    const html = convertToc({
+      title: 'In this article',
+      headings: [
+        { slug: 'step', text: 'Step', level: 2, occurrence: 0 },
+        { slug: 'step', text: 'Step', level: 2, occurrence: 1 },
+        { slug: 'step-2', text: 'Step 2', level: 2, occurrence: 0 },
+      ],
+    })
+
+    expect(html).toContain('In this article')
+    expect(html).toContain('href="#step"')
+    expect(html).toContain('href="#step--2"')
+    expect(html).toContain('href="#step-2"')
+  })
+
+  it('draws nothing for no headings, or for headings with no anchor', () => {
+    expect(convertToc({})).toBe('')
+    expect(convertToc({ headings: [{ slug: '', text: '  ', level: 2 }] })).toBe('')
   })
 })

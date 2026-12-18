@@ -25,7 +25,7 @@ except where the row names a guard.
 | A video | the `VideoPlayer` molecule | `@videojs/*` at a call site | `components/molecules/VideoPlayer/index.tsx` |
 | An authored form and its captcha | the `FormBuilder` organism | `react-hook-form` or Turnstile at a call site | `components/organisms/FormBuilder/FormBuilder.tsx` |
 | Copying to the clipboard | the `useClipboard` hook | `navigator.clipboard` | `hooks/useClipboard.ts` |
-| Sentry in the Worker | `@sentry/cloudflare` | another `@sentry/*` package under `server/` | `server/error-utils.ts` |
+| Sentry in the Worker | `@sentry/cloudflare` | another `@sentry/*` package under `server/` or in `+server.ts` | `server/error-utils.ts` |
 | A component's class variants | `tv()` from `lib/styles/tv.ts` | `tailwind-variants` or `tailwind-merge` at a call site | `components/atoms/Button/Button.tsx` |
 | A select, a popover or a tooltip | the `Select`, `Popover` and `Tooltip` atoms | `@radix-ui/*` at a call site, a native `<select>`, or a second floating library | `components/atoms/Popover/Popover.tsx` |
 | A link | the `Link` atom | a raw `<a>` (`tests/guards/bare-anchors.test.ts`) | `components/atoms/Link/Link.tsx` |

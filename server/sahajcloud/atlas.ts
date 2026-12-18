@@ -5,10 +5,13 @@
  *
  * ## Access
  *
- * The endpoints require the `sahaj-atlas-client` role, which production's client holds and the
- * LOCAL client does not, so these reads 403 in local dev and work on the deploy (SahajCloud #646;
- * `docs/local-environment.md` describes the same asymmetry for a stale key). A 403 must therefore
- * degrade rather than 500: an atlas page still renders its widget and its own `<head>`.
+ * Both ask as `PUBLIC__SAHAJ_ATLAS_KEY`, the service owning the atlas subtree (#443; `AGENTS.md`
+ * beside this file owns the rule), and need its `sahaj-atlas-client` role, which the LOCAL client
+ * lacks — so they 403 in local dev and work on the deploy (SahajCloud #646). A 403 must degrade
+ * rather than 500: an atlas page still renders its widget and its own `<head>`.
+ *
+ * That identity also picks the bare `/map` document: `route=/` answers the asking service's own
+ * home view, so `.env.example` carries what to confirm before the key changes.
  */
 
 import { sahajCloudFetch, sahajCloudFetchOptional } from './fetch'
@@ -64,6 +67,7 @@ export async function getAtlasSeo(options: {
             `&locale=${encodeURIComponent(options.locale)}` +
             (options.page ? `&page=${encodeURIComponent(options.page)}` : ''),
           `getAtlasSeo(${upstreamRoute})`,
+          import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY,
         ),
       { reportFailure: false },
     )
@@ -129,6 +133,7 @@ export async function getAtlasSitemapUrls(origin: string): Promise<SitemapUrl[]>
     const body = await sahajCloudFetch<AtlasSitemapResponse>(
       '/api/atlas/sitemap',
       'getAtlasSitemapUrls',
+      import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY,
     )
 
     // A 200 whose shape drifted reads exactly like a client that owns no
