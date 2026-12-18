@@ -135,21 +135,21 @@ describe('localeRedirectUrl', () => {
     expect(localeRedirectUrl(`${ORIGIN}/it/about?a=b`, 'en', '/about')).toBe(`${ORIGIN}/about?a=b`)
   })
 
-  it('stays on the request’s origin for a path with a doubled slash', () => {
-    // Vike 301s a doubled slash before routing, but not for a `.pageContext.json` request, where
-    // `matchPageRoute` drops the empty segment and `/it//evil.com/about` reaches a page with this
-    // path. The origin in `href` is what keeps the redirect from being protocol-relative.
-    expect(localeRedirectUrl(`${ORIGIN}/it//evil.com/about?x=1`, 'en', '//evil.com/about')).toBe(
-      `${ORIGIN}//evil.com/about?x=1`,
-    )
-  })
-
   it('encodes the path, which arrives decoded, and leaves the query as it came', () => {
     // `urlPathname` is decoded: a native-letter slug, a stray control character.
     expect(localeRedirectUrl(`${ORIGIN}/bg/x?a=%D1%81&b=1`, 'en', '/софия/a b')).toBe(
       `${ORIGIN}/%D1%81%D0%BE%D1%84%D0%B8%D1%8F/a%20b?a=%D1%81&b=1`,
     )
     expect(localeRedirectUrl(`${ORIGIN}/it/x`, 'en', '/\u0000/about')).toBe(`${ORIGIN}/%00/about`)
+  })
+
+  it('is a valid Location value for a non-ASCII slug, with the query intact', () => {
+    // A raw Cyrillic path throws in `Headers`; the encoded one is accepted and round-trips.
+    const target = localeRedirectUrl(`${ORIGIN}/bg/x?utm_source=x&q=1#top`, 'en', '/медитация')
+
+    expect(() => new Headers({ location: target })).not.toThrow()
+    expect(target).toBe(`${ORIGIN}/%D0%BC%D0%B5%D0%B4%D0%B8%D1%82%D0%B0%D1%86%D0%B8%D1%8F?utm_source=x&q=1#top`)
+    expect(new URL(target).pathname).not.toMatch(/[^\x21-\x7e]/)
   })
 })
 

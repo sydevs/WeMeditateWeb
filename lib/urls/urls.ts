@@ -8,7 +8,6 @@
  * restating the routing rule. Nothing here does I/O.
  */
 
-import { modifyUrl } from 'vike/modifyUrl'
 import type { Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales'
 
@@ -248,15 +247,18 @@ export function localeUrl(origin: string, locale: Locale, path: string): string 
 }
 
 /**
- * `href` with its path swapped for `path` in `locale`, for a redirect: the origin and the whole
- * query string ride along, so a `?utm_source` survives the hop, and live preview's credential too.
- * `path` arrives decoded and a `Location` header cannot carry it raw, so it leaves encoded.
- *
- * ⚠ Relies on `href` being absolute, as Vike's `urlParsed.href` is on the Worker (`request.url`):
- * given a bare path, a doubled-slash `path` (`//evil.com/x`) would be a protocol-relative URL.
+ * `href` with its path swapped for `path` in `locale`, for a redirect: the origin, the whole query
+ * string and the hash ride along, so a `?utm_source` survives the hop, and live preview's
+ * credential too. `path` arrives decoded and a `Location` header cannot carry it raw, so the
+ * platform `URL` percent-encodes it. `href` is absolute (Vike's `urlParsed.href`), so a path that
+ * starts `//` stays a path on that origin.
  */
 export function localeRedirectUrl(href: string, locale: Locale, path: string): string {
-  return encodeUrl(modifyUrl(href, { pathname: localePath(locale, path) }))
+  const url = new URL(href)
+
+  url.pathname = localePath(locale, path)
+
+  return url.toString()
 }
 
 /**

@@ -87,6 +87,20 @@ describe('onBeforeRoute', () => {
     expect(redirectOf('/en/about')).toEqual({ path: '/about', search: '', status: 301 })
   })
 
+  it('spells a native-letter slug percent-encoded in the Location it throws', () => {
+    // `pathname` arrives decoded; a raw Cyrillic path would make `Headers` throw on the response.
+    let location = ''
+
+    try {
+      onBeforeRoute(ctx('/en/софия', '?x=1'))
+    } catch (error) {
+      location = (error as AbortError)._pageContextAbort?._urlRedirect?.url ?? ''
+    }
+
+    expect(location).toBe('https://wemeditate.com/%D1%81%D0%BE%D1%84%D0%B8%D1%8F?x=1')
+    expect(() => new Headers({ location })).not.toThrow()
+  })
+
   it('keeps the query string on that redirect', () => {
     expect(redirectOf('/en/about', '?x=1')).toMatchObject({ path: '/about', search: '?x=1' })
   })
