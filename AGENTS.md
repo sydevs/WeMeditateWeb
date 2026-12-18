@@ -131,8 +131,9 @@ These apply whether or not the matching rule or skill is loaded.
   `absoluteHref`**, not an origin glued onto `localeHref`. A **scheme** is part of that spelling:
   any URL the site did not author itself passes one of the `isSafe*` gates there before it reaches
   an `href` or `window.location` — they are what stops a configured `javascript:` value running in
-  our origin. Each gate's header says which destination it serves. **The `Link` atom
-  applies the `href` gate itself**, so a call site adds nothing, and
+  our origin. One that reaches a CSS `url("…")` passes `cssUrl` instead, which also refuses the
+  `"` that would close that string. Each gate's header says which destination it serves.
+  **The `Link` atom applies the `href` gate itself**, so a call site adds nothing, and
   `tests/guards/bare-anchors.test.ts` keeps every `<a>` inside the atom, its allowlist the whole
   exception list.
 

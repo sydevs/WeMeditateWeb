@@ -78,13 +78,9 @@ export async function getWebConfig(options: { locale?: Locale } = {}): Promise<W
     // Report the data gap to Sentry without breaking the page. A published
     // page populates. An unpublished one returns as a bare id.
     if (unresolved.length > 0) {
-      console.warn(
-        `[getWebConfig] ${unresolved.length} unpublished/unresolved page reference(s): ${unresolved.join(', ')}`,
-      )
-
       // ⚠ This is the one warning in the repo that fires on healthy traffic:
       // a standing gap would bill a Sentry event per page view, so `warnOnce`
-      // bounds the volume and `console.warn` above keeps every occurrence.
+      // reports one and logs every occurrence.
       // The locale is the render that first saw the gap, not the only one hit.
       warnOnce(unresolved.join(','), 'WebConfig references unpublished or unresolved pages', {
         source: 'getWebConfig',

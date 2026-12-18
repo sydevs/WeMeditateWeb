@@ -4,8 +4,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // warnings on the degrade paths.
 vi.mock('./sahajcloud/context', () => ({
   getSahajCloudContext: () => ({ apiKey: 'test-key', baseURL: 'https://sahajcloud.test' }),
+  // No Workers request, so `visitorTimeOfDay` has no zone to read.
+  tryGetContext: () => undefined,
 }))
-vi.mock('@sentry/cloudflare', () => ({ captureMessage: vi.fn() }))
+vi.mock('@sentry/cloudflare', () => ({
+  captureMessage: vi.fn(),
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
+}))
 
 import * as Sentry from '@sentry/cloudflare'
 import {
@@ -18,6 +24,13 @@ import type { ContentIndexBlockFields } from '@/lib/content/blocks'
 
 const jsonResponse = (docs: unknown[]) =>
   ({ ok: true, status: 200, json: async () => ({ docs }) }) as never
+
+/**
+ * Answers the choices read and the meditations read that follows it, so a test can assert the two
+ * URLs the resolver really sends.
+ */
+const choiceResponses = (choices: unknown[], meditations: unknown[]) => (input: unknown) =>
+  jsonResponse(String(input).includes('/api/user-choices') ? choices : meditations)
 
 /** A non-OK stub. `clone` is what sahajCloudFetch calls to dump the SahajCloud error body. */
 const errorResponse = (status: number) => {
@@ -82,16 +95,17 @@ describe('resolveContentIndexItems', () => {
     expect(lines[0]).toMatch(/→ 200$/)
   })
 
-  it('resolves a meditations block via user-choice categories (single depth, flattened + tagged)', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      jsonResponse([
-        {
-          id: 25,
-          title: '5 min',
-          morningMeditation: { id: 105, label: 'Feel Calm', duration: 300, thumbnail: null },
-        },
-      ]),
-    )
+  it('resolves a meditations block in two reads: the choices at the page locale, their meditations at locale=all', async () => {
+    forgetReportedWarnings()
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((async (input: unknown) =>
+      choiceResponses(
+        [{ id: 25, title: '5 min', morningMeditation: 105, eveningMeditation: 106 }],
+        [
+          { id: 105, title: 'Feel Calm', _status: 'published' },
+          { id: 106, title: 'Feel Still', _status: 'published' },
+        ],
+      )(input)) as never)
 
     const items = await resolveContentIndexItems(
       {
@@ -101,27 +115,107 @@ describe('resolveContentIndexItems', () => {
         // append a second one (duplicate `depth` params 400 the backend).
         apiEndpoint: '/api/user-choices?where[id][in]=25&depth=1&limit=100',
       },
-      { locale: 'en' },
+      { locale: 'fr' },
     )
 
     expect(items).toEqual([
-      expect.objectContaining({
-        id: 105,
-        title: 'Feel Calm',
-        href: '/meditations/105',
-        playButton: true,
-        durationMinutes: 5,
-        tags: [{ id: '25', label: '5 min' }],
-      }),
+      expect.objectContaining({ id: 105, title: 'Feel Calm', href: '/meditations/105' }),
+      expect.objectContaining({ id: 106, title: 'Feel Still', href: '/meditations/106' }),
     ])
+    expect(items[0].tags).toEqual([{ id: '25', label: '5 min' }])
 
-    const url = fetchSpy.mock.calls[0][0] as string
+    const [choicesUrl, meditationsUrl] = fetchSpy.mock.calls.map(([input]) => String(input))
 
-    // Baked-in depth is stripped. Only the depth=2 above remains.
-    expect(url).toContain('https://sahajcloud.test/api/user-choices?where[id][in]=25&limit=100')
-    expect(url).toContain('depth=2')
-    expect(url).not.toContain('depth=1')
-    expect(url).toContain('populate[meditations][thumbnail]=true')
+    // The choices carry the page's locale, because their titles are localized, and `depth=0`
+    // leaves every slot a bare id for the second read. The baked-in depth is stripped: a
+    // duplicate `depth` param parses to an array and 400s the backend.
+    expect(choicesUrl).toContain('https://sahajcloud.test/api/user-choices?where[id][in]=25')
+    expect(choicesUrl).toContain('locale=fr')
+    expect(choicesUrl).toContain('depth=0')
+    expect(choicesUrl).not.toContain('depth=1')
+    expect(choicesUrl).toContain('select[morningMeditation]=true')
+
+    // The meditations go by id at `locale=all`, the one spelling SahajCloud's locale filter is
+    // exempt from. The SDK spells the `in` clause with indices, so read it decoded.
+    expect(decodeURIComponent(meditationsUrl)).toContain('https://sahajcloud.test/api/meditations?')
+    expect(decodeURIComponent(meditationsUrl)).toContain('locale=all')
+    expect(decodeURIComponent(meditationsUrl)).toContain('where[id][in][0]=105')
+    expect(decodeURIComponent(meditationsUrl)).toContain('where[id][in][1]=106')
+    expect(meditationsUrl).not.toContain('locale=en')
+  })
+
+  it('drops an unpublished or missing slot meditation, and one with no public title, reporting each once', async () => {
+    forgetReportedWarnings()
+    vi.mocked(Sentry.captureMessage).mockClear()
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation((async (input: unknown) =>
+      choiceResponses(
+        [
+          {
+            id: 25,
+            title: '5 min',
+            morningMeditation: 105,
+            afternoonMeditation: 106,
+            eveningMeditation: 107,
+          },
+        ],
+        [
+          { id: 105, title: 'Feel Calm' },
+          // 106 is absent: SahajCloud's access config filters a client read to published
+          // documents, so a draft and a deleted meditation arrive the same way, as a missing id.
+          // 107 is published, but `title` is a virtual upstream fallback that can be null.
+          { id: 107, title: null },
+        ],
+      )(input)) as never)
+
+    const block: ContentIndexBlockFields = {
+      type: 'meditations',
+      limit: 100,
+      apiEndpoint: '/api/user-choices?where[id][in]=25&limit=100',
+    }
+
+    expect(await resolveContentIndexItems(block, { locale: 'en' })).toEqual([
+      expect.objectContaining({ id: 105, title: 'Feel Calm' }),
+    ])
+    // No item falls back to `label`, SahajCloud's internal name.
+    expect(await resolveContentIndexItems(block, { locale: 'en' })).toHaveLength(1)
+
+    // The block renders on every page view, so each gap bills one Sentry event and logs every
+    // occurrence: the unreachable slot and the untitled one.
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(2)
+    expect(warn).toHaveBeenCalledTimes(4)
+  })
+
+  it('retries a 5xx choices read and does not retry a 4xx', async () => {
+    vi.useFakeTimers()
+
+    try {
+      forgetReportedWarnings()
+
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(errorResponse(503))
+      const block: ContentIndexBlockFields = {
+        type: 'pages',
+        limit: 10,
+        apiEndpoint: '/api/pages?limit=10',
+      }
+      const retried = resolveContentIndexItems(block, { locale: 'en' })
+
+      await vi.advanceTimersByTimeAsync(30_000)
+      expect(await retried).toEqual([])
+      // `withRetry`'s three attempts: a 5xx is the outage a retry exists for.
+      expect(fetchSpy).toHaveBeenCalledTimes(3)
+
+      forgetReportedWarnings()
+      fetchSpy.mockClear().mockResolvedValue(errorResponse(404))
+
+      expect(await resolveContentIndexItems(block, { locale: 'en' })).toEqual([])
+      // A 4xx is an answer, not an outage: retrying it spends the ladder for nothing.
+      expect(fetchSpy).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('caps the result at the block limit', async () => {
@@ -215,22 +309,6 @@ describe('resolveContentIndexItems', () => {
 
   it('returns [] when the block has no apiEndpoint', async () => {
     expect(await resolveContentIndexItems({ type: 'pages', limit: 10 }, {})).toEqual([])
-  })
-
-  it('leaves a user-choices block silent: it has no web route, which is not a gap to report', async () => {
-    forgetReportedWarnings()
-    vi.mocked(Sentry.captureMessage).mockClear()
-
-    const fetchSpy = vi.spyOn(globalThis, 'fetch')
-
-    expect(
-      await resolveContentIndexItems(
-        { type: 'user-choices', limit: 10, apiEndpoint: '/api/user-choices?limit=10' },
-        {},
-      ),
-    ).toEqual([])
-    expect(fetchSpy).not.toHaveBeenCalled()
-    expect(Sentry.captureMessage).not.toHaveBeenCalled()
   })
 
   it('degrades to [], once per type, on a type SahajCloud publishes and this build cannot query', async () => {
@@ -372,6 +450,68 @@ describe('resolveContentIndexBlocks', () => {
     expect(fields.resolvedTracks).toHaveLength(1)
     expect(fields.resolvedTracks?.[0].url).toBe('https://cdn/a.mp3')
     expect(fields.resolvedItems).toBeUndefined()
+  })
+
+  it('attaches resolvedMoods and resolvedSlot for a user-choices block', async () => {
+    forgetReportedWarnings()
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((async (input: unknown) =>
+      choiceResponses(
+        [
+          {
+            id: 4,
+            type: 'mood',
+            title: 'Calm',
+            color: '#0f766e',
+            url: 'https://assets.sydevelopers.com/calm.svg',
+            morningMeditation: 105,
+          },
+        ],
+        [{ id: 105, title: 'Feel Calm', _status: 'published' }],
+      )(input)) as never)
+
+    const content = {
+      root: {
+        children: [
+          {
+            type: 'block',
+            fields: {
+              blockType: 'content-index',
+              id: 'ci-moods',
+              type: 'user-choices',
+              limit: 10,
+              apiEndpoint: '/api/user-choices?where[isFeatured][equals]=true&limit=10',
+            },
+          },
+        ],
+      },
+    }
+
+    const resolved = await resolveContentIndexBlocks(content, { locale: 'en' })
+    const fields = (resolved as typeof content).root.children[0].fields as ContentIndexBlockFields
+
+    expect(fields.resolvedMoods).toEqual([
+      {
+        id: '4',
+        title: 'Calm',
+        color: '#0f766e',
+        iconUrl: 'https://assets.sydevelopers.com/calm.svg',
+        slots: { morning: '/meditations/105' },
+      },
+    ])
+    // No Workers request in a unit render, so there is no zone to resolve a slot from.
+    expect(fields.resolvedSlot).toBeNull()
+    expect(fields.resolvedItems).toBeUndefined()
+
+    const choicesUrl = fetchSpy.mock.calls[0][0] as string
+
+    // An upload's `url` is a virtual field derived from `filename`: selecting `url` alone
+    // returns null and every icon drops.
+    expect(choicesUrl).toContain('select[url]=true')
+    expect(choicesUrl).toContain('select[filename]=true')
+    expect(choicesUrl).toContain('select[color]=true')
+    expect(choicesUrl).toContain('select[eveningMeditation]=true')
+    expect(choicesUrl).toContain('depth=0')
   })
 
   it('resolves a block of an unknown type instead of failing the whole page render', async () => {

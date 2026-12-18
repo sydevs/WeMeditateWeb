@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  contentIndexCard,
-  contentIndexTrack,
-  meditationCardsFromUserChoices,
-  populatedImage,
-} from './blocks'
+import { contentIndexCard, contentIndexTrack, populatedImage } from './blocks'
 
 /** A populated Cloudflare image (1600×900, about 16:9, maps to `video`). */
 const cfImage = (over: Record<string, unknown> = {}) => ({
@@ -57,6 +52,15 @@ describe('contentIndexCard', () => {
         'meditations',
       ),
     ).toMatchObject({ href: '/meditations/5', playButton: true, durationMinutes: 8 })
+  })
+
+  it('drops a document with no title, which would render a link with no words', () => {
+    // WCAG 2.1 SC 2.4.4: a link nothing can announce. `Meditations.title` is a virtual upstream
+    // fallback that can be null, and `pages.title` is an editor's field.
+    expect(
+      contentIndexCard({ id: 5, title: null, label: 'morning-med-5' }, 'meditations'),
+    ).toBeNull()
+    expect(contentIndexCard({ id: 2, slug: 'x', path: 'x', title: '' }, 'pages')).toBeNull()
   })
 
   it('routes lectures by id (/lectures/:id)', () => {
@@ -226,88 +230,5 @@ describe('contentIndexTrack', () => {
     })
 
     expect(track?.thumbnailURL).toBe('https://cdn/song-thumb.jpg')
-  })
-})
-
-describe('meditationCardsFromUserChoices', () => {
-  const med = (over: Record<string, unknown> = {}) => ({
-    id: 105,
-    label: 'Morning med-5 min',
-    duration: 297, // seconds → 5 min
-    thumbnail: cfImage({ alt: '' }), // meditation thumbnails carry no alt
-    ...over,
-  })
-
-  it('flattens a category into meditation cards tagged by the user-choice', () => {
-    const cards = meditationCardsFromUserChoices([
-      {
-        id: 25,
-        title: '5 min',
-        morningMeditation: med(),
-        afternoonMeditation: 999, // bare id → skipped
-        eveningMeditation: null,
-      },
-    ])
-
-    expect(cards).toEqual([
-      {
-        id: 105,
-        title: 'Morning med-5 min',
-        href: '/meditations/105',
-        thumbnailSrc: 'https://imagedelivery.net/acct/img/',
-        thumbnailAlt: 'Morning med-5 min',
-        aspectRatio: expect.any(String),
-        playButton: true,
-        durationMinutes: 5, // derived from duration (297s)
-        tags: [{ id: '25', label: '5 min' }],
-      },
-    ])
-  })
-
-  it('omits a sub-minute / zero duration rather than showing a "0 min" badge', () => {
-    const [subMinute] = meditationCardsFromUserChoices([
-      { id: 25, title: '5 min', morningMeditation: med({ duration: 20 }) }, // 20s → 0 min
-    ])
-    const [explicitZero] = meditationCardsFromUserChoices([
-      { id: 26, title: '5-10 min', morningMeditation: med({ durationMinutes: 0, duration: 0 }) },
-    ])
-
-    expect(subMinute.durationMinutes).toBeUndefined()
-    expect(explicitZero.durationMinutes).toBeUndefined()
-  })
-
-  it('prefers an explicit durationMinutes and the meditation title over its label', () => {
-    const [card] = meditationCardsFromUserChoices([
-      {
-        id: 26,
-        title: '5-10 min',
-        morningMeditation: med({ title: 'Feel Harmony', durationMinutes: 10, duration: 600 }),
-      },
-    ])
-
-    expect(card).toMatchObject({ title: 'Feel Harmony', durationMinutes: 10 })
-  })
-
-  it('dedupes a meditation shared across categories, merging both facets', () => {
-    const cards = meditationCardsFromUserChoices([
-      { id: 25, title: '5 min', morningMeditation: med({ id: 44 }) },
-      { id: 26, title: '5-10 min', eveningMeditation: med({ id: 44 }) },
-    ])
-
-    expect(cards).toHaveLength(1)
-    expect(cards[0].id).toBe(44)
-    expect(cards[0].tags).toEqual([
-      { id: '25', label: '5 min' },
-      { id: '26', label: '5-10 min' },
-    ])
-  })
-
-  it('skips categories without an id/title and slots that are bare ids', () => {
-    expect(
-      meditationCardsFromUserChoices([
-        { title: '', morningMeditation: med() }, // no title
-        { id: 27, title: '10-15 min', morningMeditation: 500 }, // bare-id slot
-      ]),
-    ).toEqual([])
   })
 })
