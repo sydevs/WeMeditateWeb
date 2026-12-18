@@ -17,8 +17,8 @@ sydevs/WeMeditateWeb#403). Until that lands:
 - **A CMS page, the menu and the footer render as unstyled semantic HTML, by decision.** Do not
   style them, and do not bring a deleted component back: `PageTemplate`, `RichText`,
   `layouts/SiteMenu.tsx` and `RelatedContent` carry no design on purpose. A custom Page block
-  with no converter renders nothing. The one exception is `table-of-contents`, kept as plain links
-  because its anchors must match the heading ids (#266).
+  with no entry in `blockConverters.tsx` renders nothing. `table-of-contents` has one, as plain
+  links, because its anchors must match the heading ids (#266).
 - **`MeditationPlayer`, `MeditationTemplate` and `pages/meditations/` are not to be changed.**
   They are kept as they were, for the live preview above all.
 - **What still carries design** is the players, the audio and music components, the forms, the
