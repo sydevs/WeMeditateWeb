@@ -247,18 +247,26 @@ export function localeUrl(origin: string, locale: Locale, path: string): string 
 }
 
 /**
- * `href` with its path swapped for `path` in `locale`, for a redirect: the origin, the whole query
- * string and the hash ride along, so a `?utm_source` survives the hop, and live preview's
- * credential too. `path` arrives decoded and a `Location` header cannot carry it raw, so the
- * platform `URL` percent-encodes it. `href` is absolute (Vike's `urlParsed.href`), so a path that
- * starts `//` stays a path on that origin.
+ * `href` with its path swapped for `path` in `locale`, for a redirect: the query string and the
+ * hash ride along, so a `?utm_source` survives the hop, and live preview's credential too. `path`
+ * arrives decoded and a `Location` header cannot carry it raw, so the platform `URL` encodes it.
+ *
+ * An absolute `href` (the Worker's `request.url`) answers absolute, and a `//x` path stays a path
+ * on its origin. One with no origin answers a path: Vike's client router re-runs `+onBeforeRoute`
+ * with such an `href` and follows only a target that starts `/`. That path never starts `//`, which
+ * would name a host.
  */
 export function localeRedirectUrl(href: string, locale: Locale, path: string): string {
-  const url = new URL(href)
+  // The base only lets an origin-less `href` parse. Its host never reaches the answer.
+  const url = new URL(href, 'http://localhost')
 
   url.pathname = localePath(locale, path)
 
-  return url.toString()
+  if (!href.startsWith('/')) {
+    return url.toString()
+  }
+
+  return `${url.pathname.replace(/^\/{2,}/, '/')}${url.search}${url.hash}`
 }
 
 /**

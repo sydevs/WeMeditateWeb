@@ -135,21 +135,19 @@ describe('localeRedirectUrl', () => {
     expect(localeRedirectUrl(`${ORIGIN}/it/about?a=b`, 'en', '/about')).toBe(`${ORIGIN}/about?a=b`)
   })
 
-  it('encodes the path, which arrives decoded, and leaves the query as it came', () => {
-    // `urlPathname` is decoded: a native-letter slug, a stray control character.
-    expect(localeRedirectUrl(`${ORIGIN}/bg/x?a=%D1%81&b=1`, 'en', '/софия/a b')).toBe(
-      `${ORIGIN}/%D1%81%D0%BE%D1%84%D0%B8%D1%8F/a%20b?a=%D1%81&b=1`,
-    )
-    expect(localeRedirectUrl(`${ORIGIN}/it/x`, 'en', '/\u0000/about')).toBe(`${ORIGIN}/%00/about`)
+  it('encodes a native-letter path for a Location header, and leaves the query and hash alone', () => {
+    // `urlPathname` arrives decoded, and a raw Cyrillic path makes `Headers` throw.
+    const target = localeRedirectUrl(`${ORIGIN}/bg/x?a=%D1%81&b=1#top`, 'en', '/софия/a b')
+
+    expect(target).toBe(`${ORIGIN}/%D1%81%D0%BE%D1%84%D0%B8%D1%8F/a%20b?a=%D1%81&b=1#top`)
+    expect(() => new Headers({ location: target })).not.toThrow()
   })
 
-  it('is a valid Location value for a non-ASCII slug, with the query intact', () => {
-    // A raw Cyrillic path throws in `Headers`; the encoded one is accepted and round-trips.
-    const target = localeRedirectUrl(`${ORIGIN}/bg/x?utm_source=x&q=1#top`, 'en', '/медитация')
-
-    expect(() => new Headers({ location: target })).not.toThrow()
-    expect(target).toBe(`${ORIGIN}/%D0%BC%D0%B5%D0%B4%D0%B8%D1%82%D0%B0%D1%86%D0%B8%D1%8F?utm_source=x&q=1#top`)
-    expect(new URL(target).pathname).not.toMatch(/[^\x21-\x7e]/)
+  it('answers a path for an href with no origin, as Vike’s client router has it', () => {
+    expect(localeRedirectUrl('/en/about?a=b#c', 'en', '/about')).toBe('/about?a=b#c')
+    expect(localeRedirectUrl('/about?a=b', 'fr', '/about')).toBe('/fr/about?a=b')
+    // A reference starting `//` would name a host.
+    expect(localeRedirectUrl('/en//evil.com/x?a=1', 'en', '//evil.com/x')).toBe('/evil.com/x?a=1')
   })
 })
 

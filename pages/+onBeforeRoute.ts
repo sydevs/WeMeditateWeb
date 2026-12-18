@@ -23,7 +23,7 @@ export function onBeforeRoute(pageContext: PageContext) {
   // `normalizeContentPath` undoes the `/index` below, so `/en` lands on the
   // home page instead of its 200 duplicate.
   if (prefixed && locale === DEFAULT_LOCALE) {
-    throw redirect(localeRedirectUrl(href, DEFAULT_LOCALE, normalizeContentPath(pathWithoutLocale)), 301)
+    throw redirect(localeRedirectUrl(href, locale, normalizeContentPath(pathWithoutLocale)), 301)
   }
 
   if (requestedIndex) {
