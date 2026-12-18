@@ -1,6 +1,6 @@
 import { Link } from '@/components/atoms'
 
-export interface TableOfContentsProps {
+interface TableOfContentsProps {
   /** Optional heading shown above the list (for example "In this article"). */
   title?: string
   /** The entries, in document order; `id` is the heading id each one links to. */

@@ -35,7 +35,7 @@ describe('tocLinks', () => {
   })
 
   it('leaves out an entry whose text has no anchor, and keeps the text it links', () => {
-    expect(tocLinks([{ text: '  ' }, { text: null }, { text: 'Why?' }])).toEqual([
+    expect(tocLinks([{ text: '  ' }, { text: '?!' }, { text: 'Why?' }])).toEqual([
       { id: 'why', text: 'Why?' },
     ])
   })

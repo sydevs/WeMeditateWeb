@@ -5,6 +5,7 @@
 
 import { isPopulated } from '@/lib/content/payload-relationships'
 import { slugify } from '@/lib/urls/slugify'
+import type { TableOfContentsHeadings } from '@/types/payload/payload-types'
 
 /** One Lexical node, as far as text extraction and heading numbering care. */
 interface TextualNode {
@@ -78,12 +79,6 @@ export function headingAnchorId(node: unknown, parent: unknown, childIndex: numb
   return anchorFor(slug, occurrence)
 }
 
-/** One stored table-of-contents entry, as far as resolving its anchor goes. */
-interface TocEntry {
-  text?: string | null
-  occurrence?: number | null
-}
-
 /**
  * The links a stored table of contents draws, each to the id of its own heading. An entry with no
  * anchor in its text is left out. One carrying its `occurrence` takes that heading's id; one stored
@@ -93,8 +88,10 @@ interface TocEntry {
  * shortcut: an entry without an `occurrence` is placed by order among the entries, wrong when an
  * alike heading was left out of the list. Upgrade once every stored list carries its occurrences.
  */
-export function tocLinks(entries: readonly TocEntry[]): { id: string; text: string }[] {
-  const slugs = entries.map((entry) => slugify(entry.text ?? ''))
+export function tocLinks(
+  entries: readonly Pick<TableOfContentsHeadings[number], 'text' | 'occurrence'>[],
+): { id: string; text: string }[] {
+  const slugs = entries.map((entry) => slugify(entry.text))
   const stored = entries.map((entry, i) =>
     slugs[i] &&
     typeof entry.occurrence === 'number' &&
@@ -118,7 +115,7 @@ export function tocLinks(entries: readonly TocEntry[]): { id: string; text: stri
       claimed.add(id)
     }
 
-    return id ? [{ id, text: entry.text ?? '' }] : []
+    return id ? [{ id, text: entry.text }] : []
   })
 }
 
