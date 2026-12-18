@@ -37,7 +37,7 @@ export async function data(pageContext: PageContextServer): Promise<LecturePageD
   const mayFallBackToEnglish = !preview.active && pageContext.locale !== DEFAULT_LOCALE
 
   const [base, site] = await Promise.all([
-    loadLecture(pageContext, mayFallBackToEnglish ? { fallbackLocale: 'none' } : {}),
+    loadLecture(pageContext, mayFallBackToEnglish ? 'none' : undefined),
     loadSiteContext(pageContext),
   ])
   const route = seoRoute(pageContext, site.t)
