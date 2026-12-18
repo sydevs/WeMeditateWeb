@@ -8,15 +8,14 @@ import { slugify } from '@/lib/urls/slugify'
 
 /** One Lexical node, as far as text extraction cares. */
 interface TextualNode {
+  type?: unknown
   text?: unknown
   children?: unknown
 }
 
 /**
- * The plain text of a list of Lexical nodes, concatenated.
- *
- * The heading converter builds an anchor id from one block's leaves and never
- * receives the raw text, so nothing is inserted between them.
+ * The plain text of a list of Lexical nodes, as `getTextContent()` reads it: a
+ * line break is `\n`, so SahajCloud's stored entry text slugifies the same way.
  */
 function getNodeText(nodes: unknown): string {
   if (!Array.isArray(nodes)) {
@@ -27,6 +26,9 @@ function getNodeText(nodes: unknown): string {
     .map((node) => {
       if (!isPopulated<TextualNode>(node)) {
         return ''
+      }
+      if (node.type === 'linebreak') {
+        return '\n'
       }
       if (typeof node.text === 'string') {
         return node.text
@@ -50,22 +52,19 @@ function headingSlug(node: unknown): string {
     : ''
 }
 
-/** The id of the `occurrence`th heading (from 0) that slugifies to `slug`. */
+/**
+ * The id of the `occurrence`th heading (from 0) that slugifies to `slug`. `slugify`
+ * folds non-letter runs into one hyphen, so no slug holds `--` and a suffix is unique.
+ */
 function anchorFor(slug: string, occurrence: number): string {
   return occurrence === 0 ? slug : `${slug}--${occurrence + 1}`
 }
 
 /**
- * A heading's anchor id: its slugified text, with `--2`, `--3` appended to each
- * later heading that slugifies the same way. Two alike headings otherwise share
- * one id, and a browser jumps to the first of them. `slugify` folds every run
- * of non-letters into one hyphen, so no heading's own slug contains `--` and a
- * suffixed id can never equal another heading's plain slug.
+ * A heading's anchor id: its slug, with `--2`, `--3` on each later heading that slugifies alike.
  *
- * ⚠ Cross-repo contract: the suffix is SahajCloud's stored `occurrence` plus
- * one, counted the same way — over the document's top-level headings, in order
- * (`stampOccurrences`, sydevs/SahajCloud#1207). Change both together, or a
- * stored table-of-contents entry resolves to the wrong heading.
+ * ⚠ Cross-repo contract: the suffix is SahajCloud's stored `occurrence` plus one, counted
+ * over top-level headings in order (`stampOccurrences`, sydevs/SahajCloud#1207). Change both together.
  */
 export function headingAnchorId(node: unknown, parent: unknown, childIndex: number): string {
   const slug = headingSlug(node)
@@ -99,11 +98,21 @@ interface TocEntry {
  * The heading id each stored table-of-contents entry links to, `''` for an
  * entry whose text has no anchor. An entry carrying its `occurrence` takes the
  * id of that heading directly. One stored before the ordinal existed has none,
- * so it takes the next unused occurrence of its slug, in entry order: right
+ * so it takes the lowest occurrence of its slug no other entry claims, in entry order: right
  * unless the editor left an alike heading out of the list.
  */
 export function tocAnchorIds(entries: readonly TocEntry[]): string[] {
-  const seen = new Map<string, number>()
+  const hasOrdinal = (entry: TocEntry): entry is TocEntry & { occurrence: number } =>
+    typeof entry.occurrence === 'number' && entry.occurrence >= 0
+  const taken = new Map<string, Set<number>>()
+
+  for (const entry of entries) {
+    const slug = slugify(entry.text ?? '')
+
+    if (slug && hasOrdinal(entry)) {
+      taken.set(slug, (taken.get(slug) ?? new Set()).add(entry.occurrence))
+    }
+  }
 
   return entries.map((entry) => {
     const slug = slugify(entry.text ?? '')
@@ -111,15 +120,19 @@ export function tocAnchorIds(entries: readonly TocEntry[]): string[] {
     if (!slug) {
       return ''
     }
+    if (hasOrdinal(entry)) {
+      return anchorFor(slug, entry.occurrence)
+    }
 
-    const next = seen.get(slug) ?? 0
+    const used = taken.get(slug) ?? new Set<number>()
+    let occurrence = 0
 
-    seen.set(slug, next + 1)
+    while (used.has(occurrence)) {
+      occurrence++
+    }
+    taken.set(slug, used.add(occurrence))
 
-    return anchorFor(
-      slug,
-      typeof entry.occurrence === 'number' && entry.occurrence >= 0 ? entry.occurrence : next,
-    )
+    return anchorFor(slug, occurrence)
   })
 }
 

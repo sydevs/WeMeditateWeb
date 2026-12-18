@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactElement } from 'react'
 import { Music } from 'lucide-react'
 import { blockConverters } from './blockConverters'
+import { RichText } from './RichText'
+import { tocAnchorIds } from './lexical-helpers'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
 import type { Track } from '@/lib/media/audio'
 
@@ -145,6 +147,37 @@ describe('table-of-contents block converter', () => {
     expect(html).toContain('In this article')
   })
 
+  it('honours a stored occurrence over entry order', () => {
+    const html = renderToStaticMarkup(
+      tableOfContents({
+        node: {
+          fields: { headings: [{ slug: 'benefits', text: 'Benefits', level: 2, occurrence: 1 }] },
+        },
+      }),
+    )
+
+    expect(html).toContain('href="#benefits--2"')
+  })
+
+  it('mixes an entry with an occurrence and one without', () => {
+    const html = renderToStaticMarkup(
+      tableOfContents({
+        node: {
+          fields: {
+            headings: [
+              { slug: 'benefits', text: 'Benefits', level: 2, occurrence: 1 },
+              { slug: 'benefits', text: 'Benefits', level: 2 },
+            ],
+          },
+        },
+      }),
+    )
+
+    // The unnumbered entry is first in order, so it takes occurrence 0.
+    expect(html).toContain('href="#benefits--2"')
+    expect(html).toContain('href="#benefits"')
+  })
+
   it('links an entry stored without an occurrence by order of appearance', () => {
     const html = renderToStaticMarkup(
       tableOfContents({
@@ -174,5 +207,40 @@ describe('table-of-contents block converter', () => {
         }),
       ),
     ).toBe('')
+  })
+})
+
+describe('line breaks in a heading', () => {
+  it('slugify to the same anchor as the stored entry text', () => {
+    // SahajCloud stores `getTextContent()`, where a line break is "\n".
+    const [stored] = tocAnchorIds([{ text: 'Step one\nPart A' }])
+    const html = renderToStaticMarkup(
+      <RichText
+        content={{
+          root: {
+            type: 'root',
+            direction: 'ltr',
+            format: '',
+            indent: 0,
+            version: 1,
+            children: [
+              {
+                type: 'heading',
+                tag: 'h2',
+                version: 1,
+                children: [
+                  { type: 'text', text: 'Step one', version: 1 },
+                  { type: 'linebreak', version: 1 },
+                  { type: 'text', text: 'Part A', version: 1 },
+                ],
+              },
+            ],
+          },
+        }}
+      />,
+    )
+
+    expect(stored).toBe('step-one-part-a')
+    expect(html).toContain(`id="${stored}"`)
   })
 })

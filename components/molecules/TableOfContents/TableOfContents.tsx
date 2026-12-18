@@ -21,8 +21,10 @@ export function TableOfContents({ title, entries }: TableOfContentsProps) {
     <nav aria-label={title}>
       {title && <p>{title}</p>}
       <ul role="list">
-        {entries.map((entry) => (
-          <li key={entry.id}>
+        {entries.map((entry, index) => (
+          // An old entry and a new one can resolve to the same id, so the index joins the key.
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- see above
+          <li key={`${entry.id}-${index}`}>
             <Link href={`#${entry.id}`} variant="unstyled">
               {entry.text}
             </Link>

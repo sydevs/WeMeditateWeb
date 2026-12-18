@@ -5,7 +5,8 @@
  * The current design was removed ahead of a redesign (#404) and its block components with it.
  * What stays is the one block whose data the server resolves (`server/content-index.ts`), drawn
  * as a plain list so that reading keeps being exercised on real pages, and the table of contents,
- * whose links must match the heading ids; every other block type has no entry and renders nothing. The field helpers are still in `lib/content/blocks.ts`.
+ * whose links must match the heading ids. Every other block type has no entry and renders nothing.
+ * The field helpers are still in `lib/content/blocks.ts`.
  */
 
 import type { JSXConverters } from '@payloadcms/richtext-lexical/react'
