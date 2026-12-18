@@ -1,9 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    // knip's Vike plugin follows `{pages,renderer}/**/+*` only, and `pages/+config.ts` names the
-    // Hono entry as a plain string. Move this line when that one moves.
-    "server/entry.ts"
+    // knip's Vike plugin follows `{pages,renderer}/**/+*` only, so the Worker entry at the root
+    // is invisible to it. Move this line when that file moves.
+    "+server.ts"
   ],
   "ignore": [
     // A `contractSync` copy of SahajCloud's file: the loop replaces it wholesale on main, so an

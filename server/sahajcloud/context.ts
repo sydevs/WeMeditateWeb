@@ -5,7 +5,7 @@
  * baseURL). A caller does not pass these values explicitly.
  *
  * Usage:
- * - In server/entry.ts, register the contextStorage() middleware.
+ * - In +server.ts, register the contextStorage() middleware.
  * - In SahajCloud client functions, call getSahajCloudContext() to read the config.
  */
 
@@ -19,7 +19,7 @@ import { apiKeySchema, baseUrlSchema } from '@/server/validation'
  *
  * This defines only runtime bindings. `PUBLIC__*` variables are
  * build-time: Vite embeds them from `.env.production`, and code reads
- * them through `import.meta.env`, not `context.env`.
+ * them through `import.meta.env.PUBLIC__*`, not `context.env`.
  */
 export type SahajCloudEnv = {
   Bindings: {
@@ -61,9 +61,11 @@ function tryGetContext(): Context<SahajCloudEnv> | undefined {
  * Uses Zod for validation with clear error messages.
  *
  * Configuration sources:
- * - apiKey: Cloudflare Workers context (runtime secret) or import.meta.env (dev)
- * - baseURL: import.meta.env (build-time, from .env.production or .env.local);
- *   only development falls back to a local SahajCloud
+ * - apiKey: Cloudflare Workers context (runtime secret), or `SAHAJCLOUD_API_KEY` from Vite's
+ *   env in dev. That name follows `import.meta.env.` in code only, never in prose: Vike
+ *   inlines the value there too
+ * - baseURL: `import.meta.env.PUBLIC__SAHAJCLOUD_URL` (build-time, from .env.production or
+ *   .env.local); only development falls back to a local SahajCloud
  *
  * @returns SahajCloud configuration with apiKey and baseURL
  * @throws Error if configuration validation fails

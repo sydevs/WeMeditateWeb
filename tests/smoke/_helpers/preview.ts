@@ -280,6 +280,17 @@ export function metaContent(html: string, key: string): string[] {
     .map((meta) => meta.getAttribute('content') ?? '')
 }
 
+/**
+ * Every `<loc>` a sitemap document lists, in document order.
+ *
+ * Parsed, not matched: `buildSitemapXml` escapes a `&` in a slug, so a pattern over the raw string
+ * reads `&amp;` as part of the URL. The HTML parser handles the namespaced `xhtml:link` children
+ * fine — only the `<loc>` text is read.
+ */
+export function sitemapLocs(xml: string): string[] {
+  return [...documentOf(xml).querySelectorAll('loc')].map((loc) => loc.textContent ?? '')
+}
+
 /** Every `<link rel="…">` on the page, as its attributes, in document order. */
 export function linkAttrs(html: string, rel: string): Record<string, string>[] {
   return [...documentOf(html).querySelectorAll(`link[rel="${rel}"]`)].map((link) =>

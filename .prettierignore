@@ -16,7 +16,7 @@ pnpm-lock.yaml
 lib/legacy-redirects/map.generated.json
 data/legacy-redirects/
 
-# Copies from sydevs/claude-workflow. `audit-contracts` checks the rule's canonical block against
+# Copies from sydevs/claude-workflow. `nightly-audit-contracts` checks the rule's canonical block against
 # claude-workflow's docs/code-comments.md; the workflow is that repo's own file, kept alike in
 # every sydevs repo.
 docs/rules/code-comments.md

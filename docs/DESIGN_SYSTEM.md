@@ -215,12 +215,13 @@ for it only when composition does not work.
 
 - Serve images as WebP with a `<picture>` fallback.
 - **A page's hero needs `loading="eager"` and `fetchPriority="high"`, never a CSS
-  `background-image`.** `<Image priority sizes="...">` sets both, and React hoists a
-  `<link rel="preload" as="image">` for any image that is not `loading="lazy"` — but not inside a
-  `<picture>`, which trades the preload for the WebP fallback above. Set it on one or two images
-  per page; the prop's own docs say why marking everything prioritizes nothing. A hero that must
-  fill a sized parent hand-rolls its `<img>`, because the atom's container owns that layout and
-  #145 deferred a fill mode. The meditation player's frame is the worked example.
+  `background-image`.** Pass both to `<Image>`, which spreads a caller's props after its own
+  `loading="lazy"` so they win. React hoists a `<link rel="preload" as="image">` for any image
+  that is not `loading="lazy"` — but not inside a `<picture>`, which trades the preload for the
+  WebP fallback above. Set them on one or two images per page; marking everything prioritizes
+  nothing. A hero that must fill a sized parent hand-rolls its `<img>`, because the atom's
+  container owns that layout and #145 deferred a fill mode. The meditation player's frame is the
+  worked example.
 - **A component's first-render state must produce visible markup.** Gating an element on
   `opacity-0` until a `useState(true)` clears ships it invisible from the server and out of LCP
   contention. Enter a loading state only after the first render (#145).
