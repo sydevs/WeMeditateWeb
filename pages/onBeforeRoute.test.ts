@@ -106,8 +106,8 @@ describe('onBeforeRoute', () => {
   })
 
   it('answers a path in the browser, where Vike’s href has no origin', () => {
-    // The client router follows a target only when it starts with `/`, and renders the error page
-    // for a hook that throws anything but an abort, as `new URL` on a bare path does.
+    // A target that starts `/` is a client-side navigation and any other a full page load, and a
+    // hook that throws a plain error, as `new URL` does on a bare path, renders the error page.
     expect(thrownRedirect('/en/about', '?x=1', '').url).toBe('/about?x=1')
     expect(thrownRedirect('/index', '', '').url).toBe('/')
     expect(thrownRedirect('/fr/index', '', '').url).toBe('/fr')

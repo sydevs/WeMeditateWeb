@@ -251,10 +251,10 @@ export function localeUrl(origin: string, locale: Locale, path: string): string 
  * hash ride along, so a `?utm_source` survives the hop, and live preview's credential too. `path`
  * arrives decoded and a `Location` header cannot carry it raw, so the platform `URL` encodes it.
  *
- * An absolute `href` (the Worker's `request.url`) answers absolute, and a `//x` path stays a path
- * on its origin. One with no origin answers a path: Vike's client router re-runs `+onBeforeRoute`
- * with such an `href` and follows only a target that starts `/`. That path never starts `//`, which
- * would name a host.
+ * An absolute `href` (the Worker's `request.url`) answers absolute. One with no origin answers a
+ * path: Vike's client router re-runs `+onBeforeRoute` with a bare path, which `new URL` throws on,
+ * and treats a target that does not start `/` as a full page load. That path never starts `//`,
+ * which would name a host.
  */
 export function localeRedirectUrl(href: string, locale: Locale, path: string): string {
   // The base only lets an origin-less `href` parse. Its host never reaches the answer.

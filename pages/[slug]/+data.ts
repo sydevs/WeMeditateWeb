@@ -1,4 +1,4 @@
-/** Data fetching for pages in default locale (English). */
+/** Data for a CMS page, in the requested locale. */
 
 import type { PageContextServer } from 'vike/types'
 import type { Locale, Page, WebConfig } from '@/types/sahajcloud'
