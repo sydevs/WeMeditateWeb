@@ -25,7 +25,7 @@ refuses an `@/server/*` import anywhere a browser can load; only `pages/**/+data
 
 A locale prefix the site offers is not a promise the document is published there, so each content
 route settles it in its `+data.ts` with a **302** that keeps the query string
-(`localeRedirectUrl` in `lib/urls/urls.ts`). Never a 301: publishing the translation must change
+(`localeRedirectUrl` in `lib/urls/urls.ts`, which sets the path on a `URL` so a native-letter slug leaves encoded). Never a 301: publishing the translation must change
 where the address lands. None fires in a live-preview session, whose credential rides in the
 query, or for English itself, where it would loop.
 
@@ -34,9 +34,11 @@ query, or for English itself, where it would loop.
   failed read claims nothing, so the 404 stands.
 - **A meditation** is spoken in one language: on the full route, any other locale goes to the
   recording's, or to English where the site does not offer it. The embed route is left alone.
-- **A lecture** has no language, only a localized `title`, so it answers where it is asked and its
-  canonical names English until `getLectureTitleLocales` finds the title written there. Where that
-  read fails, the canonical stays self-referential.
+- **A lecture** has no language, only a localized `title`, so its full route reads it with Payload's
+  fallback off (`fallbackLocale: 'none'`, sent as `fallback-locale=none`) for a non-English locale,
+  in the one read it already makes. A title nobody wrote there comes back empty and the route goes
+  to the English address, as a page does. A lecture shown in its own locale is its own canonical.
+  The embed route keeps the fallback: it is framed on other sites.
 
 One chain stays by design: an old address's 301 to `/it/<slug>` from the redirect list, then the
 302 to `/<slug>`. Collapsing it would cache a language choice that must change with the

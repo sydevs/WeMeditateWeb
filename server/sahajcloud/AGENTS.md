@@ -87,18 +87,23 @@ fields defensively: a missing one degrades, it does not throw.
 A read with `locale: 'all'` returns every **localized** field as `{ locale: value }`, so a read
 for one document in one language must never use it.
 
-Use it only for a locale-agnostic fact. Today there are two: which locales a page is published in,
-and which locales a lecture's `title` is written in. `pages` opts into Payload's
-`versions.drafts.localizeStatus` upstream (SahajCloud#718), so `?locale=all&select[_status]=true`
-answers the first in one query. `getPageLocaleStatus` in [pages.ts](pages.ts) and
-`getLectureTitleLocales` in [lectures.ts](lectures.ts) are the only single-document reads that send
-`all`, and each doc owns why that is a second read, not a replacement.
+Use it only for a locale-agnostic fact. Today there is one: which locales a page is published in.
+`pages` opts into Payload's `versions.drafts.localizeStatus` upstream (SahajCloud#718), so
+`?locale=all&select[_status]=true` answers it in one query. `getPageLocaleStatus` in
+[pages.ts](pages.ts) is the only single-document read that sends `all`, and its doc owns why that
+is a second read, not a replacement.
+
+To ask whether one localized field is written in the requested locale, do not read twice: pass
+`fallbackLocale: 'none'` to `getDocumentById` / `getLecture`, which sends `fallback-locale=none`,
+and an unwritten field comes back empty. Pass the string: the SDK sends the parameter only for a
+truthy value, so `false` sends nothing. Only for a route that redirects on the answer, because it
+also blanks every other localized field in the read.
 
 **Only `pages` (and `app-cards`) carry the map.** `meditations` returns `_status` as a plain
 string and `lectures` omits it; neither claims a translation in a `hreflang` cluster, so
 `advertisedLocales` (`lib/seo/hreflang.ts`) answers an empty list. That is not silence about
-language: a meditation's address redirects to its recording's, and a lecture's canonical names
-English until its title is translated
+language: a meditation's address redirects to its recording's, and a lecture with no title in the
+requested locale redirects to English
 ([server/AGENTS.md](../AGENTS.md#an-untranslated-address-falls-back-to-english-in-one-step)).
 
 The API enforces it too: a read at a locale the page is not published in returns **zero docs**,
