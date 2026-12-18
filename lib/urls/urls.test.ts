@@ -136,11 +136,20 @@ describe('localeRedirectUrl', () => {
   })
 
   it('stays on the request’s origin for a path with a doubled slash', () => {
-    // `matchPageRoute` drops empty segments, so `/it//evil.com/about` reaches a page with this
+    // Vike 301s a doubled slash before routing, but not for a `.pageContext.json` request, where
+    // `matchPageRoute` drops the empty segment and `/it//evil.com/about` reaches a page with this
     // path. The origin in `href` is what keeps the redirect from being protocol-relative.
     expect(localeRedirectUrl(`${ORIGIN}/it//evil.com/about?x=1`, 'en', '//evil.com/about')).toBe(
       `${ORIGIN}//evil.com/about?x=1`,
     )
+  })
+
+  it('encodes the path, which arrives decoded, and leaves the query as it came', () => {
+    // `urlPathname` is decoded: a native-letter slug, a stray control character.
+    expect(localeRedirectUrl(`${ORIGIN}/bg/x?a=%D1%81&b=1`, 'en', '/софия/a b')).toBe(
+      `${ORIGIN}/%D1%81%D0%BE%D1%84%D0%B8%D1%8F/a%20b?a=%D1%81&b=1`,
+    )
+    expect(localeRedirectUrl(`${ORIGIN}/it/x`, 'en', '/\u0000/about')).toBe(`${ORIGIN}/%00/about`)
   })
 })
 

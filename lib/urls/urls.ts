@@ -250,12 +250,13 @@ export function localeUrl(origin: string, locale: Locale, path: string): string 
 /**
  * `href` with its path swapped for `path` in `locale`, for a redirect: the origin and the whole
  * query string ride along, so a `?utm_source` survives the hop, and live preview's credential too.
+ * `path` arrives decoded and a `Location` header cannot carry it raw, so it leaves encoded.
  *
- * `href` is Vike's `urlParsed.href`: `request.url` on the Worker, always absolute. Only `vike dev`
- * hands over a bare path, so a doubled-slash `path` (`//evil.com/x`) stays on this site: no guard.
+ * ⚠ Relies on `href` being absolute, as Vike's `urlParsed.href` is on the Worker (`request.url`):
+ * given a bare path, a doubled-slash `path` (`//evil.com/x`) would be a protocol-relative URL.
  */
 export function localeRedirectUrl(href: string, locale: Locale, path: string): string {
-  return modifyUrl(href, { pathname: localePath(locale, path) })
+  return encodeUrl(modifyUrl(href, { pathname: localePath(locale, path) }))
 }
 
 /**
