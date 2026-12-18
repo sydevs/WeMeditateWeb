@@ -110,9 +110,69 @@ describe('content-index block converter — dispatch', () => {
 
 describe('block coverage', () => {
   // The design was removed ahead of a redesign (#404). Only the block whose
-  // data the server resolves keeps a converter; the redesign adds the rest
+  // data the server resolves and the table of contents (whose anchors must
+  // match the heading ids, #266) keep a converter; the redesign adds the rest
   // here as it draws each one.
-  it('draws only the block the server resolves', () => {
-    expect(Object.keys(blockConverters)).toEqual(['content-index'])
+  it('draws only the server-resolved block and the table of contents', () => {
+    expect(Object.keys(blockConverters)).toEqual(['content-index', 'table-of-contents'])
+  })
+})
+
+type TocConverter = (args: { node: { fields: Record<string, unknown> } }) => ReactElement | null
+
+const tableOfContents = blockConverters['table-of-contents'] as unknown as TocConverter
+
+describe('table-of-contents block converter', () => {
+  it('links each entry to its own heading by the stored occurrence', () => {
+    const html = renderToStaticMarkup(
+      tableOfContents({
+        node: {
+          fields: {
+            title: 'In this article',
+            headings: [
+              { slug: 'step', text: 'Step', level: 2, occurrence: 0 },
+              { slug: 'step', text: 'Step', level: 2, occurrence: 1 },
+              { slug: 'step-2', text: 'Step 2', level: 2, occurrence: 0 },
+            ],
+          },
+        },
+      }),
+    )
+
+    expect(html).toContain('href="#step"')
+    expect(html).toContain('href="#step--2"')
+    expect(html).toContain('href="#step-2"')
+    expect(html).toContain('In this article')
+  })
+
+  it('links an entry stored without an occurrence by order of appearance', () => {
+    const html = renderToStaticMarkup(
+      tableOfContents({
+        node: {
+          fields: {
+            headings: [
+              { slug: 'a', text: 'Benefits', level: 2 },
+              { slug: 'b', text: 'Practice', level: 2 },
+              { slug: 'a', text: 'Benefits', level: 2 },
+            ],
+          },
+        },
+      }),
+    )
+
+    expect(html).toContain('href="#benefits"')
+    expect(html).toContain('href="#benefits--2"')
+    expect(html).toContain('href="#practice"')
+  })
+
+  it('renders nothing for no headings, and skips an entry with no anchor', () => {
+    expect(renderToStaticMarkup(tableOfContents({ node: { fields: {} } }))).toBe('')
+    expect(
+      renderToStaticMarkup(
+        tableOfContents({
+          node: { fields: { headings: [{ slug: '', text: '  ', level: 2 }] } },
+        }),
+      ),
+    ).toBe('')
   })
 })

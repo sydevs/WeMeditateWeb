@@ -108,11 +108,27 @@ describe('<RichText>', () => {
       />,
     )
 
-    // `-2`, `-3` is SahajCloud's stored `occurrence` plus one, so a stored
+    // `--2`, `--3` is SahajCloud's stored `occurrence` plus one, so a stored
     // table-of-contents entry resolves to the heading it was stamped against.
     expect(html).toBe(
       '<h2 id="benefits">Benefits</h2><p>Body</p><h2 id="practice">Practice</h2>' +
-        '<h2>   </h2><h2 id="benefits-2">Benefits</h2><h2 id="benefits-3">Benefits!</h2>',
+        '<h2>   </h2><h2 id="benefits--2">Benefits</h2><h2 id="benefits--3">Benefits!</h2>',
+    )
+  })
+
+  it('keeps a heading whose own words slugify to a suffixed id apart from the suffixed one', () => {
+    const heading = (value: string) => ({
+      type: 'heading',
+      tag: 'h2',
+      children: [text(value)],
+      version: 1,
+    })
+    const html = renderToStaticMarkup(
+      <RichText content={editorState([heading('Step'), heading('Step 2'), heading('Step')])} />,
+    )
+
+    expect(html).toBe(
+      '<h2 id="step">Step</h2><h2 id="step-2">Step 2</h2><h2 id="step--2">Step</h2>',
     )
   })
 

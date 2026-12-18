@@ -50,10 +50,17 @@ function headingSlug(node: unknown): string {
     : ''
 }
 
+/** The id of the `occurrence`th heading (from 0) that slugifies to `slug`. */
+function anchorFor(slug: string, occurrence: number): string {
+  return occurrence === 0 ? slug : `${slug}--${occurrence + 1}`
+}
+
 /**
- * A heading's anchor id: its slugified text, with `-2`, `-3` appended to each
+ * A heading's anchor id: its slugified text, with `--2`, `--3` appended to each
  * later heading that slugifies the same way. Two alike headings otherwise share
- * one id, and a browser jumps to the first of them.
+ * one id, and a browser jumps to the first of them. `slugify` folds every run
+ * of non-letters into one hyphen, so no heading's own slug contains `--` and a
+ * suffixed id can never equal another heading's plain slug.
  *
  * ⚠ Cross-repo contract: the suffix is SahajCloud's stored `occurrence` plus
  * one, counted the same way — over the document's top-level headings, in order
@@ -79,11 +86,41 @@ export function headingAnchorId(node: unknown, parent: unknown, childIndex: numb
     }
   }
 
-  // shortcut: a heading whose own words slugify to `<slug>-2` still collides with
-  // the second heading of `<slug>`. Upgrade when an editor reports it — the id
-  // would then have to avoid every other heading's slug, and `stampOccurrences`
-  // upstream would have to agree.
-  return occurrence === 0 ? slug : `${slug}-${occurrence + 1}`
+  return anchorFor(slug, occurrence)
+}
+
+/** One stored table-of-contents entry, as far as resolving its anchor goes. */
+interface TocEntry {
+  text?: string | null
+  occurrence?: number | null
+}
+
+/**
+ * The heading id each stored table-of-contents entry links to, `''` for an
+ * entry whose text has no anchor. An entry carrying its `occurrence` takes the
+ * id of that heading directly. One stored before the ordinal existed has none,
+ * so it takes the next unused occurrence of its slug, in entry order: right
+ * unless the editor left an alike heading out of the list.
+ */
+export function tocAnchorIds(entries: readonly TocEntry[]): string[] {
+  const seen = new Map<string, number>()
+
+  return entries.map((entry) => {
+    const slug = slugify(entry.text ?? '')
+
+    if (!slug) {
+      return ''
+    }
+
+    const next = seen.get(slug) ?? 0
+
+    seen.set(slug, next + 1)
+
+    return anchorFor(
+      slug,
+      typeof entry.occurrence === 'number' && entry.occurrence >= 0 ? entry.occurrence : next,
+    )
+  })
 }
 
 /**
