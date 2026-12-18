@@ -103,6 +103,28 @@ describe('the full meditation route', () => {
     expect(await redirectOf('en')).toBeNull()
   })
 
+  it('treats a recording with no language as one nobody offers: English', async () => {
+    // `locale` is required upstream, but a read that drops it must not strand a reader on a
+    // non-English address with no recording language to send them to.
+    loadMeditation.mockResolvedValue({
+      meditation: { id: 7, title: 'Morning' },
+      musicTracks: [],
+      locale: 'de',
+      id: '7',
+    })
+
+    expect(await redirectOf('de')).toEqual({ url: '/meditations/7', status: 302 })
+
+    loadMeditation.mockResolvedValue({
+      meditation: { id: 7, title: 'Morning', locale: null },
+      musicTracks: [],
+      locale: 'en',
+      id: '7',
+    })
+
+    expect(await redirectOf('en')).toBeNull()
+  })
+
   it('serves the recording’s own address', async () => {
     recordedIn('de', 'de')
 

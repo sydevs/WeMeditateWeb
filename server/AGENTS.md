@@ -43,8 +43,25 @@ whose credential rides in the query, or for English itself, where it would loop.
   always self-referential: a meditation or lecture makes no `hreflang` claim but does name a
   language.
 
-The one permitted chain: an old address may 301 to `/it/<slug>` from the redirect list, then 302 to
-`/<slug>` here. Collapsing it would cache a language choice that must change with the translation.
+A redirect built from `urlParsed.href` stays on this site whatever the path. The Worker's
+`urlOriginal` is `request.url`, which is always absolute, so `/ru//evil.com/about` (which
+`matchPageRoute` reaches, dropping the empty segment) answers `https://<host>//evil.com/about`
+and never the protocol-relative `//evil.com/about`. Only `vike dev` hands Vike a bare path, so no
+guard belongs here, and `pages/+onBeforeRoute.ts`'s `/en` strip needs none either.
+
+Chains that remain, because ending them takes a second SahajCloud read this hook does not make:
+
+- **`/ru/wrong/kundalini` → `/wrong/kundalini` → the canonical.** The missing page's real path is
+  the English document's, which is not in hand; the hop to English carries the path as asked.
+- **`/ru/<homeslug>` → `/<homeslug>` → `/`**, when the home page is unpublished in Russian: that
+  locale's config names no home page (a bare id), so the slug is unknown here. Where it is
+  published, the home-slug branch above sends the request straight to `/ru`.
+- **An old address 301 to `/it/<slug>` from the redirect list, then 302 to `/<slug>`.** The one
+  permitted chain: collapsing it would cache a language choice that must change with the translation.
+
+The meditation route reads the document, its songs and the site context in parallel before it
+decides. Deciding from the document alone would serialize the songs read for every reader to spare
+the rare redirect, and both reads are edge-cached.
 
 ## The one write: a public submission, proxied same-origin
 
