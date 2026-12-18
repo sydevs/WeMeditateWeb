@@ -148,6 +148,8 @@ describe('localeRedirectUrl', () => {
     expect(localeRedirectUrl('/about?a=b', 'fr', '/about')).toBe('/fr/about?a=b')
     // A reference starting `//` would name a host.
     expect(localeRedirectUrl('/en//evil.com/x?a=1', 'en', '//evil.com/x')).toBe('/evil.com/x?a=1')
+    // No origin and no leading slash either: the synthetic base must not reach the answer.
+    expect(localeRedirectUrl('about?a=b', 'fr', '/about')).toBe('/fr/about?a=b')
   })
 })
 

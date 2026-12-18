@@ -262,7 +262,7 @@ export function localeRedirectUrl(href: string, locale: Locale, path: string): s
 
   url.pathname = localePath(locale, path)
 
-  if (!href.startsWith('/')) {
+  if (URL.canParse(href)) {
     return url.toString()
   }
 
