@@ -95,8 +95,11 @@ answers the first in one query. `getPageLocaleStatus` in [pages.ts](pages.ts) an
 `all`, and each doc owns why that is a second read, not a replacement.
 
 **Only `pages` (and `app-cards`) carry the map.** `meditations` returns `_status` as a plain
-string and `lectures` omits it; neither makes a per-locale claim, so `advertisedLocales`
-(`lib/seo/hreflang.ts`) answers an empty list.
+string and `lectures` omits it; neither claims a translation in a `hreflang` cluster, so
+`advertisedLocales` (`lib/seo/hreflang.ts`) answers an empty list. That is not silence about
+language: a meditation's address redirects to its recording's, and a lecture's canonical names
+English until its title is translated
+([server/AGENTS.md](../AGENTS.md#an-untranslated-address-falls-back-to-english-in-one-step)).
 
 The API enforces it too: a read at a locale the page is not published in returns **zero docs**,
 not a fallback. So a page renders only in a locale it is published in, and its canonical is
