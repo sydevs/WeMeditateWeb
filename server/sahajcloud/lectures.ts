@@ -17,12 +17,14 @@ import type { LocalizedQueryOptions } from './query'
  *
  * @param options.id - The lecture document ID
  * @param options.locale - The locale to retrieve the lecture in
+ * @param options.fallbackLocale - `'none'` leaves a `title` nobody wrote in `locale` empty
  * @param options.preview - If true, fetch draft data
  * @returns The lecture document, or null if not found
  */
 export async function getLecture(
   options: LocalizedQueryOptions & {
     id: string
+    fallbackLocale?: 'none'
     preview?: boolean
     previewToken?: string
   },

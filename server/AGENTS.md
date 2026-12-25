@@ -21,6 +21,32 @@ refuses an `@/server/*` import anywhere a browser can load; only `pages/**/+data
 `+onBeforeRender.ts` and the `_` loaders they call may reach in. The SahajCloud read rules are in
 [sahajcloud/AGENTS.md](sahajcloud/AGENTS.md).
 
+## An untranslated address falls back to English in one step
+
+A locale prefix the site offers is not a promise the document is published there, so each content
+route settles it in its `+data.ts` with a **302** that keeps the query string
+(`localeRedirectUrl` in `lib/urls/urls.ts`, which leaves the target percent-encoded). Never a 301:
+publishing the translation must change where the address lands. None fires in a live-preview
+session, whose credential rides in the query. A page's and a lecture's never fires for English,
+where it would loop.
+
+- **A page** unpublished in the requested locale goes to its English address when English is
+  published **and** offered (`advertisedLocales`, from the status read already in the hook). A
+  failed read claims nothing, so the 404 stands.
+- **A meditation** is spoken in one language: on the full route, any other locale goes to the
+  recording's, or to English where the site does not offer it. The embed route is left alone.
+- **A lecture** has no language, only a localized `title`. For a non-English locale its full route
+  reads it with Payload's fallback off (`fallbackLocale: 'none'`, sent as `fallback-locale=none`),
+  in the one read it already makes, so a title nobody wrote there comes back empty and the route
+  goes to the English address. A lecture shown in its own locale is its own canonical. The embed
+  route keeps the fallback: it is framed on other sites. The check runs after the site context
+  settles, so a locale the site does not offer still answers 404.
+
+One chain stays by design: an old address's 301 to `/it/<slug>` from the redirect list, then the
+302 to `/<slug>`. Collapsing it would cache a language choice that must change with the
+translation. The two that stay for want of a read are `shortcut:` comments in
+`pages/[slug]/+data.ts`.
+
 ## The one write: a public submission, proxied same-origin
 
 Every contact and subscribe form posts to `POST /api/submissions`

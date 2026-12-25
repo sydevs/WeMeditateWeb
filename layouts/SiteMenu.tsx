@@ -61,7 +61,7 @@ export function SiteHeader({ nav }: { nav: SiteNav }) {
  * The footer: the information pages, the offered languages, the copyright line.
  *
  * Each language links to the current page in that language. Where the page is
- * not published there, the link 404s today; the English fallback is #406.
+ * not published there, the link answers a 302 to the English page (#406).
  */
 export function SiteFooter({ nav, year }: { nav: SiteNav; year: number }) {
   const t = useT()

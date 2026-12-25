@@ -9,11 +9,16 @@
 import { describe, it, expect } from 'vitest'
 import { onBeforeRoute } from './+onBeforeRoute'
 
-/** A minimal `urlParsed`, enough for the hook's three reads. */
-function ctx(pathname: string, search = '') {
+const ORIGIN = 'https://wemeditate.com'
+
+/**
+ * A minimal `urlParsed`, enough for the hook's three reads. `origin` is empty for the browser,
+ * where Vike's `href` is a bare path.
+ */
+function ctx(pathname: string, search = '', origin = ORIGIN) {
   return {
     urlParsed: {
-      href: `https://wemeditate.com${pathname}${search}`,
+      href: `${origin}${pathname}${search}`,
       pathname,
       searchOriginal: search || null,
     },
@@ -35,25 +40,31 @@ interface AbortError {
 }
 
 /**
- * The redirect a path throws, read off the abort.
+ * The redirect a path throws, as the abort carries it.
  *
  * `routeOf` returns before the throw, so a spec that asserts a target has to
  * catch the abort instead of calling the hook for its result.
  */
-function redirectOf(pathname: string, search = '') {
+function thrownRedirect(pathname: string, search = '', origin = ORIGIN) {
   try {
-    onBeforeRoute(ctx(pathname, search))
+    onBeforeRoute(ctx(pathname, search, origin))
   } catch (error) {
     const target = (error as AbortError)._pageContextAbort?._urlRedirect
 
     if (!target) throw error
 
-    const url = new URL(target.url)
-
-    return { path: url.pathname, search: url.search, status: target.statusCode }
+    return target
   }
 
   throw new Error(`${pathname} rendered instead of redirecting`)
+}
+
+/** The target's parts, which `new URL` has already encoded. */
+function redirectOf(pathname: string, search = '') {
+  const target = thrownRedirect(pathname, search)
+  const url = new URL(target.url)
+
+  return { path: url.pathname, search: url.search, status: target.statusCode }
 }
 
 describe('onBeforeRoute', () => {
@@ -85,6 +96,22 @@ describe('onBeforeRoute', () => {
   it('redirects an explicit /en prefix to the bare path', () => {
     // English is served without a prefix, so /en/x is a permanent redirect.
     expect(redirectOf('/en/about')).toEqual({ path: '/about', search: '', status: 301 })
+  })
+
+  it('spells a native-letter slug percent-encoded in the Location it throws', () => {
+    // `pathname` arrives decoded; a raw Cyrillic path would make `Headers` throw on the response.
+    expect(thrownRedirect('/en/софия', '?x=1').url).toBe(
+      `${ORIGIN}/%D1%81%D0%BE%D1%84%D0%B8%D1%8F?x=1`,
+    )
+  })
+
+  it('answers a path in the browser, where Vike’s href has no origin', () => {
+    // A target that starts `/` is a client-side navigation and any other a full page load, and a
+    // hook that throws a plain error, as `new URL` does on a bare path, renders the error page.
+    expect(thrownRedirect('/en/about', '?x=1', '').url).toBe('/about?x=1')
+    expect(thrownRedirect('/index', '', '').url).toBe('/')
+    expect(thrownRedirect('/fr/index', '', '').url).toBe('/fr')
+    expect(thrownRedirect('/map/world', '', '').url).toBe('/map')
   })
 
   it('keeps the query string on that redirect', () => {
