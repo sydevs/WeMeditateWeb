@@ -71,6 +71,72 @@ describe('content-index block converter — dispatch', () => {
     expect(html).toContain('Feel Calm')
   })
 
+  it('user-choices → one link per mood, at the meditation for the resolved slot', () => {
+    const html = renderToStaticMarkup(
+      convertCI({
+        type: 'user-choices',
+        resolvedSlot: 'evening',
+        resolvedMoods: [
+          {
+            id: '4',
+            title: 'Calm',
+            color: '#0f766e',
+            iconUrl: 'https://assets.sydevelopers.com/calm.svg',
+            slots: { morning: '/meditations/105', evening: '/meditations/107' },
+          },
+        ],
+      }),
+    )
+
+    expect(html).toMatch(
+      /^<ul role="list"><li><a [^>]*href="\/meditations\/107"[^>]*>Calm<\/a><\/li><\/ul>$/,
+    )
+    // The bare render draws no icon and no colour; both are there for the redesign.
+    expect(html).not.toContain('calm.svg')
+    expect(html).not.toContain('#0f766e')
+  })
+
+  it('user-choices → the earliest slot when there was no zone to resolve one', () => {
+    const html = renderToStaticMarkup(
+      convertCI({
+        type: 'user-choices',
+        resolvedSlot: null,
+        resolvedMoods: [
+          {
+            id: '4',
+            title: 'Calm',
+            color: null,
+            iconUrl: null,
+            slots: { afternoon: '/meditations/106', evening: '/meditations/107' },
+          },
+        ],
+      }),
+    )
+
+    expect(html).toContain('href="/meditations/106"')
+  })
+
+  it('user-choices → the earliest slot for a mood the resolved hour has no meditation in', () => {
+    const html = renderToStaticMarkup(
+      convertCI({
+        type: 'user-choices',
+        resolvedSlot: 'morning',
+        resolvedMoods: [
+          {
+            id: '4',
+            title: 'Calm',
+            color: null,
+            iconUrl: null,
+            slots: { evening: '/meditations/107' },
+          },
+        ],
+      }),
+    )
+
+    // It falls back rather than dropping a mood the visitor can still open.
+    expect(html).toContain('href="/meditations/107"')
+  })
+
   it('songs → MusicLibrary with tracks + music-tag filters', () => {
     const el = convertCI({
       type: 'songs',
@@ -105,6 +171,17 @@ describe('content-index block converter — dispatch', () => {
     expect(convertCI({ type: 'pages', resolvedItems: [] })).toBeNull()
     expect(convertCI({ type: 'songs', resolvedTracks: [] })).toBeNull()
     expect(convertCI({ type: 'pages' })).toBeNull()
+    expect(convertCI({ type: 'user-choices', resolvedMoods: [] })).toBeNull()
+    expect(convertCI({ type: 'user-choices' })).toBeNull()
+  })
+
+  it('renders nothing for a mood with no slot, rather than words that go nowhere', () => {
+    expect(
+      convertCI({
+        type: 'user-choices',
+        resolvedMoods: [{ id: '4', title: 'Calm', color: null, iconUrl: null, slots: {} }],
+      }),
+    ).toBeNull()
   })
 })
 

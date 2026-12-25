@@ -1,7 +1,9 @@
-/** Reads a meditation's background music. */
+/** Reads a meditation's background music, and the meditations a content-index list names. */
 
 import { degrade, withRetry } from '@/server/error-utils'
 import { sahajCloudFetchOptional } from './fetch'
+import { createPayloadClient } from './payload-client'
+import { MEDITATION_INDEX_SELECT } from './selects'
 import type { MeditationSong } from '@/types/sahajcloud'
 import type { LocalizedQueryOptions } from './query'
 
@@ -52,5 +54,41 @@ export async function getMeditationSongs(
     key: options.id,
     fallback: [],
     extra: { meditationId: options.id, locale: options.locale },
+  })
+}
+
+/**
+ * The published meditations among `ids`, keyed by id, in one read rather than one `findByID` each.
+ *
+ * ⚠ **`locale: 'all'`, never a single locale** — AGENTS.md says why no other spelling answers.
+ * Published is the API's doing and not a filter here, so a draft arrives as an absent id.
+ *
+ * It answers `null` for a failure, which the caller must tell from "nothing published": an empty
+ * map would drop every entry and warn once per entry, for one outage.
+ */
+export async function getPublishedMeditations(
+  ids: string[],
+): Promise<Map<string, Record<string, unknown>> | null> {
+  if (ids.length === 0) return new Map()
+
+  const read = async () => {
+    const client = createPayloadClient()
+    const result = await client.find({
+      collection: 'meditations',
+      where: { id: { in: ids } },
+      locale: 'all',
+      limit: ids.length,
+      depth: 0,
+      select: MEDITATION_INDEX_SELECT,
+    })
+    const docs = (result?.docs ?? []) as Record<string, unknown>[]
+
+    return new Map(docs.map((doc) => [String(doc.id), doc]))
+  }
+
+  return degrade(() => withRetry(read, { reportFailure: false }), {
+    source: 'getPublishedMeditations',
+    message: 'a content-index block could not read the meditations it names',
+    fallback: null,
   })
 }

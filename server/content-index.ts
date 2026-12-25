@@ -10,14 +10,16 @@
  */
 
 import { sahajCloudFetch } from './sahajcloud/fetch'
-import { degrade, warnOnce } from './error-utils'
+import { tryGetContext } from './sahajcloud/context'
+import { degrade, warnOnce, withRetry } from './error-utils'
+import { meditationCardsFromChoices, moodsFromChoices, SLOT_FIELDS } from './user-choices'
+import { timeOfDaySlot } from '@/lib/content/time-of-day'
 import type { Audience } from '@/types/payload/payload-types'
 import type { Locale } from '@/types/sahajcloud'
 import {
   contentIndexBlocks,
   contentIndexCard,
   contentIndexTrack,
-  meditationCardsFromUserChoices,
   type ContentIndexBlockFields,
   type ResolvedCardItem,
   type PageTagLabels,
@@ -27,12 +29,24 @@ import { audienceIdList } from './sahajcloud'
 import type { Track } from '@/lib/media/audio'
 
 /**
+ * What both choice-backed types select: the choice's own title, and every slot field. The slots
+ * come from `SLOT_FIELDS` rather than a second list — one left out comes back undefined, which
+ * reads as "no meditation for this slot" and silently drops the entry.
+ */
+const CHOICE_SELECT = [
+  'select[title]=true',
+  ...Object.values(SLOT_FIELDS)
+    .flat()
+    .map((field) => `select[${field}]=true`),
+]
+
+/**
  * Per-type query fragments, appended to the SahajCloud-computed endpoint. `select` is mandatory:
  * the backend rejects an API-client read without it. `populate` returns the related fields a card
  * or track needs, and `depth` reaches them — songs need 2, for album to artwork.
  */
 const QUERY_BY_TYPE: Record<
-  Exclude<ContentIndexBlockFields['type'], 'user-choices'>,
+  ContentIndexBlockFields['type'],
   { select: string; populate?: string; depth: number }
 > = {
   pages: {
@@ -40,16 +54,26 @@ const QUERY_BY_TYPE: Record<
       'select[title]=true&select[slug]=true&select[path]=true&select[meta]=true&select[tags]=true',
     depth: 1,
   },
-  // A `meditations` block resolves to user-choice categories — a duration/mood picker — not
-  // meditation docs, so depth 2 reaches category, then meditation, then image.
-  // `url` needs `filename` too: the upload virtual-field gotcha. See
-  // `meditationCardsFromUserChoices`.
+  // Both choice-backed types read the same collection, and both leave every slot a bare id:
+  // `depth: 0` on purpose, because a populated read at the page's locale answers with nothing
+  // (`server/sahajcloud/meditations.ts`). `server/user-choices.ts` reads those ids itself.
   meditations: {
-    select:
-      'select[title]=true&select[morningMeditation]=true&select[afternoonMeditation]=true&select[eveningMeditation]=true&select[nightMeditation]=true',
-    populate:
-      'populate[meditations][title]=true&populate[meditations][label]=true&populate[meditations][thumbnail]=true&populate[meditations][duration]=true&populate[meditations][durationMinutes]=true&populate[images][url]=true&populate[images][filename]=true&populate[images][width]=true&populate[images][height]=true',
-    depth: 2,
+    select: CHOICE_SELECT.join('&'),
+    depth: 0,
+  },
+  // A mood entry adds the icon and colour a consumer paints. `url` is the icon, and an upload's
+  // `url` is a virtual field derived from `filename`, so selecting `url` alone returns null.
+  // `type` is read for the one warning that turns on it, not to filter: SahajCloud bakes the
+  // editor's own kind and featured filters into the endpoint.
+  'user-choices': {
+    select: [
+      ...CHOICE_SELECT,
+      'select[type]=true',
+      'select[url]=true',
+      'select[filename]=true',
+      'select[color]=true',
+    ].join('&'),
+    depth: 0,
   },
   lectures: {
     select: 'select[title]=true&select[thumbnail]=true&select[userChoices]=true',
@@ -97,10 +121,9 @@ function stripQueryParam(endpoint: string, key: string): string {
 }
 
 /**
- * Gets a content-index block's live list, capped at the block `limit`, for
- * both the card and the track resolver. Degrades to `[]` on a type this
- * build has no query for and on a failed fetch, reporting each; and
- * silently for `user-choices` and for lectures with no audiences.
+ * Gets a content-index block's live list, capped at the block `limit`, for every resolver.
+ * Degrades to `[]` on a type this build has no query for and on a failed fetch, reporting each,
+ * and silently for lectures with no audiences.
  */
 async function fetchContentIndexDocs(
   fields: ContentIndexBlockFields,
@@ -109,12 +132,6 @@ async function fetchContentIndexDocs(
   const { type, limit, apiEndpoint } = fields
 
   if (!apiEndpoint) {
-    return []
-  }
-  // A user choice has no web route (`lib/urls/document-routes.ts`), so every card
-  // resolved from one would drop. Degrade before spending the read.
-  // shortcut: empty `user-choices` index until a user choice has a public route.
-  if (type === 'user-choices') {
     return []
   }
   // Lectures resolve through the /for-audience feed, keyed on the site's
@@ -130,7 +147,6 @@ async function fetchContentIndexDocs(
   // the lookup, not a list of known types, covers the next type too.
   // `Object.hasOwn`: an inherited key such as `toString` would resolve.
   if (!Object.hasOwn(QUERY_BY_TYPE, type)) {
-    console.warn(`[fetchContentIndexDocs] no query for content-index type "${type}"`)
     warnOnce(type, 'content-index block has no query for its type', {
       source: 'fetchContentIndexDocs',
       extra: { type },
@@ -150,18 +166,25 @@ async function fetchContentIndexDocs(
   // Keyed on the block type: a visitor's route is not in the signature, and
   // every page carrying the same block shares one event per kind of failure.
   return degrade(
-    async () => {
-      // `sahajCloudFetch`, not `sahajCloudFetchOptional`: this endpoint is one SahajCloud computed
-      // for the block, so a 404 is a data gap rather than an answer.
-      const json = await sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
-        path,
-        `fetchContentIndexDocs(${type})`,
-      )
-      const docs = json.docs ?? []
-      const cap = typeof limit === 'number' ? limit : docs.length
+    // `withRetry` classifies off the error's own status, so a 5xx retries and a 4xx does not, and
+    // `reportFailure: false` leaves the one report of a failure to `degrade` below: the retry is
+    // owed whether or not the read degrades quietly (CACHING.md).
+    () =>
+      withRetry(
+        async () => {
+          // `sahajCloudFetch`, not `sahajCloudFetchOptional`: this endpoint is one SahajCloud
+          // computed for the block, so a 404 is a data gap rather than an answer.
+          const json = await sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
+            path,
+            `fetchContentIndexDocs(${type})`,
+          )
+          const docs = json.docs ?? []
+          const cap = typeof limit === 'number' ? limit : docs.length
 
-      return docs.slice(0, cap)
-    },
+          return docs.slice(0, cap)
+        },
+        { reportFailure: false },
+      ),
     {
       source: 'fetchContentIndexDocs',
       message: 'content-index fetch failed',
@@ -179,10 +202,10 @@ export async function resolveContentIndexItems(
 ): Promise<ResolvedCardItem[]> {
   const docs = await fetchContentIndexDocs(fields, options)
 
-  // Meditations resolve to user-choice categories, then flatten into a
-  // deduped, facet-tagged grid. Pages and lectures map one card per doc.
+  // A meditations block lists the choices an editor picked, so its cards come from the second
+  // read those choices need, not from the docs themselves.
   if (fields.type === 'meditations') {
-    return meditationCardsFromUserChoices(docs)
+    return meditationCardsFromChoices(docs)
   }
 
   return docs
@@ -201,10 +224,9 @@ export async function resolveContentIndexTracks(
 }
 
 /**
- * Walks a page's lexical `content`, resolves every `content-index` block's
- * list, and returns content with `resolvedItems` attached. The input stays
- * untouched: this function never mutates the page object it is handed. It
- * returns a structural clone only when there is at least one
+ * Walks a page's lexical `content`, resolves every `content-index` block's list, and returns
+ * content with that list attached. The input stays untouched: this function never mutates the
+ * page object it is handed. It returns a structural clone only when there is at least one
  * content-index block to resolve.
  */
 export async function resolveContentIndexBlocks<T>(
@@ -220,13 +242,23 @@ export async function resolveContentIndexBlocks<T>(
   // there is at least one content-index block to resolve.
   const cloned = structuredClone(content)
   const targets = contentIndexBlocks(cloned)
+  // Read once for the whole request: the hour cannot differ between two blocks of one page.
+  // ⚠ The only `cf.timezone` read in the app, and it needs an uncached render (CACHING.md).
+  // `cf` is the Workers runtime's own property, which the DOM `Request` type does not declare;
+  // outside that runtime `tryGetContext` answers undefined and the slot is null.
+  const cf = (tryGetContext()?.req.raw as (Request & { cf?: { timezone?: unknown } }) | undefined)
+    ?.cf
+  const slot = timeOfDaySlot(typeof cf?.timezone === 'string' ? cf.timezone : undefined, new Date())
 
   await Promise.all(
     targets.map(async (fields) => {
-      // Songs feed the MusicLibrary organism (tracks and playback). Every
-      // other type feeds a card grid.
+      // Songs feed the MusicLibrary organism (tracks and playback), user choices feed a mood
+      // list, and every other type feeds a list of cards.
       if (fields.type === 'songs') {
         fields.resolvedTracks = await resolveContentIndexTracks(fields, options)
+      } else if (fields.type === 'user-choices') {
+        fields.resolvedMoods = await moodsFromChoices(await fetchContentIndexDocs(fields, options))
+        fields.resolvedSlot = slot
       } else {
         fields.resolvedItems = await resolveContentIndexItems(fields, options)
       }

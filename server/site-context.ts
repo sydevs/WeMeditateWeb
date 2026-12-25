@@ -68,9 +68,6 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
       .then((translations) => {
         if (!isEmpty(translations)) return translations
 
-        console.warn(
-          `[loadTranslations] "${locale}" returned no strings; using the declared English`,
-        )
         warnOnce(locale, 'Translations global is empty; rendering the declared English', {
           source: 'loadTranslations',
           extra: { locale },
@@ -79,10 +76,9 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
         return EN_TRANSLATIONS
       })
       .catch((error: unknown) => {
-        console.warn(`[loadTranslations] read failed for "${locale}":`, error)
         warnOnce(locale, 'Translations read failed; rendering the declared English', {
           source: 'loadTranslations',
-          extra: { locale },
+          extra: { locale, error: error instanceof Error ? error.message : String(error) },
         })
 
         return EN_TRANSLATIONS

@@ -77,7 +77,6 @@ export async function getAtlasSeo(options: {
     // upstream, not that an inbound link went stale. Left silent it restores
     // the undescribed `/map` of #64 with nothing to say why.
     if (!answer && target.kind === 'root') {
-      console.warn(`[getAtlasSeo] no document for the atlas root (asked for ${options.route})`)
       warnOnce(options.locale, 'getAtlasSeo got no document for the atlas root', {
         source: 'getAtlasSeo',
         extra: { askedFor: options.route, locale: options.locale },
@@ -94,7 +93,6 @@ export async function getAtlasSeo(options: {
     message: 'getAtlasSeo failed; rendering the atlas without server content',
     // No key: a crawl walks up to SITEMAP_URL_CAP routes, so a site-wide 403
     // or 5xx is one event per kind, and the route rides in `extra`.
-    subject: upstreamRoute,
     fallback: null,
     // Both: the request carries the normalized route, so an event naming
     // only the asked-for one cannot be matched to the failing URL.
@@ -155,7 +153,6 @@ export async function getAtlasSitemapUrls(origin: string): Promise<SitemapUrl[]>
     // client canonicalizes to some other host. Left silent it is an empty
     // atlas section, which reads exactly like owning nothing.
     if (rows.length > 0 && owned.length === 0) {
-      console.warn(`[getAtlasSitemapUrls] every URL is off-origin for ${origin}`)
       warnOnce(origin, 'getAtlasSitemapUrls dropped every URL as off-origin', {
         source: 'getAtlasSitemapUrls',
         extra: { origin, returned: rows.length, sample: rows[0]?.loc ?? null },
@@ -163,7 +160,6 @@ export async function getAtlasSitemapUrls(origin: string): Promise<SitemapUrl[]>
     }
 
     if (owned.length > SITEMAP_URL_CAP) {
-      console.warn(`[getAtlasSitemapUrls] ${owned.length} URLs truncated to ${SITEMAP_URL_CAP}`)
       warnOnce(origin, 'getAtlasSitemapUrls hit the sitemap cap; atlas URLs are truncated', {
         source: 'getAtlasSitemapUrls',
         extra: { origin, owned: owned.length, cap: SITEMAP_URL_CAP },

@@ -18,7 +18,7 @@ except where the row names a guard.
 | --- | --- | --- | --- |
 | A SahajCloud read | a read exported from `@/server/sahajcloud` | `@payloadcms/sdk` at a call site, or a deep import of `@/server/sahajcloud/<file>` | `server/sahajcloud/index.ts` |
 | A call over the network | `sahajCloudFetch` or the SDK, under `server/sahajcloud/` | a bare `fetch` — the three browser calls to this site's own `/api` are named owners | `server/sahajcloud/fetch.ts` |
-| A warning on a read | `warnOnce` | `Sentry.captureMessage` where a render reaches it | `server/error-utils.ts` |
+| A warning on a read | `warnOnce`, which logs every occurrence itself | a `console.warn` beside it, or `Sentry.captureMessage` where a render reaches it | `server/error-utils.ts` |
 | The guided audio track | the `hooks/audio` players | `react-use-audio-player` at a call site, or a second player beside them — a bare `<audio>` stays right for a layer mixed under the voice | `hooks/audio/useAudioPlayer.ts` |
 | Signing or verifying a JWT | `jose`, in `server/live-preview.ts` | a hand-rolled HMAC or base64url step | `server/live-preview.ts` |
 | Schema.org structured data | `@unhead/schema-org`, in `lib/seo/head-html.ts` | a hand-written JSON-LD `<script>` | `lib/seo/head-html.ts` |

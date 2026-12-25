@@ -38,9 +38,6 @@ export async function getLecture(
   // template degrades to an error state, and the gap is reported (server/AGENTS.md) so it stays
   // visible.
   if (!options.preview && resolved.type === 'clip' && !resolved.hlsUrl) {
-    console.warn(
-      `[getLecture] clip ${resolved.id} has no resolvable HLS source (unpopulated or unsynced parent lecture)`,
-    )
     // The gap stands until an editor fixes the parent, and this runs per
     // render. The locale is the first render's in this isolate, not the only one.
     warnOnce(String(resolved.id), 'Lecture clip has an unresolved parent (no HLS source)', {
