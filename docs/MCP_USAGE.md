@@ -14,10 +14,10 @@ This guide covers the MCP servers configured for this project in `.mcp.json`.
 `.claude/settings.json` pre-approves `mcp__cloudflare-docs__*` for use without a confirmation
 prompt. Other MCP tools ask for confirmation on first use.
 
-There is no GitHub server. Reach GitHub with `gh`, and `gh api` for anything `gh` lacks, which
-`.claude/settings.json` also pre-approves: the loop's cloud sessions have no GitHub MCP server
-either, so every `workflow` skill calls `gh api`
-(sydevs/claude-workflow docs/why.md#github-is-gh-api-rest).
+There is no GitHub server. Reach GitHub with `gh`, and `gh api` for anything `gh` lacks;
+`.claude/settings.json` pre-approves `gh api`. The loop's cloud sessions have no GitHub MCP
+server either, so every `workflow` skill calls `gh api`
+([why](https://github.com/sydevs/claude-workflow/blob/main/docs/why.md#github-is-gh-api-rest)).
 
 ## Playwright
 
