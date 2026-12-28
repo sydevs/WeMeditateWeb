@@ -185,7 +185,8 @@ These apply whether or not the matching rule or skill is loaded.
 - **`vike-react` is pinned exact, below the first version that demands `vike` 0.5.** 0.6.34
   peer-requires `vike >= 0.5.0` while `vike` stays on `^0.4.271`, and `pnpm update` takes it on any
   resolve that does not replay the lockfile — only `pnpm knip` and `pnpm build` refuse it, never the
-  lean gate. Widen it back to a caret in the same PR that moves `vike` to 0.5.
+  lean gate. `tests/guards/vike-pin.test.ts` holds the pin and the coupling, never which version.
+  Widen it back to a caret in the same PR that moves `vike` to 0.5.
 - **`public/` is shipped by both builds, so nothing site-wide goes in it.** A `robots.txt`,
   `_headers` or `_redirects` there applies to the app and the Ladle playground alike, which is why
   the playground's crawler refusal lives in `.ladle/static/`
