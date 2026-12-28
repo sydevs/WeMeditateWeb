@@ -96,8 +96,8 @@ importers:
         specifier: ^0.4.271
         version: 0.4.271(@cloudflare/workers-types@5.20261223.1)(hono@4.13.28)(react-streaming@0.4.29(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(srvx@1.0.11)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       vike-react:
-        specifier: 0.6.32
-        version: 0.6.32(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vike@0.4.271(@cloudflare/workers-types@5.20261223.1)(hono@4.13.28)(react-streaming@0.4.29(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(srvx@1.0.11)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
+        specifier: 0.6.33
+        version: 0.6.33(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vike@0.4.271(@cloudflare/workers-types@5.20261223.1)(hono@4.13.28)(react-streaming@0.4.29(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(srvx@1.0.11)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -5729,12 +5729,12 @@ packages:
   video.js@10.10.0:
     resolution: {integrity: sha512-cjOEzhiyYkK5lngmEbjm1LZYFm0F4nC3DN0tmIh9RCyQgF/1yGnZ0XrQjZswfmacr66TpSGTuS/Df4JPzhoeng==}
 
-  vike-react@0.6.32:
-    resolution: {integrity: sha512-UMiubZXhdW2lzltzdaQNWioLIOKF5DMHDF5e+iccow05RSToy6Xaj32MsmFZygUZDR80NzSQdf+Yp85GfWjppw==}
+  vike-react@0.6.33:
+    resolution: {integrity: sha512-BbhjOmy2vqIaX6/lxQrPGKKZFHtkM6ogT1mNadGsuzxIHE6abKlMar1MHQ7DC4RKzjjTuIvW3Z3OLS1v8TaO8A==}
     peerDependencies:
       react: '>=19'
       react-dom: '>=19'
-      vike: '>=0.4.250'
+      vike: '>=0.4.271'
 
   vike@0.4.271:
     resolution: {integrity: sha512-ZT/jUs8S7JLFdSUln2Qy3tEwn7N2sgULH75HQCBmf9AtiOrTTOf1ZyMNogHNXKpCiphcpQPEOZQYjzYqpaNOUw==}
@@ -11845,7 +11845,7 @@ snapshots:
 
   video.js@10.10.0: {}
 
-  vike-react@0.6.32(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vike@0.4.271(@cloudflare/workers-types@5.20261223.1)(hono@4.13.28)(react-streaming@0.4.29(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(srvx@1.0.11)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))):
+  vike-react@0.6.33(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vike@0.4.271(@cloudflare/workers-types@5.20261223.1)(hono@4.13.28)(react-streaming@0.4.29(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(srvx@1.0.11)(vite@8.4.6(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

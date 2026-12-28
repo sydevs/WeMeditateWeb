@@ -48,7 +48,7 @@
     "tailwind-variants": "4.2.1",
     "unhead": "3.4.3",
     "vike": "^0.4.271",
-    "vike-react": "0.6.32",
+    "vike-react": "0.6.33",
     "zod": "^4.6.7"
   },
   "devDependencies": {
