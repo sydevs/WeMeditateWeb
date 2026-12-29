@@ -180,8 +180,8 @@ jobs:
     steps:
       # The change scope, as in `gate`. It runs in this job rather than skipping the job: a
       # matrix job skipped by a job-level `if` reports one SKIPPED check under its unexpanded
-      # name, `Smoke (${{ matrix.target }})`, which satisfies neither required `Smoke (web)`
-      # nor `Smoke (storybook)`. A docs-only change builds no preview in Cloudflare (the watch
+      # name, `Smoke (${{ matrix.target }})`, which is neither `Smoke (web)` nor
+      # `Smoke (storybook)`, the names the required checks read. A docs-only change builds no preview in Cloudflare (the watch
       # paths below, and the web Worker's own, match nothing), so without this a light PR
       # would wait out discovery's timeout for a preview that never comes.
       # (why: sydevs/claude-workflow docs/why.md#a-docs-only-change-takes-the-light-lane)
@@ -332,6 +332,19 @@ jobs:
             exit 1
           fi
           echo "::warning::$MSG Forked PRs get no preview deployment, so the specs were skipped."
+
+  # ⚠ The `Protect Main Branch` ruleset still requires `Smoke (ladle)`, the storybook leg's name
+  # under Ladle, and a required check nothing reports blocks every merge. This reports the legs'
+  # result under that name. Delete it once the ruleset requires `Smoke (storybook)`
+  # (docs/cloudflare-previews-ci.md).
+  smoke-alias:
+    name: Smoke (ladle)
+    needs: smoke
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "${{ needs.smoke.result }}" = success
 
   # Dependency-vulnerability gate. Fails only when this PR ADDS a dependency
   # with a high or critical advisory that reaches production code. An

@@ -130,6 +130,18 @@ the alias, since `package.json` cannot carry a comment saying why it is there.
 Once the dashboard's command reads `pnpm storybook:build`, and no open pull request still builds
 from a commit without that script, delete the alias and its guard together.
 
+## The ruleset still requires a check named `Smoke (ladle)`
+
+The `Protect Main Branch` ruleset names its required checks by their exact text, and it is one
+list for every pull request. It reads `Smoke (ladle)`, the library leg's name under Ladle. That leg
+now reports as `Smoke (storybook)`, and a required check nothing reports leaves a pull request
+waiting forever: GitHub shows it as expected, and the loop's merge gate reads it as queued. So
+`ci.yml` carries a `smoke-alias` job, which reports the smoke legs' result as `Smoke (ladle)`.
+
+Both names are reported, so the ruleset can change at any time: replace `Smoke (ladle)` with
+`Smoke (storybook)` there, merge `main` into the open pull requests, then delete the job. A ruleset
+edit is the owner's to approve.
+
 ## A missing storybook preview is red, not green
 
 `Smoke (storybook)` fails when discovery finds no preview on a same-repo pull request. Before #184
