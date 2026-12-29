@@ -1,5 +1,5 @@
 /**
- * The Storybook build bundles no `server/` module, so `Smoke (storybook)`'s WATCH list needs no
+ * The Storybook build bundles no `server/` module, so `Smoke (ladle)`'s WATCH list needs no
  * `server/` path.
  *
  * WATCH decides whether a push owes the lane a `wemeditate-design` preview. It once kept naming
