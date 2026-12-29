@@ -37,7 +37,7 @@ function Undescribed(props: ComponentProps<typeof Slot>) {
   return <Slot {...props} aria-describedby={undefined} />
 }
 
-export type TooltipProps = {
+type TooltipProps = {
   /** The hint, as one short line of text. */
   text: string
   /** The one control it labels, which must take a ref and event props. */

@@ -126,7 +126,6 @@ function SubtitlePreference({ lang, expected }: { lang?: string; expected: strin
   return null
 }
 
-/** The implementation the folder's wrapper loads in the browser. The wrapper describes it. */
 export function VideoPlayer({
   hlsUrl,
   poster,

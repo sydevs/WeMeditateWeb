@@ -36,27 +36,19 @@ export function Select({
   onChange,
   onBlur,
   disabled,
-  invalid: ownInvalid,
-  id: ownId,
   name,
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
-  'aria-describedby': ownDescribedBy,
-  'aria-required': ownRequired,
   className,
   ref,
+  ...own
 }: SelectProps) {
   const {
     id,
     invalid,
     'aria-describedby': describedBy,
     'aria-required': required,
-  } = useFieldControl({
-    id: ownId,
-    invalid: ownInvalid,
-    'aria-describedby': ownDescribedBy,
-    'aria-required': ownRequired,
-  })
+  } = useFieldControl(own)
 
   return (
     <RadixSelect.Root

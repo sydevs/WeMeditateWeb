@@ -4,6 +4,7 @@ import { expect, userEvent, within } from 'storybook/test'
 
 import { EmbedButton } from '@/components/molecules/EmbedButton'
 import { OVERLAY_STORY } from '@/components/storybook'
+import { enT } from '@/lib/i18n/i18n'
 
 const meta = {
   component: EmbedButton,
@@ -26,7 +27,11 @@ export const Open: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body)
 
-    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Embed' }))
-    await expect(await body.findByRole('textbox', { name: 'Embed code' })).toBeVisible()
+    await userEvent.click(
+      await within(canvasElement).findByRole('button', { name: enT('media.general.embed') }),
+    )
+    await expect(
+      await body.findByRole('textbox', { name: enT('media.a11y.embed_code') }),
+    ).toBeVisible()
   },
 }

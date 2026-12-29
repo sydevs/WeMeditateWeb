@@ -6,41 +6,32 @@
  * the rows this guard exists to keep out.
  */
 
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { readSource, repoRoot, sourceFiles } from './_source-scan'
+import { ICONS } from '@/components/storybook/icons'
 
-const LIST = join(repoRoot, 'components/storybook/icons.ts')
+import { isStoryKit, readSource, sourceFiles } from './_source-scan'
 
-// Everything under `components/storybook/` is the library's own, and a fixture there is no use.
 const APP_FILES = sourceFiles([
   'components/**/*.{ts,tsx}',
   'layouts/**/*.{ts,tsx}',
   'pages/**/*.{ts,tsx}',
   'hooks/**/*.{ts,tsx}',
   'lib/**/*.{ts,tsx}',
-]).filter((file) => !file.includes('/components/storybook/'))
+]).filter((file) => !isStoryKit(file))
 
-/** The icon names a file imports from lucide-react, ignoring the `LucideIcon` type. */
+/** The icon names a file imports from lucide-react. */
 function lucideImports(source: string): string[] {
   return [...source.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'lucide-react'/g)]
     .flatMap((match) => match[1].split(','))
     .map((raw) => raw.replace(/\btype\b/, '').trim())
-    .filter((name) => name && name !== 'LucideIcon')
+    .filter(Boolean)
 }
 
 describe('the library icon list matches what the app renders', () => {
   const used = new Set(APP_FILES.flatMap((file) => lucideImports(readSource(file))))
 
-  // The `ICONS` table, which ends where the icons that are ours begin.
-  const listed = new Set(
-    [
-      ...readSource(LIST)
-        .split('export const OUR_ICONS')[0]
-        .matchAll(/\{ name: '([A-Za-z0-9]+)', Icon: [A-Za-z0-9]+ \}/g),
-    ].map((match) => match[1]),
-  )
+  const listed = new Set(Object.keys(ICONS))
 
   // An empty set would make both assertions below pass on nothing.
   it('finds both inventories', () => {

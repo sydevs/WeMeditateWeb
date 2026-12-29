@@ -1,7 +1,6 @@
 import { ComponentProps, useId } from 'react'
-import { Button, Link } from '@/components/atoms'
+import { Button, type IconType, Link } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
-import type { LucideIcon } from 'lucide-react'
 import { formatDuration } from '@/lib/media/duration'
 
 export interface MusicFilter {
@@ -12,7 +11,7 @@ export interface MusicFilter {
   label: string
 
   /** The glyph before the label. */
-  icon: LucideIcon
+  icon: IconType
 }
 
 export interface PlaylistProps extends Omit<ComponentProps<'div'>, 'children'> {

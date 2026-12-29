@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { isSafeLinkHref, localeHref } from '@/lib/urls/urls'
 import type { Locale, WebConfig } from '@/types/sahajcloud'
 
-export interface LinkProps extends Omit<ComponentProps<'a'>, 'color' | 'href' | 'target'> {
+interface LinkProps extends Omit<ComponentProps<'a'>, 'color' | 'href' | 'target'> {
   /** Where it goes. A path on this site is prefixed with the locale automatically. */
   href: string
 

@@ -136,7 +136,7 @@ reader announces both. Every interactive element is keyboard-accessible.
 - [Input](../../atoms/form/Input/Input.tsx), [Textarea](../../atoms/form/Textarea/Textarea.tsx),
   [Select](../../atoms/form/Select/Select.tsx), [Checkbox](../../atoms/form/Checkbox/Checkbox.tsx)
 - [Button](../../atoms/Button/Button.tsx) — the submit button
-- [FormField](../../molecules/FormField/FormField.tsx) — the field wrapper molecule
+- [InputField](../../molecules/InputField/InputField.tsx) — the field wrapper molecule
 
-See [FormBuilder.stories.tsx](FormBuilder.stories.tsx) for a contact form, every field type, a
-newsletter signup, and a form on an unconfigured site.
+See [FormBuilder.stories.tsx](FormBuilder.stories.tsx) for a contact form, every field type, the
+validation errors, and a form once it is sent or refused.

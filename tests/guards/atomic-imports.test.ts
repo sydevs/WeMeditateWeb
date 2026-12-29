@@ -13,7 +13,14 @@
 
 import { describe, it, expect } from 'vitest'
 import { join, relative, sep } from 'node:path'
-import { readSource, repoRoot, resolveModule, sourceFiles, specifiers } from './_source-scan'
+import {
+  isStoryKit,
+  readSource,
+  repoRoot,
+  resolveModule,
+  sourceFiles,
+  specifiers,
+} from './_source-scan'
 
 const LEVELS = ['atoms', 'molecules', 'organisms', 'templates'] as const
 
@@ -96,7 +103,6 @@ describe('atomic imports', () => {
  * story kit are exempt, as they are from the owned-package bans.
  */
 describe('the level barrel', () => {
-  const STORY_KIT = join(repoRoot, 'components', 'storybook') + sep
   const files = sourceFiles([
     'components/**/*.ts',
     'components/**/*.tsx',
@@ -108,7 +114,7 @@ describe('the level barrel', () => {
     'lib/**/*.tsx',
     'pages/**/*.ts',
     'pages/**/*.tsx',
-  ]).filter((file) => !file.startsWith(STORY_KIT))
+  ]).filter((file) => !isStoryKit(file))
 
   it('scans past the component tree (the guard is not silently empty)', () => {
     expect(

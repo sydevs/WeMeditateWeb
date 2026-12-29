@@ -34,9 +34,6 @@ English of [lib/i18n/schema.json](../lib/i18n/schema.json).
 story file declares a `title`**. The form controls are listed together under `Atoms/Inputs`; their
 folders stay in `atoms/form/`. A template has no stories: it is a page, and a page needs SahajCloud.
 
-A `Proposals` section (`components/proposals/`) is read only when `STORYBOOK_PROPOSALS` is set, so a
-mock-up never reaches the published sidebar or what agents read.
-
 A page of prose is an `.mdx` file in `components/storybook/`, placed by its own `<Meta title>`:
 `WhichComponent.mdx` is Foundations → Which component, and draws
 [which-component.md](which-component.md), the table of which component does which job.
@@ -192,7 +189,8 @@ The page and the agent entry are built from the component's own code, so the wri
 
 A component's Docs page is Storybook's own layout (`.storybook/ComponentPage.tsx`): its name, its
 description, `Default` with the settings table, then every other story with its code. Nothing is
-written for it; the file exists only to keep `Default` from being listed a second time.
+written for it. The file keeps `Default` from being listed a second time, and makes a mapped
+setting (`icon`) open on the value its control holds.
 
 ## Surfaces
 

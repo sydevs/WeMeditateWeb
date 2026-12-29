@@ -19,12 +19,10 @@ export type FieldContextValue = {
   optional?: boolean
 }
 
-export const FieldContext = createContext<FieldContextValue | null>(null)
-
-const NONE: FieldContextValue = {}
+export const FieldContext = createContext<FieldContextValue>({})
 
 /** The enclosing field's wiring, or nothing outside one. */
-export const useField = (): FieldContextValue => use(FieldContext) ?? NONE
+export const useField = (): FieldContextValue => use(FieldContext)
 
 type Explicit = Pick<FieldAriaProps, 'aria-describedby' | 'id'> &
   Pick<FieldStateProps, 'invalid'> & {

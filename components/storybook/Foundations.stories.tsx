@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Glyph } from '@/components/atoms/Icons'
-import { ICONS, OUR_ICONS } from '@/components/storybook/icons'
+import { ALL_ICONS } from '@/components/storybook/icons'
 
 /**
  * The colours, type and icons every component is built from. Each page draws the live tokens of
@@ -140,7 +140,7 @@ export const Type: Story = {
 export const Icons: Story = {
   render: () => (
     <ul className="grid grid-cols-2 gap-4 text-xs sm:grid-cols-4" role="list">
-      {[...ICONS, ...OUR_ICONS].map(({ name, Icon }) => (
+      {Object.entries(ALL_ICONS).map(([name, Icon]) => (
         <li key={name} className="flex items-center gap-3">
           <Glyph className="text-2xl" icon={Icon} />
           {name}

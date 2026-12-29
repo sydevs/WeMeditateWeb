@@ -13,9 +13,13 @@ import ts from 'typescript'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+
+/** Whether a file is the library's own kit, whose fixtures and imports are no use by the app. */
+export const isStoryKit = (file: string): boolean =>
+  file.startsWith(join(repoRoot, 'components', 'storybook') + sep)
 
 /** The directory `layouts/tailwind.css`'s own `@import` and `@source` resolve against. */
 export const layoutsDir = join(repoRoot, 'layouts')

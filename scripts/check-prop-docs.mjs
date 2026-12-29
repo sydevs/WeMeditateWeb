@@ -18,7 +18,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const DOCGEN_DIR = join(HERE, '..', 'build', 'services', 'core', 'docgen')
 const INDEX = join(HERE, '..', 'build', 'index.json')
 
-/** The one vocabulary of looks, which `components/atoms/props.ts` declares. */
+/** The one vocabulary of looks: `ColorRole` in `components/atoms/props.ts`, and the sizes. */
 const SHARED_VALUES = {
   color: ['primary', 'secondary', 'neutral'],
   size: ['sm', 'md', 'lg'],

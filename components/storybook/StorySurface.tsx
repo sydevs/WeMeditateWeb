@@ -7,7 +7,7 @@ export const SURFACES = {
   dark: { name: 'Dark surface', value: '#1f3a38' },
 } as const
 
-export interface StorySurfaceProps {
+interface StorySurfaceProps {
   children: ReactNode
   /** The dark surface is chosen in the backgrounds menu. */
   dark: boolean

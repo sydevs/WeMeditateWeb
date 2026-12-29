@@ -11,7 +11,7 @@ const nameOf = (item: Named) => (typeof item === 'string' ? item : item.name)
 const padding = 'px-2 py-1.5 pointer-coarse:px-3 pointer-coarse:py-3 sm:px-3 sm:py-2'
 const heading = `${padding} text-center text-sm font-semibold text-fg-muted sm:text-base`
 
-export interface VariantGridProps<Row extends Named, Column extends Named> {
+interface VariantGridProps<Row extends Named, Column extends Named> {
   /** One table row per entry, named by its own text or its `name`. */
   rows: readonly Row[]
   /** One table column per entry, named the same way. */

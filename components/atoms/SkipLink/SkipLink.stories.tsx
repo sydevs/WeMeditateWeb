@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 
 import { SkipLink } from '@/components/atoms/SkipLink'
+import { enT } from '@/lib/i18n/i18n'
 
 const meta = {
   component: SkipLink,
@@ -21,7 +22,9 @@ export const Focused: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.tab()
 
-    const link = within(canvasElement).getByRole('link', { name: 'Skip to main content' })
+    const link = within(canvasElement).getByRole('link', {
+      name: enT('common.general.skip_to_main'),
+    })
 
     await expect(link).toHaveFocus()
     await expect(link).toBeVisible()

@@ -53,8 +53,7 @@ describe('storybook preview', () => {
       )
     }
 
-    // The sidebar follows the folders, and a mock-up never reaches the published one
-    // (`storyEntries` in `.storybook/main.ts`).
+    // The sidebar follows the folders (`storyEntries` in `.storybook/main.ts`).
     const sections = new Set(entries.map((entry) => entry.title?.split('/')[0]))
 
     expect([...sections].sort()).toEqual(['Atoms', 'Foundations', 'Molecules', 'Organisms'])
@@ -68,10 +67,6 @@ describe('storybook preview', () => {
     const components = (JSON.parse(res.html) as ComponentManifest).components ?? {}
 
     expect(components['atoms-button']?.description, 'Button should be described').toBeTruthy()
-    expect(
-      Object.keys(components).filter((id) => id.startsWith('proposals-')),
-      'no mock-up in what agents read',
-    ).toEqual([])
   })
 
   /**

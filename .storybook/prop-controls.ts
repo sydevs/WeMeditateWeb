@@ -4,7 +4,7 @@ import { isValidElement } from 'react'
 import { fn } from 'storybook/test'
 import table from 'virtual:sy-prop-controls'
 
-import { ICONS, OUR_ICONS } from '@/components/storybook/icons'
+import { ALL_ICONS } from '@/components/storybook/icons'
 
 // The controls no story file sets up (docs/STORYBOOK.md): each starts at the component's own default,
 // `icon` lists the app's icons, `onClose` is a switch, an optional choice with no default offers
@@ -13,9 +13,7 @@ import { ICONS, OUR_ICONS } from '@/components/storybook/icons'
 
 const NONE = 'none'
 
-const BY_NAME: Record<string, unknown> = Object.fromEntries(
-  [...ICONS, ...OUR_ICONS].map(({ name, Icon }) => [name, Icon]),
-)
+const BY_NAME: Record<string, unknown> = ALL_ICONS
 
 const NAME_OF = new Map(Object.entries(BY_NAME).map(([name, Icon]) => [Icon, name]))
 

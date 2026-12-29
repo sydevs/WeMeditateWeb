@@ -120,21 +120,11 @@ describe('the stories every component carries', () => {
 
 describe('the library sidebar', () => {
   // A section's own groups (`Atoms/Inputs`) sit under it, so each section is counted once.
-  const titles = (withProposals: boolean) => [
-    ...new Set(
-      storyEntries(withProposals).map(
-        (entry) => (('titlePrefix' in entry && entry.titlePrefix) || 'Foundations').split('/')[0],
-      ),
-    ),
-  ]
+  it('holds the four sections, in order', () => {
+    const titles = storyEntries.map(
+      (entry) => (('titlePrefix' in entry && entry.titlePrefix) || 'Foundations').split('/')[0],
+    )
 
-  const SECTIONS = ['Foundations', 'Atoms', 'Molecules', 'Organisms']
-
-  it('holds the four sections, in order, and no mock-up', () => {
-    expect(titles(false)).toEqual(SECTIONS)
-  })
-
-  it('adds Proposals only when asked', () => {
-    expect(titles(true)).toEqual([...SECTIONS, 'Proposals'])
+    expect([...new Set(titles)]).toEqual(['Foundations', 'Atoms', 'Molecules', 'Organisms'])
   })
 })

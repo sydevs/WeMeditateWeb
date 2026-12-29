@@ -4,8 +4,6 @@ import { useAudioPlayer as useAudioPlayerLib } from 'react-use-audio-player'
 export interface UseAudioPlayerOptions {
   /** Audio URL to load (optional - can load later via controls.load) */
   url?: string
-  /** Callback when track ends */
-  onEnd?: () => void
   /** Callback fired every 100ms during playback (also on play/pause/seek) */
   onPlaybackTimeUpdate?: (currentTime: number) => void
   /** Auto-play when track loads (only used with url option) */
@@ -48,7 +46,6 @@ export interface AudioPlayerControls {
  */
 export function useAudioPlayer({
   url,
-  onEnd,
   onPlaybackTimeUpdate,
   autoplay = false,
 }: UseAudioPlayerOptions = {}): [AudioPlayerState, AudioPlayerControls] {
@@ -73,15 +70,6 @@ export function useAudioPlayer({
     onPlaybackTimeUpdate?.(time)
   })
 
-  // Howler fires this long after the render that registered it. An Effect
-  // Event cannot carry it: React allows one to be called only from an Effect,
-  // and `load` below is part of the returned controls.
-  const latestRef = useRef({ onEnd })
-
-  useEffect(() => {
-    latestRef.current = { onEnd }
-  }, [onEnd])
-
   const handleOnPlay = (soundId?: number) => {
     if (typeof soundId === 'number') {
       soundIdRef.current = soundId
@@ -90,7 +78,6 @@ export function useAudioPlayer({
 
   const handleOnEnd = () => {
     soundIdRef.current = null
-    latestRef.current.onEnd?.()
   }
 
   // Load track with the url option, when provided
@@ -188,8 +175,6 @@ export function useAudioPlayer({
       autoplay: options?.autoplay ?? false,
       html5: true,
       onplay: handleOnPlay as () => void,
-      // A caller's `onEnd` replaces the hook's, rather than running beside it:
-      // the playlist advances its own track and the hook's would fight it.
       onend: () => {
         soundIdRef.current = null
         options?.onEnd?.()

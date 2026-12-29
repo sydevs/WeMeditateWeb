@@ -5,16 +5,8 @@ functional piece — it cannot divide into smaller pieces without losing its mea
 
 ## Component index
 
-| Category | Components |
-| --- | --- |
-| Navigation | Link, SkipLink |
-| Actions | Button, Popover |
-| Form inputs (`form/`) | Input, Textarea, Checkbox, Select |
-| Media | Image |
-| Feedback | Spinner |
-
-[docs/which-component.md](../../docs/which-component.md) says which one a job takes, and the
-component library shows each with its props: `pnpm storybook`.
+[docs/which-component.md](../../docs/which-component.md) lists every component by the job it
+takes, and the component library shows each with its props: `pnpm storybook`.
 
 The site's design was removed ahead of a redesign (sydevs/WeMeditateWeb#404): these are the atoms
 the surviving components use. Use Tailwind utility classes directly for text styling; there is no
@@ -81,6 +73,5 @@ For token values, the full component architecture, and worked examples, see
 4. Add `Component.stories.tsx` beside it, as [STORYBOOK.md](../../docs/STORYBOOK.md) describes.
 5. Export the component from `atoms/index.ts` once a caller imports it from there. `pnpm knip`
    fails on a barrel line nothing reads.
-6. Add it to the component index table above, and to
-   [docs/which-component.md](../../docs/which-component.md).
+6. Add it to [docs/which-component.md](../../docs/which-component.md).
 7. Test it across breakpoints, and check its accessibility.

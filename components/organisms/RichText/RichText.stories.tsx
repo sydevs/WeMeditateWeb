@@ -18,67 +18,37 @@ const text = (value: string, format = 0) => ({
   version: 1,
 })
 
-const paragraph = (children: unknown[]) => ({
-  type: 'paragraph',
-  children,
+/** An element node, with the layout fields the editor saves on every one. */
+const node = (type: string, fields: Record<string, unknown>) => ({
+  type,
+  ...fields,
   direction: 'ltr',
   format: '',
   indent: 0,
   version: 1,
 })
 
-const heading = (tag: 'h2' | 'h3', value: string) => ({
-  type: 'heading',
-  tag,
-  children: [text(value)],
-  direction: 'ltr',
-  format: '',
-  indent: 0,
-  version: 1,
-})
+const paragraph = (children: unknown[]) => node('paragraph', { children })
 
-const listItem = (value: string, ordinal: number) => ({
-  type: 'listitem',
-  value: ordinal,
-  checked: undefined,
-  children: [text(value)],
-  direction: 'ltr',
-  format: '',
-  indent: 0,
-  version: 1,
-})
+const heading = (tag: 'h2' | 'h3', value: string) =>
+  node('heading', { tag, children: [text(value)] })
 
-const list = (listType: 'bullet' | 'number', items: string[]) => ({
-  type: 'list',
-  listType,
-  tag: listType === 'bullet' ? 'ul' : 'ol',
-  start: 1,
-  // Each item's value is its ordinal: an ordered list shows every number as "1" without it.
-  children: items.map((item, index) => listItem(item, index + 1)),
-  direction: 'ltr',
-  format: '',
-  indent: 0,
-  version: 1,
-})
+const listItem = (value: string, ordinal: number) =>
+  node('listitem', { value: ordinal, checked: undefined, children: [text(value)] })
 
-const quote = (value: string) => ({
-  type: 'quote',
-  children: [text(value)],
-  direction: 'ltr',
-  format: '',
-  indent: 0,
-  version: 1,
-})
+const list = (listType: 'bullet' | 'number', items: string[]) =>
+  node('list', {
+    listType,
+    tag: listType === 'bullet' ? 'ul' : 'ol',
+    start: 1,
+    // Each item's value is its ordinal: an ordered list shows every number as "1" without it.
+    children: items.map((item, index) => listItem(item, index + 1)),
+  })
 
-const link = (label: string, fields: Record<string, unknown>) => ({
-  type: 'link',
-  fields,
-  children: [text(label)],
-  direction: 'ltr',
-  format: '',
-  indent: 0,
-  version: 1,
-})
+const quote = (value: string) => node('quote', { children: [text(value)] })
+
+const link = (label: string, fields: Record<string, unknown>) =>
+  node('link', { fields, children: [text(label)] })
 
 const relationship = (relationTo: string, value: Record<string, unknown>) => ({
   type: 'relationship',
@@ -94,16 +64,7 @@ const block = (blockType: string, fields: Record<string, unknown>) => ({
   version: 2,
 })
 
-const editorState = (children: unknown[]) => ({
-  root: {
-    type: 'root',
-    children,
-    direction: 'ltr',
-    format: '',
-    indent: 0,
-    version: 1,
-  },
-})
+const editorState = (children: unknown[]) => ({ root: node('root', { children }) })
 
 const article = editorState([
   heading('h2', 'What is Meditation?'),

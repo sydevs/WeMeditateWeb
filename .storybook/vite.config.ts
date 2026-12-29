@@ -69,8 +69,6 @@ function propControls(): Plugin {
 
 export default defineConfig({
   plugins: [tailwindcss(), propControls()],
-  // The browser reads `PUBLIC__` variables, as in the app.
-  envPrefix: 'PUBLIC__',
   // Kept apart from `pnpm dev`'s optimizer cache: two servers with different `configHash`es
   // rewriting one `node_modules/.vite` mix react chunks from two passes in the browser.
   cacheDir: 'node_modules/.vite-storybook',

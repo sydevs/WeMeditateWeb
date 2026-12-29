@@ -25,23 +25,24 @@ import type { IconType } from '@/components/atoms/props'
  * `tests/guards/story-icons.test.ts` fails on a used glyph that is missing and on a listed one
  * nothing uses.
  */
-export const ICONS = [
-  { name: 'Check', Icon: Check },
-  { name: 'ChevronDown', Icon: ChevronDown },
-  { name: 'CircleAlert', Icon: CircleAlert },
-  { name: 'Clipboard', Icon: Clipboard },
-  { name: 'Code', Icon: Code },
-  { name: 'FastForward', Icon: FastForward },
-  { name: 'Music', Icon: Music },
-  { name: 'Pause', Icon: Pause },
-  { name: 'Play', Icon: Play },
-  { name: 'Repeat', Icon: Repeat },
-  { name: 'Rewind', Icon: Rewind },
-  { name: 'Volume2', Icon: Volume2 },
-  { name: 'VolumeX', Icon: VolumeX },
-] as const
+export const ICONS = {
+  Check,
+  ChevronDown,
+  CircleAlert,
+  Clipboard,
+  Code,
+  FastForward,
+  Music,
+  Pause,
+  Play,
+  Repeat,
+  Rewind,
+  Volume2,
+  VolumeX,
+}
 
 /** The one glyph that is ours: the spinning ring a busy control draws. */
-export const OUR_ICONS: { name: string; Icon: IconType }[] = [
-  { name: 'SpinnerGlyph', Icon: SpinnerGlyph },
-]
+const OUR_ICONS = { SpinnerGlyph }
+
+/** Every glyph the library offers, by name. */
+export const ALL_ICONS: Record<string, IconType> = { ...ICONS, ...OUR_ICONS }

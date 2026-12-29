@@ -30,7 +30,6 @@ export interface EmbedButtonProps {
   title?: string
 }
 
-/** The implementation the folder's wrapper loads in the browser. The wrapper describes it. */
 export function EmbedButton({ embedPath, locale, title }: EmbedButtonProps) {
   const t = useT()
   // The locale prop wins; otherwise the page's, or the default outside Vike.
