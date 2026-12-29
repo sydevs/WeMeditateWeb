@@ -128,6 +128,14 @@ jobs:
       - name: Component usage
         if: ${{ steps.change.outputs.full == 'true' }}
         run: pnpm check:usage
+      # The two commands AGENTS.md tells every agent session to look a component up with. Nothing
+      # else runs them, so a flag spelling that rots is paid for in every one of those sessions.
+      # Each grep also fails on an empty answer, which is what a broken reader looks like.
+      - name: Agent lookup commands
+        if: ${{ steps.change.outputs.full == 'true' }}
+        run: |
+          pnpm exec storybook tools docs list --no-attach | grep -q '(atoms-button)'
+          pnpm exec storybook tools docs show --id atoms-button --no-attach | grep -q '^ID: atoms-button'
 
       # Validates the design Worker's config against the pinned wrangler's own schema. Nothing
       # else in this repo reads `wrangler.design.jsonc` — Workers Builds holds the dashboard's
