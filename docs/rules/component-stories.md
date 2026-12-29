@@ -1,35 +1,35 @@
 ---
 paths:
   - "**/*.stories.tsx"
-  - "components/ladle/**"
-  - ".ladle/**"
+  - "components/storybook/**"
+  - ".storybook/**"
 ---
 
-# Component Development with Ladle
+# Component stories (Storybook)
 
-This project uses [Ladle](https://ladle.dev/) for component development and documentation. Ladle
-is a lightweight, Vite-powered alternative to Storybook.
+The component library is [Storybook](https://storybook.js.org/), published at
+`design.wemeditate.com`. **Read [STORYBOOK.md](../STORYBOOK.md) before you write or change a
+story**: it is how this repo's kit applies [component-rules.md](../component-rules.md), the rules
+for a component's props and its stories, which are copied from SahajAtlasWeb.
 
-**Quick start**:
-- Run the component library: `pnpm ladle` (opens at [http://localhost:61000/](http://localhost:61000/))
-- Build the static library: `pnpm ladle:build`
+```bash
+pnpm storybook        # the library, locally
+pnpm storybook:build  # the static build, into build/
+pnpm exec storybook tools docs show --id atoms-button --no-attach   # what an agent reads
+```
 
-**Before you write a story**: read [STORYBOOK.md](../STORYBOOK.md) first. It documents the
-story utility components and the required structure. The format is the one SahajAtlasWeb's
-`STORYBOOK.md` sets, so a story reads the same in both libraries.
+The shape every story file has:
 
-Key requirements:
-- Create `ComponentName.stories.tsx` alongside the component.
-- Export a single `Default` story, with no `args`. Do not add a second story export.
-- Set `title` to the atomic level, with at most one group: `'Atoms'`, `'Atoms / Inputs'`.
-- Set `Default.storyName` to the component's name in words: `'Form Field'`.
-- Open the story's JSDoc with `ComponentName — what it is.`
-- Use the story utility components for all structure, never a raw heading or a hand-rolled
-  wrapper. Explain a section in its `description`, never in a `<p>` inside it.
-- Use `StoryGrid` for an atom's matrix of two props. A molecule or an organism takes a section per
-  variant instead, with `Minimal` and `Maximal` subsections.
-- Follow the standard section order, and close with `<div />`.
+- One `<Name>.stories.tsx` beside the component. No `title`: the sidebar follows the folders.
+- `Default` first, the component's most common real use, set in the meta's `args`.
+- Then named states, most used first: a configuration the site really uses, or a state no setting
+  reaches. Never one story per value of a setting.
+- A state is `args` first. One the settings cannot reach is a `play` script, never a prop added
+  for the story.
+- `Matrix` last, only where two settings cross into a look, with `tags: ['!manifest']` written out.
+- No `argTypes`, no wrappers, no headings. A control is wrong because a prop's type is: fix the type.
+- Every input has `Default`, `Disabled` and `Invalid`.
+- The component's description is the JSDoc directly above its declaration, and each of its own
+  props carries a one-line JSDoc. `pnpm check:docs` refuses a missing one.
 
-**Gold standard examples**:
-- [Button](../../components/atoms/Button/Button.stories.tsx) — a color × variant grid
-- [FormField](../../components/molecules/FormField/FormField.stories.tsx) — `Minimal` and `Maximal`, then one section per concern
+[Button](../../components/atoms/Button/Button.stories.tsx) is the worked example.

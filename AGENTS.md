@@ -39,9 +39,13 @@ tells a stale key from a missing role.
 ## Commands package.json does not show
 
 ```bash
-# Validate the design Worker's config offline. Needs `pnpm ladle:build` first — the dry run
+# Validate the design Worker's config offline. Needs `pnpm storybook:build` first — the dry run
 # reads the `build/` that step writes. No credential, no network.
 pnpm check:wrangler
+
+# What the component library says about a component, with no server running.
+pnpm exec storybook tools docs list --no-attach
+pnpm exec storybook tools docs show --id atoms-button --no-attach
 
 # The lean gate before push: lint + typecheck + test:run (--full adds pnpm build).
 # Not a skill: /workflow:finalize-pr runs it from `leanGate` in .claude/workflow.json.
@@ -64,7 +68,7 @@ The Worker holds no bindings and no persistent state.
 governing it load from nowhere by path: read [server/AGENTS.md](server/AGENTS.md) before editing
 it, for the Sentry credential scrubber and the live-preview response headers it holds.
 
-A second, assets-only Worker serves the Ladle playground, on `design.wemeditate.com`
+A second, assets-only Worker serves the Storybook component library, on `design.wemeditate.com`
 (sydevs/SahajAtlasWeb#266) and every PR preview. Its
 [wrangler.design.jsonc](wrangler.design.jsonc) is a filename wrangler does not auto-discover, so
 `pnpm deploy` keeps resolving `wrangler.toml` and `pnpm check:wrangler` is what reads it in CI.
@@ -82,6 +86,12 @@ These apply whether or not the matching rule or skill is loaded.
 
 - **The page route matches any depth and loses to every other route by `precedence`:**
   [pages/AGENTS.md](pages/AGENTS.md). A page's address is SahajCloud's `path`, not its slug.
+- **Look a component up before you build or change UI**, and never pass a setting its entry does
+  not list. `pnpm exec storybook tools docs list --no-attach` lists every atom, molecule and
+  organism; `… docs show --id <id> --no-attach` gives one's description, props and usage examples.
+  [docs/which-component.md](docs/which-component.md) says which one does which job, and
+  [docs/component-rules.md](docs/component-rules.md) holds the rules for props and stories, copied
+  from SahajAtlasWeb: change them there.
 - **Never write a user-visible literal. Visible copy is SahajCloud-owned; screen-reader copy is
   ours.** Both are read through `useT()`. [eslint.config.js](eslint.config.js) holds the
   `no-restricted-syntax` rule and its ignores; a region that cannot be fixed yet names its blocker
@@ -183,8 +193,8 @@ These apply whether or not the matching rule or skill is loaded.
   never which version, and SahajAtlasWeb's `docs/rules/data-layer.md` states the same rule for the
   other consumer.
 - **`public/` is shipped by both builds, so nothing site-wide goes in it.** A `robots.txt`,
-  `_headers` or `_redirects` there applies to the app and the Ladle playground alike, which is why
-  the playground's crawler refusal lives in `.ladle/static/`
+  `_headers` or `_redirects` there applies to the app and the component library alike, which is why
+  the library's crawler refusal lives in `.storybook/static/`
   ([docs/cloudflare-previews-ci.md](docs/cloudflare-previews-ci.md)) and a site-wide document is a
   route instead ([server/routes/sitemap.xml/route.ts](server/routes/sitemap.xml/route.ts)).
 

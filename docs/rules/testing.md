@@ -107,4 +107,4 @@ that loads it. Cleanup between tests is automatic, because Vitest's globals are 
   Prefer `renderToStaticMarkup` here: it is the server render, which is what a visitor gets
   first.
 - Test interactive behavior (clicks, effects, state across renders) in a jsdom file. Hover,
-  focus styling and layout still belong to Ladle — jsdom computes no CSS.
+  focus styling and layout still belong to a story — jsdom computes no CSS.
