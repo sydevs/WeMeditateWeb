@@ -157,22 +157,25 @@ const SPINNER_SIZE = {
  * picture, and `link` reads as text. For anything that navigates, use `Link`, which takes the
  * same looks.
  */
-export function Button({
-  children,
-  icon,
-  color = 'neutral',
-  variant = 'solid',
-  size = 'md',
-  radius = 'sm',
-  iconOnly = false,
-  loading = false,
-  disabled,
-  type = 'button',
-  className,
-  ...props
-}: ButtonProps) {
-  // Alone, the glyph is named by the label it does not draw.
-  const name = iconOnly && typeof children === 'string' ? children : undefined
+export function Button(buttonProps: ButtonProps) {
+  // Alone, the glyph is named by the label it does not draw. Read before destructuring, which
+  // loses the discriminant and with it the promise that the label is a string.
+  const name = buttonProps.iconOnly ? buttonProps.children : undefined
+
+  const {
+    children,
+    icon,
+    color = 'neutral',
+    variant = 'solid',
+    size = 'md',
+    radius = 'sm',
+    iconOnly = false,
+    loading = false,
+    disabled,
+    type = 'button',
+    className,
+    ...props
+  } = buttonProps
   const glyph = loading ? (
     <Glyph className={SPINNER_SIZE[iconOnly ? 'only' : 'labelled'][size]} icon={SpinnerGlyph} />
   ) : (
