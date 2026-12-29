@@ -56,7 +56,9 @@ the component behind `ClientOnly` and `React.lazy`.
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
 | `form` | `EmbeddedForm` | Yes | The authored `forms` document, populated by the page read. |
-| `siteKey` | `string` | No | The Turnstile **site** key. Defaults to `PUBLIC__TURNSTILE_SITE_KEY`. Unset, no captcha renders and SahajCloud refuses the submission. |
+
+The Turnstile **site** key is `PUBLIC__TURNSTILE_SITE_KEY`. Unset, no captcha renders and
+SahajCloud refuses the submission.
 
 A form with no fields renders nothing, the way every other embedded document degrades.
 

@@ -8,14 +8,8 @@
     "error_icon": "Fout"
   },
   "meditation": {
-    "mute_voice": "Stem dempen",
-    "unmute_voice": "Stem niet meer dempen",
-    "mute_music": "Muziek dempen",
-    "unmute_music": "Muziek niet meer dempen",
     "voice_volume": "Stemvolume",
     "music_volume": "Muziekvolume",
-    "audio_settings": "Audio-instellingen",
-    "shuffle_music": "Willekeurig muzieknummer",
     "related_lectures_loading": "Gerelateerde lezingen worden geladen"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Formulier wordt verzonden, even geduld..."
   },
   "media": {
-    "play": "Afspelen",
-    "pause": "Pauzeren",
-    "previous_track": "Vorig nummer",
-    "next_track": "Volgend nummer",
-    "mute": "Dempen",
-    "unmute": "Niet meer dempen",
     "volume": "Volume",
     "embed_code": "Insluitcode",
     "progress": "Afspeelpositie"

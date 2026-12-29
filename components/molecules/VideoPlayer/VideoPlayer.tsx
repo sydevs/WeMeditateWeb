@@ -38,24 +38,19 @@ export interface VideoPlayerProps {
    * The `sizes` the server-rendered poster declares, where this player is not
    * inside the layout its default assumes. The mounted player's own poster takes one
    * URL, so it keeps a single width whatever this says.
-   * @default the bounded `max-w-4xl` case
    */
   posterSizes?: string
   /** Seconds to seek to once metadata loads (start of a playback window). */
-  startTime?: number | null
+  startTime?: number
   /** Seconds at which to pause playback (end of a playback window). */
-  stopTime?: number | null
+  stopTime?: number
   /** Inline subtitle cues from the Video collection. */
   subtitles?: VideoSubtitleCue[]
-  /** BCP-47 language tag for the inline-cue subtitle track. @default 'en' */
-  subtitleLang?: string
   /**
    * Per-locale external WebVTT subtitle tracks (Lecture shape), as an
    * alternative to the inline-cue `subtitles` adapter above.
    */
   subtitleTracks?: { locale: string; url: string }[]
-  /** Which `subtitleTracks` locale to mark as the default, active track. */
-  defaultSubtitleLang?: string
   /** The video's title. The skin draws it across the top of the player, and names it. */
   title?: string
   /**
@@ -63,15 +58,16 @@ export interface VideoPlayerProps {
    * what every in-app caller wants; the embed route and the live preview pass their own.
    */
   locale?: string
-  /**
-   * Begin loading the stream as soon as the player is visible, instead of waiting for the viewer
-   * to press play. Use it for primary content, a Lecture for example, where playback is the main
-   * intent; leave it off for secondary or embedded videos, to keep the initial load to the
-   * poster. @default false
-   */
+  /** Which `subtitleTracks` locale to mark as the default, active track. */
+  defaultSubtitleLang?: string
+  /** Loads the stream once the player is on screen, not when the viewer presses play. */
   autoLoad?: boolean
   className?: string
 }
+
+// shortcut: a Video's inline cues are labelled English on every page, upgrade when the captions
+// menu should name the page's language.
+const CUE_LANGUAGE = 'en'
 
 /** One subtitle track: inline cues from the Video collection, or a `.vtt` file to read them from. */
 interface SubtitleTrackInit {
@@ -130,13 +126,13 @@ function SubtitlePreference({ lang, expected }: { lang?: string; expected: strin
   return null
 }
 
+/** The implementation the folder's wrapper loads in the browser. The wrapper describes it. */
 export function VideoPlayer({
   hlsUrl,
   poster,
   startTime,
   stopTime,
   subtitles,
-  subtitleLang = 'en',
   subtitleTracks,
   defaultSubtitleLang,
   title,
@@ -154,11 +150,11 @@ export function VideoPlayer({
   // as data, a Lecture's per-locale files as URLs the player reads. Keyed on content rather than
   // array identity, because the live preview re-resolves these props on every render and a fresh
   // `cues` array makes the player drop and re-add the track, turning subtitles off mid-playback.
-  const tracksKey = JSON.stringify([subtitles ?? null, subtitleLang, subtitleTracks ?? null])
+  const tracksKey = JSON.stringify([subtitles ?? null, subtitleTracks ?? null])
   const tracks = useMemo<SubtitleTrackInit[]>(
     () =>
       subtitles?.length
-        ? [{ language: subtitleLang, cues: toTextCues(subtitles) }]
+        ? [{ language: CUE_LANGUAGE, cues: toTextCues(subtitles) }]
         : (subtitleTracks ?? []).map((track) => ({ language: track.locale, src: track.url })),
     // eslint-disable-next-line @eslint-react/exhaustive-deps -- `tracksKey` encodes every cue and every track URL, so a re-resolved prop differs only in array identity
     [tracksKey],
@@ -241,7 +237,7 @@ export function VideoPlayer({
             ))}
             <SubtitlePreference
               expected={tracks.map((track) => track.language)}
-              lang={subtitles?.length ? subtitleLang : defaultSubtitleLang}
+              lang={subtitles?.length ? CUE_LANGUAGE : defaultSubtitleLang}
             />
             {clip ? <ClipTimeline window={clip} /> : null}
           </VideoSkin>

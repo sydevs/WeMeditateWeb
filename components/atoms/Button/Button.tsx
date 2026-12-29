@@ -1,17 +1,20 @@
 import type { ComponentProps, ReactNode } from 'react'
+import { Tooltip } from './Tooltip'
+import { Glyph, SpinnerGlyph } from '@/components/atoms/Icons'
+import type { ColorRole, ControlVariant, IconType } from '@/components/atoms/props'
 import { tv, type VariantProps } from '@/lib/styles/tv'
-import { Link, type LinkProps } from '@/components/atoms/Link'
-import { Spinner } from '@/components/atoms/Spinner/Spinner'
 
 /**
- * The `variant`, `color`, `size`, `radius` and `isIconOnly` names match
- * SahajAtlasWeb's Button; the colours are this site's own.
+ * The shared control surface: the colour and variant matrix, the size scale and the corners. It
+ * is exported because it skins two components, `Button`'s own root and a `Link` that looks like a
+ * button, so `color` and `variant` mean the same on both. The names match SahajAtlasWeb's
+ * Button; the colours are this site's own.
  *
  * A filled colour names its scale step, because it looks the same on every
  * background. The rest use surface tokens, so they lighten on a dark one.
  */
-const button = tv({
-  base: 'relative inline-flex cursor-pointer items-center justify-center gap-2 font-sans font-medium whitespace-nowrap transition-colors duration-200 focus-ring touch-target-overlay disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+export const controlSurface = tv({
+  base: 'relative inline-flex cursor-pointer items-center justify-center gap-2 font-sans font-medium whitespace-nowrap transition-colors duration-200 focus-ring touch-target-overlay',
   variants: {
     color: { primary: '', secondary: '', neutral: '' },
     variant: {
@@ -34,7 +37,7 @@ const button = tv({
       lg: 'h-12 px-6 text-base',
     },
     radius: { sm: 'rounded-lg', full: 'rounded-full' },
-    isIconOnly: { true: 'shrink-0 px-0', false: '' },
+    iconOnly: { true: 'shrink-0 px-0', false: '' },
   },
   compoundVariants: [
     {
@@ -96,87 +99,99 @@ const button = tv({
     { variant: 'link', class: 'h-auto px-0 pointer-coarse:h-auto' },
     // Media controls are laid out around the drawn square, so it keeps its
     // size on a touch screen and the overlay takes the clicks.
-    { isIconOnly: true, size: 'sm', class: 'w-8 pointer-coarse:h-8' },
-    { isIconOnly: true, size: 'md', class: 'w-10 pointer-coarse:h-10' },
-    { isIconOnly: true, size: 'lg', class: 'w-12' },
+    { iconOnly: true, size: 'sm', class: 'w-8 pointer-coarse:h-8' },
+    { iconOnly: true, size: 'md', class: 'w-10 pointer-coarse:h-10' },
+    { iconOnly: true, size: 'lg', class: 'w-12' },
   ],
-  defaultVariants: {
-    color: 'neutral',
-    variant: 'solid',
-    size: 'md',
-    radius: 'sm',
-    isIconOnly: false,
-  },
 })
 
-type ButtonOwnProps = VariantProps<typeof button> & {
-  /** Disables the button and shows a spinner, in place of an icon-only button's glyph. */
-  isLoading?: boolean
-  /** The label and any icons, in order. An icon-only button also needs an `aria-label`. */
-  children?: ReactNode
-  className?: string
+const button = tv({
+  extend: controlSurface,
+  base: 'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+})
+
+type ButtonVariants = VariantProps<typeof button>
+
+type ButtonLook = {
+  /** The palette role that tints it. */
+  color?: ColorRole
+  /** How much surface it draws. */
+  variant?: ControlVariant
+  /** Its height and padding. `sm` and `md` are drawn 44px tall on a touch screen. */
+  size?: ButtonVariants['size']
+  /** Its corners: the shared 8px, or fully round. */
+  radius?: ButtonVariants['radius']
 }
 
-/**
- * A button is a `<button>` until it is given an href, and then it is whatever
- * `Link` is — `locale`, `external`, `target` and `rel` included, with no prop
- * of its own restating one. A link has no disabled state, so `disabled` beside
- * an href is a type error rather than a prop that does nothing.
- */
-export type ButtonProps =
-  | (ButtonOwnProps & Omit<ComponentProps<'button'>, 'color'> & { href?: never })
-  | (ButtonOwnProps &
-      Omit<LinkProps, 'color' | 'variant' | 'type'> & { disabled?: never; type?: never })
+/** Content: a label with an optional glyph before it, or the glyph alone with the label as its hint. */
+type ButtonContent =
+  | {
+      /** The label. */
+      children: ReactNode
+      /** A glyph drawn before the label, at the size that goes with `size`. */
+      icon?: IconType
+      /** Draws the glyph alone. The label becomes its tooltip and its screen-reader name. */
+      iconOnly?: false
+    }
+  // The label is the name, so a second one could only contradict the hint a sighted visitor reads.
+  | { children: string; icon: IconType; iconOnly: true; 'aria-label'?: never }
 
-/** Beside a label the spinner is a step smaller than the button; alone, it fills the glyph's place. */
-const SPINNER_BESIDE_LABEL = { sm: 'sm', md: 'sm', lg: 'md' } as const
+export type ButtonProps = ButtonLook &
+  ButtonContent & {
+    /** Shows a spinner while the action it started runs. It takes the icon's place. */
+    loading?: boolean
+  } & Omit<ComponentProps<'button'>, 'color' | 'children'>
+
+// The glyph's font size, which is its edge: one per `size`. A call site changes one glyph with
+// `icon:text-base` on the control's `className`.
+const GLYPH_SIZE = { sm: 'text-base', md: 'text-xl', lg: 'text-2xl' } as const
+// Beside a label the spinner is a step smaller than the button; alone, it fills the glyph's place.
+const SPINNER_SIZE = {
+  labelled: { sm: 'text-base', md: 'text-base', lg: 'text-2xl' },
+  only: { sm: 'text-base', md: 'text-2xl', lg: 'text-[2rem]' },
+} as const
 
 /**
- * @example
- * <Button color="primary" type="submit">Send</Button>
- * <Button href="/meditations" variant="bordered">All meditations</Button>
- * <Button isIconOnly aria-label="Play" radius="full" variant="ghost">
- *   <PlayIcon className="size-5" />
- * </Button>
+ * The site's one control, a `<button>`: it runs an action. `solid` is a screen's main action,
+ * `flat` and `bordered` are secondary, `ghost` sits in a row of controls, `floating` over a
+ * picture, and `link` reads as text. For anything that navigates, use `Link`, which takes the
+ * same looks.
  */
 export function Button({
-  color,
-  variant,
-  size = 'md',
-  radius,
-  isIconOnly,
-  isLoading = false,
-  className,
   children,
+  icon,
+  color = 'neutral',
+  variant = 'solid',
+  size = 'md',
+  radius = 'sm',
+  iconOnly = false,
+  loading = false,
+  disabled,
+  type = 'button',
+  className,
   ...props
 }: ButtonProps) {
-  const classes = button({ color, variant, size, radius, isIconOnly, className })
-  const content = (
-    <>
-      {isLoading && <Spinner decorative size={isIconOnly ? size : SPINNER_BESIDE_LABEL[size]} />}
-      {isLoading && isIconOnly ? null : children}
-    </>
+  // Alone, the glyph is named by the label it does not draw.
+  const name = iconOnly && typeof children === 'string' ? children : undefined
+  const glyph = loading ? (
+    <Glyph className={SPINNER_SIZE[iconOnly ? 'only' : 'labelled'][size]} icon={SpinnerGlyph} />
+  ) : (
+    icon && <Glyph className={GLYPH_SIZE[size]} icon={icon} />
   )
 
-  if (props.href !== undefined) {
-    return (
-      <Link aria-busy={isLoading || undefined} className={classes} variant="unstyled" {...props}>
-        {content}
-      </Link>
-    )
-  }
-
-  const { disabled, type = 'button', ...buttonProps } = props
-
-  return (
+  const control = (
     <button
-      aria-busy={isLoading || undefined}
-      className={classes}
-      disabled={disabled || isLoading}
+      aria-busy={loading || undefined}
+      aria-label={name}
+      className={button({ color, variant, size, radius, iconOnly, className })}
+      disabled={disabled || loading}
       type={type}
-      {...buttonProps}
+      {...props}
     >
-      {content}
+      {glyph}
+      {iconOnly ? null : children}
     </button>
   )
+
+  return name ? <Tooltip text={name}>{control}</Tooltip> : control
 }

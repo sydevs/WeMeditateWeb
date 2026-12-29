@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Turnstile } from '@marsidev/react-turnstile'
 import { Controller, useForm, type Control, type UseFormRegister } from 'react-hook-form'
-import { Button, Checkbox, Input, Select, SelectItem, Textarea } from '@/components/atoms'
-import { type FieldControlProps, FieldLabel, FormField } from '@/components/molecules'
+import { Button, Checkbox, Input, Select, Textarea } from '@/components/atoms'
+import { InputField } from '@/components/molecules'
 import { RichText } from '@/components/organisms/RichText/RichText'
 import { useT } from '@/hooks/useT'
 import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
@@ -24,13 +24,6 @@ type Answers = Record<string, string | boolean | number>
 export interface FormBuilderProps {
   /** The authored `forms` document, populated by the page read. */
   form: EmbeddedForm
-
-  /**
-   * The Turnstile **site** key. Unset, no captcha renders and SahajCloud refuses
-   * the submission — which is the honest outcome of an unconfigured site.
-   * @default import.meta.env.PUBLIC__TURNSTILE_SITE_KEY
-   */
-  siteKey?: string
 }
 
 const FIELD_GRID_COLUMNS = 12
@@ -66,15 +59,7 @@ function useRules(field: AnswerField) {
  * A `select`, or a `country` listed in the visitor's language. Radix owns the
  * control, so react-hook-form holds it through a `Controller`.
  */
-function SelectControl({
-  field,
-  control,
-  wiring,
-}: {
-  field: SelectField
-  control: Control<Answers>
-  wiring: FieldControlProps
-}) {
+function SelectControl({ field, control }: { field: SelectField; control: Control<Answers> }) {
   const t = useT()
   const locale = useLocale()
   const rules = useRules(field)
@@ -94,19 +79,13 @@ function SelectControl({
       name={field.name}
       render={({ field: { ref, value, onBlur, onChange } }) => (
         <Select
-          {...wiring}
           ref={ref}
+          options={options}
           placeholder={authored?.placeholder || t('forms.general.select_placeholder')}
           value={String(value)}
           onBlur={onBlur}
-          onValueChange={onChange}
-        >
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </Select>
+          onChange={onChange}
+        />
       )}
       rules={rules}
     />
@@ -118,39 +97,32 @@ function FieldControl({
   field,
   control,
   register,
-  wiring,
 }: {
   field: AnswerField
   control: Control<Answers>
   register: UseFormRegister<Answers>
-  wiring: FieldControlProps
 }) {
   const rules = useRules(field)
 
   switch (field.blockType) {
     case 'select':
     case 'country':
-      return <SelectControl control={control} field={field} wiring={wiring} />
+      return <SelectControl control={control} field={field} />
 
     case 'checkbox':
       return (
-        <Checkbox
-          {...wiring}
-          {...register(field.name, rules)}
-          defaultChecked={field.defaultValue === true}
-        >
-          <FieldLabel optional={!field.required}>{field.label ?? field.name}</FieldLabel>
+        <Checkbox {...register(field.name, rules)} defaultChecked={field.defaultValue === true}>
+          {field.label ?? field.name}
         </Checkbox>
       )
 
     // The plugin's own list covers only the United States, so this stays typed.
     case 'state':
-      return <Input {...wiring} {...register(field.name, rules)} type="text" />
+      return <Input {...register(field.name, rules)} type="text" />
 
     case 'textarea':
       return (
         <Textarea
-          {...wiring}
           {...register(field.name, rules)}
           defaultValue={field.defaultValue ?? undefined}
           rows={4}
@@ -160,7 +132,6 @@ function FieldControl({
     default:
       return (
         <Input
-          {...wiring}
           {...register(field.name, rules)}
           defaultValue={('defaultValue' in field ? field.defaultValue : null) ?? undefined}
           step={field.blockType === 'number' ? 'any' : undefined}
@@ -182,10 +153,10 @@ function FieldControl({
  * on every page, so `react-hook-form` and `@marsidev/react-turnstile` reach every route's chunk
  * and `dist/server` (2.53 MB → 2.63 MB, measured). Do not put it back behind `ClientOnly`.
  */
-export function FormBuilder({
-  form,
-  siteKey = import.meta.env.PUBLIC__TURNSTILE_SITE_KEY,
-}: FormBuilderProps) {
+export function FormBuilder({ form }: FormBuilderProps) {
+  // Unset, no captcha renders and SahajCloud refuses the submission, which is the honest outcome
+  // of an unconfigured site.
+  const siteKey = import.meta.env.PUBLIC__TURNSTILE_SITE_KEY
   const t = useT()
   const locale = useLocale()
   // The page this form sits on, from the same object the locale comes from, so
@@ -313,7 +284,7 @@ export function FormBuilder({
                 <div key={field.id ?? 'message'} className={fieldSpanClass()}>
                   <RichText
                     className="text-sm sm:text-base text-gray-700 leading-relaxed"
-                    content={field.message}
+                    content={field.message ?? undefined}
                   />
                 </div>
               )
@@ -321,22 +292,15 @@ export function FormBuilder({
 
             return (
               <div key={field.name} className={fieldSpanClass(field.width)}>
-                <FormField
+                <InputField
                   error={errors[field.name]?.message}
-                  htmlFor={field.name}
                   // A checkbox carries its own label.
                   label={field.blockType === 'checkbox' ? undefined : (field.label ?? field.name)}
-                  optional={!field.required}
+                  name={field.name}
+                  required={Boolean(field.required)}
                 >
-                  {(wiring) => (
-                    <FieldControl
-                      control={control}
-                      field={field}
-                      register={register}
-                      wiring={wiring}
-                    />
-                  )}
-                </FormField>
+                  <FieldControl control={control} field={field} register={register} />
+                </InputField>
               </div>
             )
           })}
@@ -363,7 +327,7 @@ export function FormBuilder({
         )}
 
         <div className="mt-8">
-          <Button className="min-w-32" color="primary" isLoading={isSubmitting} type="submit">
+          <Button className="min-w-32" color="primary" loading={isSubmitting} type="submit">
             {form.submitButtonLabel || t('forms.general.submit')}
           </Button>
         </div>

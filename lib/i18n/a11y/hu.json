@@ -8,14 +8,8 @@
     "error_icon": "Hiba"
   },
   "meditation": {
-    "mute_voice": "Beszéd némítása",
-    "unmute_voice": "Beszéd némításának feloldása",
-    "mute_music": "Zene némítása",
-    "unmute_music": "Zene némításának feloldása",
     "voice_volume": "Beszéd hangereje",
     "music_volume": "Zene hangereje",
-    "audio_settings": "Hangbeállítások",
-    "shuffle_music": "Zeneszám véletlenszerű cseréje",
     "related_lectures_loading": "Kapcsolódó előadások betöltése"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Űrlap küldése, kérjük, várj..."
   },
   "media": {
-    "play": "Lejátszás",
-    "pause": "Szünet",
-    "previous_track": "Előző szám",
-    "next_track": "Következő szám",
-    "mute": "Némítás",
-    "unmute": "Némítás feloldása",
     "volume": "Hangerő",
     "embed_code": "Beágyazási kód",
     "progress": "Lejátszási pozíció"

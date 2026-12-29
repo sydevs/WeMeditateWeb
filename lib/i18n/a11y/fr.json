@@ -8,14 +8,8 @@
     "error_icon": "Erreur"
   },
   "meditation": {
-    "mute_voice": "Couper la voix",
-    "unmute_voice": "Réactiver la voix",
-    "mute_music": "Couper la musique",
-    "unmute_music": "Réactiver la musique",
     "voice_volume": "Volume de la voix",
     "music_volume": "Volume de la musique",
-    "audio_settings": "Réglages audio",
-    "shuffle_music": "Changer de morceau de musique au hasard",
     "related_lectures_loading": "Chargement des conférences associées"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Envoi du formulaire, veuillez patienter…"
   },
   "media": {
-    "play": "Lecture",
-    "pause": "Pause",
-    "previous_track": "Piste précédente",
-    "next_track": "Piste suivante",
-    "mute": "Couper le son",
-    "unmute": "Réactiver le son",
     "volume": "Volume",
     "embed_code": "Code d’intégration",
     "progress": "Position de lecture"

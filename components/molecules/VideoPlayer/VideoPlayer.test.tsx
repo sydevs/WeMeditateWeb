@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url)
 
 // The player is wrapped in vike-react's ClientOnly, so server-side it renders only the poster
 // fallback: stubbing ClientOnly to its fallback is what asserts that SSR-and-CLS contract here.
-// Ladle verifies what needs drawing, `clip.test.ts` covers the window's own rules, and
+// The stories show what needs drawing, `clip.test.ts` covers the window's own rules, and
 // `clip-window.test.tsx` mounts the player to read what its three clip controls announce.
 vi.mock('vike-react/ClientOnly', () => ({
   ClientOnly: ({ fallback }: { fallback?: ReactNode }) => fallback ?? null,

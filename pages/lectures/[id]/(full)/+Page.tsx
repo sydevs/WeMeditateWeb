@@ -42,7 +42,7 @@ function LectureBody({ lecture, locale }: { lecture: ResolvedLecture; locale: Lo
           the page would have no heading at all, so this stands in, unseen. */}
       {lecture.title ? null : <h1 className="sr-only">{t('lecture.a11y.untitled_heading')}</h1>}
 
-      <LectureTemplate showRelated lecture={lecture} locale={locale} />
+      <LectureTemplate lecture={lecture} locale={locale} />
     </>
   )
 }

@@ -12,7 +12,7 @@ import type { Locale } from '@/types/sahajcloud'
  *
  * The URL comes from `absoluteHref`, which spells the locale prefix the same
  * way `Link` does. The function stays pure and origin-injectable, so it is
- * unit-testable and deterministic in stories.
+ * unit-testable.
  */
 export function buildEmbedSnippet(embedPath: string, locale: Locale, origin: string): string {
   return playerIframe(absoluteHref(origin, locale, embedPath))
@@ -28,31 +28,17 @@ export interface EmbedButtonProps {
   locale?: Locale
   /** Content title, used to label the popover. */
   title?: string
-  /**
-   * Origin used to build the absolute `src`. It defaults to
-   * `window.location.origin`, because the component renders client-only.
-   * Override it for stories or tests.
-   */
-  origin?: string
 }
 
-/**
- * An "Embed" popover. It shows a read-only, ready-to-paste `<iframe>`
- * snippet that points at a content item's embed route, with a Copy action
- * and transient "Copied!" feedback.
- *
- * This depends on `window` and the Clipboard API, so it renders client-only
- * through the `index.tsx` barrel (`ClientOnly` and `React.lazy`), and it
- * produces nothing during SSR.
- */
-export function EmbedButton({ embedPath, locale, title, origin }: EmbedButtonProps) {
+/** The implementation the folder's wrapper loads in the browser. The wrapper describes it. */
+export function EmbedButton({ embedPath, locale, title }: EmbedButtonProps) {
   const t = useT()
   // The locale prop wins; otherwise the page's, or the default outside Vike.
-  // `useLocale` owns the no-pageContext guard (Ladle, unit tests).
+  // `useLocale` owns the no-pageContext guard (the component library, unit tests).
   const pageLocale = useLocale()
   const resolvedLocale = locale || pageLocale
 
-  const resolvedOrigin = origin ?? (typeof window !== 'undefined' ? window.location.origin : '')
+  const resolvedOrigin = typeof window !== 'undefined' ? window.location.origin : ''
 
   const snippet = buildEmbedSnippet(embedPath, resolvedLocale, resolvedOrigin)
 
@@ -65,8 +51,7 @@ export function EmbedButton({ embedPath, locale, title, origin }: EmbedButtonPro
   return (
     <Popover>
       <Popover.Trigger>
-        <Button size="sm" variant="ghost">
-          <Code className="size-4" />
+        <Button icon={Code} size="sm" variant="ghost">
           {t('media.general.embed')}
         </Button>
       </Popover.Trigger>
@@ -81,8 +66,12 @@ export function EmbedButton({ embedPath, locale, title, origin }: EmbedButtonPro
             value={snippet}
             onFocus={(event) => event.currentTarget.select()}
           />
-          <Button color="primary" size="sm" onClick={() => void copy(snippet)}>
-            {copied ? <Check className="size-4" /> : <Clipboard className="size-4" />}
+          <Button
+            color="primary"
+            icon={copied ? Check : Clipboard}
+            size="sm"
+            onClick={() => void copy(snippet)}
+          >
             {copied ? t('media.general.copied') : t('media.general.copy')}
           </Button>
         </div>

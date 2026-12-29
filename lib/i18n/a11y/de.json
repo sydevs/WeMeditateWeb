@@ -8,14 +8,8 @@
     "error_icon": "Fehler"
   },
   "meditation": {
-    "mute_voice": "Stimme stummschalten",
-    "unmute_voice": "Stimme aktivieren",
-    "mute_music": "Musik stummschalten",
-    "unmute_music": "Musik aktivieren",
     "voice_volume": "Lautstärke der Stimme",
     "music_volume": "Lautstärke der Musik",
-    "audio_settings": "Audioeinstellungen",
-    "shuffle_music": "Musiktitel zufällig wechseln",
     "related_lectures_loading": "Ähnliche Vorträge werden geladen"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Formular wird gesendet, bitte warten …"
   },
   "media": {
-    "play": "Wiedergabe",
-    "pause": "Pause",
-    "previous_track": "Vorheriger Titel",
-    "next_track": "Nächster Titel",
-    "mute": "Stummschalten",
-    "unmute": "Ton einschalten",
     "volume": "Lautstärke",
     "embed_code": "Einbettungscode",
     "progress": "Wiedergabeposition"

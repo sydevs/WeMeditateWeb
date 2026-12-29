@@ -6,13 +6,14 @@ import {
   getImageURL,
   getVariantName,
 } from '@/lib/media/cloudflare-images'
+import type { ColorRole } from '@/components/atoms/props'
 import { useT } from '@/hooks/useT'
 
-export interface ImageProps extends ComponentProps<'img'> {
-  /** Image source URL */
+export interface ImageProps extends Omit<ComponentProps<'img'>, 'color'> {
+  /** The picture's address. A blank one draws the placeholder, never a request for the page. */
   src: string
 
-  /** Alternative text for accessibility */
+  /** What the picture shows, for a screen reader. Empty for a decorative one. */
   alt: string
 
   /**
@@ -35,33 +36,23 @@ export interface ImageProps extends ComponentProps<'img'> {
    */
   height?: number
 
-  /**
-   * Aspect ratio for the image container. It also picks the widths a
-   * SahajCloud-hosted image is resized to (for example `video` at the
-   * default size maps to `width=800`).
-   * @default undefined (intrinsic aspect ratio)
-   */
+  /** The box it crops to, and the widths a SahajCloud-hosted image is resized to. */
   aspectRatio?: AspectRatio
 
-  /**
-   * When `aspectRatio` is set, this also crops the layout to a fixed box of that ratio: the
-   * `<img>` fills it through `absolute inset-0` and `object-fit`. Set `false` to keep the `<img>`
-   * in natural document flow, sized by its intrinsic width and height — the ratio picks an
-   * optimized Cloudflare variant and srcset either way.
-   * @default true
-   */
-  forceAspectRatio?: boolean
+  /** The palette role that tints the placeholder, shown while a `src` loads or is missing. */
+  color?: ColorRole
 
   /**
-   * Colour of the placeholder, shown while a new `src` loads and when an image
-   * is missing.
-   * @default 'neutral'
+   * Keeps the `<img>` in natural document flow at its own width and height, where `aspectRatio`
+   * would crop it to a fixed box of that ratio. The ratio picks the Cloudflare variant and srcset
+   * either way.
    */
-  placeholderVariant?: 'primary' | 'neutral'
+  uncropped?: boolean
 }
 
 const PLACEHOLDER_STYLES = {
   primary: 'from-teal-100 to-teal-200 text-teal-600',
+  secondary: 'from-coral-100 to-coral-200 text-coral-700',
   neutral: 'from-gray-100 to-gray-200 text-gray-700',
 }
 
@@ -84,8 +75,8 @@ export function Image({
   width,
   height,
   aspectRatio,
-  forceAspectRatio = true,
-  placeholderVariant = 'neutral',
+  uncropped = false,
+  color = 'neutral',
   className = '',
   sizes,
   onLoad,
@@ -139,10 +130,7 @@ export function Image({
     }
   }, [imageSrc, isLoading])
 
-  // `aspectRatio` always drives Cloudflare variant and srcset selection, but constrains the
-  // layout to a fixed-ratio box only when `forceAspectRatio` is set. A natural-flow caller passes
-  // `false` to render the image at its own ratio, still fetching an optimized variant.
-  const boxed = Boolean(aspectRatio) && forceAspectRatio
+  const boxed = Boolean(aspectRatio) && !uncropped
 
   const handleLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
     setIsLoading(false)
@@ -186,7 +174,7 @@ export function Image({
         // `absolute inset-0` rather than the intrinsic width and height: those
         // would size the overlay to the raw image, not to its rendered box.
         <div
-          className={`absolute inset-0 flex items-center justify-center overflow-hidden bg-linear-to-br ${PLACEHOLDER_STYLES[placeholderVariant]}`}
+          className={`absolute inset-0 flex items-center justify-center overflow-hidden bg-linear-to-br ${PLACEHOLDER_STYLES[color]}`}
         >
           {hasImg && (
             <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent animate-shimmer" />

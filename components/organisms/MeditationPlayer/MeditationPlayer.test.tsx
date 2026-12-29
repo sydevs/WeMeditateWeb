@@ -17,7 +17,7 @@ const musicTrack = { id: 1, title: 'Raag Durga', url: 'https://example.com/music
 
 /**
  * SSR markup assertions only: the popover is closed on first render and `useEffect` does not run
- * under SSR, so the Voice and Music sliders and the shuffle button are Ladle's to verify. SSR
+ * under SSR, so the Voice and Music sliders and the shuffle button are the stories' to show. SSR
  * does prove the voice-only versus with-music contract — the speaker trigger, and the
  * background-music `<audio>`.
  */

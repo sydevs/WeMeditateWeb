@@ -41,10 +41,13 @@ function VideoPlayerFallback({
 }
 
 /**
- * Client-only wrapper around the HLS player. Video.js and the hls.js engine it bundles need
- * browser media APIs, so, as for every browser-only component here (components/AGENTS.md),
- * `ClientOnly` and `React.lazy` keep it out of the SSR-and-Workers bundle entirely rather than
- * lazy within it. The poster renders as the server-side fallback.
+ * The site's video player: an HLS stream in Video.js's skin, with a poster, optional subtitles
+ * (inline cues, or a `.vtt` per language) and an optional playback window for a clip. Use it for
+ * every video, never a bare `<video>`. Set `autoLoad` where playback is the page's main purpose.
+ *
+ * Video.js and the hls.js engine it bundles need browser media APIs, so, as for every
+ * browser-only component here (components/AGENTS.md), `ClientOnly` and `React.lazy` keep it out
+ * of the SSR-and-Workers bundle entirely rather than lazy within it. The poster is the fallback.
  */
 export function VideoPlayer(props: VideoPlayerProps) {
   if (!props.hlsUrl) {

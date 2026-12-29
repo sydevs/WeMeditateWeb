@@ -13,7 +13,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, it, expect } from 'vitest'
 
-import { Button } from '@/components/atoms/Button'
+import { Button, type ButtonProps } from '@/components/atoms/Button'
 import { contrast, isColor } from '@/tests/_helpers/contrast'
 import { repoRoot, readSource, sourceFiles } from './_source-scan'
 
@@ -43,7 +43,8 @@ function filledVariants(): { name: string; fill: string; label: string }[] {
 
   return colors.flatMap((color) =>
     variants.flatMap((variant) => {
-      const classes = renderToStaticMarkup(createElement(Button, { color, variant }, 'x'))
+      const props: ButtonProps = { color, variant, children: 'x' }
+      const classes = renderToStaticMarkup(createElement(Button, props))
       const label = classes.match(/(?:^|[\s"])text-((?:gray|teal|coral)-\d+|white)(?=[\s"])/)?.[1]
       const fills = classes.matchAll(
         /(?:^|[\s"])(?:hover:|active:)?bg-([a-z]+-\d+|white)(?=[\s"])/g,

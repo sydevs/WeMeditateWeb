@@ -1,37 +1,26 @@
+import { SpinnerGlyph } from '@/components/atoms/Icons'
 import { useT } from '@/hooks/useT'
 
 export interface SpinnerProps {
-  /** @default 'md' */
-  size?: 'sm' | 'md' | 'lg'
-
-  /** What is loading, for a screen reader. Defaults to a translated "Loading". */
+  /** What is loading, for a screen reader. Left out, it says a translated "Loading". */
   label?: string
-
-  /** Hides the spinner from a screen reader, inside a control that says it is busy itself. */
-  decorative?: boolean
+  /** The ring's width and height. */
+  size?: 'sm' | 'md' | 'lg'
 }
 
-const SIZES = {
-  sm: 'w-4 h-4',
-  md: 'w-6 h-6',
-  lg: 'w-8 h-8',
-}
+const SIZES = { sm: 'size-4', md: 'size-6', lg: 'size-8' }
 
-/** A loading ring, drawn in the text colour around it. */
-export function Spinner({ size = 'md', label, decorative = false }: SpinnerProps) {
+/**
+ * A loading ring in the text colour around it, with a polite live region that tells a screen
+ * reader what is loading. Use it for a wait of unknown length. Inside a `Button`, set its
+ * `loading` instead, which already says the control is busy.
+ */
+export function Spinner({ size = 'md', label }: SpinnerProps) {
   const t = useT()
-  const ring = (
-    <span
-      aria-hidden="true"
-      className={`block animate-spin rounded-full border-2 border-current border-t-transparent ${SIZES[size]}`}
-    />
-  )
-
-  if (decorative) return ring
 
   return (
     <div aria-live="polite" className="inline-block" role="status">
-      {ring}
+      <SpinnerGlyph aria-hidden className={SIZES[size]} />
       <span className="sr-only">{label ?? t('common.general.loading')}</span>
     </div>
   )

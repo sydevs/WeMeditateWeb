@@ -90,7 +90,7 @@ function trackRows(html: string): Row[] {
 const playingTitles = (rows: Row[]) => rows.filter((row) => row.playing).map((row) => row.title)
 
 function markup(
-  selectedFilter: string | null,
+  selectedFilter: string | undefined,
   currentTrackIndex: number,
   list: Track[] = tracks,
 ): string {
@@ -106,7 +106,7 @@ function markup(
   )
 }
 
-function render(selectedFilter: string | null, currentTrackIndex: number): Row[] {
+function render(selectedFilter: string | undefined, currentTrackIndex: number): Row[] {
   return trackRows(markup(selectedFilter, currentTrackIndex))
 }
 
@@ -119,7 +119,7 @@ describe('visibleTracks — the index a row reports when clicked', () => {
   })
 
   it('reports every track in order with no filter', () => {
-    expect(visibleTracks(tracks, null).map(({ index }) => index)).toEqual([0, 1, 2, 3, 4])
+    expect(visibleTracks(tracks).map(({ index }) => index)).toEqual([0, 1, 2, 3, 4])
   })
 
   it('drops a track carrying no tags once a filter is set', () => {
@@ -154,7 +154,7 @@ describe('Playlist highlighting under a filter', () => {
   })
 
   it('highlights the same track with and without a filter', () => {
-    expect(playingTitles(render(null, 4))).toEqual(['Flute Meditation'])
+    expect(playingTitles(render(undefined, 4))).toEqual(['Flute Meditation'])
     expect(playingTitles(render('wind', 4))).toEqual(['Flute Meditation'])
   })
 })
@@ -179,7 +179,7 @@ describe('Playlist rows — the list semantics', () => {
   })
 
   it('names each row from its title without publishing a heading', () => {
-    const html = markup(null, 0)
+    const html = markup(undefined, 0)
 
     expect(trackRows(html).map((row) => row.title)).toEqual(tracks.map((track) => track.title))
     expect(html).not.toContain('<h3')
@@ -244,20 +244,20 @@ describe('Playlist rows — the play button and the credit link', () => {
 
 describe('Playlist durations', () => {
   it('prints the duration a track states', () => {
-    expect(markup(null, 0)).toContain('3:16')
+    expect(markup(undefined, 0)).toContain('3:16')
   })
 
   it('prints no duration where a song states none', () => {
     // `contentIndexTrack` hands over `0` where SahajCloud stores no duration.
     const undated = tracks.map((track) => ({ ...track, duration: 0 }))
 
-    expect(markup(null, 0, undated)).not.toContain('0:00')
+    expect(markup(undefined, 0, undated)).not.toContain('0:00')
   })
 
   it('prints a non-finite duration as 0:00', () => {
     // howler reports `Infinity` for a source of indeterminate length.
     const endless = [{ ...tracks[0], duration: Infinity }]
 
-    expect(markup(null, 0, endless)).toContain('0:00')
+    expect(markup(undefined, 0, endless)).toContain('0:00')
   })
 })

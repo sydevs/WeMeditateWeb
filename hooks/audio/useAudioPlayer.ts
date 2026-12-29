@@ -4,10 +4,6 @@ import { useAudioPlayer as useAudioPlayerLib } from 'react-use-audio-player'
 export interface UseAudioPlayerOptions {
   /** Audio URL to load (optional - can load later via controls.load) */
   url?: string
-  /** Callback when playback starts */
-  onPlay?: () => void
-  /** Callback when playback pauses */
-  onPause?: () => void
   /** Callback when track ends */
   onEnd?: () => void
   /** Callback fired every 100ms during playback (also on play/pause/seek) */
@@ -47,13 +43,11 @@ export interface AudioPlayerControls {
 
 /**
  * react-use-audio-player's hook of the same name, shadowed to add 100ms time polling while
- * playing, play, pause, end and time callbacks, and loading from either the `url` option or
+ * playing, end and time callbacks, and loading from either the `url` option or
  * `controls.load`.
  */
 export function useAudioPlayer({
   url,
-  onPlay,
-  onPause,
   onEnd,
   onPlaybackTimeUpdate,
   autoplay = false,
@@ -79,24 +73,19 @@ export function useAudioPlayer({
     onPlaybackTimeUpdate?.(time)
   })
 
-  // Howler fires these long after the render that registered them. An Effect
-  // Event cannot carry them: React allows one to be called only from an Effect,
+  // Howler fires this long after the render that registered it. An Effect
+  // Event cannot carry it: React allows one to be called only from an Effect,
   // and `load` below is part of the returned controls.
-  const latestRef = useRef({ onPlay, onPause, onEnd })
+  const latestRef = useRef({ onEnd })
 
   useEffect(() => {
-    latestRef.current = { onPlay, onPause, onEnd }
-  }, [onPlay, onPause, onEnd])
+    latestRef.current = { onEnd }
+  }, [onEnd])
 
   const handleOnPlay = (soundId?: number) => {
     if (typeof soundId === 'number') {
       soundIdRef.current = soundId
     }
-    latestRef.current.onPlay?.()
-  }
-
-  const handleOnPause = () => {
-    latestRef.current.onPause?.()
   }
 
   const handleOnEnd = () => {
@@ -113,7 +102,6 @@ export function useAudioPlayer({
         autoplay,
         html5: true,
         onplay: handleOnPlay as () => void,
-        onpause: handleOnPause,
         onend: handleOnEnd,
       })
     }
@@ -200,7 +188,6 @@ export function useAudioPlayer({
       autoplay: options?.autoplay ?? false,
       html5: true,
       onplay: handleOnPlay as () => void,
-      onpause: handleOnPause,
       // A caller's `onEnd` replaces the hook's, rather than running beside it:
       // the playlist advances its own track and the hook's would fight it.
       onend: () => {

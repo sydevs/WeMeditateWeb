@@ -8,14 +8,8 @@
     "error_icon": "Eroare"
   },
   "meditation": {
-    "mute_voice": "Dezactivează sunetul vocii",
-    "unmute_voice": "Activează sunetul vocii",
-    "mute_music": "Dezactivează sunetul muzicii",
-    "unmute_music": "Activează sunetul muzicii",
     "voice_volume": "Volumul vocii",
     "music_volume": "Volumul muzicii",
-    "audio_settings": "Setări audio",
-    "shuffle_music": "Piesă muzicală aleatorie",
     "related_lectures_loading": "Se încarcă conferințele similare"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Se trimite formularul, te rugăm să aștepți..."
   },
   "media": {
-    "play": "Redare",
-    "pause": "Pauză",
-    "previous_track": "Piesa anterioară",
-    "next_track": "Piesa următoare",
-    "mute": "Dezactivează sunetul",
-    "unmute": "Activează sunetul",
     "volume": "Volum",
     "embed_code": "Cod de încorporare",
     "progress": "Poziția de redare"
