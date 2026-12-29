@@ -296,7 +296,6 @@ export function FormBuilder({ form }: FormBuilderProps) {
                   error={errors[field.name]?.message}
                   // A checkbox carries its own label.
                   label={field.blockType === 'checkbox' ? undefined : (field.label ?? field.name)}
-                  name={field.name}
                   required={Boolean(field.required)}
                 >
                   <FieldControl control={control} field={field} register={register} />

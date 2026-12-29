@@ -77,6 +77,7 @@ instead:
 | --- | --- | --- |
 | `anchorFor(html, href)` | an href the test passed in | that link's opening `<a>` tag |
 | `openTag(html, tag)` | a tag name | that element's whole opening tag, for an attribute other than `class` |
+| `openTags(html, tag)` | a tag name | every such opening tag, for an assertion across siblings |
 
 Assert something positive about the result first: each answers the empty string when
 nothing matches, and `not.toContain` passes on that whatever it is given.

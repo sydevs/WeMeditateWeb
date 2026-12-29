@@ -13,8 +13,6 @@ export type InputFieldProps = {
    * ⚠ The form's own validation must agree, or the field tells the visitor something false.
    */
   required?: boolean
-  /** The control's `name`: keys its id and its error's, which are then stable. */
-  name?: string
 }
 
 /**
@@ -22,13 +20,12 @@ export type InputFieldProps = {
  * the atom no `id`, `invalid` or `aria-*`: it reads them from the field.
  *
  * @example
- * <InputField error={error} label="Email" name="email" required>
+ * <InputField error={error} label="Email" required>
  *   <Input type="email" />
  * </InputField>
  */
-export function InputField({ label, error, children, required = false, name }: InputFieldProps) {
-  const generatedId = useId()
-  const id = name ?? generatedId
+export function InputField({ label, error, children, required = false }: InputFieldProps) {
+  const id = useId()
   const errorId = error ? `${id}-error` : undefined
   const wiring: FieldContextValue = {
     id,
