@@ -10,6 +10,9 @@
  * caller. A shared prop is kept whole (`docs/component-rules.md`, Props 1 and 5): one from
  * `atoms/props.ts`, and the looks `color` and `size`, whose values `pnpm check:docs` holds.
  */
+// ⚠ `pnpm knip` does not cover this. Its unit is an export, and a prop, a choice value or a
+// story-only seam lives inside one every app file still imports. Measured: a `probeOnly?: boolean`
+// on `SpinnerProps` left knip silent and was named here at once.
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 

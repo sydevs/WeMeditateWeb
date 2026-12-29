@@ -42,6 +42,11 @@
       "review": "skip"
     },
     {
+      "pattern": "^\\.storybook/storybook\\.lock$",
+      "reason": "`.storybook/storybook.lock` is written by Storybook's CLI commands, and its own header says never to edit it. Run the Storybook command that changes it and commit the result.",
+      "review": "skip"
+    },
+    {
       "pattern": "^pnpm-lock\\.yaml$",
       "reason": "pnpm generates `pnpm-lock.yaml`. Use `pnpm add`, `pnpm remove`, or `pnpm update` instead of editing it directly."
     }

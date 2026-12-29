@@ -2,6 +2,8 @@ import ts from 'typescript'
 
 // What a component's source says about its props, for the controls no story sets up. Storybook
 // reads prop types on the server, so `vite.config.ts` hands this to the browser at build time.
+// ⚠ Its docgen record is no substitute: it flattens a union props type (Button's `children` reads
+// as required) and types a prop by name, so a handler inside a named record goes unseen.
 
 /** What one component declares, as `prop-controls.ts` reads it in the browser. */
 export type DeclaredProps = {

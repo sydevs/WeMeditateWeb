@@ -9,7 +9,7 @@ types/payload/payload-types.ts
 # `contractSync`, from SahajCloud's `src/lib/livePreview/translationPreview.ts`.
 lib/live-preview/translation-preview.ts
 
-# `contractSync`, from SahajAtlasWeb's own `eslint.components.js`.
+# SahajAtlasWeb's own file, copied whole: a reformat here would differ from its owner's.
 eslint.components.js
 
 pnpm-lock.yaml

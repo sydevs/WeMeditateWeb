@@ -394,7 +394,7 @@ export default defineConfig([
       'types/payload/payload-types.ts',
       // A byte-for-byte `contractSync` copy of SahajCloud's file, linted there.
       'lib/live-preview/translation-preview.ts',
-      // The same, of SahajAtlasWeb's: the component rules' lint lists.
+      // A byte-for-byte copy of SahajAtlasWeb's own, linted there: the component rules' lint.
       'eslint.components.js',
       // Claude Code checks out whole worktrees under `.claude/worktrees/`, which
       // ESLint, unlike Prettier, does not learn from .gitignore: `eslint .`
