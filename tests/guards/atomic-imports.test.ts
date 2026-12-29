@@ -93,9 +93,11 @@ describe('atomic imports', () => {
  * A level is entered through its barrel (components/AGENTS.md), so every line of
  * `components/<level>/index.ts` is a component the rest of the repo renders and nothing else at
  * that level is reachable. `pnpm knip` holds the other direction (#430). A story and a spec are
- * exempt, as they are from the owned-package bans, and `sourceFiles` drops both.
+ * exempt, as they are from the owned-package bans, and `sourceFiles` drops both. So is the story
+ * kit, which draws the parts a story draws.
  */
 describe('the level barrel', () => {
+  const STORY_KIT = join(repoRoot, 'components', 'storybook') + sep
   const files = sourceFiles([
     'components/**/*.ts',
     'components/**/*.tsx',
@@ -107,7 +109,7 @@ describe('the level barrel', () => {
     'lib/**/*.tsx',
     'pages/**/*.ts',
     'pages/**/*.tsx',
-  ])
+  ]).filter((file) => !file.startsWith(STORY_KIT))
 
   it('scans past the component tree (the guard is not silently empty)', () => {
     expect(

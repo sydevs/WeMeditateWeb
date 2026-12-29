@@ -5,8 +5,18 @@ import stylistic from '@stylistic/eslint-plugin'
 import perfectionist from 'eslint-plugin-perfectionist'
 import prettierConfig from 'eslint-config-prettier'
 import prettier from 'eslint-plugin-prettier'
+import storybook from 'eslint-plugin-storybook'
 import tseslint from 'typescript-eslint'
 import { rules as localRules } from './eslint-rules/index.js'
+import {
+  CALL_SITES,
+  FLAGS_OFF,
+  PROP_NAMES,
+  PROP_ORDER,
+  SHARED_SHAPES,
+  STORIES,
+  TEXT_PROPS,
+} from './eslint.components.js'
 
 const APP_FILES = ['**/*.{js,jsx,ts,tsx}']
 
@@ -18,6 +28,12 @@ const APP_FILES = ['**/*.{js,jsx,ts,tsx}']
  * any transpile, so it cannot import that one.
  */
 const COMPONENT_FILES = ['components/**/*.tsx', 'layouts/**/*.tsx', 'pages/**/*.tsx']
+
+/** The library `docs/component-rules.md` governs whole, its recipes and shared types included. */
+const LIBRARY_FILES = ['components/{atoms,molecules,organisms}/**/*.{ts,tsx}']
+
+/** Declares the shapes the atoms share, so the rule that sends a prop there cannot cover it. */
+const SHARED_PROPS = ['components/atoms/props.ts']
 
 /** One object, because flat config refuses two different ones under `local`. */
 const LOCAL_PLUGIN = { local: { rules: localRules } }
@@ -121,7 +137,8 @@ const OWNED = [
     rule: 'imports',
     entry: {
       group: ['@radix-ui/*'],
-      message: 'Use the Select, Popover and Tooltip atoms (docs/stack.md).',
+      message:
+        'Use the Select and Popover atoms, or an iconOnly Button for a hint (docs/stack.md).',
     },
     owners: ['components/atoms/**'],
   },
@@ -137,7 +154,7 @@ const OWNED = [
   {
     rule: 'imports',
     // The hook only: `VikeReactProviderPageContext` from the same module is
-    // what Ladle and the interaction specs mount, and it reads nothing.
+    // what Storybook and the interaction specs mount, and it reads nothing.
     entry: {
       name: 'vike-react/usePageContext',
       importNames: ['usePageContext'],
@@ -227,7 +244,7 @@ const CLIENT_FILES = [
   'lib/**',
   'types/**',
   'pages/**',
-  '.ladle/**',
+  '.storybook/**',
 ]
 
 // A directory's block comes before a file's, so a file inside an owning
@@ -272,6 +289,39 @@ const copyOn = (prop) => {
 
   return [copyIn(attribute), copyBraced(attribute)].join(', ')
 }
+
+/**
+ * Visible copy, which `tests/guards/` cannot see: its guards match source text, so none of them
+ * reads a JSX text node or a quoted prop (#165).
+ *
+ * Every combinator is `>` and never a descendant: the key inside `title={t('a.b')}` is a Literal
+ * too, just not the attribute's own child. A value a selector cannot read — an identifier, or a
+ * call's return — passes, so this bounds spellings, not intent.
+ */
+const COPY = [
+  {
+    selector: [`JSXText[value=${PROSE}]`, ...COPY_PARENTS.map(copyBraced)].join(', '),
+    message:
+      "Visible text must come from SahajCloud: render t('group.key') instead of an English literal.",
+  },
+  {
+    selector: copyOn(COPY_PROPS),
+    message:
+      "This prop carries copy a visitor reads: pass t('group.key') instead of an English literal.",
+  },
+  {
+    // `alt` has a second right answer the other props do not: an image
+    // that carries no meaning takes `alt=""`, as `role="presentation"`
+    // and the decorative svgs do.
+    selector: copyOn("'alt'"),
+    message:
+      'An English alt text ships untranslated: pass t(\'group.key\'), or alt="" when the image is decorative.',
+  },
+]
+
+// ⚠ Flat config REPLACES this rule's options per block, so each block names every list its files
+// take, and the last block matching a file decides.
+const syntax = (...lists) => ['error', ...lists.flat()]
 
 export default defineConfig([
   {
@@ -346,6 +396,8 @@ export default defineConfig([
       'types/payload/payload-types.ts',
       // A byte-for-byte `contractSync` copy of SahajCloud's file, linted there.
       'lib/live-preview/translation-preview.ts',
+      // The same, of SahajAtlasWeb's: the component rules' lint lists.
+      'eslint.components.js',
       // Claude Code checks out whole worktrees under `.claude/worktrees/`, which
       // ESLint, unlike Prettier, does not learn from .gitignore: `eslint .`
       // would fail on another branch's warnings and `--fix` would rewrite it.
@@ -478,39 +530,43 @@ export default defineConfig([
     rules: { '@eslint-react/dom-no-script-url': 'off' },
   },
   {
-    // The guards under `tests/guards/` match source text, so none of them sees a JSX text node
-    // or a quoted prop at all. These selectors do (#165).
     files: COMPONENT_FILES,
     // A tree that is not visitor copy at all goes here: `pages/sentry/**` is a
     // developer's error-trigger page. Scoping it out, not disabling the rule in
     // the file, keeps a later `no-restricted-syntax` rule enforced there — the
     // shared-id problem the `local` rules below are named to escape.
-    ignores: ['**/*.stories.tsx', '**/*.test.tsx', 'components/ladle/**', 'pages/sentry/**'],
+    ignores: ['**/*.stories.tsx', '**/*.test.tsx', 'components/storybook/**', 'pages/sentry/**'],
+    rules: { 'no-restricted-syntax': syntax(COPY, CALL_SITES, PROP_NAMES, FLAGS_OFF) },
+  },
+  {
+    files: LIBRARY_FILES,
+    ignores: UNSHIPPED,
     rules: {
-      // Every combinator below is `>` and never a descendant: the key inside `title={t('a.b')}`
-      // is a Literal too, just not the attribute's own child. A value a selector cannot read —
-      // an identifier, or a call's return — passes, so this bounds spellings, not intent.
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: [`JSXText[value=${PROSE}]`, ...COPY_PARENTS.map(copyBraced)].join(', '),
-          message:
-            "Visible text must come from SahajCloud: render t('group.key') instead of an English literal.",
-        },
-        {
-          selector: copyOn(COPY_PROPS),
-          message:
-            "This prop carries copy a visitor reads: pass t('group.key') instead of an English literal.",
-        },
-        {
-          // `alt` has a second right answer the other props do not: an image
-          // that carries no meaning takes `alt=""`, as `role="presentation"`
-          // and the decorative svgs do.
-          selector: copyOn("'alt'"),
-          message:
-            'An English alt text ships untranslated: pass t(\'group.key\'), or alt="" when the image is decorative.',
-        },
-      ],
+      'no-restricted-syntax': syntax(
+        COPY,
+        CALL_SITES,
+        PROP_NAMES,
+        TEXT_PROPS,
+        SHARED_SHAPES,
+        FLAGS_OFF,
+      ),
+    },
+  },
+  {
+    files: SHARED_PROPS,
+    rules: { 'no-restricted-syntax': syntax(PROP_NAMES, TEXT_PROPS, FLAGS_OFF) },
+  },
+  {
+    // A story's own words are fixture copy, so it takes no copy rule.
+    files: ['**/*.stories.tsx'],
+    rules: { 'no-restricted-syntax': syntax(CALL_SITES, STORIES) },
+  },
+  {
+    // Sorted on save, so nobody orders a props type by hand (`docs/component-rules.md`).
+    files: [...COMPONENT_FILES, ...LIBRARY_FILES],
+    rules: {
+      'perfectionist/sort-object-types': ['warn', ...PROP_ORDER],
+      'perfectionist/sort-interfaces': ['warn', ...PROP_ORDER],
     },
   },
   {
@@ -565,7 +621,7 @@ export default defineConfig([
   {
     // Vike's userland is the whole repo root, so a new top-level directory is
     // covered the day it appears. A `.d.ts` reaches no module graph, and
-    // vitest and Ladle load no Vike plugin — which is why the suite could not
+    // vitest and Storybook load no Vike plugin — which is why the suite could not
     // have caught the two dead guards this rule exists for.
     files: ['**/*.{ts,tsx}'],
     ignores: ['**/*.d.ts', ...UNSHIPPED],
@@ -623,4 +679,7 @@ export default defineConfig([
     rules: tree(undefined, WORKER_SENTRY),
   },
   ...OWNER_BLOCKS,
+  // Storybook's own rules for a story file: a default export, a story that can be indexed, no
+  // import from a renderer package the framework already re-exports.
+  ...storybook.configs['flat/recommended'],
 ])
