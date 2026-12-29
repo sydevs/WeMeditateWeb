@@ -1,7 +1,7 @@
 /**
  * The component-side readers of `pageContext`, each stating the absent case the type hides:
  * the unit suite renders components bare, where `usePageContext()` is declared `PageContext`
- * and returns `undefined`. Ladle mounts the provider (`.ladle/components.tsx`), as the two
+ * and returns `undefined`. Storybook mounts the provider (`.storybook/preview.tsx`), as the two
  * SubtleSystem interaction specs do, so a story proves nothing about the suite.
  */
 
@@ -12,7 +12,7 @@ import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 
 /** `pageContext`, or `null` where there is none. */
 export function useOptionalPageContext(): PageContext | null {
-  // The `catch` keeps Ladle and the suite alive if vike-react ever throws
+  // The `catch` keeps Storybook and the suite alive if vike-react ever throws
   // off-provider instead of returning `undefined`.
   try {
     return usePageContext() ?? null

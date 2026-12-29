@@ -1,25 +1,35 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryWrapper, StorySection, sampleFilters, sampleTracks } from '@/components/ladle'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 
-import { MusicLibrary } from './MusicLibrary'
+import { MusicLibrary } from '@/components/organisms/MusicLibrary'
+import { sampleFilters, sampleTracks } from '@/components/storybook'
 
-export default {
-  title: 'Organisms',
-} satisfies StoryDefault
+// The songs the Wind filter keeps, read from the data so the script follows the sample songs.
+const wind = sampleTracks.filter(({ tags }) => tags?.some(({ id }) => id === 'wind'))
 
-/** MusicLibrary — a playlist with its player: the playing song's art and controls beside the list. */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="Two columns from md, stacked below it. Next plays the songs in a shuffled order."
-      title="Default"
-    >
-      <MusicLibrary filters={sampleFilters} tracks={sampleTracks} />
-    </StorySection>
+const meta = {
+  component: MusicLibrary,
+  args: { tracks: sampleTracks, filters: sampleFilters },
+  parameters: { layout: 'padded' },
+} satisfies Meta<typeof MusicLibrary>
 
-    <div />
-  </StoryWrapper>
-)
+export default meta
 
-Default.storyName = 'Music Library'
+type Story = StoryObj<typeof meta>
+
+/**
+ * The page of songs a content-index block draws: the playing song's art and controls beside the
+ * list, which a filter narrows. It stacks below the `md` breakpoint.
+ */
+export const Default: Story = {}
+
+/** A visitor picks a filter: the list keeps only the songs carrying that tag. */
+export const Filtered: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await userEvent.click(await canvas.findByRole('button', { name: 'Wind' }))
+    await waitFor(() => expect(canvas.getAllByRole('listitem')).toHaveLength(wind.length))
+  },
+}

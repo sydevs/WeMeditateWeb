@@ -35,7 +35,7 @@ describe('memoKey', () => {
   })
 
   it('falls back to the argument when it is not a proxy', () => {
-    // Unit tests and Ladle pass a plain object. They must still memoise.
+    // Unit tests and Storybook pass a plain object. They must still memoise.
     const plain = { locale: 'en' } as unknown as PageContextServer
 
     expect(memoKey(plain)).toBe(plain)

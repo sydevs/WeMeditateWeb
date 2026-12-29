@@ -18,7 +18,7 @@
     "pnpm install"
   ],
   "worktreeNotes": "Copy .env and .dev.vars from the main checkout when the branch needs them.",
-  "deployTarget": "Cloudflare Workers (web and Ladle)",
+  "deployTarget": "Cloudflare Workers (web and Storybook)",
   "devServer": {
     "command": "pnpm dev --port {port}",
     "basePort": 5173,
@@ -26,7 +26,7 @@
     "isolateDatabase": false
   },
   "componentLibrary": {
-    "command": "pnpm ladle --port {port}",
+    "command": "pnpm storybook --port {port} --no-open --ci",
     "basePort": 61000,
     "healthPath": "/"
   },

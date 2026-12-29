@@ -4,10 +4,10 @@
  *
  * Both of this repo's previews are Workers. A pull request opened before 2026-11-02 still
  * carries the old `wemeditate-design` Cloudflare *Pages* comment, whose `wm-design.pages.dev`
- * host no longer resolves. It matched the target by project name and sorted first, so
- * `Smoke (ladle)` spent its whole reachability budget on it and failed (#184). Cloudflare posts
- * no comment for the Worker on such a pull request, which leaves the branch host as the only
- * address left to spell.
+ * host no longer resolves. It matched the target by project name and sorted first, so the
+ * design leg's smoke job spent its whole reachability budget on it and failed (#184). Cloudflare
+ * posts no comment for the Worker on such a pull request, which leaves the branch host as the
+ * only address left to spell.
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

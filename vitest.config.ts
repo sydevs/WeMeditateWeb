@@ -14,6 +14,6 @@ export default defineConfig({
     // with `pnpm test:smoke` (vitest.smoke.config.ts). Do not run them here.
     // The pattern excludes the network specs by name, not the whole folder,
     // so a pure unit test of a smoke *helper* still runs in this lane.
-    exclude: ['node_modules', 'dist', 'build', '.ladle', 'tests/smoke/**/*.smoke.test.ts'],
+    exclude: ['node_modules', 'dist', 'build', 'tests/smoke/**/*.smoke.test.ts'],
   },
 })
