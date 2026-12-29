@@ -3,13 +3,12 @@
  * Holds "everything public has a caller in the app". For each library component (one with a
  * stories file) it reports a prop nobody passes, a choice of a string-literal prop nobody passes,
  * a seam (`initial…`) an app file passes, and a component nobody draws. It reads the TypeScript
- * program, not the Storybook build, so it needs no build.
+ * program, so it needs no build.
  *
  * A use is a JSX attribute on the component, a property of an object literal typed as its props,
- * or a spread. A story, a spec, a file under `components/storybook/` or `tests/`, or the
- * component's own file is no caller. A shared prop is kept whole (`docs/component-rules.md`,
- * Props 1 and 5): one from `atoms/props.ts`, and the looks `color` and `size`, whose values
- * `pnpm check:docs` holds.
+ * or a spread. A story, a spec, the story kit, `tests/` and the component's own file are no
+ * caller. A shared prop is kept whole (`docs/component-rules.md`, Props 1 and 5): one from
+ * `atoms/props.ts`, and the looks `color` and `size`, whose values `pnpm check:docs` holds.
  */
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'

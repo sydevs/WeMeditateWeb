@@ -291,12 +291,10 @@ const copyOn = (prop) => {
 }
 
 /**
- * Visible copy, which `tests/guards/` cannot see: its guards match source text, so none of them
- * reads a JSX text node or a quoted prop (#165).
- *
- * Every combinator is `>` and never a descendant: the key inside `title={t('a.b')}` is a Literal
- * too, just not the attribute's own child. A value a selector cannot read — an identifier, or a
- * call's return — passes, so this bounds spellings, not intent.
+ * Visible copy, which `tests/guards/` cannot see: its guards match source text, so none reads a
+ * JSX text node or a quoted prop (#165). Every combinator is `>` and never a descendant: the key
+ * inside `title={t('a.b')}` is a Literal too, just not the attribute's own child. A value a
+ * selector cannot read (an identifier, a call's return) passes: this bounds spellings, not intent.
  */
 const COPY = [
   {
