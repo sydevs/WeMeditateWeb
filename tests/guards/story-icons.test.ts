@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest'
 
-import { ICONS } from '@/components/storybook/icons'
+import { ALL_ICONS } from '@/components/storybook/icons'
 
 import { isStoryKit, readSource, sourceFiles } from './_source-scan'
 
@@ -31,7 +31,8 @@ function lucideImports(source: string): string[] {
 describe('the library icon list matches what the app renders', () => {
   const used = new Set(APP_FILES.flatMap((file) => lucideImports(readSource(file))))
 
-  const listed = new Set(Object.keys(ICONS))
+  // `SpinnerGlyph` is ours, so no file imports it from lucide-react.
+  const listed = new Set(Object.keys(ALL_ICONS).filter((name) => name !== 'SpinnerGlyph'))
 
   // An empty set would make both assertions below pass on nothing.
   it('finds both inventories', () => {
