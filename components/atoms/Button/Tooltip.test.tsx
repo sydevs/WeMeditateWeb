@@ -35,16 +35,40 @@ const move = (button: HTMLElement, pointerType: string) =>
   })
 
 describe('Tooltip', () => {
-  it('opens after a mouse hovers it, and describes the control it wraps', async () => {
+  it('opens after a mouse hovers it', async () => {
     const button = mount()
-
-    expect(button.hasAttribute('aria-describedby')).toBe(false)
 
     move(button, 'mouse')
     await wait(DELAY)
 
-    expect(button.getAttribute('aria-describedby')).toBe(screen.getByRole('tooltip').id)
-    expect(document.querySelectorAll('[aria-describedby]')).toHaveLength(1)
+    expect(screen.getByRole('tooltip').textContent).toBe('Mute')
+  })
+
+  // The hint repeats the control's name, so as a description too it would be read out twice.
+  it('never describes the control it names', async () => {
+    const button = mount()
+
+    move(button, 'mouse')
+    await wait(DELAY)
+
+    expect(screen.getByRole('tooltip')).toBeTruthy()
+    expect(document.querySelectorAll('[aria-describedby]')).toHaveLength(0)
+    expect(button.getAttribute('aria-label')).toBe('Mute')
+  })
+
+  it("still runs the control's own handlers beside the hint's", async () => {
+    let clicks = 0
+
+    render(
+      <Tooltip text="Mute">
+        <button aria-label="Mute" type="button" onClick={() => clicks++}>
+          icon
+        </button>
+      </Tooltip>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Mute' }))
+
+    expect(clicks).toBe(1)
   })
 
   it('never opens from a touch', async () => {
