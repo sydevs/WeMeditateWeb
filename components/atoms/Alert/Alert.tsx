@@ -10,18 +10,13 @@ import { tv } from '@/lib/styles/tv'
 const alert = tv({
   slots: {
     base: 'surface-light flex items-center gap-3 rounded-lg p-4 text-start text-sm',
-    action: 'hover:underline',
+    // Stacked links sit closer than 44px under a mouse, where one tap area would cover the next.
+    action: 'text-teal-800 hover:text-teal-800 pointer-fine:before:content-none',
   },
   variants: {
     color: {
-      primary: {
-        base: 'bg-teal-50 text-teal-800',
-        action: 'text-teal-800 hover:text-teal-800',
-      },
-      neutral: {
-        base: 'bg-gray-100 text-gray-800',
-        action: 'text-teal-800 hover:text-teal-800',
-      },
+      primary: { base: 'bg-teal-50 text-teal-800' },
+      neutral: { base: 'bg-gray-100 text-gray-800' },
       danger: {
         base: 'bg-error-tint text-error-dark',
         action: 'text-error-dark hover:text-error-dark',
