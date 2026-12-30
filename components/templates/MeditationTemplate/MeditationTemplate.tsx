@@ -5,6 +5,7 @@
  */
 
 import type { Meditation, MeditationSong } from '@/types/sahajcloud'
+import { Alert } from '@/components/atoms'
 import {
   type MeditationFrame,
   MeditationPlayer,
@@ -149,10 +150,12 @@ export function MeditationTemplate({
   // Validate required fields
   if (!meditation.url) {
     return (
-      <>
-        <h2>{t('errors.general.heading')}</h2>
-        <p>{t('meditation.general.missing_audio')}</p>
-      </>
+      <Alert
+        color="danger"
+        description={t('meditation.general.missing_audio')}
+        headingLevel={2}
+        title={t('errors.general.heading')}
+      />
     )
   }
 

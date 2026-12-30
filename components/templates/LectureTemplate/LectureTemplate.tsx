@@ -8,6 +8,7 @@
  */
 
 import type { Locale, ResolvedLecture } from '@/types/sahajcloud'
+import { Alert } from '@/components/atoms'
 import { EmbedButton, VideoPlayer } from '@/components/molecules'
 import { RelatedContentLoader } from '@/components/organisms'
 import { useT } from '@/hooks/useT'
@@ -36,7 +37,7 @@ export function LecturePlayer({ lecture, locale, posterSizes, className }: Lectu
   const t = useT()
 
   if (!lecture.hlsUrl) {
-    return <p>{t('lecture.general.missing_video')}</p>
+    return <Alert color="danger" description={t('lecture.general.missing_video')} />
   }
 
   return (
@@ -86,10 +87,12 @@ export function LectureTemplate({ lecture, locale }: LectureTemplateProps) {
   // Degrade gracefully.
   if (!lecture.hlsUrl) {
     return (
-      <>
-        <h2>{t('errors.general.heading')}</h2>
-        <p>{t('lecture.general.missing_video')}</p>
-      </>
+      <Alert
+        color="danger"
+        description={t('lecture.general.missing_video')}
+        headingLevel={2}
+        title={t('errors.general.heading')}
+      />
     )
   }
 

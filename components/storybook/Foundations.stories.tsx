@@ -20,7 +20,7 @@ const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] as const
 
 const RAMPS = ['teal', 'coral', 'gray'] as const
 
-const SEMANTIC = ['error', 'error-dark', 'success'] as const
+const SEMANTIC = ['error', 'error-dark', 'error-tint', 'success'] as const
 
 const swatch = 'size-10 rounded-lg border border-gray-300'
 

@@ -52,12 +52,13 @@ Three scales carry the brand. Each declares ten steps — `--color-teal-50` thro
 | `800` | `#2e5652` | `#8b3420` | `#5e6063` |
 | `900` | `#1f3a38` | `#5f2318` | `#555555` |
 
-Three tokens stand outside the scales:
+Four tokens stand outside the scales:
 
 | Token | Hex | Use |
 | --- | --- | --- |
 | `--color-error` | `#c34040` | Error text, borders and fills |
 | `--color-error-dark` | `#8b0000` | Critical error |
+| `--color-error-tint` | `#f9ecec` | The fill of a failure `Alert` |
 | `--color-success` | `#427b73` | Success states — the same value as `--color-teal-600` |
 
 Which step each role reaches for is the components' own business, and

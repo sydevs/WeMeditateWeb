@@ -63,6 +63,7 @@
   /* Semantic colors */
   --color-error: #c34040;
   --color-error-dark: #8b0000;
+  --color-error-tint: #f9ecec;
   --color-success: #427b73;
 
   /* Font families */

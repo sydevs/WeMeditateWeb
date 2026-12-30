@@ -1,4 +1,5 @@
-import { Button, Link } from '@/components/atoms'
+import { House, RotateCw } from 'lucide-react'
+import { Alert, Link } from '@/components/atoms'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
 import { isSafeHttpUrl } from '@/lib/urls/urls'
 import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'
@@ -36,9 +37,6 @@ export function ErrorFallback({
 }: ErrorFallbackProps) {
   const t = useT()
   const resolvedType = errorType ?? detectErrorType(error)
-  // Both the title and the body come from the same resolved category, so a
-  // 404 can no longer show the UNKNOWN body under "Content Not Found".
-  const userMessage = t(errorMessageKey(resolvedType))
   const showStatusLink =
     resolvedType === ErrorType.SERVER && !!statusPageUrl && isSafeHttpUrl(statusPageUrl)
 
@@ -48,44 +46,44 @@ export function ErrorFallback({
     // SahajCloud's admin can neither redden a healthy preview nor quietly stop
     // the suite detecting a broken one (tests/smoke/_helpers/preview.ts).
     <div data-error={resolvedType}>
-      <h1>{t(errorTitleKey(resolvedType))}</h1>
-
-      <p>{userMessage}</p>
-
-      {showStatusLink && (
-        <p>
-          {t.rich('errors.general.status_page_hint', {
-            link: (
-              <Link key="status-page" external href={statusPageUrl}>
-                {t('errors.general.status_page_link')}
-              </Link>
-            ),
-          })}
-        </p>
-      )}
-
-      {/* eslint-disable no-restricted-syntax -- both call sites pass detailed={import.meta.env.DEV}, so this panel is a developer's, never a visitor's */}
-      {detailed && (
-        <details>
-          <summary>Technical Details</summary>
+      <Alert
+        actions={[
+          { label: t('errors.general.try_again'), icon: RotateCw, onClick: resetError },
+          { label: t('errors.general.back_to_home'), icon: House, href: '/' },
+        ]}
+        color={resolvedType === ErrorType.CLIENT ? 'neutral' : 'danger'}
+        // Both the title and the body come from the same resolved category, so a
+        // 404 can no longer show the UNKNOWN body under "Content Not Found".
+        description={t(errorMessageKey(resolvedType))}
+        headingLevel={1}
+        title={t(errorTitleKey(resolvedType))}
+      >
+        {showStatusLink && (
           <p>
-            <strong>Error Type:</strong> {resolvedType}
+            {t.rich('errors.general.status_page_hint', {
+              link: (
+                <Link key="status-page" external className="underline" href={statusPageUrl}>
+                  {t('errors.general.status_page_link')}
+                </Link>
+              ),
+            })}
           </p>
-          <p>
-            <strong>Error Message:</strong> {error.message}
-          </p>
-        </details>
-      )}
-      {/* eslint-enable no-restricted-syntax */}
+        )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button color="primary" variant="flat" onClick={resetError}>
-          {t('errors.general.try_again')}
-        </Button>
-        <Link href="/" variant="flat">
-          {t('errors.general.back_to_home')}
-        </Link>
-      </div>
+        {/* eslint-disable no-restricted-syntax -- both call sites pass detailed={import.meta.env.DEV}, so this panel is a developer's, never a visitor's */}
+        {detailed && (
+          <details>
+            <summary>Technical Details</summary>
+            <p>
+              <strong>Error Type:</strong> {resolvedType}
+            </p>
+            <p>
+              <strong>Error Message:</strong> {error.message}
+            </p>
+          </details>
+        )}
+        {/* eslint-enable no-restricted-syntax */}
+      </Alert>
     </div>
   )
 }

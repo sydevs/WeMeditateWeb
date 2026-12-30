@@ -51,5 +51,7 @@ Every input sits in an `InputField`, which gives it its label and error.
 | The job | Use | Not |
 | --- | --- | --- |
 | A page or a part that failed to load | `ErrorFallback` | A message of your own |
+| A notice, a failure or a confirmation in a page or a form | `Alert`, its next steps in `actions` | A tinted box of your own |
+| What is wrong with one answer | `InputField`'s `error` | An `Alert` beside the field |
 | Waiting for one part | `Spinner` | |
 | A control that is busy | `Button` with `loading` | A `Spinner` beside it |
