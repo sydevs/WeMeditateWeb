@@ -21,6 +21,8 @@ sydevs/WeMeditateWeb#403). Until that lands:
   links, because its anchors must match the heading ids (#266).
 - **What still carries design** is the players, the audio and music components, the forms, the
   atlas page, and the atoms under them. A defect in one is fixed; none is redesigned.
+  `MeditationPlayer`, `MeditationTemplate` and `pages/meditations/` were held unchanged beyond
+  that, for the live preview above all, until the owner lifted it on 2026-12-17 (#403).
 - The last commit with the full design is `b574d26`.
 
 ## Debugging: confirm with evidence before concluding
