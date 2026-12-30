@@ -7,15 +7,15 @@ import { tv } from '@/lib/styles/tv'
 const alert = tv({
   base: 'surface-light flex items-center gap-3 rounded-lg p-4 text-start text-sm',
   variants: {
-    color: {
-      primary: 'bg-teal-50 text-teal-800',
-      neutral: 'bg-gray-100 text-gray-800',
-      danger: 'bg-error-tint text-error-dark',
+    status: {
+      success: 'bg-teal-50 text-teal-800',
+      notice: 'bg-gray-100 text-gray-800',
+      failure: 'bg-error-tint text-error-dark',
     },
   },
 })
 
-const ICON = { primary: CircleCheck, neutral: Info, danger: CircleAlert }
+const ICON = { success: CircleCheck, notice: Info, failure: CircleAlert }
 
 export interface AlertProps {
   /** The bold first line. */
@@ -26,8 +26,8 @@ export interface AlertProps {
   children?: ReactNode
   /** Makes the title a heading of this level, where the alert stands in for a page or a section. */
   headingLevel?: 1 | 2
-  /** What it says happened: `primary` for good news, `neutral` for a notice, `danger` for a failure. It picks the icon, and a failure interrupts a screen reader. */
-  color?: 'primary' | 'neutral' | 'danger'
+  /** What it says happened: `success` for good news, `notice` for something to know, `failure` for something that went wrong. It picks the icon and the tint, and a failure interrupts a screen reader. */
+  status?: 'success' | 'notice' | 'failure'
   /** Extra classes for the box. */
   className?: string
 }
@@ -42,15 +42,15 @@ export function Alert({
   title,
   description,
   children,
-  color = 'neutral',
+  status = 'notice',
   headingLevel,
   className,
 }: AlertProps) {
   const Title = headingLevel ? (`h${headingLevel}` as const) : 'p'
 
   return (
-    <div className={alert({ color, className })} role={color === 'danger' ? 'alert' : 'status'}>
-      <Glyph className="text-xl" icon={ICON[color]} />
+    <div className={alert({ status, className })} role={status === 'failure' ? 'alert' : 'status'}>
+      <Glyph className="text-xl" icon={ICON[status]} />
       <div className="min-w-0 flex-1">
         {title && <Title className="text-base font-semibold">{title}</Title>}
         {description && <p>{description}</p>}

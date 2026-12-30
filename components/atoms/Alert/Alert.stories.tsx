@@ -20,7 +20,7 @@ export const Default: Story = {}
 /** A form that was sent. */
 export const Success: Story = {
   args: {
-    color: 'primary',
+    status: 'success',
     title: 'Thank You!',
     description: 'Your form has been submitted successfully.',
   },
@@ -29,7 +29,7 @@ export const Success: Story = {
 /** A form that could not be sent: the message alone, which a screen reader hears at once. */
 export const Failure: Story = {
   args: {
-    color: 'danger',
+    status: 'failure',
     title: undefined,
     description: 'An unexpected error occurred. Please try again.',
   },

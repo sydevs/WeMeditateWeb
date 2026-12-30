@@ -52,11 +52,11 @@ export function ErrorFallback({
     // the suite detecting a broken one (tests/smoke/_helpers/preview.ts).
     <div data-error={resolvedType}>
       <Alert
-        color={resolvedType === ErrorType.CLIENT ? 'neutral' : 'danger'}
         // Both the title and the body come from the same resolved category, so a
         // 404 can no longer show the UNKNOWN body under "Content Not Found".
         description={t(errorMessageKey(resolvedType))}
         headingLevel={1}
+        status={resolvedType === ErrorType.CLIENT ? 'notice' : 'failure'}
         title={t(errorTitleKey(resolvedType))}
       >
         {showStatusLink && (

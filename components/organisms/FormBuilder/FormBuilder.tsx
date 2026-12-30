@@ -236,9 +236,9 @@ export function FormBuilder({ form }: FormBuilderProps) {
       // The panel replaces the form, its own `h2` title included, so its heading takes that level
       // rather than a deeper one (#289).
       <Alert
-        color="primary"
         description={form.confirmationMessage ? undefined : t('forms.general.submitted')}
         headingLevel={2}
+        status="success"
         title={t('forms.general.thank_you')}
       >
         {form.confirmationMessage && <RichText content={form.confirmationMessage} />}
@@ -255,7 +255,7 @@ export function FormBuilder({ form }: FormBuilderProps) {
       )}
 
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
-        {formError && <Alert className="mb-6" color="danger" description={formError} />}
+        {formError && <Alert className="mb-6" description={formError} status="failure" />}
 
         {/* One column below `sm`, twelve above, so an authored width can place
             two fields side by side. */}

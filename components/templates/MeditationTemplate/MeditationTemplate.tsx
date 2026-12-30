@@ -151,9 +151,9 @@ export function MeditationTemplate({
   if (!meditation.url) {
     return (
       <Alert
-        color="danger"
         description={t('meditation.general.missing_audio')}
         headingLevel={2}
+        status="failure"
         title={t('errors.general.heading')}
       />
     )

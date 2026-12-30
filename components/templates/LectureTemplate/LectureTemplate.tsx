@@ -37,7 +37,7 @@ export function LecturePlayer({ lecture, locale, posterSizes, className }: Lectu
   const t = useT()
 
   if (!lecture.hlsUrl) {
-    return <Alert color="danger" description={t('lecture.general.missing_video')} />
+    return <Alert description={t('lecture.general.missing_video')} status="failure" />
   }
 
   return (
@@ -88,9 +88,9 @@ export function LectureTemplate({ lecture, locale }: LectureTemplateProps) {
   if (!lecture.hlsUrl) {
     return (
       <Alert
-        color="danger"
         description={t('lecture.general.missing_video')}
         headingLevel={2}
+        status="failure"
         title={t('errors.general.heading')}
       />
     )
