@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Glyph } from '@/components/atoms/Icons'
 import { ALL_ICONS } from '@/components/storybook/icons'
+import { RAMPS, SEMANTIC } from '@/components/storybook/palette'
 
 /**
  * The colours, type and icons every component is built from. Each page draws the live tokens of
@@ -16,15 +17,7 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-const STEPS = [50, 100, 200, 300, 500, 600, 700, 800, 900]
-
-const RAMPS = {
-  teal: [50, 100, 200, 300, 600, 700, 800, 900],
-  coral: [100, 300, 600, 800],
-  gray: [100, 200, 300, 500, 700, 800],
-}
-
-const SEMANTIC = ['error', 'error-dark', 'error-tint'] as const
+const STEPS = [...new Set(Object.values(RAMPS).flat())].sort((a, b) => a - b)
 
 const swatch = 'size-10 rounded-lg border border-gray-300'
 

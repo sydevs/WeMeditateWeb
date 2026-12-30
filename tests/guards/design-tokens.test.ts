@@ -14,6 +14,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { RAMPS, SEMANTIC } from '@/components/storybook/palette'
 import { SURFACES } from '@/components/storybook/StorySurface'
 import { repoRoot, themeStylesheet as stylesheet } from './_source-scan'
 
@@ -98,6 +99,18 @@ describe('docs/DESIGN_SYSTEM.md colour tokens', () => {
       .sort()
 
     expect(wrong, wrong.join('; ')).toEqual([])
+  })
+})
+
+// Tailwind leaves an undeclared step out of the build, so its swatch would draw blank.
+describe("the library's Colours page", () => {
+  it('shows every colour the theme declares, and no other', () => {
+    const shown = Object.entries(RAMPS).flatMap(([ramp, steps]) =>
+      steps.map((step) => `--color-${ramp}-${step}`),
+    )
+    const palette = [...DECLARED.keys()].filter((token) => /-(teal|coral|gray|error)/.test(token))
+
+    expect([...shown, ...SEMANTIC.map((name) => `--color-${name}`)].sort()).toEqual(palette.sort())
   })
 })
 

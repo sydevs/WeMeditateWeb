@@ -70,8 +70,8 @@ interface Offence {
 /**
  * Every text/background pairing under 4.5:1 that `pattern` finds as text on a line of `files`. A
  * line naming no background falls back to white, which is what the page paints. An opacity
- * modifier is out of `GROUNDS` on purpose: `bg-error/10` composites to something this cannot
- * resolve, and white is the closer stand-in for a tint that faint.
+ * modifier is out of `GROUNDS` on purpose: it composites to something this cannot resolve, and
+ * white is the closer stand-in for a faint tint.
  */
 function offences(files: string[], pattern: RegExp): Offence[] {
   return files.flatMap((path) => {

@@ -9,7 +9,7 @@ Tailwind v4 runs through the `@tailwindcss/vite` plugin, with CSS-first configur
 
 **Theme configuration**: [layouts/tailwind.css](../../layouts/tailwind.css) sets the theme through
 the `@theme` directive:
-- Brand colors — teal, coral, and gray palettes, plus semantic colors (error, success)
+- Brand colors — teal, coral, and gray palettes, plus semantic colors (error)
 - Typography — Raleway and Futura Book, weights 300–700
 - One custom animation — `--animate-shimmer`
 - Everything else uses Tailwind's defaults for spacing, font sizes and shadows

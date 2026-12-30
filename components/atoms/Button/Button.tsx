@@ -48,7 +48,7 @@ export const controlSurface = tv({
     {
       color: 'secondary',
       variant: 'solid',
-      class: 'bg-coral-600 text-white hover:bg-coral-800',
+      class: 'bg-coral-600 text-white hover:bg-coral-800 active:bg-coral-800',
     },
     {
       color: 'neutral',
@@ -63,7 +63,7 @@ export const controlSurface = tv({
     {
       color: 'secondary',
       variant: 'flat',
-      class: 'bg-coral-100 text-coral-800 hover:bg-coral-300',
+      class: 'bg-coral-100 text-coral-800 hover:bg-coral-300 active:bg-coral-300',
     },
     {
       color: 'neutral',

@@ -248,8 +248,8 @@ Three rules the atoms broke before it existed:
   and nothing else; only `ring-2` writes the `box-shadow`. `Link` shipped eight colours against no
   width.
 - **The ring colour is per surface, never per variant.** A per-variant axis let every light
-  colour drift under the 3:1 of WCAG 2.1 SC 1.4.11 — three brand
-  tints measured 2.70, 2.53 and 1.71 on white. `teal-600` measures 3.85.
+  colour drift under the 3:1 of WCAG 2.1 SC 1.4.11 — three brand tints measured 2.70, 2.53 and
+  1.71 on white. `teal-600` measures 4.87.
 - **Pin `ring-offset-<color>`.** `--tw-ring-offset-color` defaults to `#fff`, so a component on a
   dark surface draws a white band between itself and its ring unless you say otherwise.
 
