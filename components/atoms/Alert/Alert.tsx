@@ -10,8 +10,7 @@ import { tv } from '@/lib/styles/tv'
 const alert = tv({
   slots: {
     base: 'surface-light flex items-center gap-3 rounded-lg p-4 text-start text-sm',
-    // Stacked links sit closer than 44px under a mouse, where one tap area would cover the next.
-    action: 'text-teal-800 hover:text-teal-800 pointer-fine:before:content-none',
+    action: 'text-teal-800 hover:text-teal-800',
   },
   variants: {
     color: {

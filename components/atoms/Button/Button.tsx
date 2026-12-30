@@ -96,7 +96,12 @@ export const controlSurface = tv({
       class: 'border-line text-fg-muted hover:text-fg',
     },
     { variant: ['bordered', 'ghost'], class: 'hover:bg-tint' },
-    { variant: 'link', class: 'h-auto px-0 pointer-coarse:h-auto' },
+    // A text link's drawn box is its design, so the 44×44 overlay is owed to a finger only:
+    // under a mouse it would cover whatever sits stacked under the link.
+    {
+      variant: 'link',
+      class: 'h-auto px-0 pointer-coarse:h-auto pointer-fine:before:content-none',
+    },
     // Media controls are laid out around the drawn square, so it keeps its
     // size on a touch screen and the overlay takes the clicks.
     { iconOnly: true, size: 'sm', class: 'w-8 pointer-coarse:h-8' },
