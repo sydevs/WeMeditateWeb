@@ -235,13 +235,12 @@ export function FormBuilder({ form }: FormBuilderProps) {
     return (
       // The panel replaces the form, its own `h2` title included, so its heading takes that level
       // rather than a deeper one (#289).
-      <Alert
-        description={form.confirmationMessage ? undefined : t('forms.general.submitted')}
-        headingLevel={2}
-        status="success"
-        title={t('forms.general.thank_you')}
-      >
-        {form.confirmationMessage && <RichText content={form.confirmationMessage} />}
+      <Alert headingLevel={2} status="success" title={t('forms.general.thank_you')}>
+        {form.confirmationMessage ? (
+          <RichText content={form.confirmationMessage} />
+        ) : (
+          <p>{t('forms.general.submitted')}</p>
+        )}
       </Alert>
     )
   }
