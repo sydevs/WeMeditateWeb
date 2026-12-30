@@ -114,15 +114,36 @@ jobs:
         if: ${{ !cancelled() && steps.change.outputs.full == 'true' }}
         run: node scripts/a11y-summary.mjs
       - if: ${{ steps.change.outputs.full == 'true' }}
-        run: pnpm ladle:build # fail the gate on a broken story, and write build/ for the step below
+        run: pnpm storybook:build # fail the gate on a broken story, and write build/ for the steps below
+
+      # Every component and every setting of ours reaches the library, and the agents reading it,
+      # with a description; its looks, first story and an input's three stories follow the rules
+      # (`docs/component-rules.md`). It reads the record `pnpm storybook:build` wrote, so it
+      # follows it.
+      - name: Component descriptions
+        if: ${{ steps.change.outputs.full == 'true' }}
+        run: pnpm check:docs
+      # Every component, prop and choice the library offers has a caller in the app. It reads the
+      # TypeScript program, so it needs no build.
+      - name: Component usage
+        if: ${{ steps.change.outputs.full == 'true' }}
+        run: pnpm check:usage
+      # The two commands AGENTS.md tells every agent session to look a component up with. Nothing
+      # else runs them, so a flag spelling that rots is paid for in every one of those sessions.
+      # Each grep also fails on an empty answer, which is what a broken reader looks like.
+      - name: Agent lookup commands
+        if: ${{ steps.change.outputs.full == 'true' }}
+        run: |
+          pnpm exec storybook tools docs list --no-attach | grep -q '(atoms-button)'
+          pnpm exec storybook tools docs show --id atoms-button --no-attach | grep -q '^ID: atoms-button'
 
       # Validates the design Worker's config against the pinned wrangler's own schema. Nothing
       # else in this repo reads `wrangler.design.jsonc` — Workers Builds holds the dashboard's
       # copy of the path — so without this step a rename, a typo, or an `assets.directory` that
-      # drifts from what `ladle:build` writes would surface only in a Cloudflare build log, on
+      # drifts from what `storybook:build` writes would surface only in a Cloudflare build log, on
       # main (#184).
       #
-      # It must follow `ladle:build`: the dry run fails when `assets.directory` does not exist,
+      # It must follow `storybook:build`: the dry run fails when `assets.directory` does not exist,
       # which is exactly the drift worth catching, and `build/` is what that step writes. Run
       # cold it reads as a broken gate. No credential and no network — `--dry-run` reaches
       # neither, so this works on a forked PR, and metrics are off so a telemetry endpoint
@@ -135,10 +156,15 @@ jobs:
 
   # This repo has two Cloudflare previews per PR. The URL host tells them apart:
   #   - web   → the Vike app, Workers Builds        (…-wemeditate-web.<acct>.workers.dev)
-  #   - ladle → the design system, Workers Builds   (…-wemeditate-design.<acct>.workers.dev)
+  #   - ladle → the component library, Workers Builds   (…-wemeditate-design.<acct>.workers.dev)
   # One matrix smoke job runs per target. CF_PROJECT_MATCH selects the right one, by plain
   # substring over the preview host, which carries the Worker's own name — see the ⚠ in
   # wrangler.design.jsonc for what a rename drags with it.
+  #
+  # ⚠ The library leg is still called `ladle`, and its target name is the whole reason: the
+  # `Protect Main Branch` ruleset requires a check named `Smoke (ladle)`, and a required check
+  # nothing reports blocks every merge. Storybook builds it. Rename the leg in the same attended
+  # edit as the ruleset (#468, docs/cloudflare-previews-ci.md).
   #
   # require_preview is the per-leg policy: `ladle` reddens when discovery finds nothing, `web`
   # stays lenient. The wemeditate-web Worker's own Builds-trigger branch filters live in
@@ -159,7 +185,7 @@ jobs:
             require_preview: 'false'
           - target: ladle
             project: wemeditate-design
-            script: test:smoke:ladle
+            script: test:smoke:storybook
             # Quoted on purpose. A bare YAML boolean reaches the `if:` below as a value whose
             # type GitHub does not promise, and the string "false" is truthy there — which
             # would redden the web leg for a preview it is not owed.
@@ -167,8 +193,8 @@ jobs:
     steps:
       # The change scope, as in `gate`. It runs in this job rather than skipping the job: a
       # matrix job skipped by a job-level `if` reports one SKIPPED check under its unexpanded
-      # name, `Smoke (${{ matrix.target }})`, which satisfies neither required `Smoke (web)`
-      # nor `Smoke (ladle)`. A docs-only change builds no preview in Cloudflare (the watch
+      # name, `Smoke (${{ matrix.target }})`, which is neither `Smoke (web)` nor
+      # `Smoke (ladle)`, the names the required checks read. A docs-only change builds no preview in Cloudflare (the watch
       # paths below, and the web Worker's own, match nothing), so without this a light PR
       # would wait out discovery's timeout for a preview that never comes.
       # (why: sydevs/claude-workflow docs/why.md#a-docs-only-change-takes-the-light-lane)
@@ -188,18 +214,18 @@ jobs:
             echo "Every changed file is prose or agent config, so Cloudflare built no preview and NO ${{ matrix.target }} smoke specs ran."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # wemeditate-design rebuilds only when a push touches a path Ladle reads — the Workers Builds
+      # wemeditate-design rebuilds only when a push touches a path Storybook reads — the Workers Builds
       # trigger's path_includes/path_excludes, mirrored in WATCH/IGNORE below and in the table
       # in docs/cloudflare-previews-ci.md. With no build there is no preview, and discovery
       # would wait out its 12-minute timeout before reporting anyway.
-      - name: Did Cloudflare build the ladle preview?
+      - name: Did Cloudflare build the library preview?
         id: scope
         if: matrix.target == 'ladle' && github.event_name == 'pull_request' && steps.change.outputs.full == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.action == 'synchronize' && github.event.before || github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          WATCH: '^(components|hooks|lib|layouts|assets|public|types|\.ladle|\.storybook)/|^(package\.json|pnpm-lock\.yaml|tsconfig\.json|\.node-version)$'
+          WATCH: '^(components|hooks|lib|layouts|assets|public|types|\.storybook)/|^(package\.json|pnpm-lock\.yaml|tsconfig\.json|\.node-version)$'
           IGNORE: '\.(test\.tsx?|spec\.ts|md)$'
         run: |
           if ! diff=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq '"\(.total_commits) \(.files | length)", .files[].filename'); then
@@ -214,7 +240,7 @@ jobs:
             echo "built=true" >> "$GITHUB_OUTPUT"
           else
             echo "built=false" >> "$GITHUB_OUTPUT"
-            echo "No path Ladle reads changed in this push, so Cloudflare built no wemeditate-design preview and there is nothing to smoke." >> "$GITHUB_STEP_SUMMARY"
+            echo "No path Storybook reads changed in this push, so Cloudflare built no wemeditate-design preview and there is nothing to smoke." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # Skip the whole setup with install: setup-node's post step fails the job
@@ -252,7 +278,7 @@ jobs:
         env:
           PREVIEW_URL: ${{ steps.preview.outputs.preview_url }}
           # Web specs use this key to find a real SahajCloud page or meditation.
-          # It has no effect for ladle.
+          # It has no effect for the library leg.
           SAHAJCLOUD_API_KEY: ${{ secrets.SAHAJCLOUD_API_KEY }}
           TARGET: ${{ matrix.target }}
         # Naming the address is the point, not decoration: it is the only record of WHICH

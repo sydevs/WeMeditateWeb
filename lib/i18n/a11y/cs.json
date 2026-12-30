@@ -8,14 +8,8 @@
     "error_icon": "Chyba"
   },
   "meditation": {
-    "mute_voice": "Ztlumit hlas",
-    "unmute_voice": "Zrušit ztlumení hlasu",
-    "mute_music": "Ztlumit hudbu",
-    "unmute_music": "Zrušit ztlumení hudby",
     "voice_volume": "Hlasitost hlasu",
     "music_volume": "Hlasitost hudby",
-    "audio_settings": "Nastavení zvuku",
-    "shuffle_music": "Náhodná hudební stopa",
     "related_lectures_loading": "Načítání souvisejících přednášek"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Odesílání formuláře, čekejte prosím..."
   },
   "media": {
-    "play": "Přehrát",
-    "pause": "Pozastavit",
-    "previous_track": "Předchozí skladba",
-    "next_track": "Další skladba",
-    "mute": "Ztlumit",
-    "unmute": "Zrušit ztlumení",
     "volume": "Hlasitost",
     "embed_code": "Kód pro vložení",
     "progress": "Pozice přehrávání"

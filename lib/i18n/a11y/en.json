@@ -8,14 +8,8 @@
     "error_icon": "Error"
   },
   "meditation": {
-    "mute_voice": "Mute voice",
-    "unmute_voice": "Unmute voice",
-    "mute_music": "Mute music",
-    "unmute_music": "Unmute music",
     "voice_volume": "Voice volume",
     "music_volume": "Music volume",
-    "audio_settings": "Audio settings",
-    "shuffle_music": "Shuffle music track",
     "related_lectures_loading": "Loading related lectures"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Submitting form, please wait..."
   },
   "media": {
-    "play": "Play",
-    "pause": "Pause",
-    "previous_track": "Previous track",
-    "next_track": "Next track",
-    "mute": "Mute",
-    "unmute": "Unmute",
     "volume": "Volume",
     "embed_code": "Embed code",
     "progress": "Playback position"

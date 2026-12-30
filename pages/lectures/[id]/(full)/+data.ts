@@ -22,7 +22,7 @@ export interface LecturePageData extends LectureData {
  * This does not fetch related meditations here. The ranking endpoint is
  * slow (~12s), so blocking SSR on it trips Vike's slow-hook warning. The
  * full route renders the related section client-side instead
- * (RelatedContentLoader, through the template's showRelated flag).
+ * (RelatedContentLoader, which the template draws under the player).
  */
 export async function data(pageContext: PageContextServer): Promise<LecturePageData> {
   const [base, site] = await Promise.all([loadLecture(pageContext), loadSiteContext(pageContext)])

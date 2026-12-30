@@ -21,7 +21,7 @@ export function Page() {
           carries no visible heading, but a page still owes one outline root. */}
       <h1 className="sr-only">{meditation.title || t('meditation.general.untitled')}</h1>
 
-      <MeditationTemplate showRelated meditation={meditation} musicTracks={musicTracks} />
+      <MeditationTemplate meditation={meditation} musicTracks={musicTracks} />
     </>
   )
 }

@@ -238,7 +238,7 @@ describe('translation keys', () => {
     // createT's fallback could make the guard pass on everything.
     expect(resolves('common.general.loading')).toBe(true)
     expect(resolves('common.general.no_such_key')).toBe(false)
-    expect(resolves('media.a11y.play')).toBe(true)
+    expect(resolves('media.a11y.volume')).toBe(true)
     expect(resolves('media.a11y.no_such_key')).toBe(false)
   })
 })

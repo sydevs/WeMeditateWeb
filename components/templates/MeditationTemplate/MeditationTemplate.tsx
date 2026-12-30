@@ -25,11 +25,6 @@ export interface MeditationTemplateProps {
    */
   musicTracks?: MeditationSong[]
   /**
-   * Optional callback fired every 100ms during playback with current time in seconds
-   * Also fired on play, pause, and seek events
-   */
-  onPlaybackTimeUpdate?: (currentTime: number) => void
-  /**
    * How to display time in the player: 'countdown' shows remaining time, 'elapsed' shows current position
    * @default 'countdown'
    */
@@ -38,20 +33,7 @@ export interface MeditationTemplateProps {
    * External seek command. When provided, the player will seek to the specified timestamp.
    * Uses { timestamp, id } format so each command is unique, allowing repeated seeks to the same position.
    */
-  seekTo?: { timestamp: number; id: number } | null
-  /**
-   * Whether to show the Embed button (copy an iframe snippet for this meditation).
-   * Disable on the embed route itself to avoid offering embed-in-embed.
-   * @default true
-   */
-  showEmbedButton?: boolean
-  /**
-   * Whether to render the "Related lectures" section below the player (loaded
-   * client-side by RelatedContentLoader). Off on the minimal embed route so it
-   * stays player-only.
-   * @default false
-   */
-  showRelated?: boolean
+  seekTo?: { timestamp: number; id: number }
   /**
    * Which upsell line the player closes with, or nothing when omitted. The
    * copy sends an embedded player's viewer to the full site or to the app, so
@@ -59,6 +41,16 @@ export interface MeditationTemplateProps {
    * page the reader is already on.
    */
   upsell?: MeditationPlayerProps['upsell']
+  /**
+   * The bare player an iframe shows on someone else's page: no Embed button, which would offer
+   * embed-in-embed, and no related lectures under it.
+   */
+  embedded?: boolean
+  /**
+   * Optional callback fired every 100ms during playback with current time in seconds
+   * Also fired on play, pause, and seek events
+   */
+  onPlaybackTimeUpdate?: (currentTime: number) => void
 }
 
 export function MeditationTemplate({
@@ -67,8 +59,7 @@ export function MeditationTemplate({
   onPlaybackTimeUpdate,
   timeDisplay,
   seekTo,
-  showEmbedButton = true,
-  showRelated = false,
+  embedded = false,
   upsell,
 }: MeditationTemplateProps) {
   const t = useT()
@@ -168,7 +159,7 @@ export function MeditationTemplate({
   return (
     <>
       <div className="max-w-6xl mx-auto h-full">
-        {showEmbedButton ? (
+        {embedded ? null : (
           <div className="mb-2 flex justify-end">
             {/* No locale prop: EmbedButton self-resolves it from page context (like Link). */}
             <EmbedButton
@@ -176,7 +167,7 @@ export function MeditationTemplate({
               title={meditation.title ?? undefined}
             />
           </div>
-        ) : null}
+        )}
 
         {/* Meditation Player */}
         <MeditationPlayer
@@ -201,10 +192,8 @@ export function MeditationTemplate({
       </div>
 
       {/* Related lectures (SahajCloud cross-type mirror), loaded client-side so
-          the slow ranking endpoint never blocks SSR. Off on the embed route. */}
-      {showRelated ? (
-        <RelatedContentLoader anchorId={meditation.id} kind="related-lectures" />
-      ) : null}
+          the slow ranking endpoint never blocks SSR. */}
+      {embedded ? null : <RelatedContentLoader anchorId={meditation.id} kind="related-lectures" />}
     </>
   )
 }

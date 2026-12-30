@@ -8,14 +8,8 @@
     "error_icon": "Hata"
   },
   "meditation": {
-    "mute_voice": "Konuşmayı sessize al",
-    "unmute_voice": "Konuşmanın sesini aç",
-    "mute_music": "Müziği sessize al",
-    "unmute_music": "Müziğin sesini aç",
     "voice_volume": "Konuşma ses düzeyi",
     "music_volume": "Müzik ses düzeyi",
-    "audio_settings": "Ses ayarları",
-    "shuffle_music": "Müzik parçasını karıştır",
     "related_lectures_loading": "İlgili konuşmalar yükleniyor"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Form gönderiliyor, lütfen bekleyin..."
   },
   "media": {
-    "play": "Oynat",
-    "pause": "Duraklat",
-    "previous_track": "Önceki parça",
-    "next_track": "Sonraki parça",
-    "mute": "Sessize al",
-    "unmute": "Sesi aç",
     "volume": "Ses düzeyi",
     "embed_code": "Yerleştirme kodu",
     "progress": "Oynatma konumu"

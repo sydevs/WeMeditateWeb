@@ -1,72 +1,44 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryWrapper, StorySection } from '@/components/ladle'
+import { expect, userEvent, within } from 'storybook/test'
 
-import { Select, SelectItem } from './Select'
+import { Select } from '@/components/atoms/form/Select'
+import { OVERLAY_STORY } from '@/components/storybook'
 
-import { countryOptions } from '@/lib/forms/countries'
+const meta = {
+  component: Select,
+  parameters: { frame: 'panel' },
+  args: {
+    'aria-label': 'Topic',
+    placeholder: 'Choose a topic',
+    options: [
+      { value: 'classes', label: 'Classes' },
+      { value: 'music', label: 'Music' },
+      { value: 'other', label: 'Something else' },
+    ],
+    value: '',
+  },
+} satisfies Meta<typeof Select>
 
-export default {
-  title: 'Atoms / Inputs',
-} satisfies StoryDefault
+export default meta
 
-const topics = (
-  <>
-    <SelectItem value="classes">Classes</SelectItem>
-    <SelectItem value="music">Music</SelectItem>
-    <SelectItem value="other">Something else</SelectItem>
-  </>
-)
+type Story = StoryObj<typeof meta>
 
-/** Select — a Radix select on the chrome every form field shares. */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="With no value the placeholder shows; with one, its label does."
-      title="Default"
-    >
-      <div className="flex max-w-xs flex-col gap-3">
-        <Select aria-label="Topic" placeholder="Choose a topic">
-          {topics}
-        </Select>
-        <Select aria-label="Topic, chosen" defaultValue="music">
-          {topics}
-        </Select>
-      </div>
-    </StorySection>
+/** An authored form's choice of one answer from a list. */
+export const Default: Story = {}
 
-    <StorySection
-      description="`isInvalid` swaps to the error border and sets aria-invalid (pair it with an aria-describedby error message). `disabled` dims the trigger and blocks it."
-      title="States"
-    >
-      <div className="flex max-w-xs flex-col gap-3">
-        <Select isInvalid aria-label="Invalid" placeholder="Choose a topic">
-          {topics}
-        </Select>
-        <Select disabled aria-label="Disabled" placeholder="Choose a topic">
-          {topics}
-        </Select>
-      </div>
-    </StorySection>
+export const Disabled: Story = { args: { disabled: true, value: 'music' } }
 
-    <StorySection
-      description="The list a country field shows, named in French. Typing jumps to a name."
-      inContext={true}
-      title="Examples"
-    >
-      <div className="max-w-xs">
-        <Select aria-label="Pays" placeholder="Choisissez un pays">
-          {countryOptions('fr').map(({ value, label }) => (
-            <SelectItem key={value} value={value}>
-              {label}
-            </SelectItem>
-          ))}
-        </Select>
-      </div>
-    </StorySection>
+/** A required choice left unmade when the visitor sends the form. */
+export const Invalid: Story = { args: { invalid: true } }
 
-    <div />
-  </StoryWrapper>
-)
+/** The listbox, which only a visitor's press opens. */
+export const Open: Story = {
+  parameters: { ...OVERLAY_STORY },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body)
 
-Default.storyName = 'Select'
+    await userEvent.click(await body.findByRole('combobox', { name: 'Topic' }))
+    await expect(await body.findByRole('option', { name: 'Music' })).toBeVisible()
+  },
+}

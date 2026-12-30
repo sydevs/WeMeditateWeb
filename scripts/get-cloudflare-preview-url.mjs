@@ -7,7 +7,7 @@
  *
  * Reports rather than judges: an empty `preview_url` and exit 0 when no matching preview appears
  * in time, whether that is a forked PR without permissions or a build that never happened.
- * `ci.yml`'s "Report a missing ladle preview" step decides which is a failure (#184). Exit 1 only
+ * `ci.yml`'s "Report a missing storybook preview" step decides which is a failure (#184). Exit 1 only
  * when a matching URL is found but never becomes healthy.
  */
 import { appendFileSync } from 'node:fs'
@@ -29,7 +29,7 @@ const DISCOVER_TIMEOUT_MS =
 const HEALTH_TIMEOUT_MS = Number(process.env.HEALTH_TIMEOUT_MS) || 5 * 60_000
 const POLL_INTERVAL_MS = Number(process.env.POLL_INTERVAL_MS) || 15_000
 
-// The design-system (Ladle) Worker. It matters only to a run with no CF_PROJECT_MATCH, which takes
+// The component library's Worker. It matters only to a run with no CF_PROJECT_MATCH, which takes
 // the web app instead — in CI `matchesTarget` returns before it reads this list.
 const EXCLUDE = ['wemeditate-design']
 // Workers only: both previews moved off Pages on 2026-11-02 (sydevs/SahajAtlasWeb#266), so a

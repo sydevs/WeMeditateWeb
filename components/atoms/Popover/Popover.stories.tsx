@@ -1,63 +1,43 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryWrapper, StorySection } from '@/components/ladle'
-
-import { Popover } from './Popover'
+import { Clipboard, Code } from 'lucide-react'
 
 import { Button } from '@/components/atoms/Button'
+import { Popover } from '@/components/atoms/Popover'
+import { OVERLAY_STORY } from '@/components/storybook'
 
-export default {
-  title: 'Atoms',
-} satisfies StoryDefault
+const meta = {
+  component: Popover,
+  args: {
+    children: (
+      <>
+        <Popover.Trigger>
+          <Button icon={Code} size="sm" variant="ghost">
+            Embed
+          </Button>
+        </Popover.Trigger>
+        <Popover.Content align="end" aria-label="Embed this player" className="min-w-72">
+          <div className="flex flex-col gap-3 p-4">
+            <p className="text-sm font-medium text-gray-700">Embed this player</p>
+            <Button color="primary" icon={Clipboard} size="sm">
+              Copy
+            </Button>
+          </div>
+        </Popover.Content>
+      </>
+    ),
+  },
+} satisfies Meta<typeof Popover>
 
-/**
- * Popover — a panel of rich content opened from a control, on Radix. Focus moves into it, and
- * Escape or a click outside closes it.
- */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="The panel opens on `side` and flips or shifts to stay on screen. It is portaled, so an overflow ancestor never clips it."
-      title="Placement"
-    >
-      <div className="flex flex-wrap gap-6">
-        {(['bottom', 'top', 'left', 'right'] as const).map((side) => (
-          <StorySection key={side} title={`side="${side}"`} variant="subsection">
-            <Popover>
-              <Popover.Trigger>
-                <Button variant="bordered">Open {side}</Button>
-              </Popover.Trigger>
-              <Popover.Content aria-label={`Opens ${side}`} side={side}>
-                <div className="p-3 text-sm">Opens {side}</div>
-              </Popover.Content>
-            </Popover>
-          </StorySection>
-        ))}
-      </div>
-    </StorySection>
+export default meta
 
-    <StorySection
-      description="`align` picks the edge of the trigger the panel lines up with."
-      title="Alignment"
-    >
-      <div className="flex flex-wrap gap-6">
-        {(['start', 'center', 'end'] as const).map((align) => (
-          <StorySection key={align} title={`align="${align}"`} variant="subsection">
-            <Popover>
-              <Popover.Trigger>
-                <Button variant="bordered">Open</Button>
-              </Popover.Trigger>
-              <Popover.Content align={align} aria-label={`Lines up with the ${align}`}>
-                <div className="w-64 p-3 text-sm">Lines up with the {align}</div>
-              </Popover.Content>
-            </Popover>
-          </StorySection>
-        ))}
-      </div>
-    </StorySection>
+type Story = StoryObj<typeof meta>
 
-    <div />
-  </StoryWrapper>
-)
+/** A player's Embed button: it opens a panel of rich content beside the control that asked for it. */
+export const Default: Story = {}
 
-Default.storyName = 'Popover'
+/** The panel open, as a visitor's press leaves it: focus inside, and Escape closes it. */
+export const Open: Story = {
+  args: { defaultOpen: true },
+  parameters: { ...OVERLAY_STORY },
+}

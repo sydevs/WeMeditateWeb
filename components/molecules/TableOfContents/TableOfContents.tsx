@@ -1,7 +1,7 @@
 import { Link } from '@/components/atoms'
 
 interface TableOfContentsProps {
-  /** Optional heading shown above the list (for example "In this article"). */
+  /** The heading above the list, which also names the navigation landmark. */
   title?: string
   /** The entries, in document order; `id` is the heading id each one links to. */
   entries: { id: string; text: string }[]
@@ -23,9 +23,7 @@ export function TableOfContents({ title, entries }: TableOfContentsProps) {
       <ul role="list">
         {entries.map((entry) => (
           <li key={entry.id}>
-            <Link href={`#${entry.id}`} variant="unstyled">
-              {entry.text}
-            </Link>
+            <Link href={`#${entry.id}`}>{entry.text}</Link>
           </li>
         ))}
       </ul>

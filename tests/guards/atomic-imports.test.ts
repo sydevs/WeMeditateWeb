@@ -13,7 +13,14 @@
 
 import { describe, it, expect } from 'vitest'
 import { join, relative, sep } from 'node:path'
-import { readSource, repoRoot, resolveModule, sourceFiles, specifiers } from './_source-scan'
+import {
+  isStoryKit,
+  readSource,
+  repoRoot,
+  resolveModule,
+  sourceFiles,
+  specifiers,
+} from './_source-scan'
 
 const LEVELS = ['atoms', 'molecules', 'organisms', 'templates'] as const
 
@@ -92,8 +99,8 @@ describe('atomic imports', () => {
 /**
  * A level is entered through its barrel (components/AGENTS.md), so every line of
  * `components/<level>/index.ts` is a component the rest of the repo renders and nothing else at
- * that level is reachable. `pnpm knip` holds the other direction (#430). A story and a spec are
- * exempt, as they are from the owned-package bans, and `sourceFiles` drops both.
+ * that level is reachable. `pnpm knip` holds the other direction (#430). A story, a spec and the
+ * story kit are exempt, as they are from the owned-package bans.
  */
 describe('the level barrel', () => {
   const files = sourceFiles([
@@ -107,7 +114,7 @@ describe('the level barrel', () => {
     'lib/**/*.tsx',
     'pages/**/*.ts',
     'pages/**/*.tsx',
-  ])
+  ]).filter((file) => !isStoryKit(file))
 
   it('scans past the component tree (the guard is not silently empty)', () => {
     expect(
