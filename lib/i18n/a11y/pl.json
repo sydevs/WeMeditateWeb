@@ -8,14 +8,8 @@
     "error_icon": "Błąd"
   },
   "meditation": {
-    "mute_voice": "Wycisz głos",
-    "unmute_voice": "Włącz głos",
-    "mute_music": "Wycisz muzykę",
-    "unmute_music": "Włącz muzykę",
     "voice_volume": "Głośność głosu",
     "music_volume": "Głośność muzyki",
-    "audio_settings": "Ustawienia dźwięku",
-    "shuffle_music": "Losowy utwór muzyczny",
     "related_lectures_loading": "Wczytywanie powiązanych wykładów"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Wysyłanie formularza, proszę czekać..."
   },
   "media": {
-    "play": "Odtwórz",
-    "pause": "Pauza",
-    "previous_track": "Poprzedni utwór",
-    "next_track": "Następny utwór",
-    "mute": "Wycisz",
-    "unmute": "Wyłącz wyciszenie",
     "volume": "Głośność",
     "embed_code": "Kod do osadzenia",
     "progress": "Pozycja odtwarzania"

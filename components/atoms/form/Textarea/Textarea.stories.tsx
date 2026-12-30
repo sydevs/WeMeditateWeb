@@ -1,34 +1,25 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryWrapper, StorySection } from '@/components/ladle'
+import { Textarea } from '@/components/atoms/form/Textarea'
 
-import { Textarea } from './Textarea'
+// Inside an `InputField` the field's label names the textarea; on its own the atom takes its name
+// from the caller, and the accessibility check reads these pages.
+const meta = {
+  component: Textarea,
+  parameters: { frame: 'panel' },
+  args: { 'aria-label': 'Your message', placeholder: 'Your message', rows: 4 },
+} satisfies Meta<typeof Textarea>
 
-export default {
-  title: 'Atoms / Inputs',
-} satisfies StoryDefault
+export default meta
 
-/** Textarea — the multiline sibling of Input, on the same field chrome. */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection description="A plain multiline input." title="Default">
-      <div className="max-w-sm">
-        <Textarea aria-label="Your message" placeholder="Your message" rows={4} />
-      </div>
-    </StorySection>
+type Story = StoryObj<typeof meta>
 
-    <StorySection
-      description="`isInvalid` swaps to the error border and sets aria-invalid (pair it with an aria-describedby error message). `disabled` dims the field and blocks it."
-      title="States"
-    >
-      <div className="flex max-w-sm flex-col gap-3">
-        <Textarea isInvalid aria-label="Invalid" defaultValue="Too short" rows={3} />
-        <Textarea disabled aria-label="Disabled" defaultValue="Read only" rows={3} />
-      </div>
-    </StorySection>
+/** An authored form's long answer, such as a message, four lines tall. */
+export const Default: Story = {}
 
-    <div />
-  </StoryWrapper>
-)
+export const Disabled: Story = {
+  args: { disabled: true, defaultValue: 'Thank you for the class.' },
+}
 
-Default.storyName = 'Textarea'
+/** A required field left empty when the visitor sends the form. */
+export const Invalid: Story = { args: { invalid: true } }

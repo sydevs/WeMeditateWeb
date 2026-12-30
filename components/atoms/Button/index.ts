@@ -1,1 +1,1 @@
-export { Button } from './Button'
+export { Button, controlSurface, type ButtonProps } from './Button'

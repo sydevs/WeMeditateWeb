@@ -5,14 +5,8 @@ functional piece — it cannot divide into smaller pieces without losing its mea
 
 ## Component index
 
-| Category | Components |
-| --- | --- |
-| Content | Link |
-| Interactive | Button, Popover, Tooltip |
-| Form inputs | Input, Textarea, Checkbox, Select |
-| Media | Image |
-| Feedback | Spinner |
-| Navigation | SkipLink |
+[docs/which-component.md](../../docs/which-component.md) lists every component by the job it
+takes, and the component library shows each with its props: `pnpm storybook`.
 
 The site's design was removed ahead of a redesign (sydevs/WeMeditateWeb#404): these are the atoms
 the surviving components use. Use Tailwind utility classes directly for text styling; there is no
@@ -44,8 +38,10 @@ Those relative paths work inside `components/atoms/`, where `.` is the barrel an
 
 ## Component guidelines
 
-**Props**: extend the native HTML element's props where it fits. Use a discriminated union for
-mutually exclusive props. Give every optional prop a sensible default.
+**Props**: follow [docs/component-rules.md](../../docs/component-rules.md), which `pnpm lint`,
+`pnpm check:docs` and `pnpm check:usage` hold. Extend the native HTML element's props where it
+fits, take a shared shape from [props.ts](props.ts), and use a discriminated union for mutually
+exclusive props.
 
 **Styling**: use Tailwind utility classes directly, following the tokens in
 `layouts/tailwind.css`. Accept a `className` prop for the caller to extend styling. Draw the
@@ -62,6 +58,8 @@ For token values, the full component architecture, and worked examples, see
 ## Related documentation
 
 - [DESIGN_SYSTEM.md](../../docs/DESIGN_SYSTEM.md) — tokens, architecture, and implementation guidelines
+- [docs/component-rules.md](../../docs/component-rules.md) — the rules for props and stories
+- [STORYBOOK.md](../../docs/STORYBOOK.md) — the component library and how a story is written
 - [docs/rules/design-system.md](../../docs/rules/design-system.md) — the `components/**` rule Claude Code loads automatically
 - [AGENTS.md](../../AGENTS.md) — repo-wide conventions and a map of the rules, skills, and reference docs
 
@@ -70,8 +68,10 @@ For token values, the full component architecture, and worked examples, see
 1. Follow the component-directory layout in
    [DESIGN_SYSTEM.md](../../docs/DESIGN_SYSTEM.md#component-architecture).
 2. Create the component directory, with `Component.tsx` and `index.ts`.
-3. Add a JSDoc comment with a usage example.
-4. Export the component from `atoms/index.ts` once a caller imports it from there. `pnpm knip`
+3. Give the component and each prop of its own a one-line comment: the library's Docs page and
+   the agent tooling read them.
+4. Add `Component.stories.tsx` beside it, as [STORYBOOK.md](../../docs/STORYBOOK.md) describes.
+5. Export the component from `atoms/index.ts` once a caller imports it from there. `pnpm knip`
    fails on a barrel line nothing reads.
-5. Add it to the component index table above.
-6. Test it across breakpoints, and check its accessibility.
+6. Add it to [docs/which-component.md](../../docs/which-component.md).
+7. Test it across breakpoints, and check its accessibility.

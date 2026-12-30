@@ -7,13 +7,12 @@ const EmbedButtonLazy = React.lazy(() =>
 )
 
 /**
- * Client-only wrapper around EmbedButton.
+ * The "Embed" button above a player. It opens a popover holding a ready-to-paste `<iframe>`
+ * snippet for the content's embed route, with a Copy button that says "Copied!" for a moment.
  *
- * The button reads `window.location.origin` and the Clipboard API. So,
- * like VideoPlayer, the implementation loads only in the browser, through
- * ClientOnly and React.lazy. It renders nothing
- * during SSR. It needs no fallback, because it is supplementary player
- * chrome, not content.
+ * It reads `window.location.origin` and the Clipboard API, so the implementation loads in the
+ * browser only, through `ClientOnly` and `React.lazy`, and renders nothing during SSR. It needs
+ * no fallback: it is supplementary player chrome, not content.
  */
 export function EmbedButton(props: EmbedButtonProps) {
   return (

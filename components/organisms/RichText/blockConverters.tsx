@@ -83,9 +83,7 @@ export const blockConverters: BlockConverters = {
       <ul role="list">
         {entries.map((entry) => (
           <li key={entry.id}>
-            <Link href={entry.href} variant="unstyled">
-              {entry.title}
-            </Link>
+            <Link href={entry.href}>{entry.title}</Link>
           </li>
         ))}
       </ul>

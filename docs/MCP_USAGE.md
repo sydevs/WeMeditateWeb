@@ -6,14 +6,17 @@ This guide covers the MCP servers configured for this project in `.mcp.json`.
 
 | Server | Type | Purpose |
 | --- | --- | --- |
-| `github` | http | GitHub API access (issues, PRs, checks) |
 | `sentry` | http | Query Sentry errors and issues |
 | `cloudflare-docs` | http | Search Cloudflare product documentation |
 | `playwright` | stdio | Browser automation for UI checks |
 | `payloadcms-docs` | stdio | Search PayloadCMS documentation |
 
-`.claude/settings.json` pre-approves `mcp__cloudflare-docs__*` and `mcp__github__*` for use
-without a confirmation prompt. Other MCP tools ask for confirmation on first use.
+`.claude/settings.json` pre-approves `mcp__cloudflare-docs__*` for use without a confirmation
+prompt. Other MCP tools ask for confirmation on first use.
+
+There is no GitHub server: reach GitHub with `gh api`
+(why: sydevs/claude-workflow docs/why.md#github-is-gh-api-rest). `.claude/settings.json`
+pre-approves it, except the calls listed under `ask`, which prompt first.
 
 ## Playwright
 

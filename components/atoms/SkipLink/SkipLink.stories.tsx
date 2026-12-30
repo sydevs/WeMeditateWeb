@@ -1,34 +1,32 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryWrapper, StorySection } from '@/components/ladle'
+import { expect, userEvent, within } from 'storybook/test'
 
-import { SkipLink } from './SkipLink'
+import { SkipLink } from '@/components/atoms/SkipLink'
+import { enT } from '@/lib/i18n/i18n'
 
-export default {
-  title: 'Atoms',
-} satisfies StoryDefault
+const meta = {
+  component: SkipLink,
+  parameters: { controls: { disable: true } },
+} satisfies Meta<typeof SkipLink>
 
-/**
- * SkipLink — the first tab stop on every page, jumping past the menus to the content. It renders
- * nothing visible until it takes focus.
- */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="Click the site header, then press Tab. The link appears at the top left of the window."
-      title="Default"
-    >
-      <div className="rounded-lg border border-gray-200">
-        <div className="border-b border-gray-200 p-4 text-sm text-gray-700">Site header</div>
-        <SkipLink />
-        <div className="p-4" id="main-content" tabIndex={-1}>
-          Page content
-        </div>
-      </div>
-    </StorySection>
+export default meta
 
-    <div />
-  </StoryWrapper>
-)
+type Story = StoryObj<typeof meta>
 
-Default.storyName = 'Skip Link'
+/** The first link on every page. It is hidden until a keyboard visitor tabs to it: see `Focused`. */
+export const Default: Story = {}
+
+/** What the first Tab shows a keyboard visitor: the link, drawn over the top left of the page. */
+export const Focused: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.tab()
+
+    const link = within(canvasElement).getByRole('link', {
+      name: enT('common.general.skip_to_main'),
+    })
+
+    await expect(link).toHaveFocus()
+    await expect(link).toBeVisible()
+  },
+}

@@ -1,87 +1,51 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { useState } from 'react'
-import * as Sentry from '@sentry/react'
+import { fn } from 'storybook/test'
 
-import { StoryWrapper, StorySection } from '@/components/ladle'
-
-import { ErrorFallback } from './ErrorFallback'
-
-import { Button } from '@/components/atoms'
+import { ErrorFallback } from '@/components/molecules/ErrorFallback'
 import { ErrorType } from '@/lib/errors/error-type'
 
-export default {
-  title: 'Molecules',
-} satisfies StoryDefault
-
-const error = new Error('Cannot read property "data" of undefined')
-
-const cases: { type: ErrorType; note: string }[] = [
-  { type: ErrorType.CLIENT, note: 'A 404, or any other request the server refused.' },
-  {
-    type: ErrorType.SERVER,
-    note: 'SahajCloud answered with a 5xx. The only kind that links the status page, where one is configured.',
+const meta = {
+  component: ErrorFallback,
+  parameters: { frame: 'panel' },
+  args: {
+    error: new Error('Route aborted with 404'),
+    errorType: ErrorType.CLIENT,
+    resetError: fn(),
   },
-  { type: ErrorType.NETWORK, note: 'No answer at all: offline, or a timeout.' },
-  { type: ErrorType.UNKNOWN, note: 'Anything thrown that matches none of the above.' },
-]
+} satisfies Meta<typeof ErrorFallback>
 
-/** Throws while rendering once pressed, as a broken component would. */
-function ThrowErrorButton() {
-  const [shouldThrow, setShouldThrow] = useState(false)
+export default meta
 
-  if (shouldThrow) {
-    throw new Error('Test error thrown from component')
-  }
+type Story = StoryObj<typeof meta>
 
-  return <Button onClick={() => setShouldThrow(true)}>Throw an error</Button>
-}
+/** The error page for an address that leads nowhere: a 404. */
+export const Default: Story = {}
 
 /**
- * ErrorFallback — the screen that replaces a page which failed to load or to render. The error's
- * kind picks the title and the sentence; the two actions are the same for all.
+ * The error page when SahajCloud fails and no page can be built. It links the status page, where
+ * one is configured: the only kind that does.
  */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="One per kind of error. The kind is detected from the error, or named by the route that already knows it."
-      title="Variants"
-    >
-      {cases.map(({ type, note }) => (
-        <StorySection key={type} description={note} title={type} variant="subsection">
-          <ErrorFallback
-            error={error}
-            errorType={type}
-            resetError={() => {}}
-            statusPageUrl="https://status.example.com"
-          />
-        </StorySection>
-      ))}
-    </StorySection>
+export const ServerError: Story = {
+  args: {
+    error: new Error('Route aborted with a server error'),
+    errorType: ErrorType.SERVER,
+    statusPageUrl: 'https://status.example.com',
+  },
+}
 
-    <StorySection
-      description="`showDetails` adds the thrown message, for a developer. Both call sites pass it in development only."
-      title="Technical details"
-    >
-      <ErrorFallback showDetails error={error} resetError={() => {}} />
-    </StorySection>
+/** The visitor's device cannot reach our servers, or a request timed out: the error boundary's wording. */
+export const Offline: Story = {
+  args: { error: new Error('fetch failed'), errorType: ErrorType.NETWORK },
+}
 
-    <StorySection
-      description="Inside an error boundary. Throw the error, then press Try Again to bring the component back."
-      inContext={true}
-      title="Examples"
-    >
-      <Sentry.ErrorBoundary
-        fallback={({ error: thrown, resetError }) => (
-          <ErrorFallback error={thrown as Error} resetError={resetError} />
-        )}
-      >
-        <ThrowErrorButton />
-      </Sentry.ErrorBoundary>
-    </StorySection>
+/** Anything else that threw while the page rendered, which the error boundary words generically. */
+export const Unexpected: Story = {
+  args: {
+    error: new TypeError("Cannot read properties of undefined (reading 'data')"),
+    errorType: ErrorType.UNKNOWN,
+  },
+}
 
-    <div />
-  </StoryWrapper>
-)
-
-Default.storyName = 'Error Fallback'
+/** A development build: the error's type and message sit under the wording, for a developer. */
+export const Detailed: Story = { args: { detailed: true } }

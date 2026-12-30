@@ -5,24 +5,25 @@ import { useT } from '@/hooks/useT'
 import { Image, Link } from '@/components/atoms'
 
 export interface MusicLibraryProps {
-  /** Array of audio tracks */
+  /** The songs the library lists and plays; a song's `tags` are what the filters match. */
   tracks: Track[]
 
-  /** Array of filter categories */
+  /** The filter buttons above the list, each keeping the songs tagged with its id. */
   filters: MusicFilter[]
 }
 
 /**
  * A playlist with its player: the current track's art and the transport
- * controls beside a filterable list, stacked on a narrow screen.
+ * controls beside a filterable list, stacked on a narrow screen. Use it for
+ * a page of songs; a single guided meditation uses `MeditationPlayer`.
  */
 export function MusicLibrary({ tracks, filters }: MusicLibraryProps) {
   const t = useT()
-  const [selectedFilter, setSelectedFilter] = useState<string | null>(null)
+  const [selectedFilter, setSelectedFilter] = useState<string>()
   const [state, controls] = usePlaylistAudioPlayer({ tracks, shuffle: true })
 
   const handleFilterClick = (filterId: string) =>
-    setSelectedFilter(selectedFilter === filterId ? null : filterId)
+    setSelectedFilter(selectedFilter === filterId ? undefined : filterId)
 
   const currentTrack = state.currentTrack
 
@@ -38,7 +39,7 @@ export function MusicLibrary({ tracks, filters }: MusicLibraryProps) {
               alt={currentTrack.title}
               aspectRatio="square"
               className="w-full h-full"
-              placeholderVariant="primary"
+              color="primary"
               // The column is `max-w-md` less its own `p-4`, so the art caps at
               // 416px — but only once the two-column grid is wide enough. A flat
               // 448px would claim that width at `md`, where the column is 316px,
@@ -57,7 +58,6 @@ export function MusicLibrary({ tracks, filters }: MusicLibraryProps) {
                 external
                 className="text-sm text-white/90 hover:text-white truncate block mt-1 transition-colors duration-200"
                 href={currentTrack.creditURL}
-                variant="unstyled"
               >
                 {currentTrack.credit}
               </Link>

@@ -1,8 +1,16 @@
 export { Button } from './Button'
-export { Checkbox, Input, Select, SelectItem, Textarea } from './form'
+export {
+  Checkbox,
+  FieldContext,
+  type FieldContextValue,
+  Input,
+  OptionalMark,
+  Select,
+  Textarea,
+} from './form'
 export { Image } from './Image'
 export { Link } from './Link'
 export { Popover } from './Popover'
+export type { IconType } from './props'
 export { SkipLink } from './SkipLink'
 export { Spinner } from './Spinner'
-export { Tooltip } from './Tooltip'

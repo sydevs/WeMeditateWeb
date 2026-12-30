@@ -14,6 +14,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { SURFACES } from '@/components/storybook/StorySurface'
 import { repoRoot, themeStylesheet as stylesheet } from './_source-scan'
 
 const doc = readFileSync(join(repoRoot, 'docs/DESIGN_SYSTEM.md'), 'utf8')
@@ -97,5 +98,12 @@ describe('docs/DESIGN_SYSTEM.md colour tokens', () => {
       .sort()
 
     expect(wrong, wrong.join('; ')).toEqual([])
+  })
+})
+
+// Storybook's backgrounds menu takes a colour value, not a class, so the hex is written twice.
+describe("the library's dark surface", () => {
+  it("is the theme's teal-900", () => {
+    expect(SURFACES.dark.value).toBe(DECLARED.get('--color-teal-900'))
   })
 })

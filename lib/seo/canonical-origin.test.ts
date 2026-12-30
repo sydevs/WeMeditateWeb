@@ -11,7 +11,7 @@ describe('isCanonicalOrigin', () => {
 
   it.each([
     ['a preview Worker', 'https://wemeditate-web-pr-62.workers.dev'],
-    ['a preview Pages site', 'https://wemeditate-ladle.pages.dev'],
+    ['a preview Pages site', 'https://wemeditate-design.pages.dev'],
     ['local development', 'http://localhost:5173'],
     ['the IPv6 loopback, brackets and all', 'http://[::1]:5173'],
     ['a dev server bound to every interface', 'http://0.0.0.0:5173'],

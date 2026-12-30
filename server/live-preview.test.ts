@@ -151,7 +151,7 @@ describe('loadLivePreview', () => {
   })
 
   it('still memoises when `pageContext` is not a proxy', async () => {
-    // What a unit test and Ladle pass. The escape hatch is absent there.
+    // What a unit test and Storybook pass. The escape hatch is absent there.
     const plain = { urlParsed: { search: {} } } as unknown as PageContextServer
 
     expect(await loadLivePreview(plain)).toBe(await loadLivePreview(plain))

@@ -22,9 +22,9 @@ const form = {
   ],
 } satisfies EmbeddedForm
 
-// `siteKey` defaults to `PUBLIC__TURNSTILE_SITE_KEY`, and `.env.example` tells
-// a developer to set it. So the unconfigured case is stubbed rather than
-// assumed, or the assertion below passes or fails by whose machine it runs on.
+// The site key is `PUBLIC__TURNSTILE_SITE_KEY`, and `.env.example` tells a
+// developer to set it. So both cases are stubbed rather than assumed, or the
+// assertion below passes or fails by whose machine it runs on.
 afterEach(() => {
   vi.unstubAllEnvs()
 })
@@ -94,10 +94,7 @@ describe('FormBuilder', () => {
     vi.stubEnv('PUBLIC__TURNSTILE_SITE_KEY', '')
     expect(renderToStaticMarkup(<FormBuilder form={form} />)).not.toContain('disabled=""')
 
-    const withCaptcha = renderToStaticMarkup(
-      <FormBuilder form={form} siteKey="1x00000000000000000000AA" />,
-    )
-
-    expect(withCaptcha).not.toContain('disabled=""')
+    vi.stubEnv('PUBLIC__TURNSTILE_SITE_KEY', '1x00000000000000000000AA')
+    expect(renderToStaticMarkup(<FormBuilder form={form} />)).not.toContain('disabled=""')
   })
 })

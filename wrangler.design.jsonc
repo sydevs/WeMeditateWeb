@@ -1,8 +1,8 @@
 {
-  // The `wemeditate-design` Ladle playground (`design.wemeditate.com`), as a Cloudflare Workers
-  // static-assets Worker. Two Workers build from this one repo, so the filename carries the
-  // target; the app keeps the bare `wrangler.toml` that `pnpm deploy` resolves, and wrangler
-  // does not auto-discover this one.
+  // The `wemeditate-design` component library (Storybook, `design.wemeditate.com`), as a
+  // Cloudflare Workers static-assets Worker. Two Workers build from this one repo, so the
+  // filename carries the target; the app keeps the bare `wrangler.toml` that `pnpm deploy`
+  // resolves, and wrangler does not auto-discover this one.
   //
   // ⚠ The preview host is `<preview>-<worker>.<subdomain>.workers.dev`, never a project name,
   // and `ci.yml`'s `CF_PROJECT_MATCH` is a plain substring test over it. So this name must
@@ -14,17 +14,17 @@
   // Required even with no `main`. This is the date wrangler 4.149.0 suggests itself.
   "compatibility_date": "2026-10-06",
 
-  // `_headers` and `robots.txt` reach `build/` through the `ladle-crawler-refusal` plugin, not
-  // through `public/`. Workers reads both from the assets directory but ignores `_redirects`;
-  // `not_found_handling` is its whole equivalent, and `single-page-application` preserves the
-  // 200-with-the-Ladle-shell that this address answers an unknown path with today.
+  // `_headers` and `robots.txt` reach `build/` from `.storybook/static/`, which `staticDirs`
+  // copies, not through `public/`. Workers reads both from the assets directory but ignores
+  // `_redirects`; `not_found_handling` is its whole equivalent, and `single-page-application`
+  // keeps the 200-with-the-app-shell that this address answers an unknown path with.
   "assets": {
     "directory": "build",
     "not_found_handling": "single-page-application",
   },
 
   // Not the default — wrangler's own schema says `false`. Switching previews off is refused by
-  // sydevs/SahajAtlasWeb#266, because `Smoke (ladle)` reads one.
+  // sydevs/SahajAtlasWeb#266, because `Smoke (storybook)` reads one.
   "preview_urls": true,
 
   // Pre-placed for a consumer this repo does not have yet, and empty because a preview of this

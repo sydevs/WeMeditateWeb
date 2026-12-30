@@ -14,7 +14,8 @@ the file that imports it.
 
 A story and a spec are exempt, as they are from the owned-package bans in
 [eslint.config.js](../eslint.config.js): each reaches for the implementation its subject wraps. So
-an atom only a story renders has no barrel line, and gains one with its first caller.
+is the story kit under `components/storybook/`, which draws the parts a story draws. An atom only
+a story renders therefore has no barrel line, and gains one with its first caller.
 
 ## Keep client-only heavy deps out of the Worker bundle
 

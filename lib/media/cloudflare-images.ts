@@ -105,7 +105,7 @@ const ASPECT_RATIO_ENTRIES = Object.entries(ASPECT_RATIO_VALUES) as [AspectRatio
  * Picks the supported AspectRatio closest to an image's intrinsic dimensions.
  *
  * The ratio picks the widths `<Image>`'s srcset offers, and the box it crops
- * into only where the caller keeps `forceAspectRatio` (for example, a text-box
+ * into unless the caller passes `uncropped` (for example, a text-box
  * image). For a content image of arbitrary dimensions the ratio is not known
  * ahead of time, so this snaps to the nearest supported one, to minimize
  * cropping.

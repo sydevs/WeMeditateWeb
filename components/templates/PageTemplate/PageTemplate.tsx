@@ -42,7 +42,7 @@ export function PageTemplate({ page }: PageTemplateProps) {
 
       {author ? <p>{author.name}</p> : null}
 
-      <RichText content={page.content} />
+      <RichText content={page.content ?? undefined} />
     </article>
   )
 }

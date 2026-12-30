@@ -728,23 +728,15 @@ export type EventQualityReport =
        */
       openCount: number;
     };
-export type ClientNominatedPages = {
-  [k: string]: {
-    /**
-     * The language the site publishes this page in.
-     */
-    locale: string;
-    /**
-     * ISO 8601 stamp of the most recent report naming this page.
-     */
-    lastSeen: string;
-  };
-} | null;
 export type ClientLanguagePageChoices = {
   /**
    * The chosen page, as a path on the domain.
    */
   [k: string]: string;
+} | null;
+export type ClientEmbedOptions = {
+  height?: '640px' | '80vh' | '100vh';
+  theme?: 'auto' | 'light' | 'dark';
 } | null;
 export type DigestWatermarks = {
   [k: string]: {
@@ -1052,6 +1044,7 @@ export interface Config {
       transcribeMeditation: TaskTranscribeMeditation;
       verifyEmbeds: TaskVerifyEmbeds;
       importEvents: TaskImportEvents;
+      syncSyCenters: TaskSyncSyCenters;
       resetUsage: TaskResetUsage;
       sendInvitations: TaskSendInvitations;
       schedulePublish: TaskSchedulePublish;
@@ -1331,7 +1324,7 @@ export interface Manager {
     totalDocs?: number;
   };
   /**
-   * Sahaj Atlas services — websites — this manager looks after.
+   * Websites and apps with the Sahaj Atlas that this manager looks after.
    */
   managedClients?: {
     docs?: (number | Client)[];
@@ -1612,9 +1605,16 @@ export interface Region {
    * Search for this place (country, region, city, or venue) to set its geographic identity, or "Enter manually" to provide your own coordinates.
    */
   mapboxId: string;
+  /**
+   * Only shown inside SahajCloud. Visitors see the Name below.
+   */
+  label?: string | null;
+  /**
+   * What visitors see in this language: Mapbox’s name, or the Internal Name where Mapbox has none. Choose another place to change it.
+   */
   name?: string | null;
   /**
-   * Text that appears below the region name in listings
+   * An alternate name for this region, or the towns in this area, e.g. "Bangalore" or "Mississauga, Brampton".
    */
   subtitle?: string | null;
   latitude?: number | null;
@@ -1643,7 +1643,7 @@ export interface Region {
    */
   generateSlug?: boolean | null;
   /**
-   * Stable identifier for Atlas routing (auto-generated from name). Picking a country fills it with that country's code. Cannot be a route word such as "world", "search" or "calendar".
+   * Stable identifier for Atlas routing (auto-generated from label). Picking a country fills it with that country's code. Cannot be a route word such as "world", "search" or "calendar".
    */
   slug: string;
   /**
@@ -2080,6 +2080,10 @@ export interface Event {
   confidenceScore?: number | null;
   qualityReport?: EventQualityReport;
   /**
+   * Whether people can see this class, and if not, why.
+   */
+  publicStatus: 'public' | 'draft' | 'expired' | 'denied' | 'finished' | 'trashed';
+  /**
    * Who submitted this listing (record-keeping only).
    */
   submitter?: (number | null) | User;
@@ -2092,7 +2096,7 @@ export interface Event {
    */
   registrationsFull?: boolean | null;
   /**
-   * Registrants are offered a mailing list: this region, one above it, or the atlas fallback service has one switched on.
+   * Registrants are offered a mailing list: this region, one above it, or the website every other region falls back to has one switched on.
    */
   offersMailingList?: boolean | null;
   /**
@@ -2107,6 +2111,14 @@ export interface Event {
    * Check-set version the count was stamped from.
    */
   qualityCheckVersion?: number | null;
+  /**
+   * The directory this class is synced from.
+   */
+  syncSource?: 'sycenters' | null;
+  /**
+   * This class's id in that directory.
+   */
+  syncId?: string | null;
   systemMeta?: EventSystemMeta;
   legacyId?: number | null;
   legacyData?:
@@ -2520,54 +2532,40 @@ export interface SubmissionScreeningResult {
 export interface Client {
   id: number;
   /**
-   * How this service is known inside SahajCloud. Never shown to the public.
+   * This can’t be changed later. A website and an app need separate records.
+   */
+  type: 'website' | 'app';
+  /**
+   * Only shown inside SahajCloud.
    */
   label: string;
   /**
-   * This service’s API key works only while this is on.
+   * The API key works only while this is on.
    */
   enabled?: boolean | null;
   /**
-   * Purpose and usage notes for this client
+   * Anything another admin should know.
    */
   notes?: string | null;
   /**
-   * What this service’s API key may read and write, in every locale.
+   * What the API key may read and write, in every locale.
    */
   roles?: ('wemeditate-web-client' | 'wemeditate-app-client' | 'sahaj-atlas-client')[] | null;
   /**
-   * Users who can manage this client
+   * Who looks after this website or app. Type an email address to invite someone new.
    */
   managers: (number | Manager)[];
-  /**
-   * Primary user contact for this client. Only needed when more than one manager is assigned.
-   */
-  primaryContact?: (number | null) | Manager;
-  /**
-   * Where the map opens, and the region whose atlas links this service’s site becomes the home for. Leave empty for a worldwide map.
-   */
   region?: (number | null) | Region;
   /**
-   * The name registrants see, e.g. in their confirmation emails. Leave empty to use the site’s domain.
-   */
-  title?: string | null;
-  /**
-   * This sets the Reply-To on registration emails, so replies reach you instead of us.
+   * Replies to registration emails go here.
    */
   supportEmail?: string | null;
-  /**
-   * Logo shown in registrant emails.
-   */
-  logo?: (number | null) | Image;
-  color1?: string | null;
-  color2?: string | null;
-  color3?: string | null;
   /**
    * Add people who sign up for news on this site to your own mailing list.
    */
   mailingList?: {
     /**
-     * Leave empty if this service has no mailing list.
+     * Leave empty if this website has no mailing list.
      */
     provider?: ('mailchimp' | 'brevo' | 'klaviyo' | 'cleverreach') | null;
     /**
@@ -2589,6 +2587,17 @@ export interface Client {
      */
     doiFlowId?: string | null;
   };
+  /**
+   * The name in registration emails. If empty, a website uses its domain and an app uses “We Meditate”.
+   */
+  title?: string | null;
+  /**
+   * Shown in registration emails.
+   */
+  logo?: (number | null) | Image;
+  color1?: string | null;
+  color2?: string | null;
+  color3?: string | null;
   usage?: {
     abuseScore?: ClientAbuseScore;
     /**
@@ -2620,20 +2629,25 @@ export interface Client {
      */
     firstRequestAt?: string | null;
   };
-  canonical?: {
-    owned?: boolean | null;
-    pages?: ClientMapPages;
-    nextVerifyAt?: string | null;
-    embed?: string | null;
-  };
-  embedMetadata?: ClientEmbedMetadata;
-  nominatedPages?: ClientNominatedPages;
   site?: {
     domain?: string | null;
     page?: string | null;
     languagePages?: ClientLanguagePageChoices;
-    track?: ('custom' | 'wp-selfhosted' | 'wp-com' | 'wix' | 'squarespace' | 'iframe') | null;
-    embedHeight?: ('fixed' | 'screen' | 'window') | null;
+    track?:
+      | (
+          | 'custom'
+          | 'wp-selfhosted'
+          | 'wp-com'
+          | 'wix'
+          | 'squarespace'
+          | 'iframe'
+          | 'react-native'
+          | 'swift'
+          | 'kotlin'
+          | 'other-app'
+        )
+      | null;
+    embed?: ClientEmbedOptions;
   };
   language?:
     | (
@@ -2824,8 +2838,14 @@ export interface Client {
     | null;
   allowedDomains?: string | null;
   domain?: string | null;
+  canonical?: {
+    owned?: boolean | null;
+    nextVerifyAt?: string | null;
+    embed?: string | null;
+  };
+  systemMeta?: ClientSystemMeta;
   /**
-   * Public identifier for this service. Auto-generated, or the Atlas public key for imported services.
+   * Public identifier. Auto-generated, or the Atlas public key for an imported one.
    */
   clientId?: string | null;
   legacyId?: number | null;
@@ -2870,6 +2890,14 @@ export interface ClientAbuseScore {
     current: number;
   };
 }
+export interface ClientSystemMeta {
+  pages?: ClientMapPages;
+  embedMetadata?: ClientEmbedMetadata;
+  nominatedPages?: ClientNominatedPages;
+}
+/**
+ * Every map page we loaded ourselves. “routingProbe” says whether addresses under the page work, which decides the shape of public links. None yet means “query”.
+ */
 export interface ClientMapPages {
   [k: string]: ClientMapPageRecord;
 }
@@ -2909,6 +2937,9 @@ export interface ClientMapPageRecord {
     reason?: 'dns' | 'http' | 'marker-absent' | 'not-configured' | 'provider-error' | 'quota' | 'bot-challenge';
   }[];
 }
+/**
+ * What the map said about each page it opened on. “routing” is what the embed asked for, so it can differ from our own check.
+ */
 export interface ClientEmbedMetadata {
   [k: string]: {
     mode: 'inline' | 'iframe';
@@ -2919,6 +2950,22 @@ export interface ClientEmbedMetadata {
     locale?: string;
     base?: string | null;
     home?: string | null;
+    channel?: boolean;
+    lastSeen: string;
+  };
+}
+/**
+ * Pages the site named as translations of a page the map runs on, before anyone opened them. Each counts for its language once the nightly check has loaded it.
+ */
+export interface ClientNominatedPages {
+  [k: string]: {
+    /**
+     * The language the site publishes this page in.
+     */
+    locale: string;
+    /**
+     * ISO 8601 stamp of the most recent report naming this page.
+     */
     lastSeen: string;
   };
 }
@@ -3104,6 +3151,20 @@ export interface EventSystemMeta {
      * ISO timestamp of the last vote applied.
      */
     updatedAt?: string;
+  };
+  /**
+   * What the last sync read from the source directory.
+   */
+  sync?: {
+    /**
+     * The source's own last-change time, so an unchanged class is neither fetched nor written.
+     */
+    sourceUpdatedAt?: string;
+    /**
+     * The `deletedAt` the sync wrote when it trashed the class. A class in the trash with any other `deletedAt` was put there by a person, and the sync leaves it there.
+     */
+    trashedAt?: string;
+    [k: string]: unknown;
   };
 }
 export interface NotificationPreferences {
@@ -3458,6 +3519,7 @@ export interface PayloadJob {
           | 'transcribeMeditation'
           | 'verifyEmbeds'
           | 'importEvents'
+          | 'syncSyCenters'
           | 'resetUsage'
           | 'sendInvitations'
           | 'schedulePublish';
@@ -3514,6 +3576,7 @@ export interface PayloadJob {
         | 'transcribeMeditation'
         | 'verifyEmbeds'
         | 'importEvents'
+        | 'syncSyCenters'
         | 'resetUsage'
         | 'sendInvitations'
         | 'schedulePublish'
@@ -5087,19 +5150,14 @@ export interface ManagersSelect<T extends boolean = true> {
  * via the `definition` "clients_select".
  */
 export interface ClientsSelect<T extends boolean = true> {
+  type?: T;
   label?: T;
   enabled?: T;
   notes?: T;
   roles?: T;
   managers?: T;
-  primaryContact?: T;
   region?: T;
-  title?: T;
   supportEmail?: T;
-  logo?: T;
-  color1?: T;
-  color2?: T;
-  color3?: T;
   mailingList?:
     | T
     | {
@@ -5111,6 +5169,11 @@ export interface ClientsSelect<T extends boolean = true> {
         doubleOptIn?: T;
         doiFlowId?: T;
       };
+  title?: T;
+  logo?: T;
+  color1?: T;
+  color2?: T;
+  color3?: T;
   usage?:
     | T
     | {
@@ -5123,16 +5186,6 @@ export interface ClientsSelect<T extends boolean = true> {
         lastHighUsageAt?: T;
         firstRequestAt?: T;
       };
-  canonical?:
-    | T
-    | {
-        owned?: T;
-        pages?: T;
-        nextVerifyAt?: T;
-        embed?: T;
-      };
-  embedMetadata?: T;
-  nominatedPages?: T;
   site?:
     | T
     | {
@@ -5140,11 +5193,19 @@ export interface ClientsSelect<T extends boolean = true> {
         page?: T;
         languagePages?: T;
         track?: T;
-        embedHeight?: T;
+        embed?: T;
       };
   language?: T;
   allowedDomains?: T;
   domain?: T;
+  canonical?:
+    | T
+    | {
+        owned?: T;
+        nextVerifyAt?: T;
+        embed?: T;
+      };
+  systemMeta?: T;
   clientId?: T;
   legacyId?: T;
   legacyData?: T;
@@ -5263,6 +5324,7 @@ export interface RegionsSelect<T extends boolean = true> {
   parent?: T;
   managers?: T;
   mapboxId?: T;
+  label?: T;
   name?: T;
   subtitle?: T;
   latitude?: T;
@@ -5416,6 +5478,7 @@ export interface EventsSelect<T extends boolean = true> {
       };
   confidenceScore?: T;
   qualityReport?: T;
+  publicStatus?: T;
   submitter?: T;
   nextCheckAt?: T;
   registrationsFull?: T;
@@ -5423,6 +5486,8 @@ export interface EventsSelect<T extends boolean = true> {
   calendarFeedUrl?: T;
   qualityOpenCount?: T;
   qualityCheckVersion?: T;
+  syncSource?: T;
+  syncId?: T;
   systemMeta?: T;
   legacyId?: T;
   legacyData?: T;
@@ -9123,7 +9188,6 @@ export interface SyAtlasTranslation {
   filters?: {
     chrome?: SyAtlasTranslationsFiltersChromeStrings;
     when?: SyAtlasTranslationsFiltersWhenStrings;
-    place?: SyAtlasTranslationsFiltersPlaceStrings;
     format?: SyAtlasTranslationsFiltersFormatStrings;
     days?: SyAtlasTranslationsFiltersDaysStrings;
     time?: SyAtlasTranslationsFiltersTimeStrings;
@@ -9292,6 +9356,10 @@ export interface SyAtlasTranslationsCountriesStrings {
    */
   place_title?: string;
   /**
+   * Line under the atlas's page heading, on websites that choose to show it.
+   */
+  intro?: string;
+  /**
    * Link under the search box to classes near the visitor’s guessed town. %{city} = that town.
    */
   near_city?: string;
@@ -9420,10 +9488,6 @@ export interface SyAtlasTranslationsFiltersChromeStrings {
    */
   title?: string;
   /**
-   * Button on a computer that folds the filter panel away.
-   */
-  hide?: string;
-  /**
    * Button that removes every filter at once.
    */
   clear?: string;
@@ -9500,13 +9564,6 @@ export interface SyAtlasTranslationsFiltersWhenStrings {
   count?: string;
   [k: string]: unknown;
 }
-export interface SyAtlasTranslationsFiltersPlaceStrings {
-  /**
-   * Heading of the place question in the filters. It is also the screen-reader prefix before the place name on the filter button that shows the place — the button itself reads as the place's own name.
-   */
-  label?: string;
-  [k: string]: unknown;
-}
 export interface SyAtlasTranslationsFiltersFormatStrings {
   /**
    * Heading of the online-or-in-person question.
@@ -9519,10 +9576,6 @@ export interface SyAtlasTranslationsFiltersDaysStrings {
    * Heading of the day-of-week question.
    */
   label?: string;
-  /**
-   * Shown in the day picker while no day is chosen.
-   */
-  any?: string;
   [k: string]: unknown;
 }
 export interface SyAtlasTranslationsFiltersTimeStrings {
@@ -11390,7 +11443,6 @@ export interface SyAtlasTranslationsSelect<T extends boolean = true> {
     | {
         chrome?: T;
         when?: T;
-        place?: T;
         format?: T;
         days?: T;
         time?: T;
@@ -11724,6 +11776,26 @@ export interface TaskImportEvents {
     importId: number;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSyncSyCenters".
+ */
+export interface TaskSyncSyCenters {
+  input: {
+    dryRun?: boolean | null;
+  };
+  output: {
+    report?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

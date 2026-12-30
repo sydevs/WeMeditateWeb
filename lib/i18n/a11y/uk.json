@@ -8,14 +8,8 @@
     "error_icon": "Помилка"
   },
   "meditation": {
-    "mute_voice": "Вимкнути голос",
-    "unmute_voice": "Увімкнути голос",
-    "mute_music": "Вимкнути музику",
-    "unmute_music": "Увімкнути музику",
     "voice_volume": "Гучність голосу",
     "music_volume": "Гучність музики",
-    "audio_settings": "Налаштування звуку",
-    "shuffle_music": "Випадкова музична доріжка",
     "related_lectures_loading": "Завантаження схожих лекцій"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Надсилання форми, зачекайте..."
   },
   "media": {
-    "play": "Відтворити",
-    "pause": "Пауза",
-    "previous_track": "Попередній трек",
-    "next_track": "Наступний трек",
-    "mute": "Вимкнути звук",
-    "unmute": "Увімкнути звук",
     "volume": "Гучність",
     "embed_code": "Код для вставки",
     "progress": "Позиція відтворення"

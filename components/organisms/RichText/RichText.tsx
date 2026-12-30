@@ -41,7 +41,7 @@ function renderCaption(caption: unknown): ReactNode {
  */
 function urlLink(url: string | null | undefined, newTab: unknown, children: ReactNode): ReactNode {
   return url ? (
-    <Link external={Boolean(newTab)} href={url} variant="unstyled">
+    <Link external={Boolean(newTab)} href={url}>
       {children}
     </Link>
   ) : (
@@ -85,13 +85,7 @@ const CONVERTERS: JSXConverters = {
     if (fields?.linkType === 'internal' && fields.doc) {
       const href = documentHref(fields.doc.relationTo ?? '', fields.doc.value as RelationValue)
 
-      return href ? (
-        <Link href={href} variant="unstyled">
-          {children}
-        </Link>
-      ) : (
-        <>{children}</>
-      )
+      return href ? <Link href={href}>{children}</Link> : <>{children}</>
     }
 
     return urlLink(fields?.url, fields?.newTab, children)
@@ -117,13 +111,7 @@ const CONVERTERS: JSXConverters = {
     }
     const href = documentHref(node.relationTo ?? '', node.value as RelationValue)
 
-    return href ? (
-      <Link href={href} variant="unstyled">
-        {label}
-      </Link>
-    ) : (
-      <>{label}</>
-    )
+    return href ? <Link href={href}>{label}</Link> : <>{label}</>
   },
 
   // Inside a <figure>, with the image's credit and the editor's caption beneath it. The image
@@ -144,12 +132,12 @@ const CONVERTERS: JSXConverters = {
         <Image
           alt={fields?.alt ?? image.alt}
           aspectRatio={image.aspectRatio}
-          forceAspectRatio={!(image.width && image.height)}
           height={image.height}
           // Nothing constrains the column while the site carries no design
           // (#404), so a body image can be as wide as the window.
           sizes="100vw"
           src={image.url}
+          uncropped={Boolean(image.width && image.height)}
           width={image.width}
         />
         {caption || credit ? (
@@ -170,7 +158,7 @@ const CONVERTERS: JSXConverters = {
 
 export interface RichTextProps {
   /** PayloadCMS Lexical serialized editor state, for example `page.content`. */
-  content?: { root?: unknown } | null
+  content?: { root?: unknown }
   /**
    * Classes for a wrapping `<div>`. The forms pass their own text size here.
    * Without it the content renders with no wrapper at all.
@@ -179,7 +167,9 @@ export interface RichTextProps {
 }
 
 /**
- * Renders PayloadCMS Lexical rich-text content as unstyled semantic HTML.
+ * Renders PayloadCMS Lexical rich-text content as unstyled semantic HTML. Use it for any
+ * SahajCloud rich-text field, a page body or a form's confirmation. A node or block with no
+ * converter renders nothing, so a page never breaks on content it cannot show.
  *
  * Wraps `@payloadcms/richtext-lexical/react`'s converter, imported only
  * through the `/react` subpath, which is render-only and Workers-safe, with

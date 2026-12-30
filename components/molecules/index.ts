@@ -1,7 +1,7 @@
 export { AudioPlayer, type Track } from './AudioPlayer'
 export { EmbedButton } from './EmbedButton'
 export { ErrorFallback } from './ErrorFallback'
-export { FieldLabel, FormField, type FieldControlProps } from './FormField'
+export { InputField } from './InputField'
 export { Playlist, type MusicFilter } from './Playlist'
 export { TableOfContents } from './TableOfContents'
 export { VideoPlayer } from './VideoPlayer'
