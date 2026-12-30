@@ -9,6 +9,7 @@ export {
   Select,
   Textarea,
 } from './form'
+export { Glyph } from './Icons'
 export { Image } from './Image'
 export { Link } from './Link'
 export { Popover } from './Popover'

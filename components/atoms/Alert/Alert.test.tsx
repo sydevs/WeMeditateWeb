@@ -1,4 +1,3 @@
-import { House, RotateCw } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -22,31 +21,15 @@ describe('<Alert>', () => {
     expect(renderToStaticMarkup(<Alert title="Gone" />)).not.toMatch(/<h\d/)
   })
 
-  it('draws a link for somewhere to go and a button for something to do', () => {
-    const html = renderToStaticMarkup(
-      <Alert
-        actions={[
-          { label: 'Try Again', icon: RotateCw, onClick: () => {} },
-          { label: 'Back to Home', icon: House, href: '/' },
-        ]}
-      />,
-    )
-
-    expect(html).toMatch(/<button[^>]*>.*Try Again<\/button>/)
-    expect(html).toMatch(/<a [^>]*href="\/"[^>]*>.*Back to Home<\/a>/)
-  })
-
-  // The guard in tests/guards/text-contrast reads one source line, and an action sits on a fill
-  // two elements up.
-  it('clears 4.5:1 for every message and action on its tint', () => {
+  // The guard in tests/guards/text-contrast reads one source line, and the recipe names the fill
+  // and the text it carries on two.
+  it('clears 4.5:1 for every message on its tint', () => {
     for (const color of ['primary', 'neutral', 'danger'] as const) {
-      const html = renderToStaticMarkup(
-        <Alert actions={[{ label: 'Go', icon: House, href: '/' }]} color={color} />,
-      )
+      const html = renderToStaticMarkup(<Alert color={color} description="x" />)
       const fill = html.match(/ bg-([a-z]+-[a-z0-9]+)/)?.[1]
       const texts = [...html.matchAll(/[ "]text-((?:teal|gray|error)-[a-z0-9]+)/g)].map((m) => m[1])
 
-      expect(texts.length, color).toBe(2)
+      expect(texts.length, color).toBe(1)
       for (const text of texts) {
         expect(contrast(text, fill as string), `${text} on ${fill}`).toBeGreaterThanOrEqual(4.5)
       }

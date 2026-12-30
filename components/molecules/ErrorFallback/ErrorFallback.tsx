@@ -1,5 +1,5 @@
 import { House, RotateCw } from 'lucide-react'
-import { Alert, Link } from '@/components/atoms'
+import { Alert, Button, Glyph, Link } from '@/components/atoms'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
 import { isSafeHttpUrl } from '@/lib/urls/urls'
 import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'
@@ -39,6 +39,11 @@ export function ErrorFallback({
   const resolvedType = errorType ?? detectErrorType(error)
   const showStatusLink =
     resolvedType === ErrorType.SERVER && !!statusPageUrl && isSafeHttpUrl(statusPageUrl)
+  // The banner's own text colour, which a control variant would otherwise repaint.
+  const wayOut =
+    resolvedType === ErrorType.CLIENT
+      ? 'text-teal-800 hover:text-teal-800'
+      : 'text-error-dark hover:text-error-dark'
 
   return (
     // `data-error` is how the preview smoke suite tells an error page from a
@@ -47,10 +52,6 @@ export function ErrorFallback({
     // the suite detecting a broken one (tests/smoke/_helpers/preview.ts).
     <div data-error={resolvedType}>
       <Alert
-        actions={[
-          { label: t('errors.general.try_again'), icon: RotateCw, onClick: resetError },
-          { label: t('errors.general.back_to_home'), icon: House, href: '/' },
-        ]}
         color={resolvedType === ErrorType.CLIENT ? 'neutral' : 'danger'}
         // Both the title and the body come from the same resolved category, so a
         // 404 can no longer show the UNKNOWN body under "Content Not Found".
@@ -83,6 +84,22 @@ export function ErrorFallback({
           </details>
         )}
         {/* eslint-enable no-restricted-syntax */}
+
+        {/* The touch gap keeps one way out's 44px tap area off the next. */}
+        <div className="mt-2 flex flex-col items-start gap-1.5 pointer-coarse:mt-4 pointer-coarse:gap-7">
+          <Button
+            className={`${wayOut} icon:text-base`}
+            icon={RotateCw}
+            variant="link"
+            onClick={resetError}
+          >
+            {t('errors.general.try_again')}
+          </Button>
+          <Link className={wayOut} href="/" variant="link">
+            <Glyph className="text-base" icon={House} />
+            {t('errors.general.back_to_home')}
+          </Link>
+        </div>
       </Alert>
     </div>
   )
