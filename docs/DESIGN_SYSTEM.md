@@ -62,8 +62,9 @@ Three tokens stand outside the scales:
 
 Which step each role reaches for is the components' own business, and
 `tests/guards/text-contrast.test.ts` measures each text colour they name against the fill
-on the same line, or white. `Alert`'s own tints are measured in `Alert.test.tsx`: a colour that
-passes on white can fail there.
+on the same line, or white. `Alert`'s own tints are measured in `Alert.test.tsx`, and the ways out
+an `ErrorFallback` draws on one in `ErrorFallback.test.tsx`: a colour that passes on white can
+fail there.
 
 `--color-gray-700`, `--color-teal-600` and `--color-error` each sit at the lightest value of their
 own hue and saturation that clears 4.5:1, so the brand reads as close to its original as the bar
