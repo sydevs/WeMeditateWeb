@@ -39,11 +39,31 @@ export function ErrorFallback({
   const resolvedType = errorType ?? detectErrorType(error)
   const showStatusLink =
     resolvedType === ErrorType.SERVER && !!statusPageUrl && isSafeHttpUrl(statusPageUrl)
+  const isClient = resolvedType === ErrorType.CLIENT
   // The banner's own text colour, which a control variant would otherwise repaint.
-  const wayOut =
-    resolvedType === ErrorType.CLIENT
-      ? 'text-teal-800 hover:text-teal-800'
-      : 'text-error-dark hover:text-error-dark'
+  const wayOutColor = isClient
+    ? 'text-teal-800 hover:text-teal-800'
+    : 'text-error-dark hover:text-error-dark'
+  const tryAgain = (
+    <Button
+      key="try-again"
+      className={`${wayOutColor} icon:text-base`}
+      icon={RotateCw}
+      variant="link"
+      onClick={resetError}
+    >
+      {t('errors.general.try_again')}
+    </Button>
+  )
+  const backToHome = (
+    <Link key="back-to-home" className={wayOutColor} href="/" variant="link">
+      <Glyph className="text-base" icon={House} />
+      {t('errors.general.back_to_home')}
+    </Link>
+  )
+  // A page that is missing or refused does not come back on a reload, so Try Again goes second
+  // there: the first way out offered is the one that can help.
+  const waysOut = isClient ? [backToHome, tryAgain] : [tryAgain, backToHome]
 
   return (
     // `data-error` is how the preview smoke suite tells an error page from a
@@ -56,7 +76,7 @@ export function ErrorFallback({
         // 404 can no longer show the UNKNOWN body under "Content Not Found".
         description={t(errorMessageKey(resolvedType))}
         headingLevel={1}
-        status={resolvedType === ErrorType.CLIENT ? 'notice' : 'failure'}
+        status={isClient ? 'notice' : 'failure'}
         title={t(errorTitleKey(resolvedType))}
       >
         {showStatusLink && (
@@ -87,18 +107,7 @@ export function ErrorFallback({
 
         {/* The touch gap keeps one way out's 44px tap area off the next. */}
         <div className="mt-2 flex flex-col items-start gap-1.5 pointer-coarse:mt-4 pointer-coarse:gap-7">
-          <Button
-            className={`${wayOut} icon:text-base`}
-            icon={RotateCw}
-            variant="link"
-            onClick={resetError}
-          >
-            {t('errors.general.try_again')}
-          </Button>
-          <Link className={wayOut} href="/" variant="link">
-            <Glyph className="text-base" icon={House} />
-            {t('errors.general.back_to_home')}
-          </Link>
+          {waysOut}
         </div>
       </Alert>
     </div>

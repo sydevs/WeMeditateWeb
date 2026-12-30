@@ -53,6 +53,20 @@ describe('<ErrorFallback> status-page link', () => {
 // The guard in tests/guards/text-contrast reads one source line, so a way out's colour and the
 // banner fill it sits on — named in two files — are measured here instead.
 describe('<ErrorFallback> ways out', () => {
+  // Reloading a page that is missing or refused returns the same error, so the first way out a
+  // reader reaches must be the other one.
+  it('offers the one that can help first', () => {
+    const controls = (type: ErrorType) =>
+      [
+        ...renderToStaticMarkup(
+          <ErrorFallback error={new Error('upstream exploded')} errorType={type} />,
+        ).matchAll(/<(a|button)\b/g),
+      ].map((m) => m[1])
+
+    expect(controls(ErrorType.CLIENT)).toEqual(['a', 'button'])
+    expect(controls(ErrorType.SERVER)).toEqual(['button', 'a'])
+  })
+
   it('clears 4.5:1 on the banner each category paints', () => {
     for (const type of Object.values(ErrorType)) {
       const html = renderToStaticMarkup(
