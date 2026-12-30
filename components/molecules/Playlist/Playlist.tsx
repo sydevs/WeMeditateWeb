@@ -58,7 +58,7 @@ export function visibleTracks(
 // One row per line: `tests/guards/text-contrast.test.ts` reads a fill and its label off one line.
 const ROW = {
   playing: 'bg-teal-700 text-white shadow-md',
-  idle: 'bg-white/80 hover:bg-gray-100 text-gray-900',
+  idle: 'bg-white/80 hover:bg-gray-100 text-gray-800',
 }
 
 /** PlaylistItem is a subcomponent: an individual track item in the playlist. */
@@ -136,7 +136,7 @@ export function Playlist({
       {/* `/music-for-meditation`'s body is this list alone, so a level below
           `h2` here skips one after the page's `h1` (#289). */}
       <div className="relative mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+        <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
       </div>
 
       {/* Filters row (if provided) */}

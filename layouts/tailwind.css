@@ -24,47 +24,39 @@
 @custom-variant icon (& [data-icon]);
 
 @theme {
+  /* ⚠ Cleared first: Tailwind declares a teal and a gray of its own, so a step missing here would
+     draw in its colour instead of failing `tests/guards/theme-utilities.test.ts`. */
+  --color-teal-*: initial;
+  --color-gray-*: initial;
+
   /* Primary brand colors (Teal) */
   --color-teal-50: #ebf4f3;
   --color-teal-100: #c5e0dc;
   --color-teal-200: #a3cec9;
   --color-teal-300: #83bcb4;
-  --color-teal-400: #72b3a9;
-  --color-teal-500: #61aaa0;
   --color-teal-600: #427b73;
   --color-teal-700: #3d726b;
   --color-teal-800: #2e5652;
   --color-teal-900: #1f3a38;
 
   /* Secondary/Accent colors (Coral/Salmon) */
-  --color-coral-50: #fef5f3;
   --color-coral-100: #fce4df;
-  --color-coral-200: #fad2c9;
   --color-coral-300: #f8c0b3;
-  --color-coral-400: #f4a796;
-  --color-coral-500: #e08e79;
   --color-coral-600: #c54d2e;
-  --color-coral-700: #b44528;
   --color-coral-800: #8b3420;
-  --color-coral-900: #5f2318;
 
   /* Neutral grays */
-  --color-gray-50: #f7fbfa;
   --color-gray-100: #f6f6f6;
   --color-gray-200: #ebebeb;
   --color-gray-300: #d7d7d6;
-  --color-gray-400: #c6c6c6;
   --color-gray-500: #aaaaa9;
-  --color-gray-600: #9d9d9c;
   --color-gray-700: #717171;
   --color-gray-800: #5e6063;
-  --color-gray-900: #555555;
 
   /* Semantic colors */
   --color-error: #c34040;
   --color-error-dark: #8b0000;
   --color-error-tint: #f9ecec;
-  --color-success: #427b73;
 
   /* Font families */
   --font-sans: 'Raleway', sans-serif;
@@ -161,12 +153,12 @@
  * `docs/rules/design-system.md` (#133).
  */
 @utility surface-light {
-  --surface-fg: var(--color-gray-900);
+  --surface-fg: var(--color-gray-800);
   --surface-fg-muted: var(--color-gray-700);
   --surface-primary: var(--color-teal-600);
   --surface-primary-strong: var(--color-teal-700);
   --surface-secondary: var(--color-coral-600);
-  --surface-secondary-strong: var(--color-coral-700);
+  --surface-secondary-strong: var(--color-coral-800);
   --surface-line: var(--color-gray-500);
   --surface-tint: var(--color-gray-100);
   --surface-highlight: var(--color-teal-100);
@@ -181,7 +173,7 @@
   --surface-primary: var(--color-teal-300);
   --surface-primary-strong: var(--color-teal-200);
   --surface-secondary: var(--color-coral-300);
-  --surface-secondary-strong: var(--color-coral-200);
+  --surface-secondary-strong: var(--color-coral-100);
   --surface-line: #fff;
   --surface-tint: rgb(255 255 255 / 20%);
   --surface-highlight: #fff;

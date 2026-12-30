@@ -249,7 +249,7 @@ export function FormBuilder({ form }: FormBuilderProps) {
   return (
     <div>
       {form.title && (
-        <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 mb-6 sm:mb-8">
+        <h2 className="text-xl sm:text-2xl font-semibold text-gray-800 mb-6 sm:mb-8">
           {form.title}
         </h2>
       )}

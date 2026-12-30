@@ -129,7 +129,7 @@ describe('text contrast', () => {
   })
 
   // `gray-700` is tuned to the lightest value that clears the bar on white
-  // (4.88), so `gray-600` (2.71) and below cannot carry text at all. A fill
+  // (4.88), so `gray-500` (2.33) and below cannot carry text at all. A fill
   // named beside it only lowers that: `gray-700` clears `gray-100` (4.52) but
   // not `gray-200`, where `gray-800` (5.29) is the step.
   it('names no grey under the bar for text', () => {

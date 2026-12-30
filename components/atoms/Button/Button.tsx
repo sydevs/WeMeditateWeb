@@ -48,12 +48,12 @@ export const controlSurface = tv({
     {
       color: 'secondary',
       variant: 'solid',
-      class: 'bg-coral-600 text-white hover:bg-coral-700 active:bg-coral-800',
+      class: 'bg-coral-600 text-white hover:bg-coral-800',
     },
     {
       color: 'neutral',
       variant: 'solid',
-      class: 'bg-gray-800 text-white hover:bg-gray-900',
+      class: 'bg-gray-800 text-white hover:bg-gray-700',
     },
     {
       color: 'primary',
@@ -63,7 +63,7 @@ export const controlSurface = tv({
     {
       color: 'secondary',
       variant: 'flat',
-      class: 'bg-coral-100 text-coral-800 hover:bg-coral-200 active:bg-coral-200',
+      class: 'bg-coral-100 text-coral-800 hover:bg-coral-300',
     },
     {
       color: 'neutral',
@@ -73,12 +73,12 @@ export const controlSurface = tv({
     {
       color: 'secondary',
       variant: 'floating',
-      class: 'border-coral-300 text-coral-700 hover:bg-coral-50',
+      class: 'border-coral-300 text-coral-800 hover:bg-coral-100',
     },
     {
       color: 'neutral',
       variant: 'floating',
-      class: 'border-gray-200 text-gray-700 hover:bg-gray-50',
+      class: 'border-gray-200 text-gray-700 hover:bg-gray-100',
     },
     {
       color: 'primary',

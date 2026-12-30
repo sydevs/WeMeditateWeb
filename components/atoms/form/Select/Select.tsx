@@ -87,7 +87,7 @@ export function Select({
             {options.map((option) => (
               <RadixSelect.Item
                 key={option.value}
-                className="flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 text-base text-gray-900 outline-none select-none data-[highlighted]:bg-teal-50 data-[state=checked]:font-semibold"
+                className="flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 text-base text-gray-800 outline-none select-none data-[highlighted]:bg-teal-50 data-[state=checked]:font-semibold"
                 value={option.value}
               >
                 <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
