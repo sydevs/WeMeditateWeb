@@ -1,9 +1,9 @@
 /**
  * The web app manifest, built rather than served from a file.
  *
- * ⚠ **`public/` is shipped by both builds**, the Vike app's and Ladle's, so
- * anything site-wide placed there would also claim to be the Ladle
- * playground's manifest. A route is what keeps it the app's alone — the same
+ * ⚠ **`public/` is shipped by both builds**, the Vike app's and Storybook's, so
+ * anything site-wide placed there would also claim to be the component
+ * library's manifest. A route is what keeps it the app's alone — the same
  * reason `/robots.txt` is a route (`server/routes/sitemap.xml/route.ts`).
  *
  * Its names come from SahajCloud through the translations, so the manifest is

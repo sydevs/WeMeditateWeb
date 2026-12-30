@@ -27,7 +27,7 @@ except where the row names a guard.
 | Copying to the clipboard | the `useClipboard` hook | `navigator.clipboard` | `hooks/useClipboard.ts` |
 | Sentry in the Worker | `@sentry/cloudflare` | another `@sentry/*` package under `server/` or in `+server.ts` | `server/error-utils.ts` |
 | A component's class variants | `tv()` from `lib/styles/tv.ts` | `tailwind-variants` or `tailwind-merge` at a call site | `components/atoms/Button/Button.tsx` |
-| A select, a popover or a tooltip | the `Select`, `Popover` and `Tooltip` atoms | `@radix-ui/*` at a call site, a native `<select>`, or a second floating library | `components/atoms/Popover/Popover.tsx` |
+| A select, a popover or a hover hint | the `Select` and `Popover` atoms, and an `iconOnly` `Button`, which draws its own hint | `@radix-ui/*` at a call site, a native `<select>`, or a second floating library | `components/atoms/Popover/Popover.tsx` |
 | A link | the `Link` atom | a raw `<a>` (`tests/guards/bare-anchors.test.ts`) | `components/atoms/Link/Link.tsx` |
 | An image's URL or `srcSet` | the `Image` atom, or `lib/media/cloudflare-images.ts` under it | a Cloudflare image URL built by hand, or a seventh raw `<img>` (`tests/guards/image-variants.test.ts`) | `components/atoms/Image/Image.tsx` |
 | The locale or the origin, in a component | `useLocale`, `useOrigin`, `useOptionalPageContext` | `usePageContext()` from `vike-react`, which is `undefined` under the unit suite, where no Vike provider is mounted | `hooks/usePageContext.ts` |
@@ -53,3 +53,4 @@ except where the row names a guard.
 | A browser-only library | [components/AGENTS.md](../components/AGENTS.md) |
 | Where a schema lives | [rules/zod-validation.md](rules/zod-validation.md) |
 | A component's level, an icon, a button | [rules/design-system.md](rules/design-system.md) |
+| A component's props, its stories, which component a job takes | [component-rules.md](component-rules.md), [which-component.md](which-component.md) |

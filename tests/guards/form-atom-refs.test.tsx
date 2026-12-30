@@ -80,7 +80,7 @@ describe('form atoms forward a ref', () => {
     const markup = [
       renderToStaticMarkup(<Checkbox ref={input}>Agree</Checkbox>),
       renderToStaticMarkup(<Input ref={input} type="search" />),
-      renderToStaticMarkup(<Select ref={select}>{null}</Select>),
+      renderToStaticMarkup(<Select ref={select} options={[]} />),
       renderToStaticMarkup(<Textarea ref={textarea} />),
     ].join('')
 

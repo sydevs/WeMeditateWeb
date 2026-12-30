@@ -8,14 +8,8 @@
     "error_icon": "Names the warning icon above an error message."
   },
   "meditation": {
-    "mute_voice": "Names the button that silences the spoken guidance.",
-    "unmute_voice": "Names the same button once the guidance is silenced.",
-    "mute_music": "Names the button that silences the background music.",
-    "unmute_music": "Names the same button once the music is silenced.",
     "voice_volume": "Names the slider controlling the spoken guidance.",
     "music_volume": "Names the slider controlling the background music.",
-    "audio_settings": "Names the panel holding the volume sliders.",
-    "shuffle_music": "Names the button that picks a different background track at random.",
     "related_lectures_loading": "Announced while the suggested talks are still loading."
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Announced while a form is being sent."
   },
   "media": {
-    "play": "Names the button that starts playback.",
-    "pause": "Names the same button during playback.",
-    "previous_track": "Names the button that goes back to the previous track.",
-    "next_track": "Names the button that skips to the next track.",
-    "mute": "Names the button that silences the player.",
-    "unmute": "Names the same button once the player is silenced.",
     "volume": "Names the player's volume slider.",
     "embed_code": "Names the box holding the embed code.",
     "progress": "Names the audio player's progress slider, which moves playback within the track."

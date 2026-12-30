@@ -202,7 +202,7 @@ entry renders nothing.
 
 Use the `Link` atom for internal navigation. A component that needs the locale itself reads it
 from `useLocale()` in `hooks/usePageContext.ts`: vike-react's own `usePageContext()` returns
-`undefined` under the unit suite, which mounts no Vike provider. Ladle mounts one, so a story
+`undefined` under the unit suite, which mounts no Vike provider. Storybook mounts one, so a story
 cannot show this.
 
 ## State management
@@ -289,9 +289,9 @@ The icon section of [rules/design-system.md](rules/design-system.md) has the nam
 
 ## Component stories
 
-Every component needs a Ladle story; [STORYBOOK.md](STORYBOOK.md) has the utility components,
-section order and configuration. `pnpm ladle` serves them at
-[http://localhost:61000/](http://localhost:61000/).
+Every component needs stories; [STORYBOOK.md](STORYBOOK.md) says how they are written, and
+[component-rules.md](component-rules.md) holds the rules for a component's props and its stories.
+`pnpm storybook` serves the library.
 
 ## Manual testing checklist
 

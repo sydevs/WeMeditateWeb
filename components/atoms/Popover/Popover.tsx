@@ -5,13 +5,13 @@ import { tv } from '@/lib/styles/tv'
 const surface = tv({ base: 'z-50 rounded-lg border border-gray-200 bg-white shadow-xl' })
 
 interface PopoverContentProps {
-  /** Names the panel, which is a non-modal `dialog`. */
-  'aria-label': string
   /** The side of the trigger to open on. It flips when there is no room. */
   side?: RadixPopover.PopoverContentProps['side']
   /** Which edge of the trigger the panel lines up with. */
   align?: RadixPopover.PopoverContentProps['align']
   children: ReactNode
+  /** Names the panel, which is a non-modal `dialog`. */
+  'aria-label': string
   className?: string
 }
 

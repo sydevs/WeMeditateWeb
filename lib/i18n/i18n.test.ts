@@ -121,7 +121,7 @@ describe('createT', () => {
     // spoken key path.
     const t = createT(fixture({ media: { a11y: {} } }), 'fr')
 
-    expect(t('media.a11y.play')).toBe('Play')
+    expect(t('media.a11y.volume')).toBe('Volume')
   })
 
   it('renders the declared English when the key is present but blank', () => {

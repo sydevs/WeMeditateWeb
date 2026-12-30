@@ -1,17 +1,3 @@
-/**
- * ErrorFallback is the error boundary fallback UI.
- *
- * Sentry.ErrorBoundary and the +Page.tsx error route use it to display a
- * contextual, user-friendly error message.
- *
- * @example
- * <ErrorFallback
- *   error={error}
- *   showDetails={import.meta.env.DEV}
- *   statusPageUrl={import.meta.env.PUBLIC__STATUS_PAGE_URL}
- * />
- */
-
 import { Button, Link } from '@/components/atoms'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
 import { isSafeHttpUrl } from '@/lib/urls/urls'
@@ -19,27 +5,33 @@ import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'
 import { useT } from '@/hooks/useT'
 
 export interface ErrorFallbackProps {
-  /** The Error object that was thrown */
+  /** What was thrown. Its kind picks the wording, unless `errorType` names it. */
   error: Error
 
   /** Override automatic error classification. Use it when the caller knows the error category, for example a 404 route, and does not want to rely on message-based detection. */
   errorType?: ErrorType
 
-  /** Function to reset the error boundary and retry. Defaults to reloading the page. */
+  /** What Try Again runs, to clear the error and render the page again. */
   resetError?: () => void
-
-  /** Show technical error details (recommended for DEV only) */
-  showDetails?: boolean
 
   /** Optional URL to external status page, shown for server errors. Must be an http(s) URL — other schemes are ignored. */
   statusPageUrl?: string
+
+  /** Shows the technical details under the message, for a developer. */
+  detailed?: boolean
 }
 
+/**
+ * The screen that replaces a page, or a part of one, that failed to load or render. The kind of
+ * error picks the title and the sentence; Try Again and Back to Home are the same for all. The
+ * error page and the app's error boundary both use it, so reach for it before writing a message
+ * of your own. Pass `detailed` in development only (`import.meta.env.DEV`).
+ */
 export function ErrorFallback({
   error,
   errorType,
   resetError = () => window.location.reload(),
-  showDetails = false,
+  detailed = false,
   statusPageUrl,
 }: ErrorFallbackProps) {
   const t = useT()
@@ -64,7 +56,7 @@ export function ErrorFallback({
         <p>
           {t.rich('errors.general.status_page_hint', {
             link: (
-              <Link key="status-page" external href={statusPageUrl} variant="unstyled">
+              <Link key="status-page" external href={statusPageUrl}>
                 {t('errors.general.status_page_link')}
               </Link>
             ),
@@ -72,8 +64,8 @@ export function ErrorFallback({
         </p>
       )}
 
-      {/* eslint-disable no-restricted-syntax -- both call sites pass showDetails={import.meta.env.DEV}, so this panel is a developer's, never a visitor's */}
-      {showDetails && (
+      {/* eslint-disable no-restricted-syntax -- both call sites pass detailed={import.meta.env.DEV}, so this panel is a developer's, never a visitor's */}
+      {detailed && (
         <details>
           <summary>Technical Details</summary>
           <p>
@@ -90,9 +82,9 @@ export function ErrorFallback({
         <Button color="primary" variant="flat" onClick={resetError}>
           {t('errors.general.try_again')}
         </Button>
-        <Button href="/" variant="flat">
+        <Link href="/" variant="flat">
           {t('errors.general.back_to_home')}
-        </Button>
+        </Link>
       </div>
     </div>
   )

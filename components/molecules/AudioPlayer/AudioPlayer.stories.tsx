@@ -1,36 +1,27 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { ComponentProps } from 'react'
 
-import { StoryWrapper, StorySection, sampleTracks } from '@/components/ladle'
-
-import { AudioPlayer } from './AudioPlayer'
-
+import { AudioPlayer } from '@/components/molecules/AudioPlayer'
+import { sampleTracks } from '@/components/storybook'
 import { usePlaylistAudioPlayer } from '@/hooks/audio'
 
-export default {
-  title: 'Molecules',
-} satisfies StoryDefault
-
 // The hook belongs to whichever component owns the playing track; this stands in for that parent.
-function PlaylistPlayer() {
+function Harness() {
   const [state, controls] = usePlaylistAudioPlayer({ tracks: sampleTracks })
 
   return <AudioPlayer controls={controls} state={state} />
 }
 
-/** AudioPlayer — the transport controls for a playlist. It renders what its parent's hook holds. */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="Play, previous and next, the scrubber and the volume, over the sample songs."
-      title="Default"
-    >
-      <div className="max-w-md">
-        <PlaylistPlayer />
-      </div>
-    </StorySection>
+const meta = {
+  component: AudioPlayer,
+  parameters: { frame: 'panel' },
+  render: () => <Harness />,
+} satisfies Meta<typeof AudioPlayer>
 
-    <div />
-  </StoryWrapper>
-)
+export default meta
 
-Default.storyName = 'Audio Player'
+// The harness holds `state` and `controls`, so no story passes either.
+type Story = StoryObj<Partial<ComponentProps<typeof AudioPlayer>>>
+
+/** The transport under a music library's playlist: press play and the sample songs play in turn. */
+export const Default: Story = {}

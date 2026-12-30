@@ -13,9 +13,9 @@ export interface RelatedContentProps {
 }
 
 /**
- * A titled list of related links, shown below a meditation or lecture player. It draws no design:
- * the carousel of cards it used to be was removed ahead of a redesign (#404), and it keeps the
- * feed's data path so the redesign only has to draw the items.
+ * A titled list of related links, shown below a meditation or lecture player. It draws no design
+ * ahead of a redesign (#404), and keeps the feed's data path so the redesign only has to draw the
+ * items.
  *
  * It renders `null` with no items, so a page with no matches, a degraded fetch, or a non-English
  * locale where meditation titles do not resolve omits the whole section rather than showing a
@@ -35,9 +35,7 @@ export function RelatedContent({ title, items }: RelatedContentProps) {
       <ul role="list">
         {items.map((item) => (
           <li key={item.id}>
-            <Link href={item.href} variant="unstyled">
-              {item.title}
-            </Link>
+            <Link href={item.href}>{item.title}</Link>
           </li>
         ))}
       </ul>

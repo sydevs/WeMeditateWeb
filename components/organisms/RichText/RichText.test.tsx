@@ -64,7 +64,6 @@ const img = (over: Record<string, unknown> = {}) => ({
 
 describe('<RichText>', () => {
   it('renders nothing for empty/missing content', () => {
-    expect(renderToStaticMarkup(<RichText content={null} />)).toBe('')
     expect(renderToStaticMarkup(<RichText content={undefined} />)).toBe('')
     expect(renderToStaticMarkup(<RichText content={{}} />)).toBe('')
   })

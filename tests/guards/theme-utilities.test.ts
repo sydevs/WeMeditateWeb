@@ -196,7 +196,7 @@ describe('theme utilities', () => {
   })
 
   /**
-   * Stories are in scope, unlike in the other guards: Ladle renders them, and
+   * Stories are in scope, unlike in the other guards: Storybook renders them, and
    * two of #176's four call sites were stories. Specs are not: the obvious way
    * to test this bug is a fixture spelling a dead class, and the component a
    * spec covers is scanned on its own, so no call site goes unchecked.

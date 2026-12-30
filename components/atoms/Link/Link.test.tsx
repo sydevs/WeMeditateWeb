@@ -2,10 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Link } from './Link'
 
+const COLORS = ['primary', 'secondary', 'neutral'] as const
+
 /**
  * These render bare, with no Vike app around them, so `usePageContext()`
- * returns `undefined` and `useOptionalPageContext()` returns null — the same
- * shape Ladle renders in.
+ * returns `undefined` and `useOptionalPageContext()` returns null.
  */
 describe('<Link> locale prefixing', () => {
   it('spells the home page /fr, not /fr/', () => {
@@ -132,17 +133,18 @@ describe('<Link> locale prefixing', () => {
 })
 
 describe('<Link> focus indicator', () => {
-  // `unstyled` maps to '' in both variant maps, so it also proves the ring
-  // lives in `baseStyles` rather than in a variant entry (#133).
-  it('draws `focus-ring` on every variant', () => {
-    for (const variant of ['default', 'unstyled'] as const) {
-      const html = renderToStaticMarkup(
-        <Link href="/about" variant={variant}>
-          About
-        </Link>,
-      )
+  // `neutral` adds no class of its own, so it also proves the ring is not a colour's (#133).
+  it('draws `focus-ring` in every colour, as text and as a control', () => {
+    for (const color of COLORS) {
+      for (const variant of [undefined, 'flat'] as const) {
+        const html = renderToStaticMarkup(
+          <Link color={color} href="/about" variant={variant}>
+            About
+          </Link>,
+        )
 
-      expect(html).toMatch(/class="[^"]*\bfocus-ring\b/)
+        expect(html).toMatch(/class="[^"]*\bfocus-ring\b/)
+      }
     }
   })
 
@@ -153,30 +155,41 @@ describe('<Link> focus indicator', () => {
   })
 })
 
+describe('<Link> as a control', () => {
+  // `Button` takes no href, so a call to action that navigates takes its look here.
+  it('draws the control surface and its 44px hit area when given a variant', () => {
+    const html = renderToStaticMarkup(
+      <Link href="/about" variant="flat">
+        About
+      </Link>,
+    )
+
+    expect(html).toContain('href="/about"')
+    expect(html).toContain('touch-target-overlay')
+    expect(html).not.toContain('<button')
+  })
+})
+
 describe('<Link> transition', () => {
   // A `transition-property` the caller did not ask for overrides the one it
   // did, at equal specificity and later source order. That is what kept
   // `Splash`'s transform hover out of the atom (#257).
-  it('leaves `unstyled` with no transition at all', () => {
-    const html = renderToStaticMarkup(
-      <Link href="/about" variant="unstyled">
-        About
-      </Link>,
-    )
+  it('leaves the default, `neutral`, with no transition at all', () => {
+    const html = renderToStaticMarkup(<Link href="/about">About</Link>)
 
     expect(html).toMatch(/class="/)
     expect(html).not.toMatch(/\btransition-/)
   })
 
-  it('transitions the colour on every variant that paints one', () => {
-    for (const variant of ['default', 'primary'] as const) {
+  it('transitions the colour of every role that paints one', () => {
+    for (const color of ['primary', 'secondary'] as const) {
       const html = renderToStaticMarkup(
-        <Link href="/about" variant={variant}>
+        <Link color={color} href="/about">
           About
         </Link>,
       )
 
-      expect(html, variant).toContain('transition-colors')
+      expect(html, color).toContain('transition-colors')
     }
   })
 })
@@ -184,16 +197,16 @@ describe('<Link> transition', () => {
 describe('<Link> surface', () => {
   // A link on a dark surface lightens because its colours are surface
   // tokens, not because a caller remembered a `theme` prop.
-  it('colours every variant from surface tokens, never a scale step', () => {
-    for (const variant of ['default', 'primary'] as const) {
+  it('colours text from surface tokens, never a scale step', () => {
+    for (const color of ['primary', 'secondary'] as const) {
       const html = renderToStaticMarkup(
-        <Link href="/about" variant={variant}>
+        <Link color={color} href="/about">
           About
         </Link>,
       )
 
       expect(html).not.toMatch(/\btext-(white|gray|teal|coral)\b/)
-      expect(html).toMatch(/\btext-primary\b/)
+      expect(html).toContain(`text-${color}`)
     }
   })
 

@@ -19,6 +19,10 @@
    and the scanner never sees the class in any source file. */
 @source inline("sm:col-span-{1..12}");
 
+/* The glyph an atom draws from its `icon` (`Glyph` sets `data-icon`), so a call site can change
+   one: `icon:text-base`, `icon:stroke-3`. */
+@custom-variant icon (& [data-icon]);
+
 @theme {
   /* Primary brand colors (Teal) */
   --color-teal-50: #ebf4f3;

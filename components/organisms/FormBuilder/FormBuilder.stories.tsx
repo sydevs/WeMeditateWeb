@@ -1,23 +1,13 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { EmbeddedForm } from '@/types/sahajcloud'
 
-import { StoryWrapper, StorySection } from '@/components/ladle'
+import { expect, userEvent, within } from 'storybook/test'
 
-import { FormBuilder } from './FormBuilder'
+import { FormBuilder } from '@/components/organisms/FormBuilder'
+import { SUBMISSION_PATH } from '@/lib/forms/submissions'
+import { enT } from '@/lib/i18n/i18n'
 
-import { submissionBody } from '@/lib/forms/submissions'
-
-export default {
-  title: 'Organisms',
-} satisfies StoryDefault
-
-/**
- * Cloudflare's published always-solves test site key. It never reaches a real
- * challenge, so the story can show the captcha without a configured site.
- */
-const TEST_SITE_KEY = '1x00000000000000000000AA'
-
-/** A Lexical document holding one paragraph. */
+/** A Lexical document holding one paragraph, as the editor saves it. */
 function lexical(text: string) {
   return {
     root: {
@@ -31,34 +21,25 @@ function lexical(text: string) {
   }
 }
 
-/** The fixtures are `satisfies EmbeddedForm`, so they cannot drift from the read. */
-const contactForm = {
+const CONFIRMATION = 'Thank you — we read every message.'
+
+// The fixtures are `satisfies EmbeddedForm`, so they cannot drift from what the page read returns.
+const contact = {
   id: 1,
   title: 'Write to us',
   actionType: 'contact',
   submitButtonLabel: 'Send message',
   confirmationType: 'message',
-  confirmationMessage: lexical('Thank you — we read every message.'),
+  confirmationMessage: lexical(CONFIRMATION),
   fields: [
-    { blockType: 'text', name: 'name', label: 'Your name', required: true, width: 50 },
-    { blockType: 'email', name: 'email', label: 'Your email', required: true, width: 50 },
-    { blockType: 'message', id: 'note', message: lexical('We usually reply within a week.') },
+    { blockType: 'text', name: 'name', label: 'Your name', required: true },
+    { blockType: 'email', name: 'email', label: 'Your email', required: true },
     { blockType: 'textarea', name: 'message', label: 'Message', required: true },
   ],
 } satisfies EmbeddedForm
 
-const subscribeForm = {
+const everyField = {
   id: 2,
-  title: 'Monthly letter',
-  actionType: 'subscribe',
-  confirmationType: 'message',
-  confirmationMessage: lexical('Check your inbox to confirm.'),
-  fields: [{ blockType: 'email', name: 'email', label: 'Email address', required: true }],
-} satisfies EmbeddedForm
-
-/** The nine field types SahajCloud enables. */
-const everyFieldForm = {
-  id: 3,
   title: 'Every field type',
   actionType: 'contact',
   confirmationType: 'message',
@@ -85,77 +66,103 @@ const everyFieldForm = {
   ],
 } satisfies EmbeddedForm
 
+// The library has no SahajCloud, so a story answers the form's own POST in its place. The real
+// `fetch` is read once, on load: every story puts that back, and a request to anywhere else
+// still goes through.
+const realFetch = globalThis.fetch
+
+const answerSubmissions = (reply: () => Promise<Response>) => () => {
+  globalThis.fetch = (input, init) => {
+    const url = input instanceof Request ? input.url : String(input)
+
+    return new URL(url, location.href).pathname === SUBMISSION_PATH
+      ? reply()
+      : realFetch(input, init)
+  }
+
+  return () => {
+    globalThis.fetch = realFetch
+  }
+}
+
+// What a visitor does: fill the three questions, then press the form's own button.
+const fillAndSend = async (canvasElement: HTMLElement) => {
+  const canvas = within(canvasElement)
+
+  await userEvent.type(await canvas.findByLabelText('Your name'), 'Anna Novak')
+  await userEvent.type(await canvas.findByLabelText('Your email'), 'anna@example.com')
+  await userEvent.type(await canvas.findByLabelText('Message'), 'Do you meet on Thursdays?')
+  await userEvent.click(canvas.getByRole('button', { name: contact.submitButtonLabel }))
+
+  return canvas
+}
+
+const meta = {
+  component: FormBuilder,
+  args: { form: contact },
+  parameters: { frame: 'panel' },
+} satisfies Meta<typeof FormBuilder>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
+
 /**
- * FormBuilder — a form an editor built in SahajCloud, rendered and wired to the submission route.
- * RichText puts one in place of a `forms` reference.
- *
- * Submitting posts to `/api/submissions`, which Ladle does not serve, so these forms reach the
- * error state, never the confirmation.
+ * A contact form on a page, as an editor builds it in SahajCloud. The live site also draws a
+ * Turnstile captcha above the button; the library has no site key, so none appears here.
  */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="One renderer for both. The captcha uses Cloudflare's test key, which always solves."
-      title="Variants"
-    >
-      <StorySection
-        description="Two fields at 50% share a row from sm."
-        title="Contact"
-        variant="subsection"
-      >
-        <div className="max-w-2xl">
-          <FormBuilder form={contactForm} siteKey={TEST_SITE_KEY} />
-        </div>
-      </StorySection>
-      <StorySection
-        description="Only its `actionType`, and so its delivery, differs."
-        title="Subscribe"
-        variant="subsection"
-      >
-        <div className="max-w-md">
-          <FormBuilder form={subscribeForm} siteKey={TEST_SITE_KEY} />
-        </div>
-      </StorySection>
-    </StorySection>
+export const Default: Story = {}
 
-    <StorySection
-      description="The nine SahajCloud enables. Submit it empty to see every error."
-      title="Every field type"
-    >
-      <div className="max-w-2xl">
-        <FormBuilder form={everyFieldForm} />
-      </div>
-    </StorySection>
+/**
+ * The nine field types an editor can enable. A field at half width shares a row with the next
+ * from the `sm` breakpoint.
+ */
+export const EveryFieldType: Story = { args: { form: everyField } }
 
-    <StorySection
-      description="An unconfigured site: no captcha renders, and SahajCloud refuses the submission."
-      title="Without a site key"
-    >
-      <div className="max-w-md">
-        <FormBuilder form={subscribeForm} />
-      </div>
-    </StorySection>
+/**
+ * Submit pressed on an empty form: each required field says so beside its own box, and nothing is
+ * sent.
+ */
+export const ValidationErrors: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
 
-    <StorySection
-      description="What the contact form posts: the answers as text pairs, the email address as its own column."
-      title="Submission body"
-    >
-      <pre className="max-w-2xl overflow-x-auto rounded-lg bg-gray-900 p-4 text-xs text-gray-100">
-        {JSON.stringify(
-          submissionBody({
-            form: contactForm,
-            answers: { name: 'Ada', email: 'ada@example.org', message: 'Hello' },
-            locale: 'en',
-            path: '/contact',
-          }),
-          null,
-          2,
-        )}
-      </pre>
-    </StorySection>
+    await userEvent.click(await canvas.findByRole('button', { name: contact.submitButtonLabel }))
 
-    <div />
-  </StoryWrapper>
-)
+    for (const field of ['Your name', 'Your email', 'Message']) {
+      await expect(
+        await canvas.findByText(enT('forms.general.field_required', { field })),
+      ).toBeVisible()
+    }
+  },
+}
 
-Default.storyName = 'Form Builder'
+/**
+ * SahajCloud accepted the answers: a thank-you takes the form's place, with the editor's own
+ * message.
+ */
+export const Sent: Story = {
+  beforeEach: answerSubmissions(() => Promise.resolve(Response.json({ ok: true }))),
+  play: async ({ canvasElement }) => {
+    const canvas = await fillAndSend(canvasElement)
+
+    await expect(
+      await canvas.findByRole('heading', { name: enT('forms.general.thank_you') }),
+    ).toBeVisible()
+    await expect(canvas.getByText(CONFIRMATION)).toBeVisible()
+  },
+}
+
+/** Any refusal reads the same, whatever SahajCloud said: one line above the fields. */
+export const Refused: Story = {
+  beforeEach: answerSubmissions(() =>
+    Promise.resolve(Response.json({ ok: false, code: 'captcha_failed' }, { status: 403 })),
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = await fillAndSend(canvasElement)
+
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      enT('forms.general.submit_error'),
+    )
+  },
+}

@@ -84,7 +84,7 @@ const submit = () =>
 
 /** The form, with its first challenge already solved. */
 function renderForm(embedded: EmbeddedForm) {
-  render(<FormBuilder form={embedded} siteKey={SITE_KEY} />)
+  render(<FormBuilder form={embedded} />)
   solve()
 }
 
@@ -94,10 +94,12 @@ beforeEach(() => {
   fetchMock.mockReset()
   answer(200, { ok: true })
   vi.stubGlobal('fetch', fetchMock)
+  vi.stubEnv('PUBLIC__TURNSTILE_SITE_KEY', SITE_KEY)
 })
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 describe('FormBuilder — a submission', () => {

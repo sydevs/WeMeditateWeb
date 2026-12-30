@@ -135,7 +135,7 @@ dist
 # Vercel
 .vercel/
 
-# Ladle build output
+# The component library's build output (`pnpm storybook:build`)
 build/
 
 # Sentry Vite Plugin

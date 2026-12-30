@@ -1,16 +1,17 @@
+import type { ReactElement } from 'react'
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { Button, type ButtonProps } from './Button'
+import { Play } from 'lucide-react'
+import { Button } from './Button'
 import { openTag } from '@/tests/_helpers/markup'
 
 const VARIANTS = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
 const COLORS = ['primary', 'secondary', 'neutral'] as const
 const SIZES = ['sm', 'md', 'lg'] as const
 
-const classes = (props: ButtonProps, tag = 'button') => {
+const classes = (button: ReactElement) => {
   const [, list = ''] =
-    openTag(renderToStaticMarkup(<Button {...props}>Go</Button>), tag).match(/class="([^"]*)"/) ??
-    []
+    openTag(renderToStaticMarkup(button), 'button').match(/class="([^"]*)"/) ?? []
 
   return list.split(' ')
 }
@@ -19,30 +20,26 @@ describe('Button element', () => {
   it('is a plain button by default, so it never submits a form by accident', () => {
     expect(openTag(renderToStaticMarkup(<Button>Go</Button>), 'button')).toContain('type="button"')
   })
-
-  it('is a Link once it has an href', () => {
-    const html = renderToStaticMarkup(<Button href="/about">Go</Button>)
-
-    expect(html).toContain('href="/about"')
-    expect(html).not.toContain('<button')
-  })
 })
 
 // Geometry needs a browser, so these pin the classes that draw it.
 describe('Button touch target (44x44 minimum)', () => {
-  it.each(SIZES)('gives the %s button a 44px hit area, in both forms', (size) => {
-    expect(classes({ size })).toContain('touch-target-overlay')
-    expect(classes({ href: '/about', size }, 'a')).toContain('touch-target-overlay')
+  it.each(SIZES)('gives the %s button a 44px hit area', (size) => {
+    expect(classes(<Button size={size}>Go</Button>)).toContain('touch-target-overlay')
   })
 
   it('draws a short labelled button at 44px on a touch screen', () => {
-    expect(classes({ size: 'sm' })).toContain('pointer-coarse:h-11')
-    expect(classes({ size: 'md' })).toContain('pointer-coarse:h-11')
+    expect(classes(<Button size="sm">Go</Button>)).toContain('pointer-coarse:h-11')
+    expect(classes(<Button size="md">Go</Button>)).toContain('pointer-coarse:h-11')
   })
 
   // The meditation player's controls are laid out around the drawn square.
   it('keeps an icon-only button square at its own size on a touch screen', () => {
-    const icon = classes({ 'aria-label': 'Play', isIconOnly: true, size: 'md' })
+    const icon = classes(
+      <Button iconOnly icon={Play} size="md">
+        Play
+      </Button>,
+    )
 
     expect(icon).toEqual(expect.arrayContaining(['h-10', 'w-10', 'pointer-coarse:h-10', 'px-0']))
     expect(icon).not.toContain('pointer-coarse:h-11')
@@ -52,7 +49,11 @@ describe('Button touch target (44x44 minimum)', () => {
 
 describe('Button classes', () => {
   it('lets a caller replace a class of its own', () => {
-    const floating = classes({ className: 'border-0 shadow-2xl', variant: 'floating' })
+    const floating = classes(
+      <Button className="border-0 shadow-2xl" variant="floating">
+        Go
+      </Button>,
+    )
 
     expect(floating).toContain('shadow-2xl')
     expect(floating).not.toContain('shadow-lg')
@@ -64,7 +65,11 @@ describe('Button classes', () => {
   it('draws `focus-ring` and no ring colour, and never sets a surface', () => {
     for (const variant of VARIANTS) {
       for (const color of COLORS) {
-        const list = classes({ color, variant })
+        const list = classes(
+          <Button color={color} variant={variant}>
+            Go
+          </Button>,
+        )
 
         expect(list).toContain('focus-ring')
         expect(list.filter((name) => /^(?:ring-|surface-)/.test(name))).toEqual([])
@@ -77,18 +82,42 @@ describe('Button classes', () => {
     for (const variant of ['bordered', 'ghost', 'link'] as const) {
       for (const color of COLORS) {
         expect(
-          classes({ color, variant }).filter((name) =>
-            /(?:text|border|bg)-(?:white|gray|teal|coral)/.test(name),
-          ),
+          classes(
+            <Button color={color} variant={variant}>
+              Go
+            </Button>,
+          ).filter((name) => /(?:text|border|bg)-(?:white|gray|teal|coral)/.test(name)),
         ).toEqual([])
       }
     }
   })
 })
 
-describe('Button isLoading', () => {
+describe('Button icon', () => {
+  it('draws the glyph before the label, hidden from a screen reader', () => {
+    const html = renderToStaticMarkup(<Button icon={Play}>Listen</Button>)
+
+    expect(openTag(html, 'svg')).toContain('data-icon=""')
+    expect(openTag(html, 'svg')).toContain('aria-hidden="true"')
+    expect(html.indexOf('<svg')).toBeLessThan(html.indexOf('Listen'))
+  })
+
+  // One string is the hint a sighted visitor reads and the name a screen reader speaks.
+  it('names an icon-only button by the label it does not draw', () => {
+    const html = renderToStaticMarkup(
+      <Button iconOnly icon={Play}>
+        Play
+      </Button>,
+    )
+
+    expect(openTag(html, 'button')).toContain('aria-label="Play"')
+    expect(html).not.toContain('>Play<')
+  })
+})
+
+describe('Button loading', () => {
   it('disables the button, says it is busy, and keeps the label', () => {
-    const html = renderToStaticMarkup(<Button isLoading>Send</Button>)
+    const html = renderToStaticMarkup(<Button loading>Send</Button>)
 
     expect(openTag(html, 'button')).toContain('aria-busy="true"')
     expect(openTag(html, 'button')).toContain('disabled=""')
@@ -96,14 +125,21 @@ describe('Button isLoading', () => {
     expect(html).toContain('Send')
   })
 
-  it('replaces the glyph of an icon-only button', () => {
-    const html = renderToStaticMarkup(
-      <Button isIconOnly isLoading aria-label="Play">
-        <svg />
+  it('takes the place of the icon, alone or beside a label', () => {
+    const only = renderToStaticMarkup(
+      <Button iconOnly loading icon={Play}>
+        Play
+      </Button>,
+    )
+    const labelled = renderToStaticMarkup(
+      <Button loading icon={Play}>
+        Listen
       </Button>,
     )
 
-    expect(html).toContain('animate-spin')
-    expect(html).not.toContain('<svg')
+    for (const html of [only, labelled]) {
+      expect(html).toContain('animate-spin')
+      expect(html).not.toContain('<svg')
+    }
   })
 })

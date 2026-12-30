@@ -21,7 +21,7 @@ export type { TranslationKey }
 
 /**
  * The declared English with the English screen-reader strings: the floor every
- * locale falls back to, the fixture for tests and Ladle, and what a failed
+ * locale falls back to, the fixture for tests and Storybook, and what a failed
  * SahajCloud read degrades to.
  */
 export const EN_TRANSLATIONS = withA11y<WebTranslations>(EN_WEB_TRANSLATIONS, EN_A11Y)
@@ -163,7 +163,7 @@ type TranslationsPageContext = { locale?: Locale; translations?: unknown } | nul
  * A `pageContext`'s locale and translations with the fallbacks applied, so
  * that pair is written once.
  *
- * There is no `pageContext` outside a Vike app — Ladle, a unit test rendering
+ * There is no `pageContext` outside a Vike app — Storybook, a unit test rendering
  * a component bare — and `pages/+onBeforeRender.ts` leaves `translations`
  * unset when the SahajCloud read fails. Both land on the declared English.
  *

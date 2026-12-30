@@ -85,10 +85,9 @@ describe('useAudioPlayer — loading', () => {
     expect(lib.load.mock.calls[1][0]).toBe('https://example.com/b.mp3')
   })
 
-  it("hands the end of a track it loads to the caller's onEnd alone", () => {
-    const hookOnEnd = vi.fn()
+  it("hands the end of a track it loads to the caller's onEnd", () => {
     const callerOnEnd = vi.fn()
-    const { result } = renderHook(() => useAudioPlayer({ onEnd: hookOnEnd }))
+    const { result } = renderHook(() => useAudioPlayer())
 
     act(() =>
       result.current[1].load('https://example.com/a.mp3', { autoplay: true, onEnd: callerOnEnd }),
@@ -98,7 +97,6 @@ describe('useAudioPlayer — loading', () => {
     act(() => lastLoadOptions().onend())
 
     expect(callerOnEnd).toHaveBeenCalledOnce()
-    expect(hookOnEnd).not.toHaveBeenCalled()
   })
 })
 

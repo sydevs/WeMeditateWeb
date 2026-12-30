@@ -8,14 +8,8 @@
     "error_icon": "خطا"
   },
   "meditation": {
-    "mute_voice": "قطع صدای راهنما",
-    "unmute_voice": "وصل صدای راهنما",
-    "mute_music": "قطع موسیقی",
-    "unmute_music": "وصل موسیقی",
     "voice_volume": "بلندی صدای راهنما",
     "music_volume": "بلندی موسیقی",
-    "audio_settings": "تنظیمات صدا",
-    "shuffle_music": "تغییر تصادفی آهنگ موسیقی",
     "related_lectures_loading": "در حال بارگذاری سخنرانی‌های مرتبط"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "در حال ارسال فرم، لطفاً صبر کنید..."
   },
   "media": {
-    "play": "پخش",
-    "pause": "توقف",
-    "previous_track": "آهنگ قبلی",
-    "next_track": "آهنگ بعدی",
-    "mute": "قطع صدا",
-    "unmute": "وصل صدا",
     "volume": "بلندی صدا",
     "embed_code": "کد جاسازی",
     "progress": "موقعیت پخش"

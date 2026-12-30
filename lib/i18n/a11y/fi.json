@@ -8,14 +8,8 @@
     "error_icon": "Virhe"
   },
   "meditation": {
-    "mute_voice": "Mykistä puheääni",
-    "unmute_voice": "Poista puheäänen mykistys",
-    "mute_music": "Mykistä musiikki",
-    "unmute_music": "Poista musiikin mykistys",
     "voice_volume": "Puheäänen voimakkuus",
     "music_volume": "Musiikin voimakkuus",
-    "audio_settings": "Ääniasetukset",
-    "shuffle_music": "Sekoita musiikkikappaleet",
     "related_lectures_loading": "Ladataan aiheeseen liittyviä luentoja"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Lähetetään lomaketta, odota hetki..."
   },
   "media": {
-    "play": "Toista",
-    "pause": "Keskeytä",
-    "previous_track": "Edellinen kappale",
-    "next_track": "Seuraava kappale",
-    "mute": "Mykistä",
-    "unmute": "Poista mykistys",
     "volume": "Äänenvoimakkuus",
     "embed_code": "Upotuskoodi",
     "progress": "Toistokohta"

@@ -156,7 +156,7 @@ export const DECLARED_LEAVES: readonly DeclaredLeaf[] = collectLeaves(
  *
  * Derived rather than committed as a second copy of the English, which is what
  * keeps the two from drifting: there is no mirror file to re-sync, and a
- * reworded `default` reaches the tests and Ladle in the same commit.
+ * reworded `default` reaches the tests and Storybook in the same commit.
  */
 export const EN_WEB_TRANSLATIONS: SahajCloudWebTranslations = (() => {
   const out: Record<string, unknown> = {}

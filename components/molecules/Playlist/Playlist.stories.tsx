@@ -1,86 +1,54 @@
-import type { Story, StoryDefault } from '@ladle/react'
-import type { PlaylistProps } from './Playlist'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { ComponentProps } from 'react'
 
 import { useState } from 'react'
+import { fn } from 'storybook/test'
 
-import { StoryWrapper, StorySection, sampleFilters, sampleTracks } from '@/components/ladle'
+import { Playlist } from '@/components/molecules/Playlist'
+import { sampleFilters, sampleTracks } from '@/components/storybook'
 
-import { Playlist } from './Playlist'
-
-export default {
-  title: 'Molecules',
-} satisfies StoryDefault
-
-const fewTracks = sampleTracks.slice(0, 4)
-const undatedTracks = fewTracks.map((track) => ({ ...track, duration: 0 }))
-
-// The parent owns the playing track; this stands in for that parent.
-function Songs(props: Omit<PlaylistProps, 'currentTrackIndex' | 'onTrackClick' | 'title'>) {
-  const [current, setCurrent] = useState(0)
+// The parent owns the playing song and the filter; this stands in for that parent.
+function Harness(props: ComponentProps<typeof Playlist>) {
+  const [current, setCurrent] = useState(props.currentTrackIndex)
+  const [filter, setFilter] = useState(props.selectedFilter)
 
   return (
     <Playlist
       {...props}
       currentTrackIndex={current}
-      title="Meditation music"
-      onTrackClick={setCurrent}
-    />
-  )
-}
-
-function FilteredSongs() {
-  const [filter, setFilter] = useState<string | null>(null)
-
-  return (
-    <Songs
-      filters={sampleFilters}
       selectedFilter={filter}
-      tracks={sampleTracks}
-      onFilterChange={(id) => setFilter(filter === id ? null : id)}
+      onFilterChange={(id) => setFilter(id === filter ? undefined : id)}
+      onTrackClick={(index) => {
+        setCurrent(index)
+        props.onTrackClick(index)
+      }}
     />
   )
 }
 
-/** Playlist — the songs of a music library, with the playing one marked. Press a row to play it. */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection title="Variants">
-      <StorySection title="Minimal" variant="subsection">
-        <div className="max-w-md">
-          <Songs tracks={fewTracks} />
-        </div>
-      </StorySection>
-      <StorySection
-        description="A filter narrows the list to one tag. Press it again to clear it."
-        title="Maximal"
-        variant="subsection"
-      >
-        <div className="max-w-md">
-          <FilteredSongs />
-        </div>
-      </StorySection>
-    </StorySection>
+const meta = {
+  component: Playlist,
+  parameters: { frame: 'panel' },
+  args: {
+    title: 'Playlist',
+    tracks: sampleTracks,
+    filters: sampleFilters,
+    currentTrackIndex: 0,
+    onTrackClick: fn(),
+  },
+  // The harness reads these two once, so a new value starts it over.
+  render: (args) => <Harness key={`${args.currentTrackIndex}:${args.selectedFilter}`} {...args} />,
+} satisfies Meta<typeof Playlist>
 
-    <StorySection
-      description="In a box shorter than its list, the rows scroll under the title."
-      title="Scrolling"
-    >
-      <div className="h-96 max-w-md">
-        <Songs tracks={sampleTracks} />
-      </div>
-    </StorySection>
+export default meta
 
-    <StorySection
-      description="A song whose length SahajCloud has not measured shows none."
-      title="Without durations"
-    >
-      <div className="max-w-md">
-        <Songs tracks={undatedTracks} />
-      </div>
-    </StorySection>
+type Story = StoryObj<typeof meta>
 
-    <div />
-  </StoryWrapper>
-)
+/** The music library's list: each song with its length, a row of filters above, the playing song marked. */
+export const Default: Story = {}
 
-Default.storyName = 'Playlist'
+/**
+ * A filter pressed: the list narrows to the songs with that tag, and the playing song keeps its
+ * mark, wherever its row now sits.
+ */
+export const Filtered: Story = { args: { selectedFilter: 'vocal', currentTrackIndex: 6 } }

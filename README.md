@@ -35,9 +35,11 @@ Open `http://localhost:5173`.
 | `pnpm test:run` | Run tests once (CI style). |
 | `pnpm test:coverage` | Run tests once with V8 coverage, written to `coverage/` (local only, no thresholds). |
 | `pnpm test:ui` | Open the Vitest UI runner. |
-| `pnpm ladle` | Run the component library locally. |
-| `pnpm ladle:build` | Build the component library for static hosting. |
-| `pnpm check:wrangler` | Validate the design Worker's config offline (run `ladle:build` first). |
+| `pnpm storybook` | Run the component library locally. |
+| `pnpm storybook:build` | Build the component library for static hosting. |
+| `pnpm check:docs` | Refuse a component or a setting the library shows with no description (run `storybook:build` first). |
+| `pnpm check:usage` | Refuse a component, prop or choice no app file uses. |
+| `pnpm check:wrangler` | Validate the design Worker's config offline (run `storybook:build` first). |
 | `pnpm env:setup` | Copy `.env.example` to `.env.local`. |
 | `pnpm types:cms` | Refresh SahajCloud types from the upstream Payload repo (needs network). |
 

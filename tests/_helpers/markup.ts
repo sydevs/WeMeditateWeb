@@ -26,3 +26,14 @@ export function openTag(html: string, tag: string): string {
 
   return at === -1 ? '' : html.slice(at, html.indexOf('>', at) + 1)
 }
+
+/** Every opening `<tag>` in `html`, in document order, for an assertion across siblings. */
+export function openTags(html: string, tag: string): string[] {
+  const tags: string[] = []
+
+  for (let at = html.indexOf(`<${tag}`); at !== -1; at = html.indexOf(`<${tag}`, at + 1)) {
+    tags.push(html.slice(at, html.indexOf('>', at) + 1))
+  }
+
+  return tags
+}
