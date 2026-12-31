@@ -174,6 +174,10 @@ the label visible text, declared in `lib/i18n/schema.json` and never under `a11y
 screen a labelled `sm` or `md` button is drawn 44px tall. An icon-only one keeps its drawn size and
 takes clicks over 44×44, so two of them need 44px between their centres.
 
+`variant="link"` is the one that keeps the overlay on a touch screen and cancels it under a
+mouse, on `Button` and on `Link` alike: a text link's drawn box is its design, and the invisible
+44×44 would cover whatever is stacked under it.
+
 ### Class variants
 
 A component with variants builds its classes with `tv()` from
@@ -248,8 +252,8 @@ Three rules the atoms broke before it existed:
   and nothing else; only `ring-2` writes the `box-shadow`. `Link` shipped eight colours against no
   width.
 - **The ring colour is per surface, never per variant.** A per-variant axis let every light
-  colour drift under the 3:1 of WCAG 2.1 SC 1.4.11 — `teal-500` 2.70, `coral-500` 2.53,
-  `gray-400` 1.71 on white. `teal-600` measures 3.85.
+  colour drift under the 3:1 of WCAG 2.1 SC 1.4.11 — three brand tints measured 2.70, 2.53 and
+  1.71 on white. `teal-600` measures 4.87.
 - **Pin `ring-offset-<color>`.** `--tw-ring-offset-color` defaults to `#fff`, so a component on a
   dark surface draws a white band between itself and its ring unless you say otherwise.
 

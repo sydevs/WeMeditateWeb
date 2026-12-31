@@ -25,7 +25,7 @@ vi.mock('./useAudioPlayer', () => ({
       duration: 0,
       volume: 1,
       isMuted: false,
-      error: null,
+      failed: false,
     } satisfies AudioPlayerState,
     {
       load: player.load,

@@ -10,6 +10,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { anchorFor } from '@/tests/_helpers/markup'
+import { contrast } from '@/tests/_helpers/contrast'
 import { ErrorType } from '@/lib/errors/error-type'
 import { ERROR_MARKERS } from '@/tests/smoke/_helpers/preview'
 import { ErrorFallback } from './ErrorFallback'
@@ -46,6 +47,45 @@ describe('<ErrorFallback> status-page link', () => {
     expect(html).toContain('Service Temporarily Unavailable')
     expect(html).not.toContain('javascript:')
     expect(html).not.toContain('status page')
+  })
+})
+
+// The guard in tests/guards/text-contrast reads one source line, so a way out's colour and the
+// banner fill it sits on — named in two files — are measured here instead.
+describe('<ErrorFallback> ways out', () => {
+  // Reloading a page that is missing or refused returns the same error, so the first way out a
+  // reader reaches must be the other one.
+  it('offers the one that can help first', () => {
+    const controls = (type: ErrorType) =>
+      [
+        ...renderToStaticMarkup(
+          <ErrorFallback error={new Error('upstream exploded')} errorType={type} />,
+        ).matchAll(/<(a|button)\b/g),
+      ].map((m) => m[1])
+
+    expect(controls(ErrorType.CLIENT)).toEqual(['a', 'button'])
+    expect(controls(ErrorType.SERVER)).toEqual(['button', 'a'])
+  })
+
+  it('clears 4.5:1 on the banner each category paints', () => {
+    for (const type of Object.values(ErrorType)) {
+      const html = renderToStaticMarkup(
+        <ErrorFallback error={new Error('upstream exploded')} errorType={type} />,
+      )
+      const fill = html.match(/ bg-([a-z]+-[a-z0-9]+)/)?.[1]
+      const controls = [...html.matchAll(/<(?:a|button)[^>]*class="([^"]*)"/g)].map((m) => m[1])
+
+      expect(controls.length, type).toBe(2)
+      for (const classes of controls) {
+        const text = classes.match(/(?:^|\s)text-((?:teal|gray|error)-[a-z0-9]+)(?=\s|$)/)?.[1]
+
+        expect(text, classes).toBeDefined()
+        expect(
+          contrast(text as string, fill as string),
+          `${text} on ${fill}`,
+        ).toBeGreaterThanOrEqual(4.5)
+      }
+    }
   })
 })
 

@@ -60,7 +60,7 @@ export function EmbedButton({ embedPath, locale, title }: EmbedButtonProps) {
           <textarea
             readOnly
             aria-label={t('media.a11y.embed_code')}
-            className="w-full resize-none border border-gray-200 bg-gray-50 p-2 font-mono text-xs text-gray-700 focus-ring"
+            className="w-full resize-none border border-gray-200 bg-gray-100 p-2 font-mono text-xs text-gray-700 focus-ring"
             rows={3}
             value={snippet}
             onFocus={(event) => event.currentTarget.select()}

@@ -19,7 +19,7 @@ import { repoRoot, themeStylesheet as stylesheet } from './_source-scan'
 
 const doc = readFileSync(join(repoRoot, 'docs/DESIGN_SYSTEM.md'), 'utf8')
 
-/** `--color-teal-500: #61aaa0;` inside the `@theme` block. */
+/** `--color-teal-600: #427b73;` inside the `@theme` block. */
 const DECLARED = new Map<string, string>(
   [...stylesheet.matchAll(/(--color-[a-z0-9-]+):\s*(#[0-9a-f]{3,8})\s*;/gi)].map(
     ([, token, hex]) => [token, hex.toLowerCase()],
@@ -72,11 +72,11 @@ const STATED = statedHexes()
 
 describe('docs/DESIGN_SYSTEM.md colour tokens', () => {
   it('finds the tables to check (the guard is not silently empty)', () => {
-    expect(DECLARED.size).toBeGreaterThan(30)
+    expect(DECLARED.size).toBeGreaterThan(15)
     // The ramp names its scales in a header cell, so only prose and the standalone table spell a
     // `--color-*`. STATED is what proves the tables parsed; this floor only catches a dead regex.
     expect(MENTIONED.size).toBeGreaterThan(5)
-    expect(STATED.size).toBeGreaterThan(30)
+    expect(STATED.size).toBeGreaterThan(15)
   })
 
   it('gives a hex for every token the theme declares', () => {

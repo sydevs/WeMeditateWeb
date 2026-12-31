@@ -170,6 +170,7 @@ export function usePlaylistAudioPlayer({
     isShuffleOn,
     currentTrack,
     isLoading: playerState.isLoading,
+    failed: playerState.failed,
   }
 
   const controls: PlaylistAudioPlayerControls = {

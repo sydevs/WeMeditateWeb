@@ -36,7 +36,7 @@ export function Checkbox({
   if (!children) return box
 
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-gray-900">
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-gray-800">
       {box}
       <span>
         {children}

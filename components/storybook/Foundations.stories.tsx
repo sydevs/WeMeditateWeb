@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Glyph } from '@/components/atoms/Icons'
 import { ALL_ICONS } from '@/components/storybook/icons'
+import { RAMPS, SEMANTIC } from '@/components/storybook/palette'
 
 /**
  * The colours, type and icons every component is built from. Each page draws the live tokens of
@@ -16,15 +17,11 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] as const
-
-const RAMPS = ['teal', 'coral', 'gray'] as const
-
-const SEMANTIC = ['error', 'error-dark', 'success'] as const
+const STEPS = [...new Set(Object.values(RAMPS).flat())].sort((a, b) => a - b)
 
 const swatch = 'size-10 rounded-lg border border-gray-300'
 
-/** Ten steps a palette. A filled control sits at `600`, and a dark ground is always a `900`. */
+/** Each palette holds only the steps something draws. A filled control sits at `600`, and a dark ground is always a `900`. */
 export const Colours: Story = {
   render: () => (
     <div className="flex flex-col gap-8 text-xs">
@@ -40,15 +37,17 @@ export const Colours: Story = {
           </tr>
         </thead>
         <tbody>
-          {RAMPS.map((ramp) => (
+          {Object.entries(RAMPS).map(([ramp, steps]) => (
             <tr key={ramp}>
               <th className="pr-3 text-left font-semibold">{ramp}</th>
               {STEPS.map((step) => (
                 <td key={step}>
-                  <div
-                    className={swatch}
-                    style={{ backgroundColor: `var(--color-${ramp}-${step})` }}
-                  />
+                  {steps.includes(step) && (
+                    <div
+                      className={swatch}
+                      style={{ backgroundColor: `var(--color-${ramp}-${step})` }}
+                    />
+                  )}
                 </td>
               ))}
             </tr>

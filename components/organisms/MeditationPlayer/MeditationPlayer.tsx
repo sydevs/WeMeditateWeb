@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { Play, Pause, Volume2, VolumeX, Repeat } from 'lucide-react'
 import { Button, Link, Popover } from '@/components/atoms'
+import { PlaybackError } from '@/components/molecules'
 import { FounderPortrait } from './FounderPortrait'
 import { LeafMark } from './LeafMark'
 import { useCircularProgress } from './useCircularProgress'
@@ -573,6 +574,10 @@ export function MeditationPlayer({
       )}
 
       <div className="w-full max-w-7xl mx-auto px-6 py-4 flex-1 min-h-0 flex flex-col justify-center">
+        {state.failed && (
+          <PlaybackError className="mx-auto mb-4 w-full max-w-md" onRetry={controls.play} />
+        )}
+
         {/* Unified responsive grid layout */}
         <div className="grid grid-cols-1 @4xl:grid-cols-12 gap-4 @4xl:items-center">
           {/* Label + Founder Info - Top on narrow, right on wide */}

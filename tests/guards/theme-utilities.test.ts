@@ -103,9 +103,13 @@ describe('theme utilities', () => {
   it('compiles against the real stylesheet', () => {
     expect(SCANNED_DIRS).toContain('components')
     expect(WATCHED_PREFIXES).toContain('ring-offset')
-    // Ours, Tailwind's own (`@theme` extends rather than replaces), and a
-    // surface token from `@theme inline` — all three must reach the compiler.
-    expect(utilitiesIn('text-gray-900 text-gray-950 text-fg-muted')).toEqual([])
+    // Ours, Tailwind's own, and a surface token from `@theme inline` — all three must reach the
+    // compiler.
+    expect(utilitiesIn('text-gray-800 text-red-500 text-fg-muted')).toEqual([])
+  })
+
+  it("flags a step the palette dropped, never falling back to Tailwind's own", () => {
+    expect(utilitiesIn('bg-teal-400 text-gray-900')).toEqual(['bg-teal-400', 'text-gray-900'])
   })
 
   it('flags the utilities #176 removed', () => {
@@ -134,7 +138,7 @@ describe('theme utilities', () => {
 
   it('accepts a declared token through a variant, an opacity and an important', () => {
     expect(
-      utilitiesIn('hover:text-gray-700 bg-teal-500/80 ring-offset-teal-900 border-gray-200!'),
+      utilitiesIn('hover:text-gray-700 bg-teal-600/80 ring-offset-teal-900 border-gray-200!'),
     ).toEqual([])
   })
 

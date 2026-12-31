@@ -39,7 +39,7 @@ export function InputField({ label, error, children, required = false }: InputFi
     <FieldContext value={wiring}>
       <div>
         {label && (
-          <label className="mb-1 block text-sm font-medium text-gray-900" htmlFor={id}>
+          <label className="mb-1 block text-sm font-medium text-gray-800" htmlFor={id}>
             {label}
             {!required && <OptionalMark />}
           </label>

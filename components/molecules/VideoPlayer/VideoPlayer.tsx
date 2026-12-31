@@ -18,7 +18,7 @@ const PLAYER_STYLE = {
   // One of the eight custom properties a packaged Video.js skin treats as public, and every
   // active state derives from it. From the brand token, so the player stays in step with the
   // design system instead of duplicating the hex value.
-  '--media-accent-color': 'var(--color-teal-500)',
+  '--media-accent-color': 'var(--color-teal-600)',
   // The skin ships its own at 36px, under the 44×44 this project requires of every interactive
   // element (docs/rules/design-system.md), and its buttons all size themselves from it. The
   // `44px` is the floor itself rather than a design value, so it is not a spacing token.

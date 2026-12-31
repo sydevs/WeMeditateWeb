@@ -246,7 +246,7 @@ const FOCUS_RING = /(?:focus|focus-visible):ring-/
 /**
  * A focus ring spelled at a component. `focus-ring` resolves its colour and offset band against
  * the surrounding surface, so a per-variant colour drifts under the 3:1 of WCAG 2.1 SC 1.4.11 —
- * `teal-500` measures 2.70 on white — and a width with no `ring-offset-<color>` draws a white
+ * a lighter brand teal measured 2.70 on white — and a width with no `ring-offset-<color>` draws a white
  * band on a dark surface (#133).
  *
  * @type {import('eslint').Rule.RuleModule}
