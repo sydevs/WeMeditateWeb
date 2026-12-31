@@ -86,7 +86,13 @@ export function Link({
 
   // A control's surface draws its own focus ring; text takes the ring alone.
   const classes = variant
-    ? controlSurface({ color, variant, size: 'md', radius: 'sm', className })
+    ? controlSurface({
+        color,
+        variant,
+        size: variant === 'floating' ? 'lg' : 'md',
+        radius: 'sm',
+        className,
+      })
     : `focus-ring ${TEXT_COLOR[color]} ${className}`
 
   // A refused href opens nothing, so it announces nothing and opens no tab.

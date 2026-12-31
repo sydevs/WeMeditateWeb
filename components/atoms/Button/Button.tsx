@@ -80,12 +80,7 @@ export const controlSurface = tv({
     // On a floating control the colour tints the glyph, and the label stays grey.
     { color: 'primary', variant: 'floating', class: 'icon:text-teal' },
     { color: 'coral', variant: 'floating', class: 'icon:text-coral' },
-    // The design draws its main action at one size.
-    {
-      variant: 'floating',
-      iconOnly: false,
-      class: 'h-14 gap-4 px-6 text-body-strong pointer-coarse:h-14 icon:text-[1rem]',
-    },
+    { variant: 'floating', iconOnly: false, class: 'gap-4 icon:text-[1rem]' },
     {
       color: 'primary',
       variant: ['bordered', 'ghost', 'link'],
@@ -128,7 +123,7 @@ type ButtonLook = {
   color?: ColorRole
   /** How much surface it draws. */
   variant?: ControlVariant
-  /** Its height and padding. `sm` and `md` are drawn 44px tall on a touch screen, and a labelled `floating` is always 56px. */
+  /** Its height and padding. `sm` and `md` are drawn 44px tall on a touch screen. */
   size?: ButtonVariants['size']
   /** Its corners: the design's own for a control, or fully round. */
   radius?: ButtonVariants['radius']
@@ -182,20 +177,24 @@ export function Button({
   className,
   ...props
 }: ButtonProps) {
+  // The design draws its main action at one size, so `floating` picks it rather than let the
+  // recipe override whatever a caller passed.
+  const drawn = variant === 'floating' && !iconOnly ? 'lg' : size
+
   // Alone, the glyph is named by the label it does not draw. The cast restores what destructuring
   // a union drops: on the `iconOnly` arm the label is a string, so the name is never missing.
   const name = iconOnly ? (children as string) : undefined
   const glyph = loading ? (
-    <Glyph className={SPINNER_SIZE[iconOnly ? 'only' : 'labelled'][size]} icon={SpinnerGlyph} />
+    <Glyph className={SPINNER_SIZE[iconOnly ? 'only' : 'labelled'][drawn]} icon={SpinnerGlyph} />
   ) : (
-    icon && <Glyph className={GLYPH_SIZE[size]} icon={icon} />
+    icon && <Glyph className={GLYPH_SIZE[drawn]} icon={icon} />
   )
 
   const control = (
     <button
       aria-busy={loading || undefined}
       aria-label={name}
-      className={button({ color, variant, size, radius, iconOnly, className })}
+      className={button({ color, variant, size: drawn, radius, iconOnly, className })}
       disabled={disabled || loading}
       type={type}
       {...props}
