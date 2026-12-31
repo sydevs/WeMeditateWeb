@@ -44,6 +44,7 @@ Every input sits in an `InputField`, which gives it its label and error.
 | A guided meditation, with its frames and music | `MeditationPlayer` | `AudioPlayer` |
 | A list of songs with filters and a player | `MusicLibrary` | `Playlist` and `AudioPlayer` wired by hand |
 | The transport of a playlist someone else holds | `AudioPlayer` | `MeditationPlayer` |
+| Audio that would not load, in a player of your own | `PlaybackError` | An `Alert` of your own |
 | The songs of a playlist, to pick from | `Playlist` | A list of `Button`s |
 
 ## Saying what happened

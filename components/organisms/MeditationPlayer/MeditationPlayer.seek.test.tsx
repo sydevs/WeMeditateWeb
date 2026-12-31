@@ -27,7 +27,7 @@ vi.mock('@/hooks/audio/useAudioPlayer', () => ({
       duration: 600,
       volume: 1,
       isMuted: false,
-      error: null,
+      failed: false,
     } satisfies AudioPlayerState,
     { seek: player.seek } satisfies Partial<AudioPlayerControls>,
   ],

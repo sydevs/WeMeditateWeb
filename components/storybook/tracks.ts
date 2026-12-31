@@ -17,6 +17,9 @@ const SONGS = [
   ['Sacred Mantras', 'Priya Sharma', 289, 'Vocal'],
 ] as const
 
+/** Audio no browser can decode, for the story of a player whose track does not load. */
+export const BROKEN_AUDIO_URL = 'data:audio/mpeg;base64,AAAA'
+
 /** The songs every audio story plays, one real mp3 each. */
 export const sampleTracks: Track[] = SONGS.map(([title, credit, duration, tag], index) => ({
   url: `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${index + 1}.mp3`,

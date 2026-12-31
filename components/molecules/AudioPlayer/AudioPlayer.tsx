@@ -3,6 +3,7 @@ import { Button } from '@/components/atoms'
 import type { PlaylistAudioPlayerState, PlaylistAudioPlayerControls } from '@/lib/media/audio'
 import { useT } from '@/hooks/useT'
 import { formatDuration } from '@/lib/media/duration'
+import { PlaybackError } from '@/components/molecules/PlaybackError'
 
 export interface AudioPlayerProps {
   /** What the transport shows, as `usePlaylistAudioPlayer` holds it. */
@@ -25,6 +26,8 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
 
   return (
     <div className="w-full">
+      {state.failed && <PlaybackError className="mb-4" onRetry={playerControls.play} />}
+
       {/* Progress Bar */}
       <div className="mb-3">
         <input
