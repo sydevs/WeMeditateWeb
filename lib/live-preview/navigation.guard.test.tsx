@@ -2,9 +2,9 @@
 /**
  * What the link guard promises, asserted rather than stated.
  *
- * The hook itself had no cover: `navigation.test.ts` reaches only the pure predicate. Its shape
- * turns on how vike's own client router treats a click, and no pin holds vike's version any more
- * (#467), so the next bump has to fail here rather than in an editor's iframe.
+ * `navigation.test.ts` reaches only the pure predicate, so the listener itself had no cover. These
+ * dispatch synthetic events and never load vike's router: they hold this guard's own contract —
+ * what a blocked click leaves an onlooker — which until now lived only in a comment.
  */
 import { render } from '@testing-library/react'
 import type { PageContext } from 'vike/types'
@@ -25,8 +25,19 @@ function Guarded() {
       <a data-testid="hash" href="#heading">
         jump
       </a>
+      <div data-testid="host" />
     </>
   )
+}
+
+/** The atlas widget's anchors live in an open shadow root, which retargets `event.target`. */
+function anchorInShadowRoot(host: Element): HTMLAnchorElement {
+  const anchor = document.createElement('a')
+
+  anchor.href = '/regions/amsterdam'
+  host.attachShadow({ mode: 'open' }).append(anchor)
+
+  return anchor
 }
 
 function mount(livePreview: LivePreviewState) {
@@ -41,8 +52,8 @@ function mount(livePreview: LivePreviewState) {
  * Dispatch a real, cancellable event and report whether the guard cancelled it.
  *
  * The reader sits on `window` in the capture phase, so it runs after the guard's own listener and
- * survives its `stopPropagation()`; same-target listeners fire in registration order. It also
- * stops the default itself, or jsdom would try to navigate to a fixture's href.
+ * survives its `stopPropagation()`: same-target listeners fire in registration order. It stops the
+ * default itself, or jsdom would try to navigate to a fixture's href.
  */
 function press(element: Element, type: 'click' | 'auxclick'): boolean {
   let blocked = false
@@ -52,7 +63,8 @@ function press(element: Element, type: 'click' | 'auxclick'): boolean {
   }
 
   window.addEventListener(type, read, true)
-  element.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }))
+  // `composed`, as a browser's own click is, or the event never leaves a shadow root.
+  element.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true }))
   window.removeEventListener(type, read, true)
 
   return blocked
@@ -84,6 +96,12 @@ describe('useLivePreviewLinkGuard, in an open session', () => {
     const { getByTestId } = mount(ACTIVE)
 
     expect(press(getByTestId('hash'), 'click')).toBe(false)
+  })
+
+  it('cancels a click on an anchor inside a shadow root', () => {
+    const { getByTestId } = mount(ACTIVE)
+
+    expect(press(anchorInShadowRoot(getByTestId('host')), 'click')).toBe(true)
   })
 
   /** The reason `stopPropagation()` is there: no document-level handler gets a say. */

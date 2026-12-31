@@ -49,18 +49,18 @@ export function useLivePreviewLinkGuard(): void {
   useEffect(() => {
     if (!active) return
     const blockAnchorNavigation = (event: MouseEvent) => {
-      const target = event.target
-
-      if (!(target instanceof Element)) return
-
-      const anchor = target.closest('a')
+      // `composedPath()`, not `event.target`: a click inside a shadow root — the atlas widget's —
+      // retargets to the host, where no walk up from `target` ever reaches the anchor.
+      const anchor = event
+        .composedPath()
+        .find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement)
 
       if (!anchor) return // not a link — let buttons / media controls work
 
       if (!shouldBlockPreviewLink(anchor.getAttribute('href'))) return // #hash: allow
 
-      // `stopPropagation()` is deliberate, not load-bearing today: nothing else here listens on
-      // `document`. An editor's click must not navigate, whatever a later handler checks.
+      // `stopPropagation()` as well: other document-level click handlers ship here — Sentry's
+      // breadcrumbs, Howler's audio unlock — and a handler need not check `defaultPrevented`.
       event.preventDefault()
       event.stopPropagation()
     }
