@@ -20,7 +20,7 @@ export function PlaybackError({ onRetry, className }: PlaybackErrorProps) {
   return (
     <Alert className={className} description={t('media.general.playback_failed')} status="failure">
       <Button
-        className="mt-2 text-error hover:text-error icon:text-[1rem]"
+        className="mt-2 text-error hover:text-error"
         icon={RotateCw}
         size="sm"
         variant="link"

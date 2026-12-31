@@ -8,13 +8,19 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { compile } from 'tailwindcss'
 import { describe, it, expect } from 'vitest'
 import { SURFACES } from '@/components/storybook/StorySurface'
 import tokens from '@/layouts/tokens.json'
 import { TOKEN_NAMES } from '@/lib/styles/tv'
-import { colorOn, contrast, over, SURFACE_VARIABLES } from '@/tests/_helpers/contrast'
-import { layoutsDir, loadTailwindStylesheet, repoRoot, themeStylesheet } from './_source-scan'
+import {
+  colorOn,
+  contrast,
+  follow,
+  over,
+  SURFACE_VARIABLES,
+  variables,
+} from '@/tests/_helpers/contrast'
+import { buildTheme, cssRule, layoutsDir, repoRoot } from './_source-scan'
 
 const tokensCss = readFileSync(join(layoutsDir, 'tokens.css'), 'utf8')
 
@@ -41,11 +47,7 @@ const EXPECTED = new Map<string, string>([
 ])
 
 /** What `tokens.css` declares, outside its `@theme` block and its utilities. */
-const DECLARED = new Map(
-  [...tokensCss.matchAll(/^:root(?:,\n\.surface-light)? \{([^}]*)\}/gm)].flatMap(([, body]) =>
-    [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]),
-  ),
-)
+const DECLARED = variables(tokensCss, /:root(?:,\n\.surface-light)?/)
 
 const styles = tokens.type.groups.flatMap((group) => group.styles)
 
@@ -61,44 +63,31 @@ const CLASSES: [string, string][] = [
       [`mt-${name}`, name],
       ...(name.startsWith('gap-') ? [[name, name] as [string, string]] : []),
     ]),
-  ...tokens.radius.tokens
-    // `rounded-full` is Tailwind's own, and draws the same round end.
-    .filter(({ name }) => name !== 'radius-full')
-    .map(({ name }): [string, string] => [name.replace('radius', 'rounded'), name]),
-  ...tokens.shadow.tokens.map(({ name }): [string, string] => [name, name]),
   ['border-1_5', 'border-1_5'],
-  ...tokens.fontWeight.tokens.map(({ name }): [string, string] => [
-    name.replace('weight', 'font'),
-    name,
-  ]),
-  ...tokens.lineHeight.tokens.map(({ name }): [string, string] => [
-    name.replace('line', 'leading'),
-    name,
-  ]),
-  ...tokens.letterSpacing.tokens.map(({ name }): [string, string] => [
-    name.replace('track', 'tracking'),
-    name,
-  ]),
+  ...(
+    [
+      [tokens.radius, 'radius', 'rounded'],
+      [tokens.shadow, 'shadow', 'shadow'],
+      [tokens.fontWeight, 'weight', 'font'],
+      [tokens.lineHeight, 'line', 'leading'],
+      [tokens.letterSpacing, 'track', 'tracking'],
+    ] as const
+  ).flatMap(([group, from, to]) =>
+    group.tokens.map(({ name }): [string, string] => [name.replace(from, to), name]),
+  ),
 ]
 
-const compiler = await compile(themeStylesheet, {
-  base: layoutsDir,
-  loadStylesheet: loadTailwindStylesheet,
-})
-const css = compiler.build([
+const css = await buildTheme([
   ...CLASSES.map(([utility]) => utility),
   ...styles.map(({ name }) => `text-${name}`),
 ])
 
-/** The declarations a class compiles to. */
-const rule = (utility: string): string =>
-  css.match(new RegExp(`\\n  \\.${utility} \\{([^}]*)\\}`))?.[1] ?? ''
+/** The value of the token a declaration reads. */
+const computed = (block: string, property: string): string => {
+  const name = block.match(new RegExp(`(?:^|\\s)${property}: [^;]*var\\(--([\\w-]+)\\)`))?.[1] ?? ''
 
-/** A declaration's value, with the variables it reads replaced by theirs. */
-const computed = (block: string, property: string): string =>
-  (block.match(new RegExp(`(?:^|\\s)${property}: ([^;]+);`))?.[1] ?? '')
-    .replace(/var\(--tw-[\w-]+, (var\(--[\w-]+\))\)/, '$1')
-    .replace(/var\(--([\w-]+)\)/, (_, name) => DECLARED.get(name) ?? `undeclared --${name}`)
+  return DECLARED.get(name) ?? `undeclared --${name}`
+}
 
 describe('layouts/tokens.css', () => {
   it('declares every token of the design, at its value, and no other', () => {
@@ -107,11 +96,11 @@ describe('layouts/tokens.css', () => {
   })
 
   it.each(CLASSES)('compiles %s to its token', (utility, name) => {
-    expect(rule(utility)).toContain(`var(--${name})`)
+    expect(cssRule(css, `.${utility}`)).toContain(`var(--${name})`)
   })
 
   it.each(styles)('draws text-$name as the design does', (style) => {
-    const block = rule(`text-${style.name}`)
+    const block = cssRule(css, `.text-${style.name}`)
     const tracking = computed(block, 'letter-spacing')
 
     expect({
@@ -177,12 +166,7 @@ describe('lib/styles/tv.ts', () => {
 const OVERRIDES = { 'text-error': 4.5, 'text-placeholder': 4.5, 'border-control': 3 }
 
 describe("the site's changes to the design", () => {
-  const design = (name: string): string => {
-    const value = EXPECTED.get(name) ?? ''
-    const next = value.match(/^var\(--(.+)\)$/)?.[1]
-
-    return next ? design(next) : value
-  }
+  const design = (name: string) => follow(name, (each) => EXPECTED.get(each)) ?? ''
 
   it('changes only the tokens listed here', () => {
     const changed = [...DECLARED].filter(

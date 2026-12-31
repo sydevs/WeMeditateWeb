@@ -182,7 +182,7 @@ function VolumeRow({
         </Button>
         <input
           aria-label={volumeLabel}
-          className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-surface-track accent-teal"
+          className="min-w-0 flex-1 range-track"
           max="1"
           min="0"
           step="0.01"

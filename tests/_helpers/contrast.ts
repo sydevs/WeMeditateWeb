@@ -15,7 +15,7 @@ const layouts = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'layou
 const read = (file: string) => readFileSync(join(layouts, file), 'utf8')
 
 /** Every `--name: value;` in the blocks `selector` opens, a later one winning as it does in CSS. */
-function variables(css: string, selector: RegExp): Map<string, string> {
+export function variables(css: string, selector: RegExp): Map<string, string> {
   const blocks = [...css.matchAll(new RegExp(`^(?:${selector.source}) \\{([^}]*)\\}`, 'gm'))]
 
   return new Map(
@@ -36,12 +36,23 @@ export const SURFACE_VARIABLES = {
 
 export type SurfaceName = keyof typeof SURFACE_VARIABLES
 
-/** A colour variable's hex on a surface, or null where the name is no colour. */
-export function colorOn(surface: SurfaceName, name: string): string | null {
-  const value = SURFACE_VARIABLES[surface].get(name) ?? SURFACE_VARIABLES.light.get(name)
+/** The value a variable ends at, through the `var()` references between. */
+export function follow(
+  name: string,
+  valueOf: (name: string) => string | undefined,
+): string | undefined {
+  const value = valueOf(name)
   const next = value?.match(/^var\(--([\w-]+)\)$/)?.[1]
 
-  if (next) return colorOn(surface, next)
+  return next ? follow(next, valueOf) : value
+}
+
+/** A colour variable's hex on a surface, or null where the name is no colour. */
+export function colorOn(surface: SurfaceName, name: string): string | null {
+  const value = follow(
+    name,
+    (each) => SURFACE_VARIABLES[surface].get(each) ?? SURFACE_VARIABLES.light.get(each),
+  )
 
   return value && /^#[0-9a-f]{3,8}$/i.test(value) ? value : null
 }
@@ -84,11 +95,8 @@ export function contrast(a: string, b: string): number {
 const WHITE = '#ffffff'
 
 /** `text-soft` is the role of that name, and `text-grey-900` the colour. */
-const textColor = (name: string): string | null => {
-  const hex = colorOn('light', `text-${name}`) ?? colorOn('light', name)
-
-  return hex && over(hex, WHITE)
-}
+const textColor = (name: string): string | null =>
+  colorOn('light', `text-${name}`) ?? colorOn('light', name)
 
 /** `bg-teal/90`, painted over the white of a page. */
 const fillColor = (name: string): string | null => {
@@ -98,8 +106,37 @@ const fillColor = (name: string): string | null => {
   return hex && over(hex, WHITE, Number(opacity) / 100)
 }
 
-const TEXT = /(?<![\w-])((?:(?:hover|aria-pressed|icon):)?)text-([a-z][a-z0-9-]*)(?![\w/-])/g
-const FILL = /(?<![\w-])((?:(?:hover|aria-pressed|icon):)?)bg-([a-z][a-z0-9-]*(?:\/\d+)?)(?![\w-])/g
+// The variants before a class are the state it shows in: `hover:`, `data-[state=open]:`, or none.
+const STATE = String.raw`(?<![\w:\]-])((?:[a-z][\w-]*(?:\[[^\]\s]*\])?:)*)`
+const TEXT = new RegExp(String.raw`${STATE}text-([a-z][a-z0-9-]*)(?![\w/-])`, 'g')
+const FILL = new RegExp(String.raw`${STATE}bg-([a-z][a-z0-9-]*(?:\/\d+)?)(?![\w-])`, 'g')
+
+interface Named {
+  readonly state: string
+  readonly name: string
+  readonly hex: string
+}
+
+/** Each colour a class list names, with its state. A glyph's own (`icon:`) is no text. */
+const named = (
+  classes: string,
+  pattern: RegExp,
+  resolve: (name: string) => string | null,
+): Named[] =>
+  [...classes.matchAll(pattern)].flatMap(([, state, name]) => {
+    const hex = state.includes('icon:') ? null : resolve(name)
+
+    return hex ? [{ state, name, hex }] : []
+  })
+
+/** The text colours too light for white and too dark for `teal`, the two grounds there are. */
+export function faintText(classes: string): string[] {
+  const grounds = [WHITE, colorOn('light', 'teal') ?? '']
+
+  return named(classes, TEXT, textColor)
+    .filter(({ hex }) => grounds.every((ground) => contrast(over(hex, ground), ground) < 4.5))
+    .map(({ name }) => name)
+}
 
 export interface Pair {
   readonly text: string
@@ -108,30 +145,25 @@ export interface Pair {
 }
 
 /**
- * Each text and fill a class list shows together on a white page: at rest, then hovered and
- * pressed with what that state changes. A glyph's own colour (`icon:`) is no text.
+ * Each text and fill a class list shows together on a white page: at rest, then in each state with
+ * what that state changes.
  */
 export function pairs(classes: string): Pair[] {
-  const named = (pattern: RegExp, resolve: (name: string) => string | null, state: string) =>
-    [...classes.matchAll(pattern)].flatMap(([, prefix, name]) => {
-      const hex = prefix === state ? resolve(name) : null
+  const texts = named(classes, TEXT, textColor)
+  const fills = named(classes, FILL, fillColor)
+  const shownIn = (all: Named[], state: string) => {
+    const own = all.filter((each) => each.state === state)
 
-      return hex ? [{ name, hex }] : []
-    })
-  const rest = { texts: named(TEXT, textColor, ''), fills: named(FILL, fillColor, '') }
+    return own.length > 0 ? own : all.filter((each) => each.state === '')
+  }
 
-  return ['', 'hover:', 'aria-pressed:'].flatMap((state) => {
-    const texts = named(TEXT, textColor, state)
-    const fills = named(FILL, fillColor, state)
-
-    if (texts.length + fills.length === 0) return []
-
-    return (texts.length > 0 ? texts : rest.texts).flatMap((text) =>
-      (fills.length > 0 ? fills : rest.fills).map((fill) => ({
+  return [...new Set([...texts, ...fills].map(({ state }) => state))].flatMap((state) =>
+    shownIn(texts, state).flatMap((text) =>
+      shownIn(fills, state).map((fill) => ({
         text: text.name,
         fill: fill.name,
-        ratio: contrast(text.hex, fill.hex),
+        ratio: contrast(over(text.hex, WHITE), fill.hex),
       })),
-    )
-  })
+    ),
+  )
 }

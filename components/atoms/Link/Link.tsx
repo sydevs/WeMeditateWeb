@@ -112,9 +112,7 @@ export function Link({
       {...props}
     >
       {children}
-      {(variant === 'floating' || variant === 'link') && (
-        <Glyph className="text-[1rem]" icon={ChevronRight} />
-      )}
+      {(variant === 'floating' || variant === 'link') && <Glyph icon={ChevronRight} />}
       {suffix && !ariaLabel && <span className="sr-only">{suffix}</span>}
     </a>
   )

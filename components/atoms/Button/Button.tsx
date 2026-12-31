@@ -17,7 +17,7 @@ import { tv, type VariantProps } from '@/lib/styles/tv'
  * both draw their glyph after the label.
  */
 export const controlSurface = tv({
-  base: 'relative inline-flex cursor-pointer items-center justify-center gap-inline font-sans whitespace-nowrap transition duration-200 focus-ring touch-target-overlay',
+  base: 'relative inline-flex cursor-pointer items-center justify-center gap-inline font-sans whitespace-nowrap transition-[color,background-color,border-color,scale] duration-200 focus-ring touch-target-overlay',
   variants: {
     color: { primary: '', coral: '', neutral: '' },
     variant: {
@@ -28,11 +28,11 @@ export const controlSurface = tv({
         'border bg-transparent active:scale-98 aria-pressed:border-brand aria-pressed:bg-teal-tint-20 aria-pressed:text-strong',
       /** The design's main action: white, and lifted off the page or picture behind it. */
       floating:
-        'border border-grey-300 bg-white text-grey-800 shadow-tile hover:shadow-button active:scale-98 icon:order-last',
+        'border border-grey-300 bg-white text-grey-800 shadow-tile transition-[box-shadow,scale] hover:shadow-button active:scale-98 icon:order-last',
       /** No fill until hovered, for a control in a row of them. */
       ghost: 'bg-transparent',
       /** Text that reads as a link. */
-      link: 'bg-transparent hover:underline icon:order-last',
+      link: 'bg-transparent hover:underline icon:order-last icon:text-[1rem]',
     },
     // `touch-target-overlay` gives a short or narrow button its 44px, but two
     // overlays that meet take each other's clicks, so a labelled button is
@@ -43,7 +43,8 @@ export const controlSurface = tv({
       lg: 'h-14 px-6 text-body-strong',
     },
     radius: { sm: 'rounded-control', full: 'rounded-full' },
-    iconOnly: { true: 'shrink-0 px-0', false: '' },
+    // It draws no text, so its weight must not download a font file.
+    iconOnly: { true: 'shrink-0 px-0 font-regular', false: '' },
   },
   compoundVariants: [
     {
@@ -127,13 +128,13 @@ type ButtonLook = {
   color?: ColorRole
   /** How much surface it draws. */
   variant?: ControlVariant
-  /** Its height and padding. `sm` and `md` are drawn 44px tall on a touch screen. */
+  /** Its height and padding. `sm` and `md` are drawn 44px tall on a touch screen, and a labelled `floating` is always 56px. */
   size?: ButtonVariants['size']
   /** Its corners: the design's own for a control, or fully round. */
   radius?: ButtonVariants['radius']
 }
 
-/** Content: a label with an optional glyph before it, or the glyph alone with the label as its hint. */
+/** Content: a label with an optional glyph beside it, or the glyph alone with the label as its hint. */
 type ButtonContent =
   | {
       /** The label. */

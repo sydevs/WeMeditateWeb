@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { compile } from 'tailwindcss'
-import { layoutsDir, loadTailwindStylesheet, themeStylesheet } from '@/tests/guards/_source-scan'
+import { buildTheme, cssRule } from '@/tests/guards/_source-scan'
 import {
   colorOn,
   contrast,
@@ -9,26 +8,6 @@ import {
   type SurfaceName,
 } from '@/tests/_helpers/contrast'
 
-/** Compiles the real stylesheet for the given class candidates. */
-async function build(candidates: string[]): Promise<string> {
-  const compiler = await compile(themeStylesheet, {
-    base: layoutsDir,
-    loadStylesheet: loadTailwindStylesheet,
-  })
-
-  return compiler.build(candidates)
-}
-
-/** Every declaration under `selector`, across all the blocks that use it. */
-const rule = (css: string, selector: string): string =>
-  [
-    ...css.matchAll(
-      new RegExp(`(?:^|[\\s}])${selector.replace(/[.:]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'g'),
-    ),
-  ]
-    .map(([, block]) => block)
-    .join('')
-
 const declared = (block: string, property: string): string =>
   block.match(new RegExp(`${property}:\\s*([^;]+);`))?.[1].trim() ?? ''
 
@@ -36,11 +15,13 @@ describe('surfaces', () => {
   // Without `@theme inline`, a class would read the colour `:root` had, and a nested
   // `surface-dark` could never change what `text-soft` draws.
   it('resolve a token at the element, not at :root', async () => {
-    const css = await build(['text-soft', 'border-control', 'bg-surface-soft', 'mt-gap-items'])
+    const css = await buildTheme(['text-soft', 'border-control', 'bg-surface-soft'])
 
-    expect(declared(rule(css, '.text-soft'), 'color')).toBe('var(--text-soft)')
-    expect(declared(rule(css, '.border-control'), 'border-color')).toBe('var(--border-control)')
-    expect(declared(rule(css, '.bg-surface-soft'), 'background-color')).toBe('var(--surface-soft)')
+    expect(declared(cssRule(css, '.text-soft'), 'color')).toBe('var(--text-soft)')
+    expect(declared(cssRule(css, '.border-control'), 'border-color')).toBe('var(--border-control)')
+    expect(declared(cssRule(css, '.bg-surface-soft'), 'background-color')).toBe(
+      'var(--surface-soft)',
+    )
   })
 
   // A misspelt name would change nothing, and a card inside the dark surface that sets
@@ -75,13 +56,13 @@ describe('focus-ring', () => {
   // A ring colour alone compiles to `--tw-ring-color` and no `box-shadow` —
   // `Link` shipped eight of them that drew nothing (#133).
   it('draws a ring, only on :focus-visible', async () => {
-    const css = await build(['focus-ring'])
-    const block = rule(css, '.focus-ring:focus-visible')
+    const css = await buildTheme(['focus-ring'])
+    const block = cssRule(css, '.focus-ring:focus-visible')
 
     expect(block).toContain('box-shadow:')
     expect(declared(block, '--tw-ring-color')).toBe('var(--focus-ring)')
     expect(declared(block, '--tw-ring-offset-color')).toBe('var(--focus-ring-offset)')
     expect(declared(block, 'outline-style')).toBe('none')
-    expect(rule(css, '.focus-ring')).toBe('')
+    expect(cssRule(css, '.focus-ring')).toBe('')
   })
 })

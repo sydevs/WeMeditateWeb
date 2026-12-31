@@ -39,7 +39,7 @@ function Row({ name, note, children }: { name: string; note: string; children: R
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-gap-sections">
-      <h2 className="mb-gap-blocks text-headline-m text-strong">{title}</h2>
+      <h2 className="mb-gap-blocks text-headline-m">{title}</h2>
       <ul className="flex flex-col gap-items" role="list">
         {children}
       </ul>
@@ -71,12 +71,12 @@ export const Colours: Story = {
 }
 
 const ON_SURFACE = [
-  ['text-strong', 'text-strong', 'A heading'],
-  ['text-soft', 'text-soft', 'Standard text'],
-  ['text-brand', 'text-brand', 'A link, a selected state'],
-  ['text-error', 'text-error', 'An error message'],
-  ['border-control', 'border border-control px-2', 'A field, an outlined button'],
-  ['bg-surface-soft', 'bg-surface-soft px-2', 'A panel, a hovered button'],
+  ['text-strong', '', 'A heading'],
+  ['text-soft', '', 'Standard text'],
+  ['text-brand', '', 'A link, a selected state'],
+  ['text-error', '', 'An error message'],
+  ['border-control', 'border px-2', 'A field, an outlined button'],
+  ['bg-surface-soft', 'px-2', 'A panel, a hovered button'],
 ] as const
 
 /**
@@ -92,10 +92,10 @@ export const Surfaces: Story = {
           key={surface}
           className={`${surface} flex flex-col gap-items rounded-card p-6 text-strong`}
         >
-          {ON_SURFACE.map(([name, classes, use]) => (
+          {ON_SURFACE.map(([name, box, use]) => (
             <div key={name} className="flex items-center justify-between gap-3">
-              <dt className={`text-body ${classes}`}>{use}</dt>
-              <dd className="font-mono text-caption text-strong">{name}</dd>
+              <dt className={`text-body ${name} ${box}`}>{use}</dt>
+              <dd className="font-mono text-caption">{name}</dd>
             </div>
           ))}
         </dl>
@@ -115,7 +115,6 @@ export const Type: Story = {
             {group.styles.map(({ name, usage, ...style }) => (
               <div key={name}>
                 <dt
-                  className="text-strong"
                   style={{
                     fontSize: style.fontSize,
                     fontWeight: style.fontWeight,
@@ -209,7 +208,7 @@ export const Icons: Story = {
           <ul className="grid grid-cols-2 gap-paragraphs text-small sm:grid-cols-4" role="list">
             {icons.map(({ name, icon }) => (
               <li key={name} className="flex min-w-0 items-center gap-items">
-                <Glyph className="text-[1.5rem] text-strong" icon={icon} />
+                <Glyph className="text-[1.5rem]" icon={icon} />
                 <span className="min-w-0 wrap-anywhere">{name}</span>
               </li>
             ))}

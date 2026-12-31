@@ -13,8 +13,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, it, expect } from 'vitest'
 
 import { Button, type ButtonProps } from '@/components/atoms/Button'
-import { pairs } from '@/tests/_helpers/contrast'
-import { repoRoot, readSource, sourceFiles } from './_source-scan'
+import { faintText, pairs } from '@/tests/_helpers/contrast'
+import { componentGlobs, repoRoot, readSource, sourceFiles } from './_source-scan'
 
 const colors = ['primary', 'coral', 'neutral'] as const
 const variants = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
@@ -30,12 +30,7 @@ const BUTTONS = colors.flatMap((color) =>
 )
 
 /** Stories supply their own fixture copy, so `sourceFiles` leaves them out. */
-const COMPONENTS = sourceFiles([
-  'components/**/*.tsx',
-  'components/**/*.ts',
-  'pages/**/*.tsx',
-  'layouts/**/*.tsx',
-]).filter((file) => !file.endsWith('Button.tsx'))
+const COMPONENTS = sourceFiles([...componentGlobs, 'components/**/*.ts'])
 
 const lines = COMPONENTS.flatMap((path) =>
   readSource(path)
@@ -43,44 +38,37 @@ const lines = COMPONENTS.flatMap((path) =>
     .map((line, index) => ({ line, at: `${path.slice(repoRoot.length + 1)}:${index + 1}` })),
 )
 
-/**
- * The design's own words that no reader may depend on: 2.71:1 and 1.74:1. SC 1.4.3 exempts a
- * disabled control and decoration, and nothing here draws either yet.
- */
-const TOO_FAINT =
-  /(?<![\w-])text-(faint|disabled|grey-[2-6]00|coral|sage|yellow|light-\w+)(?![\w-])/
-
 describe('text contrast', () => {
   // `it.each` over an empty list creates no test and reports nothing, so the
   // count is what makes a parse failure visible.
   it('reads a fill and a label off every look that has a fill', () => {
-    expect([...new Set(BUTTONS.map(({ name }) => name))].sort()).toEqual([
-      'coral bordered',
-      'coral flat',
-      'coral floating',
-      'coral ghost',
-      'coral solid',
-      'neutral bordered',
-      'neutral flat',
-      'neutral floating',
-      'neutral ghost',
-      'neutral solid',
-      'primary bordered',
-      'primary flat',
-      'primary floating',
-      'primary ghost',
-      'primary solid',
-    ])
+    expect([...new Set(BUTTONS.map(({ name }) => name))].sort()).toEqual(
+      colors
+        .flatMap((color) =>
+          variants.filter((variant) => variant !== 'link').map((variant) => `${color} ${variant}`),
+        )
+        .sort(),
+    )
   })
 
   it.each(BUTTONS)('clears 4.5:1 for a $name button ($text on $fill)', ({ ratio }) => {
     expect(ratio).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('names no colour under the bar for text', () => {
-    const found = lines.filter(({ line }) => TOO_FAINT.test(line))
+  // SC 1.4.3 exempts a disabled control and decoration, and nothing here draws either yet.
+  it('names no text colour that is readable on neither ground', () => {
+    expect(faintText('text-faint text-disabled text-coral text-teal-tint-70')).toHaveLength(4)
+    expect(
+      lines.flatMap(({ line, at }) => faintText(line).map((name) => `${at} — ${name}`)),
+    ).toEqual([])
+  })
 
-    expect(found.map(({ at, line }) => `${at} — ${TOO_FAINT.exec(line)?.[0]}`)).toEqual([])
+  it('measures a state against what it leaves unchanged', () => {
+    expect(
+      pairs('bg-white text-grey-800 active:bg-teal active:text-white').map(
+        ({ text, fill }) => `${text} on ${fill}`,
+      ),
+    ).toEqual(['grey-800 on white', 'white on teal'])
   })
 
   // A component that paints its own fill and its own label on one line owes the pair, whatever

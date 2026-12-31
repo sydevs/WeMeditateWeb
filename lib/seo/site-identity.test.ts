@@ -1,16 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { APP_ICON, APP_ICON_SIZE, THEME_COLOR } from './site-identity'
+import { colorOn } from '@/tests/_helpers/contrast'
 import { pngSize } from '@/tests/_helpers/png'
 
 describe('site-identity', () => {
   it('keeps the theme colour equal to the stylesheet it restates', () => {
-    const css = readFileSync(join(import.meta.dirname, '../../layouts/tokens.css'), 'utf8')
-    const teal = css.match(/--teal:\s*(#[0-9a-f]{6})/i)?.[1]
-
-    expect(teal).toBeTruthy()
-    expect(THEME_COLOR.toLowerCase()).toBe(teal?.toLowerCase())
+    expect(THEME_COLOR).toBe(colorOn('light', 'teal'))
   })
 
   it("declares the icon asset's own pixels, so the manifest cannot lie", () => {

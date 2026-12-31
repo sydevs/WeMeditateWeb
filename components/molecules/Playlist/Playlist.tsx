@@ -91,9 +91,7 @@ function PlaylistItem({ track, index, current, onTrackClick }: PlaylistItemProps
           </span>
           <Link
             external
-            className={`relative text-caption truncate self-start mt-1 ${
-              current ? 'text-on-dark' : ''
-            }`}
+            className="relative text-caption truncate self-start mt-1"
             color={current ? 'neutral' : 'primary'}
             href={track.creditURL}
           >
@@ -104,7 +102,7 @@ function PlaylistItem({ track, index, current, onTrackClick }: PlaylistItemProps
         {track.duration > 0 && (
           <span
             className={`text-small-strong whitespace-nowrap flex items-center ${
-              current ? 'text-on-dark' : 'text-medium'
+              current ? '' : 'text-medium'
             }`}
           >
             {formatDuration(track.duration)}

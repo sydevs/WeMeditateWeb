@@ -35,16 +35,18 @@ const designSystem = await __unstable__loadDesignSystem(themeStylesheet, {
 })
 
 /**
- * Probed with a declared colour token rather than hand-listed. Probing the
- * other namespaces this way does not work: an ambiguous value like `lg`
- * compiles under `w-`, `blur-` and `basis-` too, so `font` and `rounded` are
- * named instead.
+ * Probed with a declared token that only its own namespace knows: a colour, a line height and a
+ * tracking. The weights and corners have none (`medium`, `6`), so `font` and `rounded` are named.
  */
 const WATCHED_PREFIXES = ((): string[] => {
   const roots = designSystem.utilities.keys('functional')
-  const compiled = designSystem.candidatesToCss(roots.map((root) => `${root}-teal`))
+  const taking = (token: string) => {
+    const compiled = designSystem.candidatesToCss(roots.map((root) => `${root}-${token}`))
 
-  return [...roots.filter((_, i) => compiled[i] !== null), 'font', 'rounded']
+    return roots.filter((_, i) => compiled[i] !== null)
+  }
+
+  return [...['teal', 'airy', 'caps-wide'].flatMap(taking), 'font', 'rounded']
 })()
 
 /**
@@ -68,15 +70,20 @@ interface DeadUtility {
 }
 
 /**
- * The two regions where a component writes CSS rather than classes: in an inline `<style>` block
+ * The regions where a component writes CSS rather than classes: inside a class's `[…]`
+ * (`transition-[color,border-color]`), in an inline `<style>` block
  * `stroke-width` is a property name, and a `style` prop holds CSS values under watched roots, whose
  * keys React spells in camelCase. Non-greedy to the first `}}`, which can only end the prop early —
  * a `}}` the object does not close cannot exist before the one that does.
  */
-const CSS_REGIONS = [/<style\b[^>]*>[\s\S]*?<\/style>/g, /\bstyle=\{\{[\s\S]*?\}\}/g]
+const CSS_REGIONS = [
+  /-\[[^\]\s]*\]/g,
+  /<style\b[^>]*>[\s\S]*?<\/style>/g,
+  /\bstyle=\{\{[\s\S]*?\}\}/g,
+]
 
 /**
- * Blanks both, here rather than in `_source-scan`: the other guards read a file
+ * Blanks them, here rather than in `_source-scan`: the other guards read a file
  * and never a bare string, while `findDeadUtilities` is handed both, so the
  * strip has to sit with the matcher to apply in either case.
  */
@@ -107,7 +114,8 @@ describe('theme utilities', () => {
   })
 
   it("flags Tailwind's own scales, which the design system replaces", () => {
-    const own = 'bg-teal-400 text-gray-900 text-sm font-normal rounded-lg shadow-lg'
+    const own =
+      'bg-teal-400 text-gray-900 text-sm font-normal leading-relaxed tracking-widest rounded-lg shadow-lg'
 
     expect(utilitiesIn(own)).toEqual(own.split(' '))
   })

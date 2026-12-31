@@ -45,7 +45,7 @@ export function ErrorFallback({
   const tryAgain = (
     <Button
       key="try-again"
-      className={`${wayOutText} icon:text-[1rem]`}
+      className={wayOutText}
       icon={RotateCw}
       variant="link"
       onClick={resetError}

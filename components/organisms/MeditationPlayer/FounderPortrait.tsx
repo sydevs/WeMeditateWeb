@@ -19,7 +19,7 @@ export function FounderPortrait({ name }: { name: string }) {
     .toUpperCase()
 
   return (
-    <div className="relative inline-flex w-16 h-16 @4xl:w-32 @4xl:h-32 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-brand text-title text-on-dark">
+    <div className="relative inline-flex w-16 h-16 @4xl:w-32 @4xl:h-32 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-brand text-title font-medium text-on-dark">
       <span aria-hidden="true" className={hasError ? '' : 'absolute'}>
         {initials}
       </span>

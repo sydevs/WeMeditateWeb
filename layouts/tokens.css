@@ -346,29 +346,29 @@
   --text-micro--line-height: var(--line-tight);
   --text-micro--letter-spacing: var(--track-none);
   --text-micro--font-weight: var(--weight-regular);
+  --text-quote: var(--size-16);
+  --text-quote--line-height: var(--line-tight);
+  --text-quote--letter-spacing: var(--track-wide);
+  --text-quote--font-weight: var(--weight-regular);
+  --text-overline: var(--size-14);
+  --text-overline--line-height: var(--line-tight);
+  --text-overline--letter-spacing: var(--track-caps);
+  --text-overline--font-weight: var(--weight-regular);
+  --text-overline-s: var(--size-12);
+  --text-overline-s--line-height: var(--line-caps);
+  --text-overline-s--letter-spacing: var(--track-caps-wide);
+  --text-overline-s--font-weight: var(--weight-regular);
 }
 
-/* Three text styles also set the case or the slant, which a theme entry cannot carry. */
+/* The slant and the capitals, which a theme entry cannot carry. */
 @utility text-quote {
-  font-size: var(--size-16);
-  font-weight: var(--weight-regular);
-  line-height: var(--line-tight);
-  letter-spacing: var(--track-wide);
   font-style: italic;
 }
 
 @utility text-overline {
-  font-size: var(--size-14);
-  font-weight: var(--weight-regular);
-  line-height: var(--line-tight);
-  letter-spacing: var(--track-caps);
   text-transform: uppercase;
 }
 
 @utility text-overline-s {
-  font-size: var(--size-12);
-  font-weight: var(--weight-regular);
-  line-height: var(--line-caps);
-  letter-spacing: var(--track-caps-wide);
   text-transform: uppercase;
 }

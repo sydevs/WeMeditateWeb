@@ -17,6 +17,8 @@
 @source "../components";
 @source "../pages";
 @source "../layouts";
+/* The design's file names every token, and each name would become a class. */
+@source not "./tokens.json";
 
 /* A SahajCloud author picks a form field's width, so the span is computed at runtime
    and the scanner never sees the class in any source file. */
@@ -155,6 +157,11 @@
 
 @utility focus-ring {
   @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-(--focus-ring) focus-visible:ring-offset-(--focus-ring-offset);
+}
+
+/* A player's slider: a thin track, with the browser's own handle in teal. */
+@utility range-track {
+  @apply h-1 cursor-pointer appearance-none rounded-full bg-surface-track accent-teal;
 }
 
 @layer base {

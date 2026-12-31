@@ -11,7 +11,7 @@ export const fieldChrome = tv({
       // Its border is already coloured, and a 1.5px line rounds down to that same 1px on many screens.
       true: 'border-error text-error focus:outline-2 focus:outline-(--text-error)',
       false:
-        'border-control hover:border-grey-700 focus:border-brand focus:outline-[1.5px] focus:outline-(--border-brand)',
+        'border-control hover:border-grey-700 focus:border-brand focus:outline-(length:--border-1_5) focus:outline-(--border-brand)',
     },
     trigger: { true: 'inline-flex cursor-pointer items-center justify-between gap-2 text-left' },
     multiline: { true: 'resize-y' },
