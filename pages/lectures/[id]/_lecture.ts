@@ -21,9 +21,6 @@ export interface LectureData {
  * Validate the route id and fetch the lecture. Shared by the full
  * (/lectures/:id) and embed (/lectures/:id/embed) routes so the two stay in
  * lockstep. Throws a 404 for an invalid id or a missing lecture.
- *
- * `fallbackLocale: false` turns Payload's fallback off, so a `title` nobody wrote in the requested
- * locale comes back empty instead of in English, for the one route that redirects on it.
  */
 export async function loadLecture(
   pageContext: PageContextServer,

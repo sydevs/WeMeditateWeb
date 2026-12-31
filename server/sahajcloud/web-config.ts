@@ -3,7 +3,7 @@
 import { createPayloadClient } from './payload-client'
 import { warnOnce } from '@/server/error-utils'
 import type { Locale, NavPage, WebConfig } from '@/types/sahajcloud'
-import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales'
+import { offeredLocales } from '@/lib/i18n/locales'
 import { withRetryUnlessPreview } from './query'
 import { WEB_CONFIG_POPULATE, WEB_CONFIG_SELECT } from './selects'
 
@@ -92,14 +92,9 @@ export async function getWebConfig(options: { locale?: Locale } = {}): Promise<W
       })
     }
 
-    // English is always offered, which SahajCloud requires of any list it saves; only an
-    // unconfigured global lacks it. An address with no translation redirects there, and
-    // `loadSiteContext` 404s any locale outside this set.
-    const stored = (config.availableLocales ?? []).filter(isLocale)
-
     return {
       ...config,
-      availableLocales: stored.includes(DEFAULT_LOCALE) ? stored : [DEFAULT_LOCALE, ...stored],
+      availableLocales: offeredLocales(config.availableLocales),
       // A bare id is an unpublished home page, logged above. Passed through it
       // would render `/` blank with a 200; `null` lets the route 404.
       homePage: typeof config.homePage === 'object' ? config.homePage : null,

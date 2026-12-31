@@ -36,17 +36,15 @@ vi.mock('@/server/live-preview', () => ({
 const { render } = await import('vike/abort')
 const { data } = await import('./+data')
 
-/** A request for lecture 5 in `locale`. */
+/** A request for lecture 5 in `locale`; `+onBeforeRoute` has stripped the prefix already. */
 function request(locale: string, search = ''): PageContextServer {
-  const prefix = locale === 'en' ? '' : `/${locale}`
-
   return {
     locale,
     routeParams: { id: '5' },
     urlPathname: '/lectures/5',
     urlParsed: {
       origin: 'https://wemeditate.com',
-      href: `https://wemeditate.com${prefix}/lectures/5${search}`,
+      href: `https://wemeditate.com/lectures/5${search}`,
     },
   } as unknown as PageContextServer
 }

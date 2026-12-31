@@ -148,6 +148,11 @@ describe('localeRedirectUrl', () => {
     expect(localeRedirectUrl('/about?a=b', 'fr', '/about')).toBe('/fr/about?a=b')
   })
 
+  it('sends the front page to `/`, not to the `/index` only the router spells', () => {
+    expect(localeRedirectUrl(`${ORIGIN}/index?a=b`, 'en', '/index')).toBe('/?a=b')
+    expect(localeRedirectUrl(`${ORIGIN}/index`, 'fr', '/index')).toBe('/fr')
+  })
+
   it.each(['//evil.com/x', '/\\evil.com/x'])('never names a host, asked for %s', (path) => {
     expect(localeRedirectUrl(`${ORIGIN}/en${path}?a=1`, 'en', path)).toBe('/evil.com/x?a=1')
   })

@@ -4,8 +4,10 @@ import type { PageContextServer } from 'vike/types'
 import type { Locale } from '@/types/sahajcloud'
 
 const preview = { active: false }
+const loadSiteContext = vi.fn()
 
 vi.mock('./live-preview', () => ({ loadLivePreview: async () => preview }))
+vi.mock('./site-context', () => ({ loadSiteContext: () => loadSiteContext() }))
 
 const { redirectToLocale } = await import('./locale-redirect')
 
@@ -20,6 +22,7 @@ function request(locale: Locale, urlPathname: string, search = ''): PageContextS
 
 beforeEach(() => {
   preview.active = false
+  loadSiteContext.mockReset().mockResolvedValue({})
 })
 
 describe('redirectToLocale', () => {
@@ -40,6 +43,12 @@ describe('redirectToLocale', () => {
       await expect(redirectToLocale(request(locale, '/about'), locale)).resolves.toBeUndefined()
     },
   )
+
+  it('lets the 404 for a locale the site does not offer win', async () => {
+    loadSiteContext.mockRejectedValue(new Error('not offered'))
+
+    await expect(redirectToLocale(request('fr', '/about'), 'en')).rejects.toThrow('not offered')
+  })
 
   it('does nothing in live preview, where an editor stays on the language they are editing', async () => {
     preview.active = true

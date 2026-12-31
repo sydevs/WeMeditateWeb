@@ -50,8 +50,6 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // The address as asked, its locale prefix already stripped by `+onBeforeRoute`.
   const requestedPath = normalizeContentPath(pageContext.urlPathname)
 
-  // Keeps the query string: a `?utm_source` survives the hop, and live preview's credential rides
-  // there.
   const redirectTo = (path: string) =>
     redirect(localeRedirectUrl(pageContext.urlParsed.href, locale, path), 302)
 

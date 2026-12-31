@@ -20,10 +20,10 @@ export function onBeforeRoute(pageContext: PageContext) {
   }
 
   // A redirect target is a URL, never a spelling only the router uses:
-  // `normalizeContentPath` undoes the `/index` below, so `/en` lands on the
+  // `localeRedirectUrl` undoes the `/index` below, so `/en` lands on the
   // home page instead of its 200 duplicate.
   if (prefixed && locale === DEFAULT_LOCALE) {
-    throw redirect(localeRedirectUrl(href, locale, normalizeContentPath(pathWithoutLocale)), 301)
+    throw redirect(localeRedirectUrl(href, locale, pathWithoutLocale), 301)
   }
 
   if (requestedIndex) {

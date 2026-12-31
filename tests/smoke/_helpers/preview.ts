@@ -9,7 +9,7 @@
 import { expect } from 'vitest'
 import { JSDOM } from 'jsdom'
 import { type Locale } from '@/types/sahajcloud'
-import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
+import { DEFAULT_LOCALE, offeredLocales } from '@/lib/i18n/locales'
 import { ErrorType } from '@/lib/errors/error-type'
 
 /** Resolved base URL of the preview (or fallback) to smoke-test against. */
@@ -421,14 +421,11 @@ export async function discoverFromSahajCloud(): Promise<SahajCloudSamples | null
   const lecture = await firstDoc(`lectures?${lectureQuery}`)
   const config = await getJson('globals/wm-web-config?depth=0&select[availableLocales]=true')
   const locales = config?.availableLocales
-  const offered = Array.isArray(locales) ? locales.filter((l) => typeof l === 'string') : []
 
   return {
     pageSlug: typeof page?.slug === 'string' ? page.slug : null,
     meditationId: meditation?.id != null ? String(meditation.id) : null,
     lectureId: lecture?.id != null ? String(lecture.id) : null,
-    // Same normalisation as `getWebConfig`, which always offers English: this
-    // is the locale set the Worker serves.
-    availableLocales: offered.includes(DEFAULT_LOCALE) ? offered : [DEFAULT_LOCALE, ...offered],
+    availableLocales: offeredLocales(Array.isArray(locales) ? locales : null),
   }
 }

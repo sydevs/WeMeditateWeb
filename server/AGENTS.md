@@ -25,18 +25,11 @@ refuses an `@/server/*` import anywhere a browser can load; only `pages/**/+data
 
 A locale prefix the site offers is not a promise the document exists in that language, so each
 content route picks the language to send the visitor to in its `+data.ts`, and `redirectToLocale`
-([locale-redirect.ts](locale-redirect.ts)) sends them to the same address there. It answers a
-**302**, never a 301: publishing the translation must change where the address lands. It does
-nothing in live preview, where an editor must stay on the language they are editing. Call it after
-`loadSiteContext` settles, so a locale the site does not offer still answers 404.
+([locale-redirect.ts](locale-redirect.ts)) owns the rest.
 
-- **A page** goes to English when English is published (`advertisedLocales`, from the status read
-  already in the hook). A failed read claims nothing, so the 404 stands.
-- **A meditation** is spoken in one language, so it goes to the recording's, or to English where
-  the site does not offer that one.
-- **A lecture** has no language, only a localized `title`. The full route reads it with Payload's
-  fallback off (`fallbackLocale: false`), so a title nobody wrote comes back empty, and the route
-  redirects to English. A lecture shown in its own locale is its own canonical.
+- **A page** goes to English where English is published.
+- **A meditation** goes to its recording's language, or to English where the site does not offer it.
+- **A lecture** has no language, only a localized `title`: one nobody wrote goes to English.
 
 The embed routes never redirect, and keep Payload's fallback: they are framed on other sites.
 

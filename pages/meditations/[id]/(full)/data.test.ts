@@ -9,7 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PageContextServer } from 'vike/types'
 
 const loadMeditation = vi.fn()
-const settings = { availableLocales: ['en', 'de', 'fr'] as string[] }
+const settings = { availableLocales: ['en', 'de', 'fr'] }
 const preview = { active: false, scope: null, token: null }
 
 vi.mock('@/pages/meditations/[id]/_meditation', () => ({
@@ -54,7 +54,7 @@ async function redirectOf(locale: string, search = '') {
 }
 
 /** The loader's answer for a meditation recorded in `recorded`, read at `locale`. */
-function recordedIn(recorded: string | null | undefined, locale: string) {
+function recordedIn(recorded: string, locale: string) {
   loadMeditation.mockResolvedValue({
     meditation: { id: 7, title: 'Morning', locale: recorded },
     musicTracks: [],
@@ -64,7 +64,6 @@ function recordedIn(recorded: string | null | undefined, locale: string) {
 }
 
 beforeEach(() => {
-  settings.availableLocales = ['en', 'de', 'fr']
   preview.active = false
 })
 
@@ -84,14 +83,6 @@ describe('the full meditation route', () => {
     ],
     ['English to the recording’s own language, too', 'de', 'en', '/de/meditations/7'],
     ['a recording in a language the site does not offer to English', 'ru', 'fr', '/meditations/7'],
-    // `locale` is required upstream, but a read that drops it must not strand a reader on a
-    // non-English address with no recording language to send them to.
-    [
-      'a recording with no language to English, as one nobody offers',
-      undefined,
-      'de',
-      '/meditations/7',
-    ],
   ])('sends %s', async (_what, recorded, locale, url) => {
     recordedIn(recorded, locale)
 
@@ -101,7 +92,6 @@ describe('the full meditation route', () => {
   it.each([
     ['the recording’s own address', 'de', 'de'],
     ['English where the recording’s language is not offered', 'ru', 'en'],
-    ['English where the recording names no language', null, 'en'],
   ])('serves %s as it is', async (_what, recorded, locale) => {
     recordedIn(recorded, locale)
 

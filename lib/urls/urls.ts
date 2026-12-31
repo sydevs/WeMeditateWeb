@@ -249,7 +249,8 @@ export function localeUrl(origin: string, locale: Locale, path: string): string 
 /**
  * `href` with its path swapped for `path` in `locale`, for a redirect: the query string and the
  * hash ride along, so a `?utm_source` survives the hop, and live preview's credential too. `path`
- * arrives decoded and a `Location` header cannot carry it raw, so the platform `URL` encodes it.
+ * arrives as Vike's `urlPathname` has it: `/index` for the front page, and decoded, which a
+ * `Location` header cannot carry, so the platform `URL` encodes it.
  *
  * ⚠ Always a path, never an absolute URL: Vike's client router makes a full page load of a target
  * that does not start `/`. Nor does it ever start `//`, which would name a host.
@@ -259,7 +260,7 @@ export function localeRedirectUrl(href: string, locale: Locale, path: string): s
   // answer.
   const url = new URL(href, 'http://localhost')
 
-  url.pathname = localePath(locale, path)
+  url.pathname = localePath(locale, normalizeContentPath(path))
 
   return `${url.pathname.replace(/^\/{2,}/, '/')}${url.search}${url.hash}`
 }

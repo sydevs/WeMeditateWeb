@@ -1,8 +1,9 @@
 import type { PageContextServer } from 'vike/types'
 import { redirect } from 'vike/abort'
 import type { Locale } from '@/types/sahajcloud'
-import { localeRedirectUrl, normalizeContentPath } from '@/lib/urls/urls'
+import { localeRedirectUrl } from '@/lib/urls/urls'
 import { loadLivePreview } from './live-preview'
+import { loadSiteContext } from './site-context'
 
 /**
  * Redirects to this same address in `target`, keeping the query string. Does nothing where the
@@ -16,11 +17,14 @@ export async function redirectToLocale(
   pageContext: PageContextServer,
   target: Locale,
 ): Promise<void> {
+  // Its 404 for a locale the site does not offer comes before any redirect.
+  await loadSiteContext(pageContext)
+
   const preview = await loadLivePreview(pageContext)
 
   if (preview.active || pageContext.locale === target) return
 
-  const path = normalizeContentPath(pageContext.urlPathname)
+  const { urlParsed, urlPathname } = pageContext
 
-  throw redirect(localeRedirectUrl(pageContext.urlParsed.href, target, path), 302)
+  throw redirect(localeRedirectUrl(urlParsed.href, target, urlPathname), 302)
 }
