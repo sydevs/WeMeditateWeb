@@ -25,6 +25,9 @@ interface LinkProps extends Omit<ComponentProps<'a'>, 'color' | 'href' | 'target
    */
   variant?: ControlVariant
 
+  /** Its height and padding, as on `Button`, where it has a `variant` to draw. */
+  size?: 'sm' | 'md' | 'lg'
+
   /**
    * Opens it in a new tab, with the security attributes and the screen-reader announcement that
    * go with one. A prop rather than auto-detection, because `Link` cannot read the request's
@@ -57,6 +60,7 @@ export function Link({
   href,
   color = 'neutral',
   variant,
+  size = 'md',
   locale,
   external = false,
   className = '',
@@ -89,7 +93,7 @@ export function Link({
     ? controlSurface({
         color,
         variant,
-        size: variant === 'floating' ? 'lg' : 'md',
+        size: variant === 'floating' ? 'lg' : size,
         radius: 'sm',
         className,
       })

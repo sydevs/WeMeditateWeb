@@ -54,7 +54,7 @@ export function ErrorFallback({
     </Button>
   )
   const backToHome = (
-    <Link key="back-to-home" className="text-small-strong" color={color} href="/" variant="link">
+    <Link key="back-to-home" color={color} href="/" size="sm" variant="link">
       {t('errors.general.back_to_home')}
     </Link>
   )
