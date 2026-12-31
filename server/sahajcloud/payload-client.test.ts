@@ -14,33 +14,35 @@ vi.mock('./context', () => ({
   }),
 }))
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+/** Stubs global fetch with one JSON response, and silences the client's logging. */
+function stubSahajCloudResponse(status: number, body: unknown) {
+  vi.spyOn(console, 'log').mockImplementation(() => {})
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+
+  const fetchMock = vi.fn(
+    async (_url: string) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+  )
+
+  vi.stubGlobal('fetch', fetchMock)
+
+  return fetchMock
+}
+
 /**
  * Pins the upstream contract this client depends on: @payloadcms/sdk throws on
  * a non-OK response instead of resolving `undefined`. The repo carried a
  * `validateSDKResponse` guard for the era when it did not (payload#14495).
  */
 describe('a non-OK SahajCloud response', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.restoreAllMocks()
-  })
-
-  /** Stubs global fetch with one non-OK JSON response, and silences the client's logging. */
-  function stubSahajCloudResponse(status: number, body: unknown) {
-    vi.spyOn(console, 'log').mockImplementation(() => {})
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        async () =>
-          new Response(JSON.stringify(body), {
-            status,
-            headers: { 'Content-Type': 'application/json' },
-          }),
-      ),
-    )
-  }
-
   it('rejects with a PayloadSDKError instead of resolving undefined', async () => {
     stubSahajCloudResponse(400, { errors: [{ message: 'The following field is invalid: select' }] })
 
@@ -59,5 +61,27 @@ describe('a non-OK SahajCloud response', () => {
 
     expect((error as PayloadSDKError).status).toBe(503)
     expect(detectErrorType(error)).toBe(ErrorType.SERVER)
+  })
+})
+
+/**
+ * Pins how a read turns Payload's fallback to English off. An SDK that dropped the falsy value
+ * would answer the English title with no error, and no lecture would ever redirect.
+ */
+describe('a read with Payload’s fallback off', () => {
+  it('sends fallback-locale=false, which Payload reads as no fallback', async () => {
+    const fetchMock = stubSahajCloudResponse(200, { id: 1 })
+
+    await createPayloadClient().findByID({
+      collection: 'lectures',
+      id: '1',
+      locale: 'de',
+      fallbackLocale: false,
+    })
+
+    const url = new URL(fetchMock.mock.calls[0][0])
+
+    expect(url.searchParams.get('locale')).toBe('de')
+    expect(url.searchParams.get('fallback-locale')).toBe('false')
   })
 })

@@ -22,7 +22,10 @@ export interface LectureData {
  * (/lectures/:id) and embed (/lectures/:id/embed) routes so the two stay in
  * lockstep. Throws a 404 for an invalid id or a missing lecture.
  */
-export async function loadLecture(pageContext: PageContextServer): Promise<LectureData> {
+export async function loadLecture(
+  pageContext: PageContextServer,
+  options: { fallbackLocale?: false } = {},
+): Promise<LectureData> {
   const { locale, routeParams } = pageContext
 
   let id: string
@@ -38,7 +41,12 @@ export async function loadLecture(pageContext: PageContextServer): Promise<Lectu
   // editor see a save they just made.
   const preview = await loadLivePreview(pageContext)
 
-  const lecture = await getLecture({ id, locale, ...previewArgs(preview) })
+  const lecture = await getLecture({
+    id,
+    locale,
+    ...options,
+    ...previewArgs(preview),
+  })
 
   if (!lecture) {
     throw render(404, `Lecture with ID "${id}" not found.`)

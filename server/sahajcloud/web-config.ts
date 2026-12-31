@@ -3,7 +3,7 @@
 import { createPayloadClient } from './payload-client'
 import { warnOnce } from '@/server/error-utils'
 import type { Locale, NavPage, WebConfig } from '@/types/sahajcloud'
-import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales'
+import { offeredLocales } from '@/lib/i18n/locales'
 import { withRetryUnlessPreview } from './query'
 import { WEB_CONFIG_POPULATE, WEB_CONFIG_SELECT } from './selects'
 
@@ -88,14 +88,9 @@ export async function getWebConfig(options: { locale?: Locale } = {}): Promise<W
       })
     }
 
-    // An unconfigured global offers English only. Never return an empty
-    // set: `loadSiteContext` 404s any locale outside it, so an empty
-    // array would 404 the whole site, English included.
-    const availableLocales = (config.availableLocales ?? []).filter(isLocale)
-
     return {
       ...config,
-      availableLocales: availableLocales.length > 0 ? availableLocales : [DEFAULT_LOCALE],
+      availableLocales: offeredLocales(config.availableLocales),
       // A bare id is an unpublished home page, logged above. Passed through it
       // would render `/` blank with a 200; `null` lets the route 404.
       homePage: typeof config.homePage === 'object' ? config.homePage : null,

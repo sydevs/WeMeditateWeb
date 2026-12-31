@@ -1,6 +1,8 @@
 import type { PageContextServer } from 'vike/types'
 import type { WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
+import { redirectToLocale } from '@/server/locale-redirect'
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { loadLecture, type LectureData } from '@/pages/lectures/[id]/_lecture'
 import { lectureSeo, seoRoute } from '@/lib/seo/content-seo'
 import { resolveLecture } from '@/lib/content/lecture-shape'
@@ -25,7 +27,14 @@ export interface LecturePageData extends LectureData {
  * (RelatedContentLoader, which the template draws under the player).
  */
 export async function data(pageContext: PageContextServer): Promise<LecturePageData> {
-  const [base, site] = await Promise.all([loadLecture(pageContext), loadSiteContext(pageContext)])
+  // `title` is the one localized field a lecture has (SahajCloud's Lectures.ts). Read with Payload's
+  // fallback off, it comes back empty where nobody has translated the lecture.
+  const [base, site] = await Promise.all([
+    loadLecture(pageContext, { fallbackLocale: false }),
+    loadSiteContext(pageContext),
+  ])
+
+  if (!base.lecture.title?.trim()) await redirectToLocale(pageContext, DEFAULT_LOCALE)
 
   return {
     ...base,

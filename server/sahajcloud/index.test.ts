@@ -194,6 +194,21 @@ describe('getWebConfig unresolved-reference reporting', () => {
   })
 })
 
+describe('getWebConfig availableLocales', () => {
+  it.each([
+    ['keeps a list that has English in the editor’s own order', ['fr', 'en'], ['fr', 'en']],
+    ['adds English to a list without it, so a redirect to English lands', ['fr'], ['en', 'fr']],
+    ['offers English alone where nothing is configured', null, ['en']],
+    ['drops a code this site has no locale for', ['en', 'zz'], ['en']],
+  ])('%s', async (_what, availableLocales, offered) => {
+    const findGlobal = vi.fn().mockResolvedValue({ id: 1, availableLocales })
+
+    vi.mocked(createPayloadClient).mockReturnValue({ findGlobal } as never)
+
+    expect((await getWebConfig({ locale: 'en' })).availableLocales).toEqual(offered)
+  })
+})
+
 describe('getWebConfig homePage', () => {
   it('is null when the home page is unpublished, so `/` 404s instead of rendering blank', async () => {
     const findGlobal = vi.fn().mockResolvedValue({ id: 1, homePage: 7 })
@@ -618,6 +633,19 @@ describe('every custom-endpoint read', () => {
 
 describe('getLecture', () => {
   beforeEach(resetReadState)
+
+  it('turns Payload’s fallback off only where the caller asks', async () => {
+    const findByID = vi.fn().mockResolvedValue({ id: 5, type: 'full', title: 'Talk' })
+
+    vi.mocked(createPayloadClient).mockReturnValue({ findByID } as never)
+
+    await getLecture({ id: '5', locale: 'de', fallbackLocale: false })
+    await getLecture({ id: '5', locale: 'de' })
+
+    expect(findByID).toHaveBeenCalledTimes(2)
+    expect(findByID.mock.calls[0][0]).toMatchObject({ locale: 'de', fallbackLocale: false })
+    expect(findByID.mock.calls[1][0].fallbackLocale).toBeUndefined()
+  })
 
   /** A clip whose parent lecture came back as a bare id: no HLS source to play. */
   function orphanClip(id: number) {

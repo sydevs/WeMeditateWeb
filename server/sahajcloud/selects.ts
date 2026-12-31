@@ -199,8 +199,12 @@ export const WEB_CONFIG_POPULATE = {
  */
 export const MEDITATION_INDEX_SELECT = { title: true } satisfies MeditationsSelect<true>
 
-/** Fields rendered for a Meditation (MeditationTemplate) plus draft status. */
+/**
+ * Fields rendered for a Meditation (MeditationTemplate) plus draft status. `locale` is not
+ * rendered: it is the language the recording was made in, which the full route sends a reader to.
+ */
 export const MEDITATION_SELECT = {
+  locale: true,
   url: true,
   filename: true,
   title: true,

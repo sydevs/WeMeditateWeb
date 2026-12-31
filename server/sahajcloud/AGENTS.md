@@ -101,9 +101,14 @@ one locale rather than localizing its fields, so `?locale=fr&where[id][in]=…` 
 `locale=en` finds only the English ones. `getMeditationsByIds` in [meditations.ts](meditations.ts) is
 the reader, and it selects only unlocalized fields, so nothing it reads comes back as a map.
 
+To ask whether one localized field is written in the requested locale, do not read twice: pass
+`fallbackLocale: false` to `getDocumentById` / `getLecture`. Only for a route that redirects on the
+answer, because it blanks every other unwritten field in that read too.
+
 **Only `pages` (and `app-cards`) carry the map.** `meditations` returns `_status` as a plain
-string and `lectures` omits it; neither makes a per-locale claim, so `advertisedLocales`
-(`lib/seo/hreflang.ts`) answers an empty list.
+string and `lectures` omits it; neither claims a translation in a `hreflang` cluster, so
+`advertisedLocales` (`lib/seo/hreflang.ts`) answers an empty list. Their addresses still redirect
+by language ([server/AGENTS.md](../AGENTS.md#an-address-with-no-translation-redirects)).
 
 The API enforces it too: a read at a locale the page is not published in returns **zero docs**,
 not a fallback. So a page renders only in a locale it is published in, and its canonical is

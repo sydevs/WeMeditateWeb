@@ -9,7 +9,7 @@
 import { expect } from 'vitest'
 import { JSDOM } from 'jsdom'
 import { type Locale } from '@/types/sahajcloud'
-import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
+import { DEFAULT_LOCALE, offeredLocales } from '@/lib/i18n/locales'
 import { ErrorType } from '@/lib/errors/error-type'
 
 /** Resolved base URL of the preview (or fallback) to smoke-test against. */
@@ -29,6 +29,7 @@ function getBaseUrl(): string {
 export interface PageResult {
   status: number
   finalUrl: string
+  /** Absolute: a relative `Location`, which is what this site sends, is resolved against `finalUrl`. */
   location: string | null
   contentType: string
   headers: Headers
@@ -48,11 +49,12 @@ export async function fetchPage(
   })
   // A 3xx response (redirect: 'manual') has no useful body. Guard the read.
   const html = res.status >= 300 && res.status < 400 ? '' : await res.text()
+  const location = res.headers.get('location')
 
   return {
     status: res.status,
     finalUrl: res.url,
-    location: res.headers.get('location'),
+    location: location && new URL(location, res.url).href,
     contentType: res.headers.get('content-type') ?? '',
     headers: res.headers,
     html,
@@ -419,14 +421,11 @@ export async function discoverFromSahajCloud(): Promise<SahajCloudSamples | null
   const lecture = await firstDoc(`lectures?${lectureQuery}`)
   const config = await getJson('globals/wm-web-config?depth=0&select[availableLocales]=true')
   const locales = config?.availableLocales
-  const offered = Array.isArray(locales) ? locales.filter((l) => typeof l === 'string') : []
 
   return {
     pageSlug: typeof page?.slug === 'string' ? page.slug : null,
     meditationId: meditation?.id != null ? String(meditation.id) : null,
     lectureId: lecture?.id != null ? String(lecture.id) : null,
-    // Same normalisation as `getWebConfig`: an unconfigured global offers
-    // the default locale, and that is the locale set the Worker serves.
-    availableLocales: offered.length > 0 ? offered : [DEFAULT_LOCALE],
+    availableLocales: offeredLocales(Array.isArray(locales) ? locales : null),
   }
 }
