@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { SURFACES } from '@/components/storybook/StorySurface'
 import { buildTheme, cssRule } from '@/tests/guards/_source-scan'
 import {
   colorOn,
@@ -49,6 +50,12 @@ describe('surfaces', () => {
     const ground = GROUNDS[surface]
 
     expect(contrast(over(colorOn(surface, name) ?? '', ground), ground)).toBeGreaterThanOrEqual(bar)
+  })
+
+  // Storybook's backgrounds menu is a value, not a stylesheet, so its dark entry restates this
+  // ground by hand.
+  it('are the background a dark story draws behind the component', () => {
+    expect(SURFACES.dark.value).toBe(GROUNDS.dark)
   })
 
   // `Playlist`'s playing row paints `surface-brand` and declares `surface-dark` on it, so every
