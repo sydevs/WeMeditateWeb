@@ -19,9 +19,7 @@ export function SkipLink() {
     <Link
       className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-fg focus:shadow-lg"
       href={`#${MAIN_CONTENT_ID}`}
-      // Landing on `<main>` is what this control is for, so focus moves here rather than being
-      // left to the browser's fragment navigation. `<main>` already carries the `tabIndex={-1}`
-      // the route announcer focuses it by.
+      // `<main>` is focusable only through the `tabIndex={-1}` the route announcer gives it.
       onClick={(event) => {
         const main = document.getElementById(MAIN_CONTENT_ID)
 

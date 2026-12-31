@@ -40,10 +40,6 @@ export function shouldBlockPreviewLink(rawHref: string | null | undefined): bool
  * Make every link inert while a live-preview session is open, so an editor can read and scroll
  * without the iframe navigating away from the document being edited.
  *
- * A capture-phase listener on `window`, so a blocked anchor is refused before any document-level
- * handler sees the click. `auxclick` too, because that is where browsers fire middle-click. Only
- * `<a>` is touched, so `<button>` and the media controls keep working.
- *
  * Any open session guards, scoped or not: a translations preview is still an iframe that must not
  * navigate away. Off-preview no listener is attached at all.
  */
@@ -63,8 +59,8 @@ export function useLivePreviewLinkGuard(): void {
 
       if (!shouldBlockPreviewLink(anchor.getAttribute('href'))) return // #hash: allow
 
-      // `preventDefault()` is what cancels the navigation. `stopPropagation()` keeps any other
-      // document-level handler from acting on a click this guard has already refused.
+      // `stopPropagation()` is deliberate, not load-bearing today: nothing else here listens on
+      // `document`. An editor's click must not navigate, whatever a later handler checks.
       event.preventDefault()
       event.stopPropagation()
     }
