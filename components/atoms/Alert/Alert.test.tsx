@@ -24,17 +24,20 @@ describe('<Alert>', () => {
   })
 
   // The guard in tests/guards/text-contrast reads one source line, and the recipe names the fill
-  // and the text it carries on two.
-  it('clears 4.5:1 for every message on its tint', () => {
-    for (const status of ['success', 'notice', 'failure'] as const) {
-      const html = renderToStaticMarkup(<Alert description="x" status={status} />)
-      const found = pairs(html)
+  // and the text it carries on two. The `icon:` prefix is stripped because `pairs` passes over a
+  // glyph's own colour, and here the glyph's colour is the recipe's.
+  it.each([
+    ['success', ['strong', 'brand']],
+    ['notice', ['strong']],
+    ['failure', ['strong', 'error']],
+  ] as const)('clears 4.5:1 for every colour %s draws on its tint', (status, expected) => {
+    const found = pairs(
+      renderToStaticMarkup(<Alert description="x" status={status} />).replaceAll('icon:', ''),
+    )
 
-      // The message, and the icon.
-      expect(found.length, status).toBe(2)
-      for (const { text, fill, ratio } of found) {
-        expect(ratio, `${text} on ${fill}`).toBeGreaterThanOrEqual(4.5)
-      }
+    expect(found.map(({ text }) => text)).toEqual([...expected])
+    for (const { text, fill, ratio } of found) {
+      expect(ratio, `${text} on ${fill}`).toBeGreaterThanOrEqual(4.5)
     }
   })
 })

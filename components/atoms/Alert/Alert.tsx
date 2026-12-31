@@ -7,16 +7,17 @@ import { tv } from '@/lib/styles/tv'
 const alert = tv({
   base: 'flex items-center gap-items rounded-card p-4 text-start text-small text-strong',
   variants: {
+    // `icon:` reaches the `Glyph`'s own `data-icon`, so the recipe paints it: `notice` takes the
+    // base's `text-strong` by inheritance.
     status: {
-      success: 'bg-teal-tint-20',
+      success: 'bg-teal-tint-20 icon:text-brand',
       notice: 'bg-surface-soft',
-      failure: 'bg-coral/20',
+      failure: 'bg-coral/20 icon:text-error',
     },
   },
 })
 
 const ICON = { success: CircleCheck, notice: Info, failure: CircleAlert }
-const ICON_COLOR = { success: 'text-brand', notice: 'text-strong', failure: 'text-error' }
 
 export interface AlertProps {
   /** The bold first line. */
@@ -51,7 +52,7 @@ export function Alert({
 
   return (
     <div className={alert({ status, className })} role={status === 'failure' ? 'alert' : 'status'}>
-      <Glyph className={`text-[1.25rem] ${ICON_COLOR[status]}`} icon={ICON[status]} />
+      <Glyph className="text-[1.25rem]" icon={ICON[status]} />
       <div className="min-w-0 flex-1">
         {title && <Title className="mb-1 text-body-strong">{title}</Title>}
         {description && <p>{description}</p>}
