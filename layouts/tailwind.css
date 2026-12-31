@@ -147,10 +147,12 @@
   --text-placeholder: #ffffffcc;
   /* A field or a chip shows the dark ground through, so its white text stays readable. */
   --surface-main: transparent;
-  --surface-soft: var(--white-tint-20);
   --surface-faint: var(--white-tint-10);
+  /* A glyph only, so SC 1.4.11's 3:1 is the bar this one answers. */
   --surface-placeholder: var(--white-tint-20);
-  --surface-track: var(--white-tint-20);
+  /* These two carry a white label, and lightening the ground leaves it at 3.99:1 — SC 1.4.3 wants 4.5. */
+  --surface-soft: var(--grey-tint-1000at20);
+  --surface-track: var(--grey-tint-1000at20);
   --border-control: var(--white-tint-70);
   --border-soft: var(--white-tint-20);
   --border-brand: var(--white);

@@ -50,6 +50,20 @@ describe('surfaces', () => {
 
     expect(contrast(over(colorOn(surface, name) ?? '', ground), ground)).toBeGreaterThanOrEqual(bar)
   })
+
+  // `Button` neutral/flat, `Alert` notice and `EmbedButton`'s snippet box all put `text-strong` on
+  // these two fills. On a dark ground a fill that lightens drops that pair under the bar.
+  it.each(
+    (['light', 'dark'] as SurfaceName[]).flatMap((surface) =>
+      ['surface-soft', 'surface-track'].map((fill) => [fill, surface] as const),
+    ),
+  )('clear 4.5:1 for text-strong on %s on %s', (fill, surface) => {
+    const painted = over(colorOn(surface, fill) ?? '', GROUNDS[surface])
+
+    expect(
+      contrast(over(colorOn(surface, 'text-strong') ?? '', painted), painted),
+    ).toBeGreaterThanOrEqual(4.5)
+  })
 })
 
 describe('surface-main', () => {
