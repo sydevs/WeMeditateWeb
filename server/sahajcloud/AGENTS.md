@@ -94,17 +94,16 @@ Use it only for a locale-agnostic fact. Today there is one: which locales a page
 is a second read, not a replacement.
 
 To ask whether one localized field is written in the requested locale, do not read twice: pass
-`fallbackLocale: 'none'` to `getDocumentById` / `getLecture`, which sends `fallback-locale=none`,
-and an unwritten field comes back empty. Pass the string: the SDK spells `false` as
-`fallback-locale=false`, a locale code. Only for a route that redirects on the answer, because it
-also blanks every other localized field in the read.
+`fallbackLocale: false` to `getDocumentById` / `getLecture`, which turns Payload's fallback to
+English off, and an unwritten field comes back empty. Only for a route that redirects on the
+answer, because it also blanks every other localized field in the read.
 
 **Only `pages` (and `app-cards`) carry the map.** `meditations` returns `_status` as a plain
 string and `lectures` omits it; neither claims a translation in a `hreflang` cluster, so
 `advertisedLocales` (`lib/seo/hreflang.ts`) answers an empty list. That is not silence about
 language: a meditation's address redirects to its recording's, and a lecture with no title in the
 requested locale redirects to English
-([server/AGENTS.md](../AGENTS.md#an-untranslated-address-falls-back-to-english-in-one-step)).
+([server/AGENTS.md](../AGENTS.md#an-address-with-no-translation-redirects)).
 
 The API enforces it too: a read at a locale the page is not published in returns **zero docs**,
 not a fallback. So a page renders only in a locale it is published in, and its canonical is
