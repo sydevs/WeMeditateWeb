@@ -70,11 +70,9 @@ interface DeadUtility {
 }
 
 /**
- * The regions where a component writes CSS rather than classes: inside a class's `[…]`
- * (`transition-[color,border-color]`), in an inline `<style>` block
- * `stroke-width` is a property name, and a `style` prop holds CSS values under watched roots, whose
- * keys React spells in camelCase. Non-greedy to the first `}}`, which can only end the prop early —
- * a `}}` the object does not close cannot exist before the one that does.
+ * Where a component writes CSS rather than classes: inside a class's `[…]`, in a `<style>` block,
+ * and in a `style` prop. The last stops at the first `}}`, which can only end the prop early: a
+ * `}}` the object does not close cannot exist before the one that does.
  */
 const CSS_REGIONS = [
   /-\[[^\]\s]*\]/g,
