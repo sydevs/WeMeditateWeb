@@ -56,7 +56,7 @@ describe('Button classes', () => {
     )
 
     expect(floating).toContain('shadow-2xl')
-    expect(floating).not.toContain('shadow-lg')
+    expect(floating).not.toContain('shadow-tile')
     expect(floating).not.toContain('border')
   })
 
@@ -86,7 +86,10 @@ describe('Button classes', () => {
             <Button color={color} variant={variant}>
               Go
             </Button>,
-          ).filter((name) => /(?:text|border|bg)-(?:white|grey|teal|coral)/.test(name)),
+          )
+            // A see-through tint, so it suits any surface.
+            .filter((name) => name !== 'aria-pressed:bg-teal-tint-20')
+            .filter((name) => /(?:text|border|bg)-(?:white|grey|teal|coral)/.test(name)),
         ).toEqual([])
       }
     }
@@ -100,6 +103,19 @@ describe('Button icon', () => {
     expect(openTag(html, 'svg')).toContain('data-icon=""')
     expect(openTag(html, 'svg')).toContain('aria-hidden="true"')
     expect(html.indexOf('<svg')).toBeLessThan(html.indexOf('Listen'))
+  })
+
+  // The design's two actions end in their glyph. The order is CSS alone, so the markup is the same.
+  it('draws the glyph after the label of a floating or a link button', () => {
+    for (const variant of VARIANTS) {
+      const trailing = classes(
+        <Button icon={Play} variant={variant}>
+          Listen
+        </Button>,
+      ).includes('icon:order-last')
+
+      expect(trailing, variant).toBe(variant === 'floating' || variant === 'link')
+    }
   })
 
   // One string is the hint a sighted visitor reads and the name a screen reader speaks.

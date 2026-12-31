@@ -166,6 +166,12 @@ glyph that carries meaning with no control around it takes `role="img"` and an `
 `Button` runs an action and takes no `href`: anything that navigates is a `Link`, which takes the
 same `color` and `variant`. Never nest one inside the other.
 
+**A page's main action is `floating`, and a form's is `solid`** (owner decision, 2026-12-31). The
+design draws a white block for a page and draws no form, so the teal Submit is this site's own.
+`link` is the quieter action beside either. A `floating` or `link` button ends in its glyph, and a
+`Link` in those looks adds its own arrow. A choice that is on or off is `bordered` with
+`aria-pressed`.
+
 An `iconOnly` button draws its glyph alone. Its label is still its `children`, a string: it becomes
 the hover hint and the screen-reader name, so the type refuses a second `aria-label`. That makes
 the label visible text, declared in `lib/i18n/schema.json` and never under `a11y`.

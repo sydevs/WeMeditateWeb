@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
+import type { ControlVariant } from '@/components/atoms/props'
 import { Link } from './Link'
 
 const COLORS = ['primary', 'coral', 'neutral'] as const
@@ -191,6 +192,22 @@ describe('<Link> transition', () => {
 
       expect(html, color).toContain('transition-colors')
     }
+  })
+})
+
+describe('<Link> arrow', () => {
+  it('ends the two looks that lead to a page in an arrow, and no other', () => {
+    const arrow = (variant?: ControlVariant) =>
+      renderToStaticMarkup(
+        <Link href="/about" variant={variant}>
+          About
+        </Link>,
+      ).includes('<svg')
+
+    expect(arrow('floating')).toBe(true)
+    expect(arrow('link')).toBe(true)
+    expect(arrow('flat')).toBe(false)
+    expect(arrow()).toBe(false)
   })
 })
 

@@ -306,7 +306,13 @@ export function FormBuilder({ form }: FormBuilderProps) {
         )}
 
         <div className="mt-8">
-          <Button className="min-w-32" color="primary" loading={isSubmitting} type="submit">
+          <Button
+            className="min-w-32"
+            color="primary"
+            loading={isSubmitting}
+            size="lg"
+            type="submit"
+          >
             {form.submitButtonLabel || t('forms.general.submit')}
           </Button>
         </div>

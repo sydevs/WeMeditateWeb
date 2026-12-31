@@ -12,21 +12,27 @@ import { tv, type VariantProps } from '@/lib/styles/tv'
  *
  * A control that paints its own ground names a base colour (`grey-900`), because it looks the same
  * everywhere. The rest name a job (`text-soft`), which turns white on a dark surface.
+ *
+ * `floating` and `link` are the design's own two actions, a white block and a line of text, and
+ * both draw their glyph after the label.
  */
 export const controlSurface = tv({
-  base: 'relative inline-flex cursor-pointer items-center justify-center gap-inline font-sans whitespace-nowrap transition-colors duration-200 focus-ring touch-target-overlay',
+  base: 'relative inline-flex cursor-pointer items-center justify-center gap-inline font-sans whitespace-nowrap transition duration-200 focus-ring touch-target-overlay',
   variants: {
     color: { primary: '', coral: '', neutral: '' },
     variant: {
-      solid: '',
-      flat: '',
-      bordered: 'border bg-transparent',
-      /** A control lifted off whatever moves behind it. */
-      floating: 'border bg-white shadow-button',
+      solid: 'active:scale-98',
+      flat: 'active:scale-98',
+      /** With `aria-pressed`, a choice that is on or off. */
+      bordered:
+        'border bg-transparent active:scale-98 aria-pressed:border-brand aria-pressed:bg-teal-tint-20 aria-pressed:text-strong',
+      /** The design's main action: white, and lifted off the page or picture behind it. */
+      floating:
+        'border border-grey-300 bg-white text-grey-800 shadow-tile hover:shadow-button active:scale-98 icon:order-last',
       /** No fill until hovered, for a control in a row of them. */
       ghost: 'bg-transparent',
       /** Text that reads as a link. */
-      link: 'bg-transparent hover:underline',
+      link: 'bg-transparent hover:underline icon:order-last',
     },
     // `touch-target-overlay` gives a short or narrow button its 44px, but two
     // overlays that meet take each other's clicks, so a labelled button is
@@ -34,7 +40,7 @@ export const controlSurface = tv({
     size: {
       sm: 'h-8 px-3 text-small-strong pointer-coarse:h-11',
       md: 'h-10 px-inset-control text-body-strong pointer-coarse:h-11',
-      lg: 'h-12 px-6 text-title-s',
+      lg: 'h-14 px-6 text-body-strong',
     },
     radius: { sm: 'rounded-control', full: 'rounded-full' },
     iconOnly: { true: 'shrink-0 px-0', false: '' },
@@ -42,8 +48,8 @@ export const controlSurface = tv({
   compoundVariants: [
     {
       color: 'primary',
-      variant: ['solid', 'floating'],
-      class: 'border-transparent bg-surface-brand text-on-dark hover:bg-teal/90',
+      variant: 'solid',
+      class: 'bg-surface-brand text-on-dark hover:bg-teal/90',
     },
     {
       color: 'coral',
@@ -70,15 +76,14 @@ export const controlSurface = tv({
       variant: 'flat',
       class: 'bg-surface-soft text-strong hover:bg-surface-track',
     },
+    // On a floating control the colour tints the glyph, and the label stays grey.
+    { color: 'primary', variant: 'floating', class: 'icon:text-teal' },
+    { color: 'coral', variant: 'floating', class: 'icon:text-coral' },
+    // The design draws its main action at one size.
     {
-      color: 'coral',
       variant: 'floating',
-      class: 'border-coral text-grey-900 hover:bg-grey-200',
-    },
-    {
-      color: 'neutral',
-      variant: 'floating',
-      class: 'border-grey-300 text-grey-900 hover:bg-grey-200',
+      iconOnly: false,
+      class: 'h-14 gap-4 px-6 text-body-strong pointer-coarse:h-14 icon:text-[1rem]',
     },
     {
       color: 'primary',
@@ -106,7 +111,7 @@ export const controlSurface = tv({
     // size on a touch screen and the overlay takes the clicks.
     { iconOnly: true, size: 'sm', class: 'w-8 pointer-coarse:h-8' },
     { iconOnly: true, size: 'md', class: 'w-10 pointer-coarse:h-10' },
-    { iconOnly: true, size: 'lg', class: 'w-12' },
+    { iconOnly: true, size: 'lg', class: 'size-12' },
   ],
 })
 
@@ -133,7 +138,7 @@ type ButtonContent =
   | {
       /** The label. */
       children: ReactNode
-      /** A glyph drawn before the label, at the size that goes with `size`. */
+      /** A glyph beside the label, at the size that goes with `size`. */
       icon?: IconType
       /** Draws the glyph alone. The label becomes its tooltip and its screen-reader name. */
       iconOnly?: false
@@ -157,9 +162,9 @@ const SPINNER_SIZE = {
 } as const
 
 /**
- * The site's one control, a `<button>`: it runs an action. `solid` is a screen's main action,
- * `flat` and `bordered` are secondary, `ghost` sits in a row of controls, `floating` over a
- * picture, and `link` reads as text. For anything that navigates, use `Link`, which takes the
+ * The site's one control, a `<button>`: it runs an action. `floating` is a page's main action and
+ * `link` the quieter one beside it. `solid` sends a form, `bordered` with `aria-pressed` is a
+ * choice, `ghost` sits in a row of controls. For anything that navigates, use `Link`, which takes the
  * same looks.
  */
 export function Button({

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Code, Play } from 'lucide-react'
+import { Code, Music, Play } from 'lucide-react'
 import { userEvent, within } from 'storybook/test'
 
 import { Button } from '@/components/atoms/Button'
@@ -8,15 +8,18 @@ import { MATRIX_SHEET, VariantGrid } from '@/components/storybook'
 
 const meta = {
   component: Button,
-  args: { children: 'Submit', color: 'primary' },
+  args: { children: 'Start meditation', color: 'primary' },
 } satisfies Meta<typeof Button>
 
 export default meta
 
 type Story = StoryObj<typeof meta>
 
-/** A form's one main action. */
-export const Default: Story = {}
+/** A page's main action, on white or over a painting. */
+export const Default: Story = { args: { icon: Play, variant: 'floating' } }
+
+/** A form's one main action, filled so that it is easy to find below the fields. */
+export const Submit: Story = { args: { children: 'Submit', size: 'lg' } }
 
 /** A player's transport control: the glyph alone, in a circle. Its label is its name. */
 export const IconOnly: Story = {
@@ -40,7 +43,12 @@ export const Hint: Story = {
 }
 
 /** While a form sends: the label stays, so the button keeps its width, and it takes no press. */
-export const Loading: Story = { args: { loading: true } }
+export const Loading: Story = { args: { children: 'Submit', loading: true, size: 'lg' } }
+
+/** A choice that is on or off, one of a row: the music library's filters. */
+export const Pressed: Story = {
+  args: { 'aria-pressed': true, children: 'Strings', icon: Music, size: 'sm', variant: 'bordered' },
+}
 
 /** A quiet action beside the content it acts on, with a glyph before its label: a player's Embed. */
 export const Quiet: Story = {

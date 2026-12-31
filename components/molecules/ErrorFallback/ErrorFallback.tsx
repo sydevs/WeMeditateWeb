@@ -1,5 +1,5 @@
-import { House, RotateCw } from 'lucide-react'
-import { Alert, Button, Glyph, Link } from '@/components/atoms'
+import { RotateCw } from 'lucide-react'
+import { Alert, Button, Link } from '@/components/atoms'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
 import { isSafeHttpUrl } from '@/lib/urls/urls'
 import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'
@@ -55,7 +55,6 @@ export function ErrorFallback({
   )
   const backToHome = (
     <Link key="back-to-home" className={wayOutText} href="/" variant="link">
-      <Glyph className="text-[1rem]" icon={House} />
       {t('errors.general.back_to_home')}
     </Link>
   )

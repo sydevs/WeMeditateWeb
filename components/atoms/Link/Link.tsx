@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { controlSurface } from '@/components/atoms/Button'
+import { Glyph } from '@/components/atoms/Icons'
 import type { ColorRole, ControlVariant } from '@/components/atoms/props'
 import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
@@ -18,8 +20,8 @@ interface LinkProps extends Omit<ComponentProps<'a'>, 'color' | 'href' | 'target
   color?: ColorRole
 
   /**
-   * Draws it as a `Button` of that look, for a call to action that navigates. Left out, it reads
-   * as text.
+   * Draws it as a `Button` of that look, for a call to action that navigates. `floating` and
+   * `link` end in an arrow. Left out, it reads as text.
    */
   variant?: ControlVariant
 
@@ -110,6 +112,9 @@ export function Link({
       {...props}
     >
       {children}
+      {(variant === 'floating' || variant === 'link') && (
+        <Glyph className="text-[1rem]" icon={ChevronRight} />
+      )}
       {suffix && !ariaLabel && <span className="sr-only">{suffix}</span>}
     </a>
   )

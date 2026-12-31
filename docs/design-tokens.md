@@ -81,6 +81,9 @@ All of it is in `layouts/tailwind.css`, with the reason beside each value.
 | `surface-dark` | no token; the prototype has an evening palette of its own | white text over teal | the tokens have a light theme only |
 | `border-error` | not named | same as `text-error` | an invalid field's outline |
 
+The components depart in one place: a form's Submit is filled teal, where every button of the design
+is white. The design's Primary button study draws a teal pill instead, and that choice is open.
+
 Raleway has no fixed-width digits, so a running clock shifts slightly each second. That was accepted
 on 2026-12-31 and raised with the designer.
 

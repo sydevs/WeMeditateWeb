@@ -98,8 +98,8 @@ const fillColor = (name: string): string | null => {
   return hex && over(hex, WHITE, Number(opacity) / 100)
 }
 
-const TEXT = /(?<![\w-])((?:hover:)?)text-([a-z][a-z0-9-]*)(?![\w/-])/g
-const FILL = /(?<![\w-])((?:hover:)?)bg-([a-z][a-z0-9-]*(?:\/\d+)?)(?![\w-])/g
+const TEXT = /(?<![\w-])((?:(?:hover|aria-pressed|icon):)?)text-([a-z][a-z0-9-]*)(?![\w/-])/g
+const FILL = /(?<![\w-])((?:(?:hover|aria-pressed|icon):)?)bg-([a-z][a-z0-9-]*(?:\/\d+)?)(?![\w-])/g
 
 export interface Pair {
   readonly text: string
@@ -108,35 +108,30 @@ export interface Pair {
 }
 
 /**
- * Each text and fill a class list shows together on a white page: at rest, and hovered with what
- * hovering changes.
+ * Each text and fill a class list shows together on a white page: at rest, then hovered and
+ * pressed with what that state changes. A glyph's own colour (`icon:`) is no text.
  */
 export function pairs(classes: string): Pair[] {
-  const named = (pattern: RegExp, resolve: (name: string) => string | null) => {
-    const all = [...classes.matchAll(pattern)]
-      .map(([, state, name]) => ({ hover: state !== '', name, hex: resolve(name) }))
-      .flatMap(({ hex, ...rest }) => (hex ? [{ ...rest, hex }] : []))
+  const named = (pattern: RegExp, resolve: (name: string) => string | null, state: string) =>
+    [...classes.matchAll(pattern)].flatMap(([, prefix, name]) => {
+      const hex = prefix === state ? resolve(name) : null
 
-    return { rest: all.filter(({ hover }) => !hover), hover: all.filter(({ hover }) => hover) }
-  }
-  const texts = named(TEXT, textColor)
-  const fills = named(FILL, fillColor)
-  const between = (some: typeof texts.rest, grounds: typeof fills.rest) =>
-    some.flatMap((text) =>
-      grounds.map((fill) => ({
+      return hex ? [{ name, hex }] : []
+    })
+  const rest = { texts: named(TEXT, textColor, ''), fills: named(FILL, fillColor, '') }
+
+  return ['', 'hover:', 'aria-pressed:'].flatMap((state) => {
+    const texts = named(TEXT, textColor, state)
+    const fills = named(FILL, fillColor, state)
+
+    if (texts.length + fills.length === 0) return []
+
+    return (texts.length > 0 ? texts : rest.texts).flatMap((text) =>
+      (fills.length > 0 ? fills : rest.fills).map((fill) => ({
         text: text.name,
         fill: fill.name,
         ratio: contrast(text.hex, fill.hex),
       })),
     )
-
-  return [
-    ...between(texts.rest, fills.rest),
-    ...(texts.hover.length + fills.hover.length > 0
-      ? between(
-          texts.hover.length > 0 ? texts.hover : texts.rest,
-          fills.hover.length > 0 ? fills.hover : fills.rest,
-        )
-      : []),
-  ]
+  })
 }

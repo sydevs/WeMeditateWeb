@@ -25,9 +25,14 @@ export const External: Story = {
   },
 }
 
-/** A call to action that navigates, drawn as a Button: the error page's way back home. */
+/** A page's main action when it leads to another page. */
 export const AsButton: Story = {
-  args: { href: '/', variant: 'flat', children: 'Back to Home' },
+  args: { color: 'primary', variant: 'floating', children: 'Find a class' },
+}
+
+/** The quieter action beside it, and the error page's way back home. */
+export const Quiet: Story = {
+  args: { color: 'primary', variant: 'link', children: 'Explore other meditations' },
 }
 
 const colors = ['primary', 'coral', 'neutral'] as const

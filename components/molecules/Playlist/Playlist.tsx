@@ -147,11 +147,10 @@ export function Playlist({
               <Button
                 key={filter.id}
                 aria-pressed={selectedFilter === filter.id}
-                color={selectedFilter === filter.id ? 'primary' : 'neutral'}
+                className="h-11 bg-surface-main"
                 icon={filter.icon}
-                radius="full"
                 size="sm"
-                variant={selectedFilter === filter.id ? 'solid' : 'ghost'}
+                variant="bordered"
                 onClick={() => onFilterChange?.(filter.id)}
               >
                 {filter.label}
