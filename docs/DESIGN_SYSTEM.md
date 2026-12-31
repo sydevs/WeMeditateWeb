@@ -40,8 +40,9 @@ lists the names with their light values, and `.surface-dark` in
 `text-faint` (2.71:1) and `text-disabled` are for words nobody has to read. On `surface-soft`,
 `text-soft` falls to 4.19:1, so text there is `text-medium`.
 
-**No product component draws on the dark side yet**, and the tokens have no dark theme: the only
-evidence is the story wrappers. Measure the pair against your own surface before you are the first.
+`Playlist`'s playing row is the only product component on the dark side, and the tokens have no
+dark theme: every other value there is the site's own, measured on `teal`. Measure the pair against
+your own surface before you add the second.
 
 ## Mobile-first and responsive design
 

@@ -32,7 +32,7 @@ classes and the fonts together.
 | `space-16` | `p-4` | Tailwind's own scale: divide by 4 |
 | `radius-card` | `rounded-card` | |
 | `shadow-tile` | `shadow-tile` | |
-| `border-1_5` | `border-1_5` | |
+| `border-1`, `border-1_5`, `border-2` | — | no class: read the variable, as `outline-(length:--border-1_5)` does |
 | `weight-medium`, `line-tight`, `track-caps` | `font-medium`, `leading-tight`, `tracking-caps` | only to change a text style |
 
 - **Nothing else exists.** Tailwind's own colours, text sizes, weights, line heights, tracking,
