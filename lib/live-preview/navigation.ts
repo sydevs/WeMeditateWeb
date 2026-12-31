@@ -40,10 +40,9 @@ export function shouldBlockPreviewLink(rawHref: string | null | undefined): bool
  * Make every link inert while a live-preview session is open, so an editor can read and scroll
  * without the iframe navigating away from the document being edited.
  *
- * A capture-phase listener on `window`, which fires before Vike's client-router click handler — a
- * bubble-phase listener that does not check `defaultPrevented` — so a blocked anchor needs both
- * `preventDefault()` and `stopPropagation()`. `auxclick` too, because that is where browsers fire
- * middle-click. Only `<a>` is touched, so `<button>` and the media controls keep working.
+ * A capture-phase listener on `window`, so a blocked anchor is refused before any document-level
+ * handler sees the click. `auxclick` too, because that is where browsers fire middle-click. Only
+ * `<a>` is touched, so `<button>` and the media controls keep working.
  *
  * Any open session guards, scoped or not: a translations preview is still an iframe that must not
  * navigate away. Off-preview no listener is attached at all.
@@ -64,9 +63,8 @@ export function useLivePreviewLinkGuard(): void {
 
       if (!shouldBlockPreviewLink(anchor.getAttribute('href'))) return // #hash: allow
 
-      // Block native navigation, and stop the event before Vike's
-      // document-level client-router handler can run its client-side
-      // navigation.
+      // `preventDefault()` is what cancels the navigation. `stopPropagation()` keeps any other
+      // document-level handler from acting on a click this guard has already refused.
       event.preventDefault()
       event.stopPropagation()
     }
