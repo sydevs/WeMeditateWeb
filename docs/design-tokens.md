@@ -46,7 +46,10 @@ classes and the fonts together.
 
 ## Port a component from the design
 
-1. Read its notes in the design repo: the prototype's markup and CSS, and each token's `usage`.
+1. Find it in the design repo: `design-system/components/` has studies, and the website prototype
+   has most of the rest. Run `python3 prototypes/website/prototype/build.py --serve` and open
+   `#home--look-ds`, the look that uses the tokens. Read each token's `usage` too. Where a study and
+   the prototype disagree, ask.
 2. Look for the component in [which-component.md](which-component.md) first. Most of the design's
    buttons, fields and notices are an existing atom with a different prop.
 3. Turn each `var(--…)` into its class by the table above. The variables themselves are declared here
@@ -74,8 +77,8 @@ All of it is in `layouts/tailwind.css`, with the reason beside each value.
 | `text-error` | coral, 2.53:1 on white | `#b24529`, 5.56:1 | text needs 4.5:1 |
 | `text-placeholder` | `grey-500`, 1.74:1 | `grey-700`, 4.61:1 | a placeholder is text |
 | `border-control` | `grey-400`, 1.48:1 | `#949494`, 3.03:1 | a field's outline needs 3:1 |
-| `focus-ring` | not drawn | teal; white on dark | keyboard users need one |
-| `surface-dark` | not drawn | white text over teal | the design has a light theme only |
+| `focus-ring` | no token; the prototype draws a 2px teal outline | the same in teal; white on dark | keyboard users need one |
+| `surface-dark` | no token; the prototype has an evening palette of its own | white text over teal | the tokens have a light theme only |
 | `border-error` | not named | same as `text-error` | an invalid field's outline |
 
 Raleway has no fixed-width digits, so a running clock shifts slightly each second. That was accepted

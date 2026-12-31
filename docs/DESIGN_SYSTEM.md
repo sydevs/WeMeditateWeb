@@ -49,7 +49,7 @@ A colour that depends on the background is named by its job, and the nearest `su
 `text-faint` (2.71:1) and `text-disabled` are for words nobody has to read. On `surface-soft`,
 `text-soft` falls to 4.19:1, so text there is `text-medium`.
 
-**No product component draws on the dark side yet**, and the design has no dark theme: the only
+**No product component draws on the dark side yet**, and the tokens have no dark theme: the only
 evidence is the story wrappers. Measure the pair against your own surface before you are the first.
 
 ## Mobile-first and responsive design

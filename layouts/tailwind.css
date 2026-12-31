@@ -111,7 +111,7 @@
   --text-placeholder: var(--grey-700);
   /* `grey-400` is 1.48:1 on white, and a field's outline needs 3:1. This is 3.03:1. */
   --border-control: #949494;
-  /* The design draws no focus indicator. */
+  /* The design has no token for the focus indicator. */
   --focus-ring: var(--teal);
   --focus-ring-offset: var(--white);
 }
@@ -128,7 +128,7 @@
  * `border-control`, `bg-surface-soft`, `focus-ring`), and the nearest `surface-*` ancestor decides
  * the colour; `:root` is light. Only a component that paints a background sets a surface.
  *
- * The design has a light theme only, so these values are the site's own, measured on `teal`, the
+ * The tokens have a light theme only, so these values are the site's own, measured on `teal`, the
  * lightest dark ground there is. White at 70% is 3.90:1 there: enough for an outline or a word
  * nobody must read, and nothing else.
  */
