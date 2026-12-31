@@ -192,6 +192,11 @@ These apply whether or not the matching rule or skill is loaded.
   `engines` floor demands it**. `tests/guards/payload-pins.test.ts` holds the pin and the family,
   never which version, and SahajAtlasWeb's `docs/rules/data-layer.md` states the same rule for the
   other consumer.
+- **`vike-react` is pinned exact, below the first version that demands `vike` 0.5.** 0.6.34
+  peer-requires `vike >= 0.5.0` while `vike` stays on `^0.4.271`, and `pnpm update` takes it on any
+  resolve that does not replay the lockfile — only `pnpm knip` and `pnpm build` refuse it, never the
+  lean gate. `tests/guards/vike-pin.test.ts` holds the pin and the coupling, never which version.
+  Widen it back to a caret in the same PR that moves `vike` to 0.5.
 - **`public/` is shipped by both builds, so nothing site-wide goes in it.** A `robots.txt`,
   `_headers` or `_redirects` there applies to the app and the component library alike, which is why
   the library's crawler refusal lives in `.storybook/static/`
