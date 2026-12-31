@@ -47,15 +47,15 @@ const DEFAULT_MUSIC_VOLUME = 0.4
 // `localeHref` once this app serves wemeditate.com, where `Link` stops treating them as external.
 const WEMEDITATE_DOMAIN = 'wemeditate.com'
 
-// Placeholder image for when no frames are available (teal gradient)
+// Placeholder image for when no frames are available (the design's light green to teal)
 const PLACEHOLDER_IMAGE =
   'data:image/svg+xml,' +
   encodeURIComponent(`
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
     <defs>
       <radialGradient id="g" cx="50%" cy="50%" r="70%">
-        <stop offset="0%" stop-color="#5eead4"/>
-        <stop offset="100%" stop-color="#0d9488"/>
+        <stop offset="0%" stop-color="#c5e0dc"/>
+        <stop offset="100%" stop-color="#1e6c71"/>
       </radialGradient>
     </defs>
     <rect width="400" height="400" fill="url(#g)"/>
