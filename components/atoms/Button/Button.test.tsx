@@ -43,19 +43,19 @@ describe('Button touch target (44x44 minimum)', () => {
 
     expect(icon).toEqual(expect.arrayContaining(['h-10', 'w-10', 'pointer-coarse:h-10', 'px-0']))
     expect(icon).not.toContain('pointer-coarse:h-11')
-    expect(icon).not.toContain('px-4')
+    expect(icon).not.toContain('px-inset-control')
   })
 })
 
 describe('Button classes', () => {
   it('lets a caller replace a class of its own', () => {
     const floating = classes(
-      <Button className="border-0 shadow-2xl" variant="floating">
+      <Button className="border-0 shadow-card" variant="floating">
         Go
       </Button>,
     )
 
-    expect(floating).toContain('shadow-2xl')
+    expect(floating).toContain('shadow-card')
     expect(floating).not.toContain('shadow-tile')
     expect(floating).not.toContain('border')
   })
