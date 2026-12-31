@@ -55,10 +55,12 @@ export function visibleTracks(
     .filter(({ track }) => !selectedFilter || track.tags?.some((tag) => tag.id === selectedFilter))
 }
 
-// One row per line: `tests/guards/text-contrast.test.ts` reads a fill and its label off one line.
+// The playing row paints `teal`, the ground `surface-dark` was measured on, so it declares the
+// surface and everything inside — the title, the duration, the credit link, the focus ring —
+// resolves against it. `layouts/tailwind.test.ts` holds what the surface sets.
 const ROW = {
-  playing: 'bg-surface-brand text-on-dark shadow-tile',
-  idle: 'bg-surface-main/80 hover:bg-surface-soft text-strong',
+  playing: 'bg-surface-brand surface-dark shadow-tile',
+  idle: 'bg-surface-main/80 hover:bg-surface-soft',
 }
 
 /** PlaylistItem is a subcomponent: an individual track item in the playlist. */
@@ -77,7 +79,11 @@ function PlaylistItem({ track, index, current, onTrackClick }: PlaylistItemProps
   // so a click anywhere on it still plays; the link is positioned too, and
   // later in the tree, so it paints above the button and takes its own clicks.
   return (
-    <li className={`relative p-3 rounded-card transition-all ${current ? ROW.playing : ROW.idle}`}>
+    <li
+      className={`relative p-3 rounded-card text-strong transition-all ${
+        current ? ROW.playing : ROW.idle
+      }`}
+    >
       <button
         aria-current={current ? 'true' : undefined}
         aria-labelledby={titleId}
@@ -92,7 +98,7 @@ function PlaylistItem({ track, index, current, onTrackClick }: PlaylistItemProps
           <Link
             external
             className="relative text-caption truncate self-start mt-1"
-            color={current ? 'neutral' : 'primary'}
+            color="primary"
             href={track.creditURL}
           >
             {track.credit}
@@ -100,11 +106,7 @@ function PlaylistItem({ track, index, current, onTrackClick }: PlaylistItemProps
         </div>
         {/* `0:00` is worse than a blank where SahajCloud stores no duration. */}
         {track.duration > 0 && (
-          <span
-            className={`text-small-strong whitespace-nowrap flex items-center ${
-              current ? '' : 'text-medium'
-            }`}
-          >
+          <span className="text-small-strong whitespace-nowrap flex items-center text-medium">
             {formatDuration(track.duration)}
           </span>
         )}

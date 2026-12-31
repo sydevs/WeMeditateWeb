@@ -51,6 +51,12 @@ describe('surfaces', () => {
     expect(contrast(over(colorOn(surface, name) ?? '', ground), ground)).toBeGreaterThanOrEqual(bar)
   })
 
+  // `Playlist`'s playing row paints `surface-brand` and declares `surface-dark` on it, so every
+  // value above holds there only while the two name one colour.
+  it('are measured on the ground a component paints to declare them', () => {
+    expect(colorOn('light', 'surface-brand')).toBe(GROUNDS.dark)
+  })
+
   // `Button` neutral/flat, `Alert` notice and `EmbedButton`'s snippet box all put `text-strong` on
   // these two fills. On a dark ground a fill that lightens drops that pair under the bar.
   it.each(
