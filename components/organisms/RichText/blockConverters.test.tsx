@@ -71,7 +71,7 @@ describe('content-index block converter — dispatch', () => {
     expect(html).toContain('Feel Calm')
   })
 
-  it('user-choices → one link per mood, at the meditation for the resolved slot', () => {
+  it('user-choices → one link per choice, at the meditation for the resolved slot', () => {
     const html = renderToStaticMarkup(
       convertCI({
         type: 'user-choices',
@@ -96,7 +96,7 @@ describe('content-index block converter — dispatch', () => {
     expect(html).not.toContain('#0f766e')
   })
 
-  it('user-choices → the earliest slot when there was no zone to resolve one', () => {
+  it('user-choices → every choice at its earliest slot when the time of day is unknown', () => {
     const html = renderToStaticMarkup(
       convertCI({
         type: 'user-choices',
@@ -116,25 +116,32 @@ describe('content-index block converter — dispatch', () => {
     expect(html).toContain('href="/meditations/106"')
   })
 
-  it('user-choices → the earliest slot for a mood the resolved hour has no meditation in', () => {
+  it('user-choices → leaves out a choice with no meditation for the resolved slot', () => {
     const html = renderToStaticMarkup(
       convertCI({
         type: 'user-choices',
-        resolvedSlot: 'morning',
+        resolvedSlot: 'evening',
         resolvedChoices: [
           {
-            id: '4',
-            title: 'Calm',
+            id: '1',
+            title: 'Excited for the day!',
             color: null,
             iconUrl: null,
-            slots: { evening: '/meditations/107' },
+            slots: { morning: '/meditations/69' },
+          },
+          {
+            id: '2',
+            title: 'Stressed and tense',
+            color: null,
+            iconUrl: null,
+            slots: { evening: '/meditations/132' },
           },
         ],
       }),
     )
 
-    // It falls back rather than dropping a mood the visitor can still open.
-    expect(html).toContain('href="/meditations/107"')
+    expect(html).toContain('href="/meditations/132"')
+    expect(html).not.toContain('Excited for the day!')
   })
 
   it('songs → MusicLibrary with tracks + music-tag filters', () => {
@@ -173,15 +180,6 @@ describe('content-index block converter — dispatch', () => {
     expect(convertCI({ type: 'pages' })).toBeNull()
     expect(convertCI({ type: 'user-choices', resolvedChoices: [] })).toBeNull()
     expect(convertCI({ type: 'user-choices' })).toBeNull()
-  })
-
-  it('renders nothing for a mood with no slot, rather than words that go nowhere', () => {
-    expect(
-      convertCI({
-        type: 'user-choices',
-        resolvedChoices: [{ id: '4', title: 'Calm', color: null, iconUrl: null, slots: {} }],
-      }),
-    ).toBeNull()
   })
 })
 

@@ -16,7 +16,6 @@ import { TableOfContents } from '@/components/molecules'
 import type { Track } from '@/lib/media/audio'
 import { MusicLibrary, type MusicFilter } from '@/components/organisms/MusicLibrary'
 import type { ContentIndexBlockFields } from '@/lib/content/blocks'
-import { ALL_TIMES_OF_DAY } from '@/lib/content/time-of-day'
 import type { TableOfContentsBlock } from '@/types/payload/payload-types'
 import { tocLinks } from './lexical-helpers'
 
@@ -61,17 +60,15 @@ export const blockConverters: BlockConverters = {
       return <MusicLibrary filters={songMusicFilters(tracks)} tracks={tracks} />
     }
 
-    // A mood sits at the meditation for the visitor's hour, or at its earliest slot where that
-    // hour has none. One with no slot at all is dropped rather than rendered inert: words
-    // inviting a click that goes nowhere are worse than no element.
+    // A choice is listed only at a time of day it has a meditation for, as in the app: most moods
+    // name one, and "Excited for the day!" is no use at 9pm. Where the visitor's time of day is
+    // unknown, every choice is listed at its earliest meditation.
     const entries =
       fields.type === 'user-choices'
         ? (fields.resolvedChoices ?? []).flatMap(({ id, title, slots }) => {
-            const href =
-              (fields.resolvedSlot && slots[fields.resolvedSlot]) ??
-              ALL_TIMES_OF_DAY.map((key) => slots[key]).find((earliest) => earliest !== undefined)
+            const href = fields.resolvedSlot ? slots[fields.resolvedSlot] : Object.values(slots)[0]
 
-            return href === undefined ? [] : [{ id, title, href }]
+            return href ? [{ id, title, href }] : []
           })
         : (fields.resolvedItems ?? [])
 
