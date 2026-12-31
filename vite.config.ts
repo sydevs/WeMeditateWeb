@@ -16,15 +16,7 @@ export default defineConfig(({ command }) => ({
     // Sentry uploads source maps only for production builds. Skip it in the
     // dev server (`command === 'serve'`). This avoids one Sentry init per
     // Vite environment and a slower cold start (see the workerd-Node RPC warning).
-    ...(command === 'build'
-      ? [
-          sentryVitePlugin({
-            sourcemaps: {
-              disable: false,
-            },
-          }),
-        ]
-      : []),
+    ...(command === 'build' ? [sentryVitePlugin()] : []),
     tailwindcss(),
   ],
   // `@/` is the repo root, as `paths` in tsconfig.json says. A regex, so `@sentry/…` never matches.
