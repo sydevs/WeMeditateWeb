@@ -62,7 +62,6 @@ const CLASSES: [string, string][] = [
       [`mt-${name}`, name],
       ...(name.startsWith('gap-') ? [[name, name] as [string, string]] : []),
     ]),
-  ['border-1_5', 'border-1_5'],
   ...(
     [
       [tokens.radius, 'radius', 'rounded'],

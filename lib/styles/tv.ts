@@ -36,7 +36,7 @@ const gap = TOKEN_NAMES.spacing
 const twMerge = extendTailwindMerge({
   extend: {
     theme: TOKEN_NAMES,
-    classGroups: { gap: [{ gap }], 'border-w': [{ border: ['1_5'] }] },
+    classGroups: { gap: [{ gap }] },
   },
 })
 
