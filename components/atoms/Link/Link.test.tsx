@@ -209,6 +209,16 @@ describe('<Link> arrow', () => {
     expect(arrow('flat')).toBe(false)
     expect(arrow()).toBe(false)
   })
+
+  it('points the arrow the way the page reads', () => {
+    expect(
+      renderToStaticMarkup(
+        <Link href="/about" variant="link">
+          x
+        </Link>,
+      ),
+    ).toContain('rtl:-scale-x-100')
+  })
 })
 
 describe('<Link> surface', () => {
