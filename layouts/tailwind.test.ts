@@ -39,7 +39,7 @@ describe('surfaces', () => {
 
   it.each(
     (['light', 'dark'] as SurfaceName[]).flatMap((surface) => [
-      ...['strongest', 'strong', 'medium', 'soft', 'brand', 'error'].map(
+      ...['strongest', 'strong', 'medium', 'soft', 'brand', 'error', 'placeholder'].map(
         (role) => [`text-${role}`, surface, 4.5] as const,
       ),
       ['border-control', surface, 3] as const,
@@ -49,6 +49,14 @@ describe('surfaces', () => {
     const ground = GROUNDS[surface]
 
     expect(contrast(over(colorOn(surface, name) ?? '', ground), ground)).toBeGreaterThanOrEqual(bar)
+  })
+})
+
+describe('surface-main', () => {
+  // The text on it turns white with the surface, so a white ground would hide it.
+  it('is see-through on dark, and white again on a light card inside', () => {
+    expect(SURFACE_VARIABLES.dark.get('surface-main')).toBe('transparent')
+    expect(colorOn('light', 'surface-main')).toBe('#ffffff')
   })
 })
 

@@ -58,7 +58,7 @@ export function visibleTracks(
 // One row per line: `tests/guards/text-contrast.test.ts` reads a fill and its label off one line.
 const ROW = {
   playing: 'bg-surface-brand text-on-dark shadow-tile',
-  idle: 'bg-white/80 hover:bg-surface-soft text-strong',
+  idle: 'bg-surface-main/80 hover:bg-surface-soft text-strong',
 }
 
 /** PlaylistItem is a subcomponent: an individual track item in the playlist. */

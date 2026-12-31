@@ -143,7 +143,10 @@
   --text-error: var(--white);
   --text-faint: var(--white-tint-70);
   --text-disabled: var(--white-tint-70);
-  --text-placeholder: var(--white-tint-70);
+  /* White at 80%: 4.57:1, because a placeholder is text. */
+  --text-placeholder: #ffffffcc;
+  /* A field or a chip shows the dark ground through, so its white text stays readable. */
+  --surface-main: transparent;
   --surface-soft: var(--white-tint-20);
   --surface-faint: var(--white-tint-10);
   --surface-placeholder: var(--white-tint-20);
