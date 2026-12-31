@@ -59,8 +59,9 @@ export function useLivePreviewLinkGuard(): void {
 
       if (!shouldBlockPreviewLink(anchor.getAttribute('href'))) return // #hash: allow
 
-      // `stopPropagation()` as well: other document-level click handlers ship here — Sentry's
-      // breadcrumbs, Howler's audio unlock — and a handler need not check `defaultPrevented`.
+      // `stopPropagation()` as well: a document-level handler added later could navigate on its
+      // own, and need not check `defaultPrevented`. Window capture runs first, so the call costs a
+      // Sentry breadcrumb and Howler's first-click audio unlock, on a blocked link only.
       event.preventDefault()
       event.stopPropagation()
     }
