@@ -13,7 +13,7 @@ export default defineConfig(({ command }) => ({
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     vike(),
     react(),
-    // Sentry uploads source maps only for production builds. Skip it in the
+    // The Sentry plugin has nothing to stamp outside a production build. Skip it in the
     // dev server (`command === 'serve'`). This avoids one Sentry init per
     // Vite environment and a slower cold start (see the workerd-Node RPC warning).
     ...(command === 'build' ? [sentryVitePlugin()] : []),
