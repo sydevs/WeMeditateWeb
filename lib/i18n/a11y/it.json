@@ -8,14 +8,8 @@
     "error_icon": "Errore"
   },
   "meditation": {
-    "mute_voice": "Disattiva la voce",
-    "unmute_voice": "Riattiva la voce",
-    "mute_music": "Disattiva la musica",
-    "unmute_music": "Riattiva la musica",
     "voice_volume": "Volume della voce",
     "music_volume": "Volume della musica",
-    "audio_settings": "Impostazioni audio",
-    "shuffle_music": "Cambia brano musicale in modo casuale",
     "related_lectures_loading": "Caricamento delle conferenze correlate"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Invio del modulo in corso, attendi…"
   },
   "media": {
-    "play": "Riproduci",
-    "pause": "Pausa",
-    "previous_track": "Brano precedente",
-    "next_track": "Brano successivo",
-    "mute": "Disattiva audio",
-    "unmute": "Attiva audio",
     "volume": "Volume",
     "embed_code": "Codice di incorporamento",
     "progress": "Posizione di riproduzione"

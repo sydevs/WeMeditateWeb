@@ -63,8 +63,8 @@ describe('a non-OK SahajCloud response', () => {
 })
 
 /**
- * Pins how a read turns Payload's fallback to English off: the SDK sends `fallback-locale` only for
- * a truthy value, so `false` (which its type admits) sends nothing and the fallback stays on.
+ * Pins how a read turns Payload's fallback to English off: the SDK spells `false` (which its type
+ * admits) as `fallback-locale=false`, a locale code, so `'none'` is the only spelling that works.
  */
 describe('a read with the locale fallback off', () => {
   afterEach(() => {
@@ -92,7 +92,7 @@ describe('a read with the locale fallback off', () => {
     expect(url.searchParams.get('fallback-locale')).toBe('none')
   })
 
-  it('sends nothing for false, so the string is the only spelling that works', async () => {
-    expect((await urlOfRead(false)).searchParams.has('fallback-locale')).toBe(false)
+  it('spells false as a locale code, so the string is the only spelling that works', async () => {
+    expect((await urlOfRead(false)).searchParams.get('fallback-locale')).toBe('false')
   })
 })

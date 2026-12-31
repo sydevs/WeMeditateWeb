@@ -33,10 +33,10 @@ export function Page() {
     <LivePreviewDocument initialData={initialMeditation} slug="meditations">
       {(meditation) => (
         <MeditationTemplate
+          embedded
           meditation={meditation}
           musicTracks={musicTracks}
           seekTo={seekTo}
-          showEmbedButton={false}
           timeDisplay={previewingThisMeditation ? 'elapsed' : undefined}
           upsell="web"
           onPlaybackTimeUpdate={previewingThisMeditation ? onPlaybackTimeUpdate : undefined}

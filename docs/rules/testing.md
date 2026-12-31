@@ -77,6 +77,7 @@ instead:
 | --- | --- | --- |
 | `anchorFor(html, href)` | an href the test passed in | that link's opening `<a>` tag |
 | `openTag(html, tag)` | a tag name | that element's whole opening tag, for an attribute other than `class` |
+| `openTags(html, tag)` | a tag name | every such opening tag, for an assertion across siblings |
 
 Assert something positive about the result first: each answers the empty string when
 nothing matches, and `not.toContain` passes on that whatever it is given.
@@ -107,4 +108,4 @@ that loads it. Cleanup between tests is automatic, because Vitest's globals are 
   Prefer `renderToStaticMarkup` here: it is the server render, which is what a visitor gets
   first.
 - Test interactive behavior (clicks, effects, state across renders) in a jsdom file. Hover,
-  focus styling and layout still belong to Ladle — jsdom computes no CSS.
+  focus styling and layout still belong to a story — jsdom computes no CSS.

@@ -28,9 +28,9 @@ export default function LayoutRoot({ children }: { children: React.ReactNode }) 
     <Sentry.ErrorBoundary
       fallback={({ error, resetError }) => (
         <ErrorFallback
+          detailed={import.meta.env.DEV}
           error={error as Error}
           resetError={resetError}
-          showDetails={import.meta.env.DEV}
         />
       )}
       onError={(error, componentStack, eventId) => {

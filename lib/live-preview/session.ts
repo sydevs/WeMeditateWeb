@@ -21,7 +21,7 @@ import { LIVE_PREVIEW_INACTIVE, type LivePreviewState } from './protocol'
 
 /** The live-preview verdict for this page, or the inactive one off-preview. */
 export function useLivePreviewState(): LivePreviewState {
-  // The guarded accessor, because this is read from `LayoutRoot`, which also renders in Ladle and
+  // The guarded accessor, because this is read from `LayoutRoot`, which also renders in Storybook and
   // in SSR-string tests where no Vike provider exists: `usePageContext` hands back `undefined`
   // there while claiming otherwise.
   return useOptionalPageContext()?.livePreview ?? LIVE_PREVIEW_INACTIVE

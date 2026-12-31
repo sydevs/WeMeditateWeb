@@ -13,7 +13,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, it, expect } from 'vitest'
 
-import { Button } from '@/components/atoms/Button'
+import { Button, type ButtonProps } from '@/components/atoms/Button'
 import { contrast, isColor } from '@/tests/_helpers/contrast'
 import { repoRoot, readSource, sourceFiles } from './_source-scan'
 
@@ -43,7 +43,8 @@ function filledVariants(): { name: string; fill: string; label: string }[] {
 
   return colors.flatMap((color) =>
     variants.flatMap((variant) => {
-      const classes = renderToStaticMarkup(createElement(Button, { color, variant }, 'x'))
+      const props: ButtonProps = { color, variant, children: 'x' }
+      const classes = renderToStaticMarkup(createElement(Button, props))
       const label = classes.match(/(?:^|[\s"])text-((?:gray|teal|coral)-\d+|white)(?=[\s"])/)?.[1]
       const fills = classes.matchAll(
         /(?:^|[\s"])(?:hover:|active:)?bg-([a-z]+-\d+|white)(?=[\s"])/g,
@@ -69,8 +70,8 @@ interface Offence {
 /**
  * Every text/background pairing under 4.5:1 that `pattern` finds as text on a line of `files`. A
  * line naming no background falls back to white, which is what the page paints. An opacity
- * modifier is out of `GROUNDS` on purpose: `bg-error/10` composites to something this cannot
- * resolve, and white is the closer stand-in for a tint that faint.
+ * modifier is out of `GROUNDS` on purpose: it composites to something this cannot resolve, and
+ * white is the closer stand-in for a faint tint.
  */
 function offences(files: string[], pattern: RegExp): Offence[] {
   return files.flatMap((path) => {
@@ -128,7 +129,7 @@ describe('text contrast', () => {
   })
 
   // `gray-700` is tuned to the lightest value that clears the bar on white
-  // (4.88), so `gray-600` (2.71) and below cannot carry text at all. A fill
+  // (4.88), so `gray-500` (2.33) and below cannot carry text at all. A fill
   // named beside it only lowers that: `gray-700` clears `gray-100` (4.52) but
   // not `gray-200`, where `gray-800` (5.29) is the step.
   it('names no grey under the bar for text', () => {

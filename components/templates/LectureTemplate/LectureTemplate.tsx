@@ -8,6 +8,7 @@
  */
 
 import type { Locale, ResolvedLecture } from '@/types/sahajcloud'
+import { Alert } from '@/components/atoms'
 import { EmbedButton, VideoPlayer } from '@/components/molecules'
 import { RelatedContentLoader } from '@/components/organisms'
 import { useT } from '@/hooks/useT'
@@ -36,7 +37,7 @@ export function LecturePlayer({ lecture, locale, posterSizes, className }: Lectu
   const t = useT()
 
   if (!lecture.hlsUrl) {
-    return <p>{t('lecture.general.missing_video')}</p>
+    return <Alert description={t('lecture.general.missing_video')} status="failure" />
   }
 
   return (
@@ -48,8 +49,8 @@ export function LecturePlayer({ lecture, locale, posterSizes, className }: Lectu
       locale={locale}
       poster={lecture.thumbnailUrl ?? undefined}
       posterSizes={posterSizes}
-      startTime={lecture.startTime}
-      stopTime={lecture.stopTime}
+      startTime={lecture.startTime ?? undefined}
+      stopTime={lecture.stopTime ?? undefined}
       subtitleTracks={lecture.subtitles}
       title={lecture.title ?? undefined}
     />
@@ -61,18 +62,6 @@ export interface LectureTemplateProps {
   lecture: ResolvedLecture
   /** Current locale. Selects the default subtitle track, and the player controls' language. */
   locale?: Locale
-  /**
-   * Whether to show the Embed button (copy an iframe snippet for this lecture).
-   * @default true
-   */
-  showEmbedButton?: boolean
-  /**
-   * Whether to render the "Related meditations" section below the player,
-   * loaded client-side by RelatedContentLoader. The bare embed route uses
-   * LecturePlayer, not this template, so this setting does not affect it.
-   * @default false
-   */
-  showRelated?: boolean
 }
 
 /**
@@ -89,12 +78,7 @@ function formatLength(seconds: number, t: TFunction): string {
     : t('media.general.duration_minutes', { count: Math.floor(total / 60) })
 }
 
-export function LectureTemplate({
-  lecture,
-  locale,
-  showEmbedButton = true,
-  showRelated = false,
-}: LectureTemplateProps) {
+export function LectureTemplate({ lecture, locale }: LectureTemplateProps) {
   const t = useT()
   const displaySeconds = lecturePlaybackSeconds(lecture) ?? 0
 
@@ -103,10 +87,12 @@ export function LectureTemplate({
   // Degrade gracefully.
   if (!lecture.hlsUrl) {
     return (
-      <>
-        <h2>{t('errors.general.heading')}</h2>
-        <p>{t('lecture.general.missing_video')}</p>
-      </>
+      <Alert
+        description={t('lecture.general.missing_video')}
+        headingLevel={2}
+        status="failure"
+        title={t('errors.general.heading')}
+      />
     )
   }
 
@@ -118,21 +104,16 @@ export function LectureTemplate({
 
       {displaySeconds > 0 ? <p>{formatLength(displaySeconds, t)}</p> : null}
 
-      {showEmbedButton ? (
-        <EmbedButton
-          embedPath={documentEmbedHref('lectures', lecture.id) ?? ''}
-          locale={locale}
-          title={lecture.title ?? undefined}
-        />
-      ) : null}
+      <EmbedButton
+        embedPath={documentEmbedHref('lectures', lecture.id) ?? ''}
+        locale={locale}
+        title={lecture.title ?? undefined}
+      />
 
       {/* Related meditations (a SahajCloud cross-type mirror), loaded
           client-side, so the slow ranking endpoint never blocks SSR. The
-          bare embed route uses LecturePlayer, not this template, so this
-          setting does not affect it. */}
-      {showRelated ? (
-        <RelatedContentLoader anchorId={lecture.id} kind="related-meditations" />
-      ) : null}
+          bare embed route uses LecturePlayer, not this template. */}
+      <RelatedContentLoader anchorId={lecture.id} kind="related-meditations" />
     </article>
   )
 }

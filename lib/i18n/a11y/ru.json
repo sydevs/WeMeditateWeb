@@ -8,14 +8,8 @@
     "error_icon": "Ошибка"
   },
   "meditation": {
-    "mute_voice": "Выключить голос",
-    "unmute_voice": "Включить голос",
-    "mute_music": "Выключить музыку",
-    "unmute_music": "Включить музыку",
     "voice_volume": "Громкость голоса",
     "music_volume": "Громкость музыки",
-    "audio_settings": "Настройки звука",
-    "shuffle_music": "Случайный музыкальный трек",
     "related_lectures_loading": "Загрузка похожих лекций"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Отправка формы, подождите..."
   },
   "media": {
-    "play": "Воспроизвести",
-    "pause": "Пауза",
-    "previous_track": "Предыдущий трек",
-    "next_track": "Следующий трек",
-    "mute": "Выключить звук",
-    "unmute": "Включить звук",
     "volume": "Громкость",
     "embed_code": "Код для вставки",
     "progress": "Позиция воспроизведения"

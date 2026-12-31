@@ -1,1 +1,1 @@
-export { Select, SelectItem } from './Select'
+export { Select } from './Select'

@@ -1,67 +1,71 @@
-import type { ReactNode, Ref } from 'react'
+import type { Ref } from 'react'
 import * as RadixSelect from '@radix-ui/react-select'
 import { ChevronDown } from 'lucide-react'
 import { fieldChrome } from '@/components/atoms/form/field-chrome'
+import { useFieldControl } from '@/components/atoms/form/field-context'
+import type {
+  ChoiceOption,
+  FieldAriaProps,
+  FieldStateProps,
+  ValueProps,
+} from '@/components/atoms/props'
 
-export interface SelectProps {
-  /** The trigger's id, for a `<label htmlFor>` to name it. */
-  id?: string
-  /** The empty string selects nothing, and shows the placeholder. */
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
-  onBlur?: () => void
-  disabled?: boolean
+export type SelectProps = {
+  /** The choices, in order. ⚠ Never an empty value: Radix throws on one, as "nothing chosen". */
+  options: ChoiceOption[]
+  /** What the trigger says while nothing is chosen. */
   placeholder?: string
-  'aria-label'?: string
-  'aria-describedby'?: string
-  'aria-required'?: boolean
-  isInvalid?: boolean
-  /** The `SelectItem`s. */
-  children: ReactNode
-  className?: string
-  /** Lands on the trigger: a form library moves focus to an invalid field through it. */
-  ref?: Ref<HTMLButtonElement>
-}
+} & ValueProps<string> &
+  FieldStateProps &
+  FieldAriaProps & {
+    className?: string
+    /** Lands on the trigger: a form library moves focus to an invalid field through it. */
+    ref?: Ref<HTMLButtonElement>
+  }
 
 /**
- * A select built on Radix. Pair it with react-hook-form's `Controller`.
- *
- * @example
- * <Select placeholder="Choose a topic" value={topic} onValueChange={setTopic}>
- *   <SelectItem value="classes">Classes</SelectItem>
- * </Select>
+ * A dropdown for one of a list of choices, on Radix. An empty `value` chooses nothing and shows
+ * the placeholder. Inside an `InputField` it takes its id, description and error state from the
+ * field; pair it with react-hook-form's `Controller`. For free text use `Input`.
  */
 export function Select({
-  id,
+  options,
+  placeholder,
   value,
   defaultValue,
-  onValueChange,
+  onChange,
   onBlur,
   disabled,
-  placeholder,
+  name,
   'aria-label': ariaLabel,
-  'aria-describedby': describedBy,
-  'aria-required': required,
-  isInvalid,
-  children,
+  'aria-labelledby': labelledBy,
   className,
   ref,
+  ...own
 }: SelectProps) {
+  const {
+    id,
+    invalid,
+    'aria-describedby': describedBy,
+    'aria-required': required,
+  } = useFieldControl(own)
+
   return (
     <RadixSelect.Root
       defaultValue={defaultValue}
       disabled={disabled}
+      name={name}
       value={value}
-      onValueChange={onValueChange}
+      onValueChange={onChange}
     >
       <RadixSelect.Trigger
         ref={ref}
         aria-describedby={describedBy}
-        aria-invalid={isInvalid || undefined}
+        aria-invalid={invalid || undefined}
         aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
         aria-required={required}
-        className={fieldChrome({ isInvalid, trigger: true, className })}
+        className={fieldChrome({ invalid, trigger: true, className })}
         id={id}
         onBlur={onBlur}
       >
@@ -80,27 +84,18 @@ export function Select({
           sideOffset={4}
         >
           <RadixSelect.Viewport className="min-h-0 flex-1 overflow-y-auto p-1">
-            {children}
+            {options.map((option) => (
+              <RadixSelect.Item
+                key={option.value}
+                className="flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 text-base text-gray-800 outline-none select-none data-[highlighted]:bg-teal-50 data-[state=checked]:font-semibold"
+                value={option.value}
+              >
+                <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
+              </RadixSelect.Item>
+            ))}
           </RadixSelect.Viewport>
         </RadixSelect.Content>
       </RadixSelect.Portal>
     </RadixSelect.Root>
-  )
-}
-
-export interface SelectItemProps {
-  /** ⚠ Never empty: Radix throws on it, because it means "nothing selected". */
-  value: string
-  children: ReactNode
-}
-
-export function SelectItem({ value, children }: SelectItemProps) {
-  return (
-    <RadixSelect.Item
-      className="flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 text-base text-gray-900 outline-none select-none data-[highlighted]:bg-teal-50 data-[state=checked]:font-semibold"
-      value={value}
-    >
-      <RadixSelect.ItemText>{children}</RadixSelect.ItemText>
-    </RadixSelect.Item>
   )
 }

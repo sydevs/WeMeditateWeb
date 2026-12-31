@@ -18,7 +18,7 @@ import type { SiteNav, SiteNavLink } from './useSiteNav'
 function MenuItems({ links }: { links: SiteNavLink[] }) {
   return links.map((link) => (
     <li key={link.href}>
-      <Link aria-current={link.current ? 'page' : undefined} href={link.href} variant="unstyled">
+      <Link aria-current={link.current ? 'page' : undefined} href={link.href}>
         {link.label}
       </Link>
     </li>
@@ -37,9 +37,7 @@ export function SiteHeader({ nav }: { nav: SiteNav }) {
       <nav aria-label={t('common.a11y.primary_navigation')}>
         <ul role="list">
           <li>
-            <Link href="/" variant="unstyled">
-              {t('common.general.site_title')}
-            </Link>
+            <Link href="/">{t('common.general.site_title')}</Link>
           </li>
           <MenuItems links={nav.featured} />
           {nav.knowledge.length > 0 ? (
@@ -90,7 +88,6 @@ export function SiteFooter({ nav, year }: { nav: SiteNav; year: number }) {
                   hrefLang={language.code}
                   lang={language.code}
                   locale={language.code}
-                  variant="unstyled"
                 >
                   {language.label}
                 </Link>

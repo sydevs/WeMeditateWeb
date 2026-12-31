@@ -3,12 +3,13 @@ import { Button } from '@/components/atoms'
 import type { PlaylistAudioPlayerState, PlaylistAudioPlayerControls } from '@/lib/media/audio'
 import { useT } from '@/hooks/useT'
 import { formatDuration } from '@/lib/media/duration'
+import { PlaybackError } from '@/components/molecules/PlaybackError'
 
 export interface AudioPlayerProps {
-  /** Player state, from `usePlaylistAudioPlayer` */
+  /** What the transport shows, as `usePlaylistAudioPlayer` holds it. */
   state: PlaylistAudioPlayerState
 
-  /** Player controls, from `usePlaylistAudioPlayer` */
+  /** What the transport calls when a control is pressed, as `usePlaylistAudioPlayer` returns it. */
   controls: PlaylistAudioPlayerControls
 }
 
@@ -25,6 +26,8 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
 
   return (
     <div className="w-full">
+      {state.failed && <PlaybackError className="mb-4" onRetry={playerControls.play} />}
+
       {/* Progress Bar */}
       <div className="mb-3">
         <input
@@ -47,46 +50,46 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
         {/* Playback Controls */}
         <div className="flex items-center gap-2">
           <Button
-            isIconOnly
-            aria-label={t('media.a11y.previous_track')}
+            iconOnly
+            icon={Rewind}
             radius="full"
             variant="ghost"
             onClick={playerControls.previous}
           >
-            <Rewind className="size-5" />
+            {t('media.general.previous_track')}
           </Button>
 
           <Button
-            isIconOnly
-            aria-label={state.isPlaying ? t('media.a11y.pause') : t('media.a11y.play')}
+            iconOnly
             color="primary"
+            icon={state.isPlaying ? Pause : Play}
             radius="full"
             onClick={playerControls.togglePlayPause}
           >
-            {state.isPlaying ? <Pause className="size-5" /> : <Play className="size-5" />}
+            {state.isPlaying ? t('media.general.pause') : t('media.general.play')}
           </Button>
 
           <Button
-            isIconOnly
-            aria-label={t('media.a11y.next_track')}
+            iconOnly
+            icon={FastForward}
             radius="full"
             variant="ghost"
             onClick={playerControls.next}
           >
-            <FastForward className="size-5" />
+            {t('media.general.next_track')}
           </Button>
         </div>
 
         {/* Volume Control */}
         <div className="flex items-center gap-2">
           <Button
-            isIconOnly
-            aria-label={state.isMuted ? t('media.a11y.unmute') : t('media.a11y.mute')}
+            iconOnly
+            icon={state.isMuted ? VolumeX : Volume2}
             radius="full"
             variant="ghost"
             onClick={playerControls.toggleMute}
           >
-            {state.isMuted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+            {state.isMuted ? t('media.general.unmute') : t('media.general.mute')}
           </Button>
           <input
             aria-label={t('media.a11y.volume')}

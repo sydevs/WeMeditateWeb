@@ -40,11 +40,6 @@ export function shouldBlockPreviewLink(rawHref: string | null | undefined): bool
  * Make every link inert while a live-preview session is open, so an editor can read and scroll
  * without the iframe navigating away from the document being edited.
  *
- * A capture-phase listener on `window`, which fires before Vike's client-router click handler — a
- * bubble-phase listener that does not check `defaultPrevented` — so a blocked anchor needs both
- * `preventDefault()` and `stopPropagation()`. `auxclick` too, because that is where browsers fire
- * middle-click. Only `<a>` is touched, so `<button>` and the media controls keep working.
- *
  * Any open session guards, scoped or not: a translations preview is still an iframe that must not
  * navigate away. Off-preview no listener is attached at all.
  */
@@ -54,19 +49,19 @@ export function useLivePreviewLinkGuard(): void {
   useEffect(() => {
     if (!active) return
     const blockAnchorNavigation = (event: MouseEvent) => {
-      const target = event.target
-
-      if (!(target instanceof Element)) return
-
-      const anchor = target.closest('a')
+      // `composedPath()`, not `event.target`: a click inside a shadow root — the atlas widget's —
+      // retargets to the host, where no walk up from `target` ever reaches the anchor.
+      const anchor = event
+        .composedPath()
+        .find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement)
 
       if (!anchor) return // not a link — let buttons / media controls work
 
       if (!shouldBlockPreviewLink(anchor.getAttribute('href'))) return // #hash: allow
 
-      // Block native navigation, and stop the event before Vike's
-      // document-level client-router handler can run its client-side
-      // navigation.
+      // `stopPropagation()` as well: a document-level handler added later could navigate on its
+      // own, and need not check `defaultPrevented`. Window capture runs first, so the call costs a
+      // Sentry breadcrumb and Howler's first-click audio unlock, on a blocked link only.
       event.preventDefault()
       event.stopPropagation()
     }

@@ -279,7 +279,7 @@ describe('an owned package, as the repo config wires it', () => {
     "import { getPageBySlug } from '@/server/sahajcloud/pages'\n\nexport default getPageBySlug\n"
   const CONTEXT =
     "import { usePageContext } from 'vike-react/usePageContext'\n\nexport default usePageContext\n"
-  // The other export of the banned module: the provider Ladle and the
+  // The other export of the banned module: the provider Storybook and the
   // interaction specs mount, which reads nothing.
   const PROVIDER =
     "import { VikeReactProviderPageContext as P } from 'vike-react/usePageContext'\n\nexport default P\n"
@@ -311,9 +311,9 @@ describe('an owned package, as the repo config wires it', () => {
     [VIDEO, 'components/organisms/Sample/Sample.stories.tsx'],
     [SERVER, 'server/routes/probe/route.ts'],
     [CONTEXT, 'hooks/usePageContext.ts'],
-    // Ladle needs no owner row, because the ban names the hook and not the
+    // Storybook needs no owner row, because the ban names the hook and not the
     // module.
-    [PROVIDER, '.ladle/components.tsx'],
+    [PROVIDER, '.storybook/preview.tsx'],
   ])('passes where it is owned or out of scope', async (code, filePath) => {
     expect(await imports(code, filePath)).toEqual([])
   })
@@ -457,7 +457,7 @@ describe('local/no-bare-import-meta-env, as the repo config wires it', () => {
 
   it.each([
     // Nothing here is transformed by Vike: a declaration file reaches no module
-    // graph, and vitest and Ladle load no Vike plugin.
+    // graph, and vitest and Storybook load no Vike plugin.
     ['types/probe.d.ts'],
     ['lib/i18n/probe.test.ts'],
     ['components/atoms/Link/Link.stories.tsx'],

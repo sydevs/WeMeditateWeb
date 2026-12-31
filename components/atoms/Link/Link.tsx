@@ -1,39 +1,52 @@
-import { ComponentProps } from 'react'
+import type { ComponentProps } from 'react'
+import { controlSurface } from '@/components/atoms/Button'
+import type { ColorRole, ControlVariant } from '@/components/atoms/props'
 import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { isSafeLinkHref, localeHref } from '@/lib/urls/urls'
 import type { Locale, WebConfig } from '@/types/sahajcloud'
 
-export interface LinkProps extends Omit<ComponentProps<'a'>, 'href'> {
-  /** Link destination (will be locale-prefixed automatically) */
+interface LinkProps extends Omit<ComponentProps<'a'>, 'color' | 'href' | 'target'> {
+  /** Where it goes. A path on this site is prefixed with the locale automatically. */
   href: string
 
-  /** Locale for the link (defaults to the page's, when the site offers it) */
+  /** The locale its path is prefixed with. Left out, the page's own, where the site offers it. */
   locale?: Locale
 
-  /**
-   * Visual style variant
-   * - default: Teal with underline on hover (standard link)
-   * - primary: Teal, medium weight, no underline
-   * - unstyled: No styling (useful for custom styling)
-   * @default 'default'
-   */
-  variant?: 'default' | 'primary' | 'unstyled'
+  /** The palette role that tints it. `neutral` takes the colour of the text around it. */
+  color?: ColorRole
 
   /**
-   * Whether the link is external: it opens in a new tab, with the security attributes and the
-   * screen-reader announcement that go with one. A prop rather than auto-detection, because
-   * `Link` cannot read the request's origin — off a request every absolute href would read as
-   * foreign — and an editor's own `newTab` field decides for a rich-text link.
-   * @default false
+   * Draws it as a `Button` of that look, for a call to action that navigates. Left out, it reads
+   * as text.
+   */
+  variant?: ControlVariant
+
+  /**
+   * Opens it in a new tab, with the security attributes and the screen-reader announcement that
+   * go with one. A prop rather than auto-detection, because `Link` cannot read the request's
+   * origin — off a request every absolute href would read as foreign — and an editor's own
+   * `newTab` field decides for a rich-text link.
    */
   external?: boolean
 }
 
+// Surface tokens, so a link on a dark surface lightens without being told. Each colour carries its
+// own `transition-colors`, so `neutral` adds nothing: a caller painting a transform hover does not
+// have to escape a `transition-property` it never asked for.
+const TEXT_COLOR = {
+  primary: 'text-primary font-medium hover:text-primary-strong transition-colors duration-200',
+  secondary:
+    'text-secondary font-medium hover:text-secondary-strong transition-colors duration-200',
+  neutral: '',
+}
+
 /**
- * Link renders with automatic locale prefixing: English omits the prefix, every other locale adds
- * one, as in `/es/path`.
+ * Anything that navigates, an `<a>`. A path on this site is prefixed with the page's locale:
+ * English omits the prefix, every other locale adds one, as in `/es/path`. It reads as text
+ * unless it is given a `variant`, which draws it as a `Button` of that look. For an action on
+ * this page, use `Button`.
  *
  * An href whose scheme is not one {@link isSafeLinkHref} allows renders with no `href` at all, so
  * a `javascript:` value configured upstream cannot run in our origin. This is the gate for every
@@ -41,15 +54,16 @@ export interface LinkProps extends Omit<ComponentProps<'a'>, 'href'> {
  */
 export function Link({
   href,
+  color = 'neutral',
+  variant,
   locale,
-  variant = 'default',
   external = false,
   className = '',
   children,
   'aria-label': ariaLabel,
   ...props
 }: LinkProps) {
-  // `useLocale` owns the fallback for Ladle and a bare unit render, where
+  // `useLocale` owns the fallback for the component library and a bare unit render, where
   // there is no `pageContext` at all and an href would become `/undefined/x`.
   const pageLocale = useLocale()
   const offered = (useOptionalPageContext()?.data as { settings?: WebConfig } | undefined)?.settings
@@ -69,18 +83,10 @@ export function Link({
     console.warn(`[Link] refused an href whose scheme is not allowed: "${href}"`)
   }
 
-  const baseStyles = 'focus-ring'
-
-  // Surface tokens, so a link on a dark surface lightens without being told. Each colour carries
-  // its own `transition-colors`, so `unstyled` really is unstyled: a caller painting a transform
-  // hover does not have to escape a `transition-property` it never asked for, and one painting a
-  // colour hover brings the transition with it.
-  const variantStyles = {
-    default:
-      'text-primary hover:text-primary-strong hover:underline transition-colors duration-200',
-    primary: 'text-primary font-medium hover:text-primary-strong transition-colors duration-200',
-    unstyled: '',
-  }
+  // A control's surface draws its own focus ring; text takes the ring alone.
+  const classes = variant
+    ? controlSurface({ color, variant, size: 'md', radius: 'sm', className })
+    : `focus-ring ${TEXT_COLOR[color]} ${className}`
 
   // A refused href opens nothing, so it announces nothing and opens no tab.
   const opensNewTab = external && safe
@@ -99,7 +105,7 @@ export function Link({
   return (
     <a
       aria-label={label}
-      className={`${baseStyles} ${variantStyles[variant]} ${className}`}
+      className={classes}
       href={safe ? localeHref(linkLocale, href) : undefined}
       {...externalProps}
       {...props}

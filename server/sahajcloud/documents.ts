@@ -122,8 +122,9 @@ export async function getDocumentById<C extends FindByIdCollection>(
           collection: options.collection,
           id: options.id,
           locale: options.locale,
-          // ⚠ The string, never `false`: the SDK sends `fallback-locale` only for a truthy value,
-          // and its type admits a locale code, not `'none'`, which Payload reads as "no fallback".
+          // ⚠ The string, never `false`: the SDK spells `false` as `fallback-locale=false`, a
+          // locale code, and its type admits a locale code, not `'none'`, which Payload reads as
+          // "no fallback".
           fallbackLocale: options.fallbackLocale as never,
           // Depth 3 to resolve relationships embedded in `content` blocks (see
           // `getPageBySlug` in ./pages). The per-collection selects in

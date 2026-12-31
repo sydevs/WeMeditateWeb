@@ -56,7 +56,9 @@ the component behind `ClientOnly` and `React.lazy`.
 | Prop | Type | Required | Description |
 | --- | --- | --- | --- |
 | `form` | `EmbeddedForm` | Yes | The authored `forms` document, populated by the page read. |
-| `siteKey` | `string` | No | The Turnstile **site** key. Defaults to `PUBLIC__TURNSTILE_SITE_KEY`. Unset, no captcha renders and SahajCloud refuses the submission. |
+
+The Turnstile **site** key is `PUBLIC__TURNSTILE_SITE_KEY`. Unset, no captcha renders and
+SahajCloud refuses the submission.
 
 A form with no fields renders nothing, the way every other embedded document degrades.
 
@@ -134,7 +136,7 @@ reader announces both. Every interactive element is keyboard-accessible.
 - [Input](../../atoms/form/Input/Input.tsx), [Textarea](../../atoms/form/Textarea/Textarea.tsx),
   [Select](../../atoms/form/Select/Select.tsx), [Checkbox](../../atoms/form/Checkbox/Checkbox.tsx)
 - [Button](../../atoms/Button/Button.tsx) — the submit button
-- [FormField](../../molecules/FormField/FormField.tsx) — the field wrapper molecule
+- [InputField](../../molecules/InputField/InputField.tsx) — the field wrapper molecule
 
-See [FormBuilder.stories.tsx](FormBuilder.stories.tsx) for a contact form, every field type, a
-newsletter signup, and a form on an unconfigured site.
+See [FormBuilder.stories.tsx](FormBuilder.stories.tsx) for a contact form, every field type, the
+validation errors, and a form once it is sent or refused.

@@ -43,7 +43,8 @@ description: When a code comment earns its place, and which comments must never 
   explains that a read without `select` returns `url: null` on an upload, and that the SahajCloud
   query-validation hook 400s without it. Delete that and the file's whole structure becomes
   inexplicable.
-- **Component stories**: Ladle renders a story's leading JSDoc as its description. Collapsing one is
-  a silent docs-UI regression, not a test failure.
+- **A component's comment, each prop's and each story's are the library's text.** Storybook
+  prints them on the Docs page and hands them to agents, and `pnpm check:docs` fails a component
+  or a prop left without one. Collapsing a story's is a silent docs regression, not a test failure.
 
 `components/` carries most of this repo's narration. `server/` and `lib/` are already tight.

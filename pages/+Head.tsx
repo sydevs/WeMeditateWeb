@@ -27,7 +27,7 @@ export default function HeadDefault() {
       <link href={logoUrl} rel="icon" />
       {/* The home-screen icon and the manifest. The manifest is a route, not
           a file in `public/`, because both builds ship `public/` and the
-          Ladle playground is not this app. */}
+          component library is not this app. */}
       <link href={APP_ICON} rel="apple-touch-icon" />
       <link href={localeHref(locale, '/manifest.webmanifest')} rel="manifest" />
       <meta content={THEME_COLOR} name="theme-color" />

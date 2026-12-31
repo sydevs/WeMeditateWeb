@@ -36,40 +36,41 @@ The tables below copy that block, so
 [tests/guards/design-tokens.test.ts](../tests/guards/design-tokens.test.ts) holds them to it: a
 token renamed, added or re-valued in `@theme` fails the suite until these tables follow.
 
-Three scales carry the brand. Each declares ten steps — `--color-teal-50` through
-`--color-teal-900`, and the same for `coral` and `gray`:
+Three scales carry the brand. Each declares only the steps something draws, and Tailwind's own
+`teal` and `gray` are cleared, so a step missing from this table does not exist. Use the nearest
+one before you add one: a new step has to look different from its neighbours.
 
 | Step | Teal | Coral | Gray |
 | --- | --- | --- | --- |
-| `50` | `#ebf4f3` | `#fef5f3` | `#f7fbfa` |
+| `50` | `#ebf4f3` | — | — |
 | `100` | `#c5e0dc` | `#fce4df` | `#f6f6f6` |
-| `200` | `#a3cec9` | `#fad2c9` | `#ebebeb` |
+| `200` | `#a3cec9` | — | `#ebebeb` |
 | `300` | `#83bcb4` | `#f8c0b3` | `#d7d7d6` |
-| `400` | `#72b3a9` | `#f4a796` | `#c6c6c6` |
-| `500` | `#61aaa0` | `#e08e79` | `#aaaaa9` |
-| `600` | `#427b73` | `#c54d2e` | `#9d9d9c` |
-| `700` | `#3d726b` | `#b44528` | `#717171` |
+| `500` | — | — | `#aaaaa9` |
+| `600` | `#427b73` | `#c54d2e` | — |
+| `700` | `#3d726b` | — | `#717171` |
 | `800` | `#2e5652` | `#8b3420` | `#5e6063` |
-| `900` | `#1f3a38` | `#5f2318` | `#555555` |
+| `900` | `#1f3a38` | — | — |
 
 Three tokens stand outside the scales:
 
 | Token | Hex | Use |
 | --- | --- | --- |
 | `--color-error` | `#c34040` | Error text, borders and fills |
-| `--color-error-dark` | `#8b0000` | Critical error |
-| `--color-success` | `#427b73` | Success states — the same value as `--color-teal-600` |
+| `--color-error-dark` | `#8b0000` | Text on `error-tint`, and an invalid field's hover border |
+| `--color-error-tint` | `#f9ecec` | The fill of a failure `Alert` |
 
 Which step each role reaches for is the components' own business, and
-`tests/guards/text-contrast.test.ts` measures every pairing they name against white, the only
-light background.
+`tests/guards/text-contrast.test.ts` measures each text colour they name against the fill
+on the same line, or white. `Alert`'s own tints are measured in `Alert.test.tsx`, and the ways out
+an `ErrorFallback` draws on one in `ErrorFallback.test.tsx`: a colour that passes on white can
+fail there.
 
 `--color-gray-700`, `--color-teal-600` and `--color-error` each sit at the lightest value of their
 own hue and saturation that clears 4.5:1, so the brand reads as close to its original as the bar
-allows (#179). `--color-gray-600` (2.71:1) and `--color-gray-500` (2.33:1) tune to the same place
-as `--color-gray-700`, so one muted grey carries body and secondary text alike, which differ by
-weight or size instead. Both still clear 3:1, so they serve a border, an icon or large text
-(18pt+) — never normal-size text.
+allows (#179). One muted grey, `--color-gray-700`, carries body and secondary text alike, which
+differ by weight or size instead. `--color-gray-500` (2.33:1) serves a border or a placeholder,
+never text.
 
 ### Surfaces
 
@@ -79,10 +80,10 @@ token; a component uses the class and gets whichever surface it sits on.
 
 | Class | Light | Dark | Used for |
 | --- | --- | --- | --- |
-| `text-fg` | `gray-900` | white | Headings |
+| `text-fg` | `gray-800` | white | Headings |
 | `text-fg-muted` | `gray-700` | white | Body text, neutral links, outline and ghost buttons |
 | `text-primary`, `-strong` | `teal-600`, `teal-700` | `teal-300`, `teal-200` | Links, primary icons and spinners |
-| `text-secondary`, `-strong` | `coral-600`, `coral-700` | `coral-300`, `coral-200` | Secondary links, icons and spinners |
+| `text-secondary`, `-strong` | `coral-600`, `coral-800` | `coral-300`, `coral-100` | Secondary links, icons and spinners |
 | `border-line` | `gray-500` | white | Outline button border |
 | `bg-tint` | `gray-100` | white at 20% | Ghost button hover and active fill |
 | `bg-highlight`, `text-on-highlight` | `teal-100`, `gray-800` | white, `gray-800` | Outline hover |
@@ -202,7 +203,7 @@ entry renders nothing.
 
 Use the `Link` atom for internal navigation. A component that needs the locale itself reads it
 from `useLocale()` in `hooks/usePageContext.ts`: vike-react's own `usePageContext()` returns
-`undefined` under the unit suite, which mounts no Vike provider. Ladle mounts one, so a story
+`undefined` under the unit suite, which mounts no Vike provider. Storybook mounts one, so a story
 cannot show this.
 
 ## State management
@@ -289,9 +290,9 @@ The icon section of [rules/design-system.md](rules/design-system.md) has the nam
 
 ## Component stories
 
-Every component needs a Ladle story; [STORYBOOK.md](STORYBOOK.md) has the utility components,
-section order and configuration. `pnpm ladle` serves them at
-[http://localhost:61000/](http://localhost:61000/).
+Every component needs stories; [STORYBOOK.md](STORYBOOK.md) says how they are written, and
+[component-rules.md](component-rules.md) holds the rules for a component's props and its stories.
+`pnpm storybook` serves the library.
 
 ## Manual testing checklist
 

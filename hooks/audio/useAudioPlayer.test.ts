@@ -7,6 +7,7 @@ import { useAudioPlayer } from './useAudioPlayer'
 // `howl` is the Howl the library exposes as `player`, null until a load.
 const lib = vi.hoisted(() => ({
   isPlaying: false,
+  error: undefined as string | undefined,
   howl: null as null | {
     play: ReturnType<typeof vi.fn>
     playing: ReturnType<typeof vi.fn>
@@ -30,7 +31,7 @@ vi.mock('react-use-audio-player', () => ({
     duration: 600,
     volume: 1,
     isMuted: false,
-    error: undefined,
+    error: lib.error,
     player: lib.howl,
     load: lib.load,
     play: lib.play,
@@ -60,6 +61,7 @@ const lastLoadOptions = () => lib.load.mock.calls.at(-1)?.[1]
 beforeEach(() => {
   vi.clearAllMocks()
   lib.isPlaying = false
+  lib.error = undefined
   lib.howl = null
 })
 
@@ -85,10 +87,9 @@ describe('useAudioPlayer — loading', () => {
     expect(lib.load.mock.calls[1][0]).toBe('https://example.com/b.mp3')
   })
 
-  it("hands the end of a track it loads to the caller's onEnd alone", () => {
-    const hookOnEnd = vi.fn()
+  it("hands the end of a track it loads to the caller's onEnd", () => {
     const callerOnEnd = vi.fn()
-    const { result } = renderHook(() => useAudioPlayer({ onEnd: hookOnEnd }))
+    const { result } = renderHook(() => useAudioPlayer())
 
     act(() =>
       result.current[1].load('https://example.com/a.mp3', { autoplay: true, onEnd: callerOnEnd }),
@@ -98,7 +99,6 @@ describe('useAudioPlayer — loading', () => {
     act(() => lastLoadOptions().onend())
 
     expect(callerOnEnd).toHaveBeenCalledOnce()
-    expect(hookOnEnd).not.toHaveBeenCalled()
   })
 })
 
@@ -153,6 +153,94 @@ describe('useAudioPlayer — seek', () => {
     act(() => result.current[1].seek(42))
 
     expect(lib.seek).toHaveBeenCalledExactlyOnceWith(42)
+  })
+})
+
+describe('useAudioPlayer — a failed load', () => {
+  it('stops reading as playing, and play loads the track again from where it was', () => {
+    const howl = loadedHowl(true)
+    const onEnd = vi.fn()
+    const { result, rerender } = renderHook(() => useAudioPlayer())
+
+    act(() => result.current[1].load('https://example.com/a.mp3', { onEnd }))
+    act(() => lastLoadOptions().onplay(7))
+    howl.seek.mockReturnValue(90)
+    lib.isPlaying = true
+    rerender()
+    expect(result.current[0]).toMatchObject({ isPlaying: true, currentTime: 90, failed: false })
+
+    // Howler goes on calling a sound playing after its stream has died.
+    lib.error = 'Failed to load audio source'
+    rerender()
+    expect(result.current[0]).toMatchObject({ isPlaying: false, failed: true })
+
+    act(() => result.current[1].play())
+    expect(lib.load).toHaveBeenCalledTimes(2)
+    expect(lib.load.mock.lastCall?.[0]).toBe('https://example.com/a.mp3')
+    expect(lastLoadOptions()).toMatchObject({
+      autoplay: true,
+      initialVolume: 1,
+      initialMute: false,
+    })
+
+    howl.seek.mockClear()
+    act(() => lastLoadOptions().onplay(8))
+    lib.error = undefined
+    rerender()
+    expect(howl.seek).toHaveBeenCalledWith(90, 8)
+
+    act(() => lastLoadOptions().onend())
+    expect(onEnd).toHaveBeenCalledOnce()
+  })
+
+  it('leaves a dead stream alone on a seek, and resumes from there', () => {
+    const howl = loadedHowl(true)
+    const { result, rerender } = renderHook(() => useAudioPlayer())
+
+    act(() => result.current[1].load('https://example.com/a.mp3'))
+    lib.error = 'Failed to load audio source'
+    rerender()
+    act(() => result.current[1].seek(200))
+
+    expect(howl.seek).not.toHaveBeenCalled()
+    expect(lib.seek).not.toHaveBeenCalled()
+    expect(result.current[0].currentTime).toBe(200)
+
+    act(() => result.current[1].play())
+    act(() => lastLoadOptions().onplay(8))
+    lib.error = undefined
+    lib.isPlaying = true
+    rerender()
+
+    expect(howl.seek).toHaveBeenCalledWith(200, 8)
+  })
+
+  it('starts the next track from its beginning', () => {
+    const { result, rerender } = renderHook(() => useAudioPlayer())
+
+    act(() => result.current[1].load('https://example.com/a.mp3'))
+    act(() => result.current[1].seek(90))
+    act(() => result.current[1].load('https://example.com/b.mp3'))
+    lib.error = 'Failed to load audio source'
+    rerender()
+    lib.seek.mockClear()
+
+    act(() => result.current[1].play())
+    lib.error = undefined
+    lib.isPlaying = true
+    rerender()
+
+    expect(lib.load.mock.lastCall?.[0]).toBe('https://example.com/b.mp3')
+    expect(lib.seek).not.toHaveBeenCalled()
+  })
+})
+
+describe('useAudioPlayer — a refused autoplay', () => {
+  it('is not a failure: a second press plays the audio already loaded', () => {
+    lib.error = 'Failed to play audio source'
+    const { result } = renderHook(() => useAudioPlayer())
+
+    expect(result.current[0].failed).toBe(false)
   })
 })
 

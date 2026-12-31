@@ -1,39 +1,39 @@
 import { ComponentProps, useId } from 'react'
-import { Button, Link } from '@/components/atoms'
+import { Button, type IconType, Link } from '@/components/atoms'
 import type { Track } from '@/lib/media/audio'
-import type { LucideIcon } from 'lucide-react'
 import { formatDuration } from '@/lib/media/duration'
 
 export interface MusicFilter {
-  /** Filter identifier, for example 'strings', 'vocal', 'wind' */
+  /** The tag id a song carries to match this filter. */
   id: string
 
-  /** Display label for the filter */
+  /** The words on the button. */
   label: string
 
-  icon: LucideIcon
+  /** The glyph before the label. */
+  icon: IconType
 }
 
 export interface PlaylistProps extends Omit<ComponentProps<'div'>, 'children'> {
-  /** Playlist title */
+  /** The heading above the list. */
   title: string
 
-  /** Array of audio tracks */
+  /** The songs to list, in order. */
   tracks: Track[]
 
-  /** Index of the currently playing track */
+  /** The playing song's position in `tracks`, not in the filtered list. Its row is marked. */
   currentTrackIndex: number
 
-  /** Callback when a track is clicked */
-  onTrackClick: (index: number) => void
-
-  /** Optional array of filter categories */
+  /** A row of buttons that narrow the list to the songs with one tag. */
   filters?: MusicFilter[]
 
-  /** Currently selected filter ID */
-  selectedFilter?: string | null
+  /** The pressed filter's id: the list shows only the songs with that tag. */
+  selectedFilter?: string
 
-  /** Callback when filter changes */
+  /** Called with the pressed song's position in `tracks`. */
+  onTrackClick: (index: number) => void
+
+  /** Called with the pressed filter's id, for the parent to select or clear. */
   onFilterChange?: (filterId: string) => void
 }
 
@@ -48,22 +48,28 @@ export interface PlaylistProps extends Omit<ComponentProps<'div'>, 'children'> {
  */
 export function visibleTracks(
   tracks: Track[],
-  selectedFilter?: string | null,
+  selectedFilter?: string,
 ): { track: Track; index: number }[] {
   return tracks
     .map((track, index) => ({ track, index }))
     .filter(({ track }) => !selectedFilter || track.tags?.some((tag) => tag.id === selectedFilter))
 }
 
+// One row per line: `tests/guards/text-contrast.test.ts` reads a fill and its label off one line.
+const ROW = {
+  playing: 'bg-teal-700 text-white shadow-md',
+  idle: 'bg-white/80 hover:bg-gray-100 text-gray-800',
+}
+
 /** PlaylistItem is a subcomponent: an individual track item in the playlist. */
 interface PlaylistItemProps {
   track: Track
   index: number
-  isCurrentTrack: boolean
+  current: boolean
   onTrackClick: (index: number) => void
 }
 
-function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistItemProps) {
+function PlaylistItem({ track, index, current, onTrackClick }: PlaylistItemProps) {
   const titleId = useId()
 
   // The play button and the credit link are siblings, never one inside the
@@ -71,15 +77,9 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
   // so a click anywhere on it still plays; the link is positioned too, and
   // later in the tree, so it paints above the button and takes its own clicks.
   return (
-    <li
-      className={`relative p-3 rounded transition-all ${
-        isCurrentTrack
-          ? 'bg-teal-700 text-white shadow-md'
-          : 'bg-white/80 hover:bg-gray-100 text-gray-900'
-      }`}
-    >
+    <li className={`relative p-3 rounded transition-all ${current ? ROW.playing : ROW.idle}`}>
       <button
-        aria-current={isCurrentTrack ? 'true' : undefined}
+        aria-current={current ? 'true' : undefined}
         aria-labelledby={titleId}
         className="absolute inset-0 rounded cursor-pointer focus-ring"
         onClick={() => onTrackClick(index)}
@@ -92,10 +92,10 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
           <Link
             external
             className={`relative text-xs truncate self-start mt-1 ${
-              isCurrentTrack ? 'text-teal-50 hover:text-white transition-colors duration-200' : ''
+              current ? 'text-teal-50 hover:text-white transition-colors duration-200' : ''
             }`}
+            color={current ? 'neutral' : 'primary'}
             href={track.creditURL}
-            variant={isCurrentTrack ? 'unstyled' : 'primary'}
           >
             {track.credit}
           </Link>
@@ -104,7 +104,7 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
         {track.duration > 0 && (
           <span
             className={`text-sm font-number font-medium whitespace-nowrap flex items-center ${
-              isCurrentTrack ? 'text-teal-50' : 'text-gray-700'
+              current ? 'text-teal-50' : 'text-gray-700'
             }`}
           >
             {formatDuration(track.duration)}
@@ -116,14 +116,9 @@ function PlaylistItem({ track, index, isCurrentTrack, onTrackClick }: PlaylistIt
 }
 
 /**
- * Playlist is a molecule that displays a scrollable list of audio tracks.
- *
- * Features:
- * - Current track highlighting
- * - Track info with linked credits
- * - Duration display
- * - Optional filters
- * - Scrollable track list
+ * A scrollable list of songs to pick from, the playing one marked, with an optional row of filters
+ * that narrow it by tag. It only draws: the parent owns the playing song and the filter. For a
+ * playlist beside its player, use `MusicLibrary`.
  */
 export function Playlist({
   title,
@@ -141,7 +136,7 @@ export function Playlist({
       {/* `/music-for-meditation`'s body is this list alone, so a level below
           `h2` here skips one after the page's `h1` (#289). */}
       <div className="relative mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+        <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
       </div>
 
       {/* Filters row (if provided) */}
@@ -153,12 +148,12 @@ export function Playlist({
                 key={filter.id}
                 aria-pressed={selectedFilter === filter.id}
                 color={selectedFilter === filter.id ? 'primary' : 'neutral'}
+                icon={filter.icon}
                 radius="full"
                 size="sm"
                 variant={selectedFilter === filter.id ? 'solid' : 'ghost'}
                 onClick={() => onFilterChange?.(filter.id)}
               >
-                <filter.icon className="size-4" />
                 {filter.label}
               </Button>
             ))}
@@ -181,8 +176,8 @@ export function Playlist({
             // shortcut: Track carries no id, so the audio url stands in as the
             // row's identity; give it one if two songs ever share an upload.
             key={track.url}
+            current={index === currentTrackIndex}
             index={index}
-            isCurrentTrack={index === currentTrackIndex}
             track={track}
             onTrackClick={onTrackClick}
           />

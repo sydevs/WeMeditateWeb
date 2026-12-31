@@ -1,69 +1,24 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import {
-  StoryWrapper,
-  StorySection,
-  StoryGrid,
-  StoryGridHeader,
-  StoryGridHeaderRow,
-  StoryGridHeaderCell,
-  StoryGridBody,
-  StoryGridRow,
-  StoryGridCell,
-} from '@/components/ladle'
+import { Checkbox } from '@/components/atoms/form/Checkbox'
 
-import { Checkbox } from './Checkbox'
+const meta = {
+  component: Checkbox,
+  parameters: { frame: 'panel' },
+  args: { children: 'Send me the monthly letter', checked: false },
+} satisfies Meta<typeof Checkbox>
 
-export default {
-  title: 'Atoms / Inputs',
-} satisfies StoryDefault
+export default meta
 
-const rows = [
-  { label: 'enabled', props: {} },
-  { label: 'invalid', props: { isInvalid: true } },
-  { label: 'disabled', props: { disabled: true } },
-]
+type Story = StoryObj<typeof meta>
 
-/** Checkbox — a native checkbox whose children are its label. */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="The label is part of the click target. With no children, the caller passes an `aria-label`."
-      title="With label"
-    >
-      <Checkbox>Send me the monthly letter</Checkbox>
-    </StorySection>
+/** An authored form's yes or no: the label is part of the box's click target. */
+export const Default: Story = {}
 
-    <StorySection
-      description="The browser draws the box, so `isInvalid` only sets aria-invalid: the error message beside it is what a visitor sees."
-      title="States"
-    >
-      <StoryGrid>
-        <StoryGridHeader>
-          <StoryGridHeaderRow>
-            <StoryGridHeaderCell />
-            <StoryGridHeaderCell>Unchecked</StoryGridHeaderCell>
-            <StoryGridHeaderCell>Checked</StoryGridHeaderCell>
-          </StoryGridHeaderRow>
-        </StoryGridHeader>
-        <StoryGridBody>
-          {rows.map(({ label, props }) => (
-            <StoryGridRow key={label}>
-              <StoryGridCell isLabel>{label}</StoryGridCell>
-              <StoryGridCell>
-                <Checkbox aria-label={`${label}, unchecked`} {...props} />
-              </StoryGridCell>
-              <StoryGridCell>
-                <Checkbox defaultChecked aria-label={`${label}, checked`} {...props} />
-              </StoryGridCell>
-            </StoryGridRow>
-          ))}
-        </StoryGridBody>
-      </StoryGrid>
-    </StorySection>
+export const Disabled: Story = { args: { disabled: true, checked: true } }
 
-    <div />
-  </StoryWrapper>
-)
-
-Default.storyName = 'Checkbox'
+/**
+ * A required box left unticked when the visitor sends the form. The browser draws the box, so only
+ * `aria-invalid` changes: the form's error message is what the visitor sees.
+ */
+export const Invalid: Story = { args: { invalid: true } }

@@ -150,23 +150,33 @@ list in the tree, styled or not, and VoiceOver then drops the semantics the mark
 
 ## Common component patterns
 
-A component's props file is the inventory. These are the rules its types cannot state.
+A component's props file is the inventory, and [component-rules.md](../component-rules.md) holds
+the rules every prop and story follows. [which-component.md](../which-component.md) says which
+component a job takes. These are the rules the types cannot state.
 
 ### Icon
 
-Import a glyph from `lucide-react` and render it as a child, sized with `size-4` or `size-5`. It is
-`aria-hidden` on its own, so an icon-only control takes its name from its own `aria-label`. One that
-carries meaning alone takes `role="img"` and an `aria-label`.
+Import a glyph from `lucide-react` and pass it as a component: `icon={Play}`, never an element. The
+atom draws it through `Glyph`, at 1em of the glyph's own font size and `aria-hidden`. A call site
+changes one glyph with the `icon:` class variant on the control: `className="icon:text-base"`. A
+glyph that carries meaning with no control around it takes `role="img"` and an `aria-label`.
 
 ### Button
 
-`Button` renders as a link when you pass `href`, so `disabled` and `type` are a type error beside
-one, and the link props arrive from `Link`. Never nest a `Link` inside a `Button`. Use `href` for
-navigation, `onClick` for a JavaScript action.
+`Button` runs an action and takes no `href`: anything that navigates is a `Link`, which takes the
+same `color` and `variant`. Never nest one inside the other.
+
+An `iconOnly` button draws its glyph alone. Its label is still its `children`, a string: it becomes
+the hover hint and the screen-reader name, so the type refuses a second `aria-label`. That makes
+the label visible text, declared in `lib/i18n/schema.json` and never under `a11y`.
 
 `Button` guarantees the 44×44 minimum itself, so never add a `min-h-11` at a call site. On a touch
 screen a labelled `sm` or `md` button is drawn 44px tall. An icon-only one keeps its drawn size and
 takes clicks over 44×44, so two of them need 44px between their centres.
+
+`variant="link"` is the one that keeps the overlay on a touch screen and cancels it under a
+mouse, on `Button` and on `Link` alike: a text link's drawn box is its design, and the invisible
+44×44 would cover whatever is stacked under it.
 
 ### Class variants
 
@@ -190,28 +200,24 @@ run in our origin. **No component opens its own `<a>`** —
 AGENTS.md owns the rest, including the one case where a call site gates a value it also passes to
 `Link`.
 
-An atom that takes an `href` delegates to `Link`, typing that branch as
-`Omit<LinkProps, 'variant'>` so the link props arrive from the atom rather than being
-restated, and casting nothing.
-
-**Only a variant that paints a colour carries `transition-colors`**, so `unstyled` carries no
+**Only a colour that paints carries `transition-colors`**, so the default `neutral` carries no
 `transition-property`: a caller painting its own hover brings the matching transition. At equal
 specificity the atom's own would have won on source order.
 
 ### Popover
 
-`Popover.Trigger` and `Tooltip` wire the one control they are given, so it must pass its props and
-`ref` on, as `Button` does. The caller's own `<button>` stays the single interactive element: a
-wrapper carrying `role="button"` around it is axe `nested-interactive` (#278).
+`Popover.Trigger` wires the one control it is given, so it must pass its props and `ref` on, as
+`Button` does. The caller's own `<button>` stays the single interactive element: a wrapper carrying
+`role="button"` around it is axe `nested-interactive` (#278).
 
 The panel is a non-modal `dialog`, named by its required `aria-label`, and focus moves into it. It is
 never a `menu`, which promises arrow-key navigation between its items.
 
 ### Form fields
 
-`FormField` hands its control the id, the ARIA state and `isInvalid`: spread them. A required field is
-unmarked and one that may be left empty is `optional`, so pass `optional` wherever the form accepts
-an empty answer.
+Every form atom sits in an `InputField`, which hands it the id, the ARIA state and `invalid`
+through context: pass the atom none of them. `required` is off unless written, as in HTML, and a
+field without it says "(optional)", so the form's own validation must agree with it.
 
 ### Surfaces
 
@@ -246,8 +252,8 @@ Three rules the atoms broke before it existed:
   and nothing else; only `ring-2` writes the `box-shadow`. `Link` shipped eight colours against no
   width.
 - **The ring colour is per surface, never per variant.** A per-variant axis let every light
-  colour drift under the 3:1 of WCAG 2.1 SC 1.4.11 — `teal-500` 2.70, `coral-500` 2.53,
-  `gray-400` 1.71 on white. `teal-600` measures 3.85.
+  colour drift under the 3:1 of WCAG 2.1 SC 1.4.11 — three brand tints measured 2.70, 2.53 and
+  1.71 on white. `teal-600` measures 4.87.
 - **Pin `ring-offset-<color>`.** `--tw-ring-offset-color` defaults to `#fff`, so a component on a
   dark surface draws a white band between itself and its ring unless you say otherwise.
 

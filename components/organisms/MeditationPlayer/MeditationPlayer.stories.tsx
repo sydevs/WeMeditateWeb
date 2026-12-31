@@ -1,30 +1,23 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryWrapper, StorySection } from '@/components/ladle'
+import { expect, userEvent, within } from 'storybook/test'
 
-import { MeditationPlayer } from './MeditationPlayer'
+import { MeditationPlayer } from '@/components/organisms/MeditationPlayer'
+import { BROKEN_AUDIO_URL, OVERLAY_STORY, sampleTracks } from '@/components/storybook'
+import { enT } from '@/lib/i18n/i18n'
 
-export default {
-  title: 'Organisms',
-} satisfies StoryDefault
-
-const track = {
-  url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+// What a meditation's page hands the player: the voice, the pictures that follow it, and the
+// songs `GET /api/meditations/:id/songs` returns.
+const voice = {
+  url: sampleTracks[0].url,
   title: 'Delving Deeper',
-  credit: 'Shri Mataji Nirmala Devi',
-  creditURL: '#',
-  thumbnailURL: 'https://picsum.photos/seed/meditation1/400/400',
+  credit: '',
+  creditURL: '',
+  thumbnailURL: '',
   duration: 485,
 }
 
-// The shape GET /api/meditations/:id/songs returns.
-const musicTracks = ['Raag Durga', 'Raag Bhairavi', 'Raag Yaman'].map((title, index) => ({
-  id: index + 1,
-  title,
-  url: `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${index + 2}.mp3`,
-}))
-
-// One image every two minutes, so a seek changes the frame.
+// One picture every two minutes, so a seek changes the frame.
 const frames = [0, 120, 240, 360].map((timestamp, index) => ({
   timestamp,
   media: {
@@ -33,49 +26,88 @@ const frames = [0, 120, 240, 360].map((timestamp, index) => ({
   },
 }))
 
-const player = { frames, subtitle: 'All pervading power', track }
+const songs = sampleTracks.slice(1, 4).map(({ title, url }, index) => ({
+  id: index + 1,
+  title,
+  url,
+}))
+
+// What a visitor does: press the speaker. The panel it opens portals to the body.
+const openAudioSettings = async (canvasElement: HTMLElement) => {
+  const name = enT('meditation.general.audio_settings')
+
+  await userEvent.click(await within(canvasElement).findByRole('button', { name }))
+
+  return within(await within(canvasElement.ownerDocument.body).findByRole('dialog', { name }))
+}
+
+const meta = {
+  component: MeditationPlayer,
+  args: { track: voice, frames, musicTracks: songs },
+  parameters: { layout: 'padded' },
+} satisfies Meta<typeof MeditationPlayer>
+
+export default meta
+
+type Story = StoryObj<typeof meta>
 
 /**
- * MeditationPlayer — a guided meditation's audio, with frames that follow the voice and optional
- * background music.
+ * A meditation's own page: the guided voice, pictures that follow it, and music mixed under it.
+ * The ring around the picture is the progress, and dragging it seeks.
  */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="It follows its own box, not the window: stacked when narrow, three columns when wide. The ring around the frame is the progress, and dragging it seeks."
-      title="Widths"
-    >
-      <StorySection title="Narrow" variant="subsection">
-        <div className="mx-auto max-w-md">
-          <MeditationPlayer {...player} />
-        </div>
-      </StorySection>
-      <StorySection title="Wide" variant="subsection">
-        <MeditationPlayer {...player} />
-      </StorySection>
-    </StorySection>
+export const Default: Story = {}
 
-    <StorySection
-      description="With music, the speaker opens a panel with one slider for the voice and one for the music, and a button that changes the track."
-      title="Background music"
-    >
-      <MeditationPlayer {...player} musicTracks={musicTracks} />
-    </StorySection>
+/**
+ * The embed route, in an iframe on someone else's page: the player ends in a line that sends the
+ * viewer on to wemeditate.com.
+ */
+export const Embedded: Story = { args: { upsell: 'web' } }
 
-    <StorySection
-      description="An embedded player sends its visitor on, to the website or to the app."
-      title="Upsell"
-    >
-      <StorySection title={'upsell="web"'} variant="subsection">
-        <MeditationPlayer {...player} upsell="web" />
-      </StorySection>
-      <StorySection title={'upsell="app"'} variant="subsection">
-        <MeditationPlayer {...player} upsell="app" />
-      </StorySection>
-    </StorySection>
+/**
+ * The speaker opens a panel with a slider for the voice, one for the music, and a button that
+ * changes the song.
+ */
+export const AudioSettings: Story = {
+  parameters: { ...OVERLAY_STORY },
+  play: async ({ canvasElement }) => {
+    const settings = await openAudioSettings(canvasElement)
 
-    <div />
-  </StoryWrapper>
-)
+    await expect(
+      settings.getByRole('slider', { name: enT('meditation.a11y.voice_volume') }),
+    ).toBeVisible()
+    await expect(
+      settings.getByRole('slider', { name: enT('meditation.a11y.music_volume') }),
+    ).toBeVisible()
+    await expect(
+      settings.getByRole('button', { name: enT('meditation.general.change_music') }),
+    ).toBeVisible()
+  },
+}
 
-Default.storyName = 'Meditation Player'
+/** No songs for the meditation, or its read failed: the panel holds the voice slider alone. */
+export const VoiceOnly: Story = {
+  args: { musicTracks: [] },
+  parameters: { ...OVERLAY_STORY },
+  play: async ({ canvasElement }) => {
+    const settings = await openAudioSettings(canvasElement)
+
+    await expect(
+      settings.getByRole('slider', { name: enT('meditation.a11y.voice_volume') }),
+    ).toBeVisible()
+    await expect(
+      settings.queryByRole('slider', { name: enT('meditation.a11y.music_volume') }),
+    ).not.toBeInTheDocument()
+  },
+}
+
+/**
+ * The guided voice did not load, or its connection dropped: the player says so, and Try Again or
+ * the play button loads it again, from where it had got to.
+ */
+export const PlaybackFailed: Story = { args: { track: { ...voice, url: BROKEN_AUDIO_URL } } }
+
+/**
+ * A phone-width column: the label and the founder come first, then the circle, then the audio
+ * controls. The player follows its own box, so a narrow frame is all it takes.
+ */
+export const Narrow: Story = { parameters: { frame: 'panel' } }

@@ -10,7 +10,8 @@ import {
   useState,
 } from 'react'
 import { Play, Pause, Volume2, VolumeX, Repeat } from 'lucide-react'
-import { Button, Link, Popover, Tooltip } from '@/components/atoms'
+import { Button, Link, Popover } from '@/components/atoms'
+import { PlaybackError } from '@/components/molecules'
 import { FounderPortrait } from './FounderPortrait'
 import { LeafMark } from './LeafMark'
 import { useCircularProgress } from './useCircularProgress'
@@ -97,55 +98,40 @@ export interface MeditationFrame {
 }
 
 export interface MeditationPlayerProps extends Omit<ComponentProps<'div'>, 'title'> {
-  /** Audio track to play */
+  /** The guided voice. Its duration shows until the audio reports its own. */
   track: Track
-  /** Optional subtitle */
-  subtitle?: string
-  /** Array of frames that change based on playback time */
+  /** The pictures or videos in the round frame, each shown from its timestamp onward. */
   frames: MeditationFrame[]
   /**
    * Background-music tracks layered under the guided voice. The player picks
    * one automatically, with a shuffle control to switch. When this list is
    * empty, the player is voice-only, and it hides the Music slider and the
    * shuffle button.
-   * @default []
    */
   musicTracks?: MeditationSong[]
-  /**
-   * Optional upsell message variant.
-   * - 'web': link to more meditations on wemeditate.com
-   * - 'app': link to interactive meditations in the free app
-   * - undefined: no upsell shown
-   */
+  /** A closing line sending the viewer to more meditations, for a player embedded elsewhere. */
   upsell?: 'web' | 'app'
-  /** Callback that fires when playback starts. */
-  onPlay?: () => void
-  /** Callback that fires when playback pauses. */
-  onPause?: () => void
-  /**
-   * Callback that fires every 100ms during playback, with the current time
-   * in seconds. It also fires on play, pause, and seek events.
-   */
-  onPlaybackTimeUpdate?: (currentTime: number) => void
-  /**
-   * How to display time. 'countdown' shows the remaining time. 'elapsed' shows the current position.
-   * @default 'countdown'
-   */
+  /** Which time the clock under the progress ring shows. */
   timeDisplay?: 'countdown' | 'elapsed'
   /**
    * External seek command. When set, the player seeks to the given
    * timestamp. The { timestamp, id } shape keeps each command unique, so a
    * repeated seek to the same position still fires.
    */
-  seekTo?: { timestamp: number; id: number } | null
+  seekTo?: { timestamp: number; id: number }
+  /**
+   * Callback that fires every 100ms during playback, with the current time
+   * in seconds. It also fires on play, pause, and seek events.
+   */
+  onPlaybackTimeUpdate?: (currentTime: number) => void
 }
 
 interface VolumeRowProps {
   /** Visible label, for example "Voice" or "Music". */
   label: string
-  /** Screen-reader label for the mute button while unmuted. */
+  /** The mute button's hint and name while unmuted. */
   muteLabel: string
-  /** Screen-reader label for the mute button while muted. */
+  /** The mute button's hint and name while muted. */
   unmuteLabel: string
   /** Screen-reader label for the volume slider. */
   volumeLabel: string
@@ -153,12 +139,12 @@ interface VolumeRowProps {
   sublabel?: string
   /** Current volume, 0 to 1. */
   volume: number
+  /** Optional trailing control, for example the music shuffle button. */
+  action?: ReactNode
   /** Whether this channel is muted. The slider reads 0 while muted. */
   muted: boolean
   onVolumeChange: (volume: number) => void
   onToggleMute: () => void
-  /** Optional trailing control, for example the music shuffle button. */
-  action?: ReactNode
 }
 
 /**
@@ -186,13 +172,13 @@ function VolumeRow({
       </p>
       <div className="flex items-center gap-2">
         <Button
-          isIconOnly
-          aria-label={muted ? unmuteLabel : muteLabel}
+          iconOnly
+          icon={muted ? VolumeX : Volume2}
           radius="full"
           variant="ghost"
           onClick={onToggleMute}
         >
-          {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+          {muted ? unmuteLabel : muteLabel}
         </Button>
         <input
           aria-label={volumeLabel}
@@ -213,17 +199,15 @@ function VolumeRow({
 interface AudioControlsProps {
   /** Guided-voice volume (0 to 1) and mute state, plus their setters. */
   voiceVolume: number
-  voiceMuted: boolean
-  onVoiceVolumeChange: (volume: number) => void
-  onToggleVoiceMute: () => void
-  /** Whether background music is available. This gates the whole Music row. */
-  hasMusic: boolean
   musicVolume: number
-  musicMuted: boolean
   /** Title of the current music track, shown beside the Music label. */
   musicTrackTitle?: string
-  /** Whether to offer shuffle. True only when more than one track exists. */
-  canShuffle: boolean
+  /** How many background tracks there are: none hides the Music row, and two offer shuffle. */
+  musicCount: number
+  voiceMuted: boolean
+  musicMuted: boolean
+  onVoiceVolumeChange: (volume: number) => void
+  onToggleVoiceMute: () => void
   onMusicVolumeChange: (volume: number) => void
   onToggleMusicMute: () => void
   onShuffle: () => void
@@ -239,11 +223,10 @@ function AudioControls({
   voiceMuted,
   onVoiceVolumeChange,
   onToggleVoiceMute,
-  hasMusic,
+  musicCount,
   musicVolume,
   musicMuted,
   musicTrackTitle,
-  canShuffle,
   onMusicVolumeChange,
   onToggleMusicMute,
   onShuffle,
@@ -254,50 +237,46 @@ function AudioControls({
     <Popover>
       <Popover.Trigger>
         <Button
-          isIconOnly
-          aria-label={t('meditation.a11y.audio_settings')}
+          iconOnly
+          icon={voiceMuted ? VolumeX : Volume2}
           radius="full"
           size="lg"
           variant="ghost"
         >
-          {voiceMuted ? <VolumeX className="size-6" /> : <Volume2 className="size-6" />}
+          {t('meditation.general.audio_settings')}
         </Button>
       </Popover.Trigger>
-      <Popover.Content align="center" aria-label={t('meditation.a11y.audio_settings')} side="top">
+      <Popover.Content
+        align="center"
+        aria-label={t('meditation.general.audio_settings')}
+        side="top"
+      >
         <div className="flex w-64 flex-col gap-4 p-4 text-left">
           <VolumeRow
             label={t('meditation.general.voice')}
             muted={voiceMuted}
-            muteLabel={t('meditation.a11y.mute_voice')}
-            unmuteLabel={t('meditation.a11y.unmute_voice')}
+            muteLabel={t('meditation.general.mute_voice')}
+            unmuteLabel={t('meditation.general.unmute_voice')}
             volume={voiceVolume}
             volumeLabel={t('meditation.a11y.voice_volume')}
             onToggleMute={onToggleVoiceMute}
             onVolumeChange={onVoiceVolumeChange}
           />
 
-          {hasMusic && (
+          {musicCount > 0 && (
             <VolumeRow
               action={
-                canShuffle ? (
-                  <Tooltip label={t('meditation.general.change_music')}>
-                    <Button
-                      isIconOnly
-                      aria-label={t('meditation.a11y.shuffle_music')}
-                      radius="full"
-                      variant="ghost"
-                      onClick={onShuffle}
-                    >
-                      <Repeat className="size-5" />
-                    </Button>
-                  </Tooltip>
+                musicCount > 1 ? (
+                  <Button iconOnly icon={Repeat} radius="full" variant="ghost" onClick={onShuffle}>
+                    {t('meditation.general.change_music')}
+                  </Button>
                 ) : undefined
               }
               label={t('meditation.general.music')}
               muted={musicMuted}
-              muteLabel={t('meditation.a11y.mute_music')}
+              muteLabel={t('meditation.general.mute_music')}
               sublabel={musicTrackTitle}
-              unmuteLabel={t('meditation.a11y.unmute_music')}
+              unmuteLabel={t('meditation.general.unmute_music')}
               volume={musicVolume}
               volumeLabel={t('meditation.a11y.music_volume')}
               onToggleMute={onToggleMusicMute}
@@ -311,19 +290,16 @@ function AudioControls({
 }
 
 /**
- * MeditationPlayer plays guided meditations with dynamic visuals: a circular player with radial
- * progress, draggable seeking and frame-based media, built on react-use-audio-player (Howler.js)
- * for cross-browser audio. A narrow viewport stacks it vertically; a wide one lays it out in
- * three columns with the player centred.
+ * Plays one guided meditation: a round frame that changes with the voice, a progress ring to drag
+ * or arrow through, and an audio-settings popover for the voice and optional background music.
+ * It lays out by its own box, not the window: stacked when narrow, three columns when wide. For a
+ * list of songs use `MusicLibrary`.
  */
 export function MeditationPlayer({
   track,
-  subtitle,
   frames,
   musicTracks = [],
   upsell,
-  onPlay,
-  onPause,
   onPlaybackTimeUpdate,
   timeDisplay = 'countdown',
   seekTo,
@@ -332,7 +308,7 @@ export function MeditationPlayer({
 }: MeditationPlayerProps) {
   const t = useT()
   // react-use-audio-player caches Howl instances in a module-global map keyed by `src`, so two
-  // players sharing a track URL — the Ladle story — would drive one instance: play on one plays
+  // players sharing a track URL — a Docs page draws several — would drive one instance: play on one plays
   // both, and unmounting one unloads the other. An ignored query parameter per instance isolates
   // them; SahajCloud ignores it, and Howler strips the query before codec detection.
   const instanceId = useId()
@@ -346,8 +322,6 @@ export function MeditationPlayer({
   // Core audio-player hook. It handles time polling, seek callbacks, and track loading.
   const [state, controls] = useAudioPlayer({
     url: isolatedTrackUrl,
-    onPlay,
-    onPause,
     onPlaybackTimeUpdate,
   })
 
@@ -600,6 +574,10 @@ export function MeditationPlayer({
       )}
 
       <div className="w-full max-w-7xl mx-auto px-6 py-4 flex-1 min-h-0 flex flex-col justify-center">
+        {state.failed && (
+          <PlaybackError className="mx-auto mb-4 w-full max-w-md" onRetry={controls.play} />
+        )}
+
         {/* Unified responsive grid layout */}
         <div className="grid grid-cols-1 @4xl:grid-cols-12 gap-4 @4xl:items-center">
           {/* Label + Founder Info - Top on narrow, right on wide */}
@@ -678,10 +656,10 @@ export function MeditationPlayer({
                     className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${!state.isPlaying || state.isLoading ? 'opacity-100' : 'opacity-0 pointer-events-none group-hover:opacity-100 focus-within:opacity-100 focus-within:pointer-events-auto'}`}
                   >
                     <Button
-                      isIconOnly
-                      aria-label={state.isPlaying ? t('media.a11y.pause') : t('media.a11y.play')}
-                      className="border-0 shadow-2xl"
-                      isLoading={state.isLoading}
+                      iconOnly
+                      className="border-0 shadow-2xl icon:fill-current"
+                      icon={state.isPlaying ? Pause : Play}
+                      loading={state.isLoading}
                       radius="full"
                       size="lg"
                       variant="floating"
@@ -690,11 +668,7 @@ export function MeditationPlayer({
                         handlePlayPause()
                       }}
                     >
-                      {state.isPlaying ? (
-                        <Pause className="size-6 fill-current" />
-                      ) : (
-                        <Play className="size-6 fill-current" />
-                      )}
+                      {state.isPlaying ? t('media.general.pause') : t('media.general.play')}
                     </Button>
                   </div>
                 </div>
@@ -778,15 +752,10 @@ export function MeditationPlayer({
               {t('meditation.general.label')}
             </p>
 
-            {subtitle && (
-              <p className="mb-4 text-sm sm:text-base font-light text-gray-700">{subtitle}</p>
-            )}
-
             {/* Audio controls: speaker button → popover with Voice + Music sliders */}
             <div className="flex items-center justify-center @4xl:justify-start">
               <AudioControls
-                canShuffle={musicTracks.length > 1}
-                hasMusic={hasMusic}
+                musicCount={musicTracks.length}
                 musicMuted={musicMuted}
                 musicTrackTitle={currentMusicTrack?.title || undefined}
                 musicVolume={musicVolume}
@@ -821,8 +790,8 @@ export function MeditationPlayer({
                       <Link
                         key="upsell"
                         external
+                        color="primary"
                         href={`https://${WEMEDITATE_DOMAIN}/meditations`}
-                        variant="primary"
                       >
                         {WEMEDITATE_DOMAIN}
                       </Link>
@@ -833,8 +802,8 @@ export function MeditationPlayer({
                       <Link
                         key="upsell"
                         external
+                        color="primary"
                         href={`https://${WEMEDITATE_DOMAIN}/app`}
-                        variant="primary"
                       >
                         {t('meditation.general.upsell_app_link')}
                       </Link>

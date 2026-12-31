@@ -8,14 +8,8 @@
     "error_icon": "Σφάλμα"
   },
   "meditation": {
-    "mute_voice": "Σίγαση φωνής",
-    "unmute_voice": "Επαναφορά ήχου φωνής",
-    "mute_music": "Σίγαση μουσικής",
-    "unmute_music": "Επαναφορά ήχου μουσικής",
     "voice_volume": "Ένταση φωνής",
     "music_volume": "Ένταση μουσικής",
-    "audio_settings": "Ρυθμίσεις ήχου",
-    "shuffle_music": "Τυχαίο μουσικό κομμάτι",
     "related_lectures_loading": "Φόρτωση σχετικών ομιλιών"
   },
   "lecture": {
@@ -32,12 +26,6 @@
     "submitting": "Υποβολή φόρμας, παρακαλώ περιμένετε..."
   },
   "media": {
-    "play": "Αναπαραγωγή",
-    "pause": "Παύση",
-    "previous_track": "Προηγούμενο κομμάτι",
-    "next_track": "Επόμενο κομμάτι",
-    "mute": "Σίγαση",
-    "unmute": "Επαναφορά ήχου",
     "volume": "Ένταση",
     "embed_code": "Κώδικας ενσωμάτωσης",
     "progress": "Θέση αναπαραγωγής"

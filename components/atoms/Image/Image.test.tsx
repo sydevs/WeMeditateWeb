@@ -109,7 +109,7 @@ describe('<Image> server render', () => {
 
   it('renders the <img> opaque in the natural-flow layout', () => {
     const html = renderToStaticMarkup(
-      <Image alt="test" aspectRatio="video" forceAspectRatio={false} sizes="100vw" src={CF_URL} />,
+      <Image uncropped alt="test" aspectRatio="video" sizes="100vw" src={CF_URL} />,
     )
 
     expect(html).not.toContain('opacity-0')
@@ -125,7 +125,7 @@ describe('<Image> server render', () => {
   })
 })
 
-describe('<Image> forceAspectRatio', () => {
+describe('<Image> uncropped', () => {
   it('constrains to a fixed-ratio box by default (aspect class on container, img fills it)', () => {
     const html = renderToStaticMarkup(
       <Image alt="test" aspectRatio="video" sizes="100vw" src={CF_URL} />,
@@ -135,9 +135,9 @@ describe('<Image> forceAspectRatio', () => {
     expect(html).toContain('w-full h-full') // <img> fills the box
   })
 
-  it('renders natural flow when false, but still fetches the optimized variant + srcset', () => {
+  it('renders natural flow when set, but still fetches the optimized variant + srcset', () => {
     const html = renderToStaticMarkup(
-      <Image alt="test" aspectRatio="video" forceAspectRatio={false} sizes="100vw" src={CF_URL} />,
+      <Image uncropped alt="test" aspectRatio="video" sizes="100vw" src={CF_URL} />,
     )
 
     // The optimized variant and responsive srcSet still emit.
@@ -152,7 +152,7 @@ describe('<Image> forceAspectRatio', () => {
   // which is what makes this state reachable from a server render at all.
   it('falls back to the given ratio when only the placeholder renders', () => {
     const html = renderToStaticMarkup(
-      <Image alt="test" aspectRatio="video" forceAspectRatio={false} sizes="100vw" src="" />,
+      <Image uncropped alt="test" aspectRatio="video" sizes="100vw" src="" />,
     )
 
     expect(html).toContain('aspect-video')
@@ -160,9 +160,7 @@ describe('<Image> forceAspectRatio', () => {
   })
 
   it('leaves an unboxed placeholder with no aspectRatio unboxed', () => {
-    const html = renderToStaticMarkup(
-      <Image alt="test" forceAspectRatio={false} sizes="100vw" src="" />,
-    )
+    const html = renderToStaticMarkup(<Image uncropped alt="test" sizes="100vw" src="" />)
 
     expect(html).not.toContain('aspect-')
   })

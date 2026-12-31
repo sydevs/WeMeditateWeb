@@ -25,7 +25,7 @@ export interface MeditationPageData extends MeditationData {
  * This does not fetch related lectures here. The ranking endpoint is slow
  * (~5s+), so blocking SSR on it trips Vike's slow-hook warning. The full
  * route renders the related section client-side instead
- * (RelatedContentLoader, through the template's showRelated flag).
+ * (RelatedContentLoader, which the template draws under the player).
  */
 export async function data(pageContext: PageContextServer): Promise<MeditationPageData> {
   // `loadMeditation` reads the document and its songs together, so a redirect, which needs only the

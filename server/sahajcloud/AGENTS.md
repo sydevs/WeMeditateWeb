@@ -95,8 +95,8 @@ is a second read, not a replacement.
 
 To ask whether one localized field is written in the requested locale, do not read twice: pass
 `fallbackLocale: 'none'` to `getDocumentById` / `getLecture`, which sends `fallback-locale=none`,
-and an unwritten field comes back empty. Pass the string: the SDK sends the parameter only for a
-truthy value, so `false` sends nothing. Only for a route that redirects on the answer, because it
+and an unwritten field comes back empty. Pass the string: the SDK spells `false` as
+`fallback-locale=false`, a locale code. Only for a route that redirects on the answer, because it
 also blanks every other localized field in the read.
 
 **Only `pages` (and `app-cards`) carry the map.** `meditations` returns `_status` as a plain

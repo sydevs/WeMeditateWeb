@@ -86,7 +86,7 @@ function Breadcrumbs({ trail }: { trail: AtlasSeoBreadcrumb[] }) {
               {isCurrent || !href ? (
                 <span aria-current={isCurrent ? 'page' : undefined}>{rung.name}</span>
               ) : (
-                <Link external={!isSitePath(href)} href={href} variant="unstyled">
+                <Link external={!isSitePath(href)} href={href}>
                   {rung.name}
                 </Link>
               )}
@@ -108,7 +108,7 @@ function EventCard({ card }: { card: AtlasSeoEventCard }) {
     <li>
       <h2>
         {href ? (
-          <Link external={!isSitePath(href)} href={href} variant="unstyled">
+          <Link external={!isSitePath(href)} href={href}>
             {card.title}
           </Link>
         ) : (
@@ -217,13 +217,7 @@ function EventContent({
       </dl>
 
       {lead && (
-        <Image
-          alt={lead.alt ?? ''}
-          aspectRatio="video"
-          forceAspectRatio={false}
-          sizes="100vw"
-          src={lead.url}
-        />
+        <Image uncropped alt={lead.alt ?? ''} aspectRatio="video" sizes="100vw" src={lead.url} />
       )}
 
       {(content.paragraphs ?? []).map((paragraph, index) => (
@@ -237,7 +231,6 @@ function EventContent({
             external
 
             href={linkUrl}
-            variant="unstyled"
           >
             {joinUrl ? t('map.general.join_online') : t('map.general.visit_website')}
           </Link>

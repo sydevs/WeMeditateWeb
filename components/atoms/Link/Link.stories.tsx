@@ -1,95 +1,51 @@
-import type { Story, StoryDefault } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { StoryWrapper, StorySection } from '@/components/ladle'
+import { Link } from '@/components/atoms/Link'
+import { MATRIX_SHEET, VariantGrid } from '@/components/storybook'
 
-import { Link } from './Link'
+const meta = {
+  component: Link,
+  args: { href: '/meditations', children: 'Meditations' },
+} satisfies Meta<typeof Link>
 
-export default {
-  title: 'Atoms',
-} satisfies StoryDefault
+export default meta
 
-const locales = [
-  { locale: 'en', title: 'English — /meditations' },
-  { locale: 'es', title: 'Spanish — /es/meditations' },
-  { locale: 'fr', title: 'French — /fr/meditations' },
-] as const
+type Story = StoryObj<typeof meta>
 
-/**
- * Link — every anchor on the site. It prefixes the locale, opens an external link in a new tab,
- * and refuses an unsafe scheme.
- */
-export const Default: Story = () => (
-  <StoryWrapper>
-    <StorySection
-      description="`default` underlines on hover, `primary` is medium weight, and `unstyled` leaves every class to the caller."
-      title="Variants"
-    >
-      <div className="flex flex-wrap items-center gap-4">
-        <Link href="#">Default</Link>
-        <Link href="#" variant="primary">
-          Primary
+/** A link in the site's menus and copy: it reads as the text around it, with a focus ring. */
+export const Default: Story = {}
+
+/** A link that leaves the site: a new tab, a safe `rel`, and a screen-reader note that says so. */
+export const External: Story = {
+  args: {
+    href: 'https://wemeditate.com/meditations',
+    color: 'primary',
+    external: true,
+    children: 'wemeditate.com',
+  },
+}
+
+/** A call to action that navigates, drawn as a Button: the error page's way back home. */
+export const AsButton: Story = {
+  args: { href: '/', variant: 'flat', children: 'Back to Home' },
+}
+
+const colors = ['primary', 'secondary', 'neutral'] as const
+const variants = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
+// A link left without a `variant` reads as text, which the sheet draws as its own column.
+const looks = ['text', ...variants] as const
+
+/** Every colour as text, and in every style of Button. */
+export const Matrix: Story = {
+  tags: ['!manifest'],
+  parameters: MATRIX_SHEET,
+  render: () => (
+    <VariantGrid columns={looks} rows={colors}>
+      {(color, look) => (
+        <Link color={color} href="/meditations" variant={look === 'text' ? undefined : look}>
+          Meditations
         </Link>
-        <Link className="underline" href="#" variant="unstyled">
-          Unstyled
-        </Link>
-      </div>
-    </StorySection>
-
-    <StorySection
-      description="The same variants, lightened by the dark surface's tokens."
-      surface="dark"
-      title="Variants (dark surface)"
-    >
-      <div className="flex flex-wrap items-center gap-4">
-        <Link href="#">Default</Link>
-        <Link href="#" variant="primary">
-          Primary
-        </Link>
-      </div>
-    </StorySection>
-
-    <StorySection
-      description="An `external` link says it opens a new tab, in text only a screen reader reads. Where the caller passes an `aria-label`, the warning joins that label."
-      title="External (new tab)"
-    >
-      <div className="flex flex-wrap items-center gap-4">
-        <Link external href="https://example.com">
-          Opens in a new tab
-        </Link>
-        <Link external aria-label="Our GitHub" href="https://example.com">
-          With its own label
-        </Link>
-      </div>
-    </StorySection>
-
-    <StorySection
-      description="A site path takes the locale's prefix; English has none. An external URL and an #anchor are never prefixed."
-      title="Locales"
-    >
-      <div className="flex flex-wrap gap-8">
-        {locales.map(({ locale, title }) => (
-          <StorySection key={locale} title={title} variant="subsection">
-            <Link href="/meditations" locale={locale}>
-              Meditations
-            </Link>
-          </StorySection>
-        ))}
-      </div>
-    </StorySection>
-
-    <StorySection
-      description="Link is the scheme gate for every href the site did not author. A `javascript:` URL renders its words with no href; the rest pass unchanged."
-      title="Refused schemes"
-    >
-      <div className="flex flex-wrap items-center gap-4">
-        <Link href="javascript:alert(1)">javascript:</Link>
-        <Link href="mailto:hello@example.com">mailto:</Link>
-        <Link href="tel:+1234567890">tel:</Link>
-      </div>
-    </StorySection>
-
-    <div />
-  </StoryWrapper>
-)
-
-Default.storyName = 'Link'
+      )}
+    </VariantGrid>
+  ),
+}
