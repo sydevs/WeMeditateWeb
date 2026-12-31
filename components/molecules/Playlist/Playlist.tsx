@@ -147,9 +147,7 @@ export function Playlist({
               <Button
                 key={filter.id}
                 aria-pressed={selectedFilter === filter.id}
-                className="h-11 bg-surface-main"
                 icon={filter.icon}
-                size="sm"
                 variant="bordered"
                 onClick={() => onFilterChange?.(filter.id)}
               >

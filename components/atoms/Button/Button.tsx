@@ -23,9 +23,12 @@ export const controlSurface = tv({
     variant: {
       solid: 'active:scale-98',
       flat: 'active:scale-98',
-      /** With `aria-pressed`, a choice that is on or off. */
+      /**
+       * With `aria-pressed`, a choice that is on or off. It paints its own ground, so a row of
+       * them reads as chips over a wash; `surface-main` is see-through on a dark surface.
+       */
       bordered:
-        'border bg-transparent active:scale-98 aria-pressed:border-brand aria-pressed:bg-teal-tint-20 aria-pressed:text-strong',
+        'border bg-surface-main active:scale-98 aria-pressed:border-brand aria-pressed:bg-teal-tint-20 aria-pressed:text-strong',
       /** The design's main action: white, and lifted off the page or picture behind it. */
       floating:
         'border border-grey-300 bg-white text-grey-800 shadow-tile transition-[box-shadow,scale] hover:shadow-button active:scale-98 icon:order-last',

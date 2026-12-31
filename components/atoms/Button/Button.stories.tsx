@@ -47,7 +47,7 @@ export const Loading: Story = { args: { children: 'Submit', loading: true, size:
 
 /** A choice that is on or off, one of a row: the music library's filters. */
 export const Pressed: Story = {
-  args: { 'aria-pressed': true, children: 'Strings', icon: Music, size: 'sm', variant: 'bordered' },
+  args: { 'aria-pressed': true, children: 'Strings', icon: Music, size: 'md', variant: 'bordered' },
 }
 
 /** A quiet action beside the content it acts on, with a glyph before its label: a player's Embed. */
