@@ -15,7 +15,6 @@ realignment.
 | `assets/Icons-*/` | [assets/icons/](../assets/icons/) | the design |
 | — | [layouts/tailwind.css](../layouts/tailwind.css) | us: what the design lacks, and where we depart from it |
 
-Storybook's Foundations pages draw every token and icon with the design's own note on when to use it.
 [tests/guards/design-tokens.test.ts](../tests/guards/design-tokens.test.ts) holds the copy, the
 classes and the fonts together.
 
@@ -39,8 +38,6 @@ classes and the fonts together.
 - **Nothing else exists.** Tailwind's own colours, text sizes, weights, line heights, tracking,
   corners and shadows are cleared, so `text-sm` or `rounded-lg` compiles to nothing and
   `tests/guards/theme-utilities.test.ts` fails.
-- **Sizes and spacing are in rem**, so they follow the reader's font size. Corners, borders and
-  tracking stay in px.
 - **A title has a phone size and a wide one**, and the design switches at 1024px:
   `text-display-m lg:text-display-xl`. The token's note names its partner.
 
@@ -70,16 +67,7 @@ classes and the fonts together.
 
 ## Where the site departs from the design
 
-All of it is in `layouts/tailwind.css`, with the reason beside each value.
-
-| Name | Design | Site | Why |
-| --- | --- | --- | --- |
-| `text-error` | coral, 2.53:1 on white | `#b24529`, 5.56:1 | text needs 4.5:1 |
-| `text-placeholder` | `grey-500`, 1.74:1 | `grey-700`, 4.61:1 | a placeholder is text |
-| `border-control` | `grey-400`, 1.48:1 | `#949494`, 3.03:1 | a field's outline needs 3:1 |
-| `focus-ring` | no token; the prototype draws a 2px teal outline | the same in teal; white on dark | keyboard users need one |
-| `surface-dark` | no token; the prototype has an evening palette of its own | white text over teal | the tokens have a light theme only |
-| `border-error` | not named | same as `text-error` | an invalid field's outline |
+Each value of ours is in `layouts/tailwind.css`, with the design's own and the reason beside it.
 
 The components depart in one place: a form's Submit is filled teal, where every button of the design
 is white. The design's Primary button study draws a teal pill instead, and that choice is open.
@@ -100,7 +88,8 @@ Written for a Claude session, in a fresh worktree. `<design>` is a clone of `syd
    - `fonts/*.woff2` and the licence over `public/fonts/raleway/`
    - `assets/Icons-UI`, `-Media`, `-Content`, `-Mood`, `-Brand` over `assets/icons/ui`, `media`,
      `content`, `mood`, `brand`
-3. **Run `pnpm vitest run tests/guards/design-tokens.test.ts`** and fix what it names, until it passes:
+3. **Run `pnpm vitest run tests/guards/design-tokens.test.ts lib/seo/site-identity.test.ts`** and
+   fix what it names, until it passes:
 
    | Failure | Change |
    | --- | --- |
@@ -109,8 +98,8 @@ Written for a Claude session, in a fresh worktree. `<design>` is a clone of `syd
    | *draws text-…* | the text style's four lines in `@theme`, or its `@utility` |
    | *loads the files the design names* | `layouts/fonts.css` |
    | *knows every token name* | `TOKEN_NAMES` in `lib/styles/tv.ts` |
-   | *needs its own …* | the design now passes contrast: delete our value from `layouts/tailwind.css`, and its row here and in `OVERRIDES` |
-   | *the library's dark surface* | `SURFACES.dark` in `components/storybook/StorySurface.tsx` |
+   | *needs its own …* | the design now passes contrast: delete our value from `layouts/tailwind.css` and its line in `OVERRIDES` |
+   | *keeps the theme colour equal* | `THEME_COLOR` in `lib/seo/site-identity.ts` |
 
    A new kind of token (a second theme, motion, breakpoints) needs a mapping of its own: add it to
    `tokens.css` and to the test together. If the design adds a dark theme or a focus colour, use it
@@ -119,4 +108,4 @@ Written for a Claude session, in a fresh worktree. `<design>` is a clone of `syd
    `pnpm typecheck`. An icon that went away fails the type check or the build.
 5. **Look at it**: `pnpm storybook`, Foundations first, then every component. A changed value passes
    every test and can still look wrong.
-6. **Update the commit and date at the top**, and the table of departures.
+6. **Update the commit and date at the top**.

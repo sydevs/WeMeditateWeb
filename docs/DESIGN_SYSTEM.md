@@ -33,18 +33,9 @@ pages draw them all. Never write a colour, size or corner the design does not na
 ### Surfaces
 
 A colour that depends on the background is named by its job, and the nearest `surface-light` or
-`surface-dark` ancestor decides its value. `:root` is light. Both are in
-[layouts/tailwind.css](../layouts/tailwind.css).
-
-| Class | Light | Dark |
-| --- | --- | --- |
-| `text-strongest`, `text-strong`, `text-medium`, `text-soft` | greys, darkest first | white |
-| `text-brand`, `border-brand` | teal | white |
-| `text-error`, `border-error` | a dark coral | white |
-| `text-faint`, `text-disabled`, `text-placeholder` | light greys | white at 70% |
-| `bg-surface-soft`, `bg-surface-faint` | near-white greys | white at 20% and 10% |
-| `border-control`, `border-soft` | greys | white at 70% and 20% |
-| `focus-ring` | teal over white | white over teal |
+`surface-dark` ancestor decides its value. `:root` is light. [layouts/tokens.css](../layouts/tokens.css)
+lists the names with their light values, and `.surface-dark` in
+[layouts/tailwind.css](../layouts/tailwind.css) the dark ones.
 
 `text-faint` (2.71:1) and `text-disabled` are for words nobody has to read. On `surface-soft`,
 `text-soft` falls to 4.19:1, so text there is `text-medium`.

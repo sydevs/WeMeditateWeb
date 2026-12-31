@@ -166,11 +166,9 @@ glyph that carries meaning with no control around it takes `role="img"` and an `
 `Button` runs an action and takes no `href`: anything that navigates is a `Link`, which takes the
 same `color` and `variant`. Never nest one inside the other.
 
-**A page's main action is `floating`, and a form's is `solid`** (owner decision, 2026-12-31). The
-design draws a white block for a page and draws no form, so the teal Submit is this site's own.
-`link` is the quieter action beside either. A `floating` or `link` button ends in its glyph, and a
-`Link` in those looks adds its own arrow. A choice that is on or off is `bordered` with
-`aria-pressed`.
+**A page's main action is `floating`, and a form's Submit is `solid`** (owner decision, 2026-12-31).
+The design draws no form, so the filled teal is this site's own. `Button`'s own description says
+what every other `variant` is for.
 
 An `iconOnly` button draws its glyph alone. Its label is still its `children`, a string: it becomes
 the hover hint and the screen-reader name, so the type refuses a second `aria-label`. That makes
@@ -228,8 +226,8 @@ field without it says "(optional)", so the form's own validation must agree with
 ### Surfaces
 
 A component never takes a `theme` prop. Anything that should change on a dark background uses a
-**job-named colour** from the table in [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md#surfaces), resolved
-against the nearest `surface-light` / `surface-dark` ancestor. `:root` is light.
+**job-named colour**, resolved against the nearest `surface-light` / `surface-dark` ancestor
+([DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md#surfaces)). `:root` is light.
 
 - **Only a component that paints a background sets a surface**, and **a dark ground is `teal` or
   darker**: the dark surface's 70% white is measured there, and falls below 3:1 on anything lighter.
