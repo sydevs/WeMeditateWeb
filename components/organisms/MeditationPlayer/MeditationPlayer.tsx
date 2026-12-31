@@ -448,12 +448,7 @@ export function MeditationPlayer({
       }
     }
 
-    // Use the placeholder if the frame has no media. This guards against incomplete
-    // SahajCloud data.
-    return {
-      timestamp: currentFrame.timestamp,
-      media: currentFrame.media ?? { type: 'image' as const, src: PLACEHOLDER_IMAGE },
-    }
+    return currentFrame
   }, [frames, timeForSync])
 
   const currentMedia = currentFrame.media
@@ -499,8 +494,7 @@ export function MeditationPlayer({
     }
 
     const audioTime = timeForSync
-    const frameStart = currentFrame.timestamp ?? 0
-    const relativeTime = Math.max(0, audioTime - frameStart)
+    const relativeTime = Math.max(0, audioTime - currentFrame.timestamp)
 
     const mediaDuration =
       Number.isFinite(video.duration) && video.duration > 0
