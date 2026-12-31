@@ -1,6 +1,8 @@
 import type { PageContextServer } from 'vike/types'
 import type { WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
+import { redirectToLocale } from '@/server/locale-redirect'
+import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { loadMeditation, type MeditationData } from '@/pages/meditations/[id]/_meditation'
 import { meditationSeo, seoRoute } from '@/lib/seo/content-seo'
 import type { SeoDocument } from '@/lib/seo/head'
@@ -24,10 +26,23 @@ export interface MeditationPageData extends MeditationData {
  * (RelatedContentLoader, which the template draws under the player).
  */
 export async function data(pageContext: PageContextServer): Promise<MeditationPageData> {
+  // `loadMeditation` reads the document and its songs together, so a redirect, which needs only the
+  // document, has paid for an edge-cached songs read it does not use. Splitting them would put the
+  // songs behind the document for every reader to spare that rare one.
   const [base, site] = await Promise.all([
     loadMeditation(pageContext),
     loadSiteContext(pageContext),
   ])
+
+  // A meditation is spoken in one language, so a request in any other goes to the recording's, or to
+  // English where the site does not offer it. Not in the embed route, which is framed on other
+  // sites.
+  const recorded = base.meditation.locale
+
+  await redirectToLocale(
+    pageContext,
+    site.settings.availableLocales.includes(recorded) ? recorded : DEFAULT_LOCALE,
+  )
 
   return {
     ...base,

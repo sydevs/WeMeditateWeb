@@ -25,7 +25,7 @@ const settings = (titles: string[]) =>
     classPages: [page(50, 'Classes'), page(51, 'Online classes')],
     knowledgePages: [{ ...page(100, titles[0]), path: 'about-meditation/page-100' }],
     infoPages: [page(200, 'Privacy')],
-    availableLocales: ['en', 'fr'],
+    availableLocales: ['en', 'fr', 'it'],
   }) as unknown as WebConfig
 
 describe('useSiteNav', () => {
@@ -59,11 +59,14 @@ describe('useSiteNav', () => {
   })
 
   it('links each offered language to the current path, unprefixed', () => {
+    // Every offered locale, whether or not this page is published in it: an unpublished one is
+    // answered by the 302 to English in `pages/[slug]/+data.ts`, whose spec holds that half.
     const { result } = renderHook(() => useSiteNav(settings(['History'])))
 
     expect(result.current.languages).toEqual([
       { code: 'en', label: 'English', href: '/page-1' },
       { code: 'fr', label: 'Français', href: '/page-1' },
+      { code: 'it', label: 'Italiano', href: '/page-1' },
     ])
   })
 

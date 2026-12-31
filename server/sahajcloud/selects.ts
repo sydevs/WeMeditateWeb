@@ -192,8 +192,12 @@ export const WEB_CONFIG_POPULATE = {
   pages: NAV_PAGE_SELECT,
 }
 
-/** Fields rendered for a Meditation (MeditationTemplate) plus draft status. */
+/**
+ * Fields rendered for a Meditation (MeditationTemplate) plus draft status. `locale` is not
+ * rendered: it is the language the recording was made in, which the full route sends a reader to.
+ */
 export const MEDITATION_SELECT = {
+  locale: true,
   url: true,
   filename: true,
   title: true,

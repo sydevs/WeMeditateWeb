@@ -45,6 +45,17 @@ export function isLocale(value: string): value is Locale {
 /** The locale every other one falls back to. Always offered. */
 export const DEFAULT_LOCALE: Locale = 'en'
 
+/**
+ * The locales the site offers, from the list `wm-web-config` stores. English is always one, which
+ * SahajCloud requires of any list it saves; only an unconfigured global lacks it. An address with
+ * no translation redirects there, and `loadSiteContext` 404s any locale outside this set.
+ */
+export function offeredLocales(stored: readonly string[] | null | undefined): Locale[] {
+  const known = (stored ?? []).filter(isLocale)
+
+  return known.includes(DEFAULT_LOCALE) ? known : [DEFAULT_LOCALE, ...known]
+}
+
 /** Accepts only a locale SahajCloud defines. Anything else reads as {@link DEFAULT_LOCALE}. */
 export function parseLocale(raw: string | undefined): Locale {
   return raw && isLocale(raw) ? raw : DEFAULT_LOCALE
