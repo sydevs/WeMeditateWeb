@@ -492,7 +492,8 @@ describe('degrade', () => {
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(2)
     expect(console.warn).toHaveBeenCalledWith(
       '[degrade.test.keyless] Atlas failed; rendering the widget alone',
-      expect.objectContaining({ route: '/nl/amsterdam', error: 'refused' }),
+      expect.objectContaining({ route: '/nl/amsterdam' }),
+      refused,
     )
   })
 })

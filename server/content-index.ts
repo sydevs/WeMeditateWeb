@@ -9,8 +9,9 @@
  * lectures with no audiences — degrades to an empty list rather than breaking the page.
  */
 
+import { tryGetContext } from 'hono/context-storage'
+import type { IncomingRequestCfProperties } from '@cloudflare/workers-types'
 import { sahajCloudFetch } from './sahajcloud/fetch'
-import { tryGetContext } from './sahajcloud/context'
 import { degrade, warnOnce, withRetry } from './error-utils'
 import { resolveChoices, resolveMeditationCards, SLOT_FIELDS } from './user-choices'
 import { timeOfDaySlot } from '@/lib/content/time-of-day'
@@ -29,14 +30,17 @@ import { audienceIdList } from './sahajcloud'
 import type { Track } from '@/lib/media/audio'
 
 /**
- * What a `meditations` and a `user-choices` block both select: a choice's title, and its
- * meditation for each time of day. Built from `SLOT_FIELDS`, because a field left out of a second
- * list would read as "no meditation at this time of day".
+ * What a `meditations` and a `user-choices` block both read: user choices, each with its
+ * meditation per time of day as a bare id. `server/user-choices.ts` reads those ids itself,
+ * because populated at the page's locale they come back empty outside English
+ * (`server/sahajcloud/AGENTS.md`). `url`, the icon, is null unless `filename` is selected too.
  */
-const CHOICE_SELECT = [
-  'select[title]=true',
-  ...Object.values(SLOT_FIELDS).map((field) => `select[${field}]=true`),
-]
+const CHOICE_QUERY = {
+  select: ['title', 'color', 'url', 'filename', ...Object.values(SLOT_FIELDS)]
+    .map((field) => `select[${field}]=true`)
+    .join('&'),
+  depth: 0,
+}
 
 /**
  * Per-type query fragments, appended to the SahajCloud-computed endpoint. `select` is mandatory:
@@ -52,24 +56,8 @@ const QUERY_BY_TYPE: Record<
       'select[title]=true&select[slug]=true&select[path]=true&select[meta]=true&select[tags]=true',
     depth: 1,
   },
-  // This type and `user-choices` both list user choices. `depth: 0` leaves each meditation a bare
-  // id, which `server/user-choices.ts` reads itself: populated at the page's locale, it would come
-  // back empty outside English (`server/sahajcloud/AGENTS.md`).
-  meditations: {
-    select: CHOICE_SELECT.join('&'),
-    depth: 0,
-  },
-  // `url` is the choice's icon: a virtual field derived from `filename`, so selecting `url` alone
-  // returns null. The editor's kind and featured filters are already in the endpoint.
-  'user-choices': {
-    select: [
-      ...CHOICE_SELECT,
-      'select[url]=true',
-      'select[filename]=true',
-      'select[color]=true',
-    ].join('&'),
-    depth: 0,
-  },
+  meditations: CHOICE_QUERY,
+  'user-choices': CHOICE_QUERY,
   lectures: {
     select: 'select[title]=true&select[thumbnail]=true&select[userChoices]=true',
     populate: 'populate[user-choices][title]=true',
@@ -116,7 +104,7 @@ function stripQueryParam(endpoint: string, key: string): string {
 }
 
 /**
- * Gets a content-index block's live list, capped at the block `limit`, for every resolver.
+ * Gets a content-index block's live list, for every resolver. The endpoint carries the `limit`.
  * Degrades to `[]` on a type this build has no query for and on a failed fetch, reporting each,
  * and silently for lectures with no audiences.
  */
@@ -124,7 +112,7 @@ async function fetchContentIndexDocs(
   fields: ContentIndexBlockFields,
   options: ResolveOptions,
 ): Promise<Record<string, unknown>[]> {
-  const { type, limit, apiEndpoint } = fields
+  const { type, apiEndpoint } = fields
 
   if (!apiEndpoint) {
     return []
@@ -158,36 +146,26 @@ async function fetchContentIndexDocs(
   const audiencesParam = audiences.length > 0 ? `&audiences=${audiences.join(',')}` : ''
   const path = `${endpoint}${separator}${select}${populateParam}&depth=${depth}${localeParam}${audiencesParam}`
 
+  const read = async () => {
+    // `sahajCloudFetch`, not `sahajCloudFetchOptional`: this endpoint is one SahajCloud computed
+    // for the block, so a 404 is a data gap rather than an answer.
+    const json = await sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
+      path,
+      `fetchContentIndexDocs(${type})`,
+    )
+
+    return json.docs ?? []
+  }
+
   // Keyed on the block type: a visitor's route is not in the signature, and
   // every page carrying the same block shares one event per kind of failure.
-  return degrade(
-    // `withRetry` classifies off the error's own status, so a 5xx retries and a 4xx does not, and
-    // `reportFailure: false` leaves the one report of a failure to `degrade` below: the retry is
-    // owed whether or not the read degrades quietly (CACHING.md).
-    () =>
-      withRetry(
-        async () => {
-          // `sahajCloudFetch`, not `sahajCloudFetchOptional`: this endpoint is one SahajCloud
-          // computed for the block, so a 404 is a data gap rather than an answer.
-          const json = await sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
-            path,
-            `fetchContentIndexDocs(${type})`,
-          )
-          const docs = json.docs ?? []
-          const cap = typeof limit === 'number' ? limit : docs.length
-
-          return docs.slice(0, cap)
-        },
-        { reportFailure: false },
-      ),
-    {
-      source: 'fetchContentIndexDocs',
-      message: 'content-index fetch failed',
-      key: type,
-      fallback: [],
-      extra: { type },
-    },
-  )
+  return degrade(() => withRetry(read, { reportFailure: false }), {
+    source: 'fetchContentIndexDocs',
+    message: 'content-index fetch failed',
+    key: type,
+    fallback: [],
+    extra: { type },
+  })
 }
 
 /** Gets and maps a content-index block's list to cards (pages, lectures, meditations). */
@@ -230,7 +208,7 @@ export async function resolveContentIndexBlocks<T>(
 ): Promise<T> {
   // Walked before the clone, so content with no such block — the common
   // case — is never cloned.
-  if (!content || typeof content !== 'object' || contentIndexBlocks(content).length === 0) {
+  if (contentIndexBlocks(content).length === 0) {
     return content
   }
   // Clone so the caller's document is never mutated. Reached only when
@@ -239,9 +217,9 @@ export async function resolveContentIndexBlocks<T>(
   const targets = contentIndexBlocks(cloned)
   // Read once for the whole request: the hour cannot differ between two blocks of one page.
   // ⚠ The only `cf.timezone` read in the app, and it needs an uncached render (CACHING.md).
-  // `cf` is the Workers runtime's own property, which the DOM `Request` type does not declare;
-  // outside that runtime `tryGetContext` answers undefined and the slot is null.
-  const request = tryGetContext()?.req.raw as (Request & { cf?: { timezone?: string } }) | undefined
+  // Outside the Workers runtime there is no `cf`, so the slot is null.
+  const request = tryGetContext()?.req.raw as
+    (Request & { cf?: IncomingRequestCfProperties }) | undefined
   const slot = timeOfDaySlot(request?.cf?.timezone, new Date())
 
   await Promise.all(

@@ -3,7 +3,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // Provide SahajCloud config without a request context, and silence Sentry on the degrade paths.
 vi.mock('./sahajcloud/context', () => ({
   getSahajCloudContext: () => ({ apiKey: 'test-key', baseURL: 'https://sahajcloud.test' }),
-  tryGetContext: () => undefined,
 }))
 vi.mock('@sentry/cloudflare', () => ({
   captureMessage: vi.fn(),

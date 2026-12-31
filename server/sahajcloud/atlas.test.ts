@@ -303,6 +303,7 @@ describe('getAtlasSeo', () => {
       expect(console.warn).toHaveBeenCalledWith(
         expect.stringContaining('getAtlasSeo failed'),
         expect.objectContaining({ route: '/nl/amsterdam' }),
+        expect.any(Error),
       )
 
       // A different failure is a different cause, and reported.

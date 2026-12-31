@@ -30,10 +30,9 @@ SahajCloud's data: never hide it, never throw a 500.
 
 ⚠ **A warning on a read is on the hot path, so bound its volume.** These reads run per render and
 nothing caches them, so every warning goes through `warnOnce`
-([error-utils.ts](../error-utils.ts)), which logs each occurrence and reports one per isolate.
-Never write a `console.warn` beside it, and keep the occurrence's own detail in `extra`: the
-`message` is the Sentry group key. Lower the volume, never the level — a warning nobody can
-afford to leave on gets turned off, and the gap goes invisible again.
+([error-utils.ts](../error-utils.ts)), whose doc owns that bound. Lower the volume, never the
+level — a warning nobody can afford to leave on gets turned off, and the gap goes invisible
+again.
 
 ## Custom root endpoints are not collection reads
 
@@ -67,7 +66,6 @@ Three rules still apply:
 - **Degrade on failure, through `degrade`** ([error-utils.ts](../error-utils.ts)), which owns how
   a key is chosen. ⚠ Nothing in this repo caches a read; [CACHING.md](../CACHING.md) says what
   does. A read that degrades silently still needs `withRetry`, which the cache used to supply.
-  Every read here has one (#128).
 - **Never branch on a status. Pick the reader that matches the read.** `sahajCloudFetch` throws on
   every non-OK response. `sahajCloudFetchOptional` is the same read where a 404 is an answer — an
   unknown id, a stale inbound link — and resolves to `null`, so that case never spends the retry

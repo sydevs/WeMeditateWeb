@@ -80,10 +80,16 @@ async function readChoiceMeditations(
     const isListed = title !== '' && Object.keys(meditations).length > 0
 
     if (!isListed || Object.keys(unpublished).length > 0) {
-      warnOnce(id, 'User choice is missing a title or a published meditation', {
-        source: WARN_SOURCE,
-        extra: { choiceId: id, choiceTitle: title, unpublished },
-      })
+      // The unpublished ids are in the signature because a choice's meditations are localized, so
+      // its gap in one language is not its gap in another.
+      warnOnce(
+        [id, ...Object.values(unpublished)].join(' '),
+        'User choice is missing a title or a published meditation',
+        {
+          source: WARN_SOURCE,
+          extra: { choiceId: id, choiceTitle: title, unpublished },
+        },
+      )
     }
 
     return isListed ? [{ doc, id, title, meditations }] : []
@@ -129,14 +135,10 @@ export async function resolveMeditationCards(
       const card = cards.get(meditationId) ?? contentIndexCard(meditation, 'meditations')
 
       if (card === null) {
-        warnOnce(
-          `untitled:${meditationId}`,
-          'Meditation has no public title, so it is not listed',
-          {
-            source: WARN_SOURCE,
-            extra: { meditationId, choiceId: id, choiceTitle: title },
-          },
-        )
+        warnOnce(meditationId, 'Meditation has no public title, so it is not listed', {
+          source: WARN_SOURCE,
+          extra: { meditationId, choiceId: id, choiceTitle: title },
+        })
         continue
       }
       cards.set(meditationId, { ...card, tags: [...(card.tags ?? []), { id, label: title }] })

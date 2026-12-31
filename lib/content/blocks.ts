@@ -259,10 +259,6 @@ export function contentIndexCard(
     thumbnailAlt: img?.alt ?? title,
     aspectRatio: img?.aspectRatio,
     playButton: type === 'meditations',
-    durationMinutes:
-      type === 'meditations' && typeof doc.durationMinutes === 'number'
-        ? doc.durationMinutes
-        : undefined,
     tags: contentIndexCardTags(doc, type, pageTagLabels),
   }
 }

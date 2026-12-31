@@ -163,19 +163,27 @@ const MAX_REPORTED_WARNINGS = 128
  * beside it, so no caller can lower the level while lowering the volume. `source` names the
  * reader, and a signature comes from a small set (an id, an origin, a locale), never from the
  * visitor's URL. An occurrence's own detail belongs in `extra`: `message` is the Sentry group key.
+ * An `error` is logged whole, for its stack, and reported as its message.
  */
 export function warnOnce(
   signature: string,
   message: string,
-  context: { source: string; tags?: Record<string, string>; extra?: Record<string, unknown> },
+  context: {
+    source: string
+    tags?: Record<string, string>
+    extra?: Record<string, unknown>
+    error?: unknown
+  },
 ): void {
-  console.warn(`[${context.source}] ${message}`, context.extra ?? {})
+  const { source, tags, extra, error } = context
 
-  let reported = reportedWarnings.get(context.source)
+  console.warn(`[${source}] ${message}`, extra ?? {}, ...(error === undefined ? [] : [error]))
+
+  let reported = reportedWarnings.get(source)
 
   if (!reported) {
     reported = new Set()
-    reportedWarnings.set(context.source, reported)
+    reportedWarnings.set(source, reported)
   }
 
   const key = JSON.stringify([message, signature])
@@ -187,8 +195,8 @@ export function warnOnce(
   reported.add(key)
   Sentry.captureMessage(message, {
     level: 'warning',
-    tags: { ...context.tags, source: context.source },
-    extra: context.extra,
+    tags: { ...tags, source },
+    extra: error === undefined ? extra : { ...extra, error: errorText(error) },
   })
 }
 
@@ -244,7 +252,8 @@ export async function degrade<T, F>(
     warnOnce(`${key} ${errorType} ${status}`, message, {
       source,
       tags: { error_type: errorType },
-      extra: { ...extra, status, error: errorText(error) },
+      extra: { ...extra, status },
+      error,
     })
 
     return degradation.fallback

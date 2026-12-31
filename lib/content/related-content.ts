@@ -12,8 +12,7 @@ import type { RelatedMeditationCard, RelatedLectureCard } from '@/types/sahajclo
 import type { ResolvedCardItem } from './blocks'
 
 /** Minutes badge from a length in seconds: rounded, omitted below 1 minute (a
- * "0 min" badge is meaningless). Mirrors `meditationDurationMinutes` in
- * content-blocks.ts so lecture and meditation cards read consistently. */
+ * "0 min" badge is meaningless). */
 function minutesFromSeconds(seconds: number): number | undefined {
   const minutes = seconds > 0 ? Math.round(seconds / 60) : 0
 

@@ -78,7 +78,8 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
       .catch((error: unknown) => {
         warnOnce(locale, 'Translations read failed; rendering the declared English', {
           source: 'loadTranslations',
-          extra: { locale, error: error instanceof Error ? error.message : String(error) },
+          extra: { locale },
+          error,
         })
 
         return EN_TRANSLATIONS

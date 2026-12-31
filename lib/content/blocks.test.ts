@@ -47,11 +47,8 @@ describe('contentIndexCard', () => {
     ).toMatchObject({ href: '/learn/guide', playButton: false })
 
     expect(
-      contentIndexCard(
-        { id: 5, title: 'Med', thumbnail: cfImage(), durationMinutes: 8 },
-        'meditations',
-      ),
-    ).toMatchObject({ href: '/meditations/5', playButton: true, durationMinutes: 8 })
+      contentIndexCard({ id: 5, title: 'Med', thumbnail: cfImage() }, 'meditations'),
+    ).toMatchObject({ href: '/meditations/5', playButton: true })
   })
 
   it('drops a document with no title, which would render a link with no words', () => {

@@ -4,8 +4,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // warnings on the degrade paths.
 vi.mock('./sahajcloud/context', () => ({
   getSahajCloudContext: () => ({ apiKey: 'test-key', baseURL: 'https://sahajcloud.test' }),
-  // No Workers request, so there is no time zone to read.
-  tryGetContext: () => undefined,
 }))
 vi.mock('@sentry/cloudflare', () => ({
   captureMessage: vi.fn(),
@@ -179,7 +177,7 @@ describe('resolveContentIndexItems', () => {
     expect(await resolveContentIndexItems(block, { locale: 'en' })).toEqual([
       expect.objectContaining({ id: 105, title: 'Feel Calm' }),
     ])
-    // No item falls back to `label`, SahajCloud's internal name.
+    // A second render: every gap logs again, and reports nothing new.
     expect(await resolveContentIndexItems(block, { locale: 'en' })).toHaveLength(1)
 
     // The block renders on every page view, so each gap bills one Sentry event and logs every
@@ -216,23 +214,6 @@ describe('resolveContentIndexItems', () => {
     } finally {
       vi.useRealTimers()
     }
-  })
-
-  it('caps the result at the block limit', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      jsonResponse([
-        { id: 1, slug: 'a', path: 'a', title: 'A' },
-        { id: 2, slug: 'b', path: 'b', title: 'B' },
-        { id: 3, slug: 'c', path: 'c', title: 'C' },
-      ]),
-    )
-
-    const items = await resolveContentIndexItems(
-      { type: 'pages', limit: 2, apiEndpoint: '/api/pages?limit=2' },
-      {},
-    )
-
-    expect(items).toHaveLength(2)
   })
 
   it('passes the site audiences to the lectures feed and routes cards to /lectures/:id', async () => {

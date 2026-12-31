@@ -151,6 +151,7 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
     message: 'getContentSitemapUrls failed; sitemap lists only the home page',
     key: origin,
     fallback: [{ loc: url('/') }],
+    extra: { origin },
   }
 
   return degrade(async () => {
