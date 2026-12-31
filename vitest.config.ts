@@ -1,10 +1,7 @@
 import { fileURLToPath } from 'node:url'
-import svgr from 'vite-plugin-svgr'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  // `*.svg?react` is an icon component, as in vite.config.ts.
-  plugins: [svgr()],
   // `@/` is the repo root, as in vite.config.ts.
   resolve: {
     alias: [{ find: /^@\//, replacement: fileURLToPath(new URL('./', import.meta.url)) }],
