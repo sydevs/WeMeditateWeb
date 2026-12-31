@@ -62,7 +62,7 @@ function thrownRedirect(pathname: string, search = '', origin = ORIGIN) {
 /** The target's parts, which `new URL` has already encoded. */
 function redirectOf(pathname: string, search = '') {
   const target = thrownRedirect(pathname, search)
-  const url = new URL(target.url)
+  const url = new URL(target.url, ORIGIN)
 
   return { path: url.pathname, search: url.search, status: target.statusCode }
 }
@@ -100,18 +100,19 @@ describe('onBeforeRoute', () => {
 
   it('spells a native-letter slug percent-encoded in the Location it throws', () => {
     // `pathname` arrives decoded; a raw Cyrillic path would make `Headers` throw on the response.
-    expect(thrownRedirect('/en/софия', '?x=1').url).toBe(
-      `${ORIGIN}/%D1%81%D0%BE%D1%84%D0%B8%D1%8F?x=1`,
-    )
+    expect(thrownRedirect('/en/софия', '?x=1').url).toBe('/%D1%81%D0%BE%D1%84%D0%B8%D1%8F?x=1')
   })
 
-  it('answers a path in the browser, where Vike’s href has no origin', () => {
+  it.each([
+    ['on the Worker', ORIGIN],
+    ['in the browser, where Vike’s href has no origin', ''],
+  ])('answers a path %s', (_where, origin) => {
     // A target that starts `/` is a client-side navigation and any other a full page load, and a
     // hook that throws a plain error, as `new URL` does on a bare path, renders the error page.
-    expect(thrownRedirect('/en/about', '?x=1', '').url).toBe('/about?x=1')
-    expect(thrownRedirect('/index', '', '').url).toBe('/')
-    expect(thrownRedirect('/fr/index', '', '').url).toBe('/fr')
-    expect(thrownRedirect('/map/world', '', '').url).toBe('/map')
+    expect(thrownRedirect('/en/about', '?x=1', origin).url).toBe('/about?x=1')
+    expect(thrownRedirect('/index', '', origin).url).toBe('/')
+    expect(thrownRedirect('/fr/index', '', origin).url).toBe('/fr')
+    expect(thrownRedirect('/map/world', '', origin).url).toBe('/map')
   })
 
   it('keeps the query string on that redirect', () => {

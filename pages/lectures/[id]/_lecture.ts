@@ -22,12 +22,12 @@ export interface LectureData {
  * (/lectures/:id) and embed (/lectures/:id/embed) routes so the two stay in
  * lockstep. Throws a 404 for an invalid id or a missing lecture.
  *
- * `fallbackLocale` of `'none'` leaves a `title` nobody wrote in the requested locale empty,
- * instead of the English one, for the one route that redirects on it.
+ * `fallbackLocale: false` turns Payload's fallback off, so a `title` nobody wrote in the requested
+ * locale comes back empty instead of in English, for the one route that redirects on it.
  */
 export async function loadLecture(
   pageContext: PageContextServer,
-  fallbackLocale?: 'none',
+  options: { fallbackLocale?: false } = {},
 ): Promise<LectureData> {
   const { locale, routeParams } = pageContext
 
@@ -47,7 +47,7 @@ export async function loadLecture(
   const lecture = await getLecture({
     id,
     locale,
-    ...(fallbackLocale && { fallbackLocale }),
+    ...options,
     ...previewArgs(preview),
   })
 

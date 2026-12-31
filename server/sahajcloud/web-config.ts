@@ -92,14 +92,14 @@ export async function getWebConfig(options: { locale?: Locale } = {}): Promise<W
       })
     }
 
-    // An unconfigured global offers English only. Never return an empty
-    // set: `loadSiteContext` 404s any locale outside it, so an empty
-    // array would 404 the whole site, English included.
-    const availableLocales = (config.availableLocales ?? []).filter(isLocale)
+    // English is always offered, which SahajCloud requires of any list it saves; only an
+    // unconfigured global lacks it. An address with no translation redirects there, and
+    // `loadSiteContext` 404s any locale outside this set.
+    const stored = (config.availableLocales ?? []).filter(isLocale)
 
     return {
       ...config,
-      availableLocales: availableLocales.length > 0 ? availableLocales : [DEFAULT_LOCALE],
+      availableLocales: stored.includes(DEFAULT_LOCALE) ? stored : [DEFAULT_LOCALE, ...stored],
       // A bare id is an unpublished home page, logged above. Passed through it
       // would render `/` blank with a 200; `null` lets the route 404.
       homePage: typeof config.homePage === 'object' ? config.homePage : null,

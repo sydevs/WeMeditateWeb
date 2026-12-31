@@ -1,5 +1,5 @@
 /**
- * The lecture embed route keeps Payload's English fallback and never redirects: it is framed on
+ * The lecture embed route keeps Payload's fallback to English and never redirects: it is framed on
  * other sites, which chose the locale.
  *
  * No `+` prefix on the filename: Vike loads every `+`-prefixed file under `pages/` as a config
@@ -26,7 +26,7 @@ beforeEach(() => {
 })
 
 describe('the lecture embed route', () => {
-  it('renders a lecture with no title in the locale, reading it with the fallback on', async () => {
+  it('renders a lecture with no title in the locale, reading it with Payload’s fallback on', async () => {
     const pageContext = { locale: 'de', routeParams: { id: '5' } } as unknown as PageContextServer
 
     await expect(data(pageContext)).resolves.toMatchObject({ locale: 'de', id: '5' })

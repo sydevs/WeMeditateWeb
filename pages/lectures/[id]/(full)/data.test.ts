@@ -70,12 +70,12 @@ describe('the full lecture route', () => {
 
     await expect(data(request('de', '?utm_source=x'))).rejects.toMatchObject({
       _pageContextAbort: {
-        _urlRedirect: { url: 'https://wemeditate.com/lectures/5?utm_source=x', statusCode: 302 },
+        _urlRedirect: { url: '/lectures/5?utm_source=x', statusCode: 302 },
       },
     })
   })
 
-  it('reads the lecture once, with the fallback off, so the check costs no request', async () => {
+  it('reads the lecture once, with Payload’s fallback off, so the check costs no request', async () => {
     getLecture.mockResolvedValue(lecture('  '))
 
     await expect(data(request('de'))).rejects.toMatchObject({
@@ -83,7 +83,7 @@ describe('the full lecture route', () => {
     })
     expect(getLecture).toHaveBeenCalledTimes(1)
     expect(getLecture).toHaveBeenCalledWith(
-      expect.objectContaining({ locale: 'de', fallbackLocale: 'none' }),
+      expect.objectContaining({ locale: 'de', fallbackLocale: false }),
     )
   })
 
@@ -93,19 +93,17 @@ describe('the full lecture route', () => {
     expect(page.seo.canonical).toBe('https://wemeditate.com/de/lectures/5')
   })
 
-  it('never redirects English, which would loop, and leaves the fallback on', async () => {
+  it('never redirects English, which would loop', async () => {
     getLecture.mockResolvedValue(lecture(null))
 
     await expect(data(request('en'))).resolves.toBeDefined()
-    expect(getLecture.mock.calls[0][0].fallbackLocale).toBeUndefined()
   })
 
-  it('never redirects inside a live-preview session, and leaves the fallback on', async () => {
+  it('never redirects inside a live-preview session', async () => {
     preview.active = true
     getLecture.mockResolvedValue(lecture(null))
 
     await expect(data(request('de'))).resolves.toBeDefined()
-    expect(getLecture.mock.calls[0][0].fallbackLocale).toBeUndefined()
   })
 
   it('answers 404, not 302, for a locale the site does not offer, though the lecture settles first', async () => {

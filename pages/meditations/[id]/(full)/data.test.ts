@@ -47,9 +47,7 @@ async function redirectOf(locale: string, search = '') {
 
     if (!target) throw error
 
-    const { pathname, search: query } = new URL(target.url)
-
-    return { url: `${pathname}${query}`, status: target.statusCode }
+    return { url: target.url, status: target.statusCode }
   }
 
   return null
@@ -120,7 +118,6 @@ describe('the full meditation route', () => {
   })
 
   it('never redirects inside a live-preview session', async () => {
-    // The credential rides in the query, and a redirect would drop the session.
     preview.active = true
     recordedIn('en', 'de')
 

@@ -29,6 +29,7 @@ function getBaseUrl(): string {
 export interface PageResult {
   status: number
   finalUrl: string
+  /** Absolute: a relative `Location`, which is what this site sends, is resolved against `finalUrl`. */
   location: string | null
   contentType: string
   headers: Headers
@@ -48,11 +49,12 @@ export async function fetchPage(
   })
   // A 3xx response (redirect: 'manual') has no useful body. Guard the read.
   const html = res.status >= 300 && res.status < 400 ? '' : await res.text()
+  const location = res.headers.get('location')
 
   return {
     status: res.status,
     finalUrl: res.url,
-    location: res.headers.get('location'),
+    location: location && new URL(location, res.url).href,
     contentType: res.headers.get('content-type') ?? '',
     headers: res.headers,
     html,
@@ -425,8 +427,8 @@ export async function discoverFromSahajCloud(): Promise<SahajCloudSamples | null
     pageSlug: typeof page?.slug === 'string' ? page.slug : null,
     meditationId: meditation?.id != null ? String(meditation.id) : null,
     lectureId: lecture?.id != null ? String(lecture.id) : null,
-    // Same normalisation as `getWebConfig`: an unconfigured global offers
-    // the default locale, and that is the locale set the Worker serves.
-    availableLocales: offered.length > 0 ? offered : [DEFAULT_LOCALE],
+    // Same normalisation as `getWebConfig`, which always offers English: this
+    // is the locale set the Worker serves.
+    availableLocales: offered.includes(DEFAULT_LOCALE) ? offered : [DEFAULT_LOCALE, ...offered],
   }
 }

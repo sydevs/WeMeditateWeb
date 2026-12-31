@@ -5,6 +5,7 @@ import type { Locale, Page, WebConfig } from '@/types/sahajcloud'
 import { getPageBySlug, getPageLocaleStatus } from '@/server/sahajcloud'
 import { loadLivePreview, previewArgs } from '@/server/live-preview'
 import { loadSiteContext } from '@/server/site-context'
+import { redirectToLocale } from '@/server/locale-redirect'
 import { advertisedLocales } from '@/lib/seo/hreflang'
 import { pageSeo, seoRoute } from '@/lib/seo/content-seo'
 import type { SeoDocument } from '@/lib/seo/head'
@@ -46,20 +47,13 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   const preview = await loadLivePreview(pageContext)
   const site = loadSiteContext(pageContext)
 
-  const { href } = pageContext.urlParsed
-
   // The address as asked, its locale prefix already stripped by `+onBeforeRoute`.
   const requestedPath = normalizeContentPath(pageContext.urlPathname)
 
   // Keeps the query string: a `?utm_source` survives the hop, and live preview's credential rides
   // there.
-  // ⚠ 302, never 301: publishing the translation must change where the address lands.
-  const toLocale = (to: Locale, path: string) => redirect(localeRedirectUrl(href, to, path), 302)
-
-  // Not under a live-preview session, whose credential rides in the query and whose
-  // `getPageLocaleStatus` reports published state only: the hop would end the session on a page
-  // the editor is looking at. Not for English itself, where it would loop.
-  const mayFallBackToEnglish = !preview.active && locale !== DEFAULT_LOCALE
+  const redirectTo = (path: string) =>
+    redirect(localeRedirectUrl(pageContext.urlParsed.href, locale, path), 302)
 
   // One answer to "does this request read drafts", shared by the page read and
   // the canonical redirect below.
@@ -76,15 +70,12 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   let pageSlug = slug
 
   if (isHome) {
-    const { homePage, availableLocales } = (await site).settings
+    const { homePage } = (await site).settings
 
     if (!homePage) {
-      // `getWebConfig` nulls `homePage` when it arrives as a bare id, which is exactly a home
-      // page unpublished in this locale, and the page is never read, so the status read that
-      // `/about` consults is not in hand. Only whether English is offered is known here.
-      if (mayFallBackToEnglish && availableLocales.includes(DEFAULT_LOCALE)) {
-        throw toLocale(DEFAULT_LOCALE, requestedPath)
-      }
+      // `getWebConfig` nulls a home page unpublished in this locale. With no slug to read a status
+      // by, English is assumed published: `/` answers its own 404 where it is not.
+      await redirectToLocale(pageContext, DEFAULT_LOCALE)
 
       throw render(404, 'Homepage not configured.')
     }
@@ -109,17 +100,15 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // ⚠ Never at `/` itself — a home page an editor slugged `index` would redirect `/` to `/`,
   // leaving the front page a redirect loop.
   if (!isHome && settings.homePage?.slug && slug === settings.homePage.slug) {
-    throw toLocale(locale, '/')
-  }
-
-  // shortcut: the hop carries the path as asked, so `/it/wrong/kundalini` and `/it/<homeslug>` each
-  // chain on to a second 302, the English document's `path` and home slug not being in hand.
-  // Upgrade when a crawl reports the chains: read both beside the status.
-  if (!page && mayFallBackToEnglish && advertised.includes(DEFAULT_LOCALE)) {
-    throw toLocale(DEFAULT_LOCALE, requestedPath)
+    throw redirectTo('/')
   }
 
   if (!page) {
+    // shortcut: the hop carries the path as asked, so `/it/wrong/kundalini` and `/it/<homeslug>`
+    // each chain on to a second 302, the English document's `path` and home slug not being in hand.
+    // Upgrade when a crawl reports the chains: read both beside the status.
+    if (advertised.includes(DEFAULT_LOCALE)) await redirectToLocale(pageContext, DEFAULT_LOCALE)
+
     // Page not found. This is a valid 404 state, not an error.
     throw render(404, 'Page not found.')
   }
@@ -139,7 +128,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     !pageRead.preview &&
     requestedPath !== canonicalPath
   ) {
-    throw toLocale(locale, canonicalPath)
+    throw redirectTo(canonicalPath)
   }
   // Resolve any content-index blocks' live lists for SSR.
   const content = await resolveContentIndexBlocks(page.content, {

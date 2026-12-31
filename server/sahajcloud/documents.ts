@@ -91,7 +91,7 @@ export function documentReadArgs(collection: FindByIdCollection): {
  * @param options.collection - The PayloadCMS collection slug
  * @param options.id - The document ID to retrieve
  * @param options.locale - The locale to retrieve the document in
- * @param options.fallbackLocale - `'none'` turns Payload's fallback to English off, so a localized
+ * @param options.fallbackLocale - `false` turns Payload's fallback to English off, so a localized
  * field nobody wrote in `locale` comes back empty instead of as the English copy
  * @param options.preview - If true, fetch draft data with trusted preview credentials
  * @returns The document data or null if not found
@@ -100,7 +100,7 @@ export async function getDocumentById<C extends FindByIdCollection>(
   options: LocalizedQueryOptions & {
     collection: C
     id: string
-    fallbackLocale?: 'none'
+    fallbackLocale?: false
     preview?: boolean
     previewToken?: string
   },
@@ -122,10 +122,7 @@ export async function getDocumentById<C extends FindByIdCollection>(
           collection: options.collection,
           id: options.id,
           locale: options.locale,
-          // ⚠ The string, never `false`: the SDK spells `false` as `fallback-locale=false`, a
-          // locale code, and its type admits a locale code, not `'none'`, which Payload reads as
-          // "no fallback".
-          fallbackLocale: options.fallbackLocale as never,
+          fallbackLocale: options.fallbackLocale,
           // Depth 3 to resolve relationships embedded in `content` blocks (see
           // `getPageBySlug` in ./pages). The per-collection selects in
           // PAGE_POPULATE bound this.

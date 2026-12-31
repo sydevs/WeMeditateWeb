@@ -84,9 +84,7 @@ async function redirectOf(
 
     if (!target) throw error
 
-    const { pathname, search } = new URL(target.url)
-
-    return { url: `${pathname}${search}`, status: target.statusCode }
+    return { url: target.url, status: target.statusCode }
   }
 
   return null
@@ -294,20 +292,13 @@ describe('a page the reader’s language has no published translation of', () =>
     // `getPageLocaleStatus` answers `{}` on failure: nothing is known, so nothing is claimed.
     ['the status read failed', 'it', () => getPageLocaleStatus.mockResolvedValue({})],
     [
-      'English is published but the site does not offer it',
-      'it',
-      () => {
-        settings.availableLocales = ['it']
-      },
-    ],
-    [
       'English is not published either',
       'it',
       () => getPageLocaleStatus.mockResolvedValue({ it: 'draft' }),
     ],
-    ['the request is English itself, which has nothing to fall back to', 'en', () => undefined],
+    ['the request is English itself, which would loop', 'en', () => undefined],
     [
-      'a live-preview session is open, which keeps its credential',
+      'a live-preview session is open, since an editor stays on the language they are editing',
       'it',
       () => {
         preview.active = true
@@ -349,13 +340,6 @@ describe('a front page the reader’s language has not published', () => {
 
   it.each([
     ['the request is `/` itself, which would loop', 'en', () => undefined],
-    [
-      'the site does not offer English',
-      'ru',
-      () => {
-        settings.availableLocales = ['ru']
-      },
-    ],
     [
       'a live-preview session is open',
       'ru',
