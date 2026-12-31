@@ -66,7 +66,7 @@ export const blockConverters: BlockConverters = {
     // inviting a click that goes nowhere are worse than no element.
     const entries =
       fields.type === 'user-choices'
-        ? (fields.resolvedMoods ?? []).flatMap(({ id, title, slots }) => {
+        ? (fields.resolvedChoices ?? []).flatMap(({ id, title, slots }) => {
             const href =
               (fields.resolvedSlot && slots[fields.resolvedSlot]) ??
               ALL_TIMES_OF_DAY.map((key) => slots[key]).find((earliest) => earliest !== undefined)

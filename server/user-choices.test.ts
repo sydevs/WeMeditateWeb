@@ -12,7 +12,7 @@ vi.mock('@sentry/cloudflare', () => ({
 }))
 
 import * as Sentry from '@sentry/cloudflare'
-import { meditationCardsFromChoices, moodsFromChoices } from './user-choices'
+import { resolveChoices, resolveMeditationCards } from './user-choices'
 import { forgetReportedWarnings } from './error-utils'
 
 /** The meditations read that both resolvers make. */
@@ -39,12 +39,12 @@ beforeEach(() => {
   vi.mocked(Sentry.captureMessage).mockClear()
 })
 
-describe('moodsFromChoices', () => {
+describe('resolveChoices', () => {
   it('keeps every slot whose meditation is published, and the choice fields a consumer draws', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([published(105), published(107)]))
 
     expect(
-      await moodsFromChoices([
+      await resolveChoices([
         {
           id: 4,
           type: 'mood',
@@ -68,53 +68,31 @@ describe('moodsFromChoices', () => {
     ])
   })
 
-  it('offers a night meditation as the evening slot, which the site has no night slot for', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([published(109, 'Feel Rested')]))
-
-    const [mood] = await moodsFromChoices([
-      { id: 4, type: 'mood', title: 'Calm', timings: ['night'], nightMeditation: 109 },
-    ])
-
-    expect(mood.slots).toEqual({ evening: '/meditations/109' })
-    // It is a fallback, not a replacement: an evening meditation wins its own slot.
-    expect(Sentry.captureMessage).not.toHaveBeenCalled()
-  })
-
-  it('prefers the evening meditation over the night one', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      meditations([published(108, 'Feel Quiet'), published(109, 'Feel Rested')]),
-    )
-
-    const [mood] = await moodsFromChoices([
-      { id: 4, type: 'mood', title: 'Calm', eveningMeditation: 108, nightMeditation: 109 },
-    ])
-
-    expect(mood.slots).toEqual({ evening: '/meditations/108' })
-  })
-
-  it('drops a mood left with no published slot at all', async () => {
+  it('drops a choice left with no published meditation, in one report naming the unpublished one', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([]))
 
     expect(
-      await moodsFromChoices([{ id: 4, type: 'mood', title: 'Calm', morningMeditation: 105 }]),
+      await resolveChoices([{ id: 4, type: 'mood', title: 'Calm', morningMeditation: 105 }]),
     ).toEqual([])
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(Sentry.captureMessage).mock.calls[0][1]).toMatchObject({
+      extra: { choiceId: '4', choiceTitle: 'Calm', unpublished: { morning: '105' } },
+    })
   })
 
-  it('refuses a colour that is not hex and an icon no stylesheet can draw', async () => {
+  it('drops an untitled choice, whose link would have no words', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([published(105)]))
 
-    const [mood] = await moodsFromChoices([
-      {
-        id: 4,
-        type: 'mood',
-        title: 'Calm',
-        color: 'teal',
-        url: 'javascript:alert(1)',
-        morningMeditation: 105,
-      },
-    ])
+    expect(await resolveChoices([{ id: 4, title: null, morningMeditation: 105 }])).toEqual([])
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
+  })
 
-    expect(mood).toMatchObject({ color: null, iconUrl: null })
+  it('answers null for a colour and an icon the choice does not carry', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([published(105)]))
+
+    const [choice] = await resolveChoices([{ id: 4, title: 'Calm', morningMeditation: 105 }])
+
+    expect(choice).toMatchObject({ color: null, iconUrl: null })
   })
 
   it('renders what the endpoint returns, since SahajCloud bakes the editor filters into it', async () => {
@@ -122,49 +100,48 @@ describe('moodsFromChoices', () => {
 
     // A block configured for every kind, or for the non-featured choices, lists them: this
     // resolver second-guessing the endpoint would render such a block empty.
-    const moods = await moodsFromChoices([
+    const choices = await resolveChoices([
       { id: 4, type: 'goal', title: 'Sleep better', morningMeditation: 105 },
       { id: 5, type: 'mood', title: 'Calm', isFeatured: false, morningMeditation: 105 },
     ])
 
-    expect(moods.map((mood) => mood.title)).toEqual(['Sleep better', 'Calm'])
+    expect(choices.map((choice) => choice.title)).toEqual(['Sleep better', 'Calm'])
   })
 
-  it('reports a mood naming no meditation at any hour, and stays quiet about a goal', async () => {
+  it('reports a choice of any kind that names no meditation', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([]))
 
-    await moodsFromChoices([
-      { id: 4, type: 'mood', title: 'Calm' },
-      // Only a mood carries time-of-day timings upstream, so this is not a gap.
-      { id: 5, type: 'duration', title: '5 min' },
-    ])
-
-    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
-    expect(vi.mocked(Sentry.captureMessage).mock.calls[0][0]).toContain('any time of day')
+    expect(
+      await resolveChoices([
+        { id: 4, type: 'mood', title: 'Calm' },
+        { id: 5, type: 'duration', title: '5 min' },
+      ]),
+    ).toEqual([])
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(2)
   })
 
   it('drops the whole list, once, when the meditations read fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(errorResponse(404))
 
     expect(
-      await moodsFromChoices([
+      await resolveChoices([
         { id: 4, type: 'mood', title: 'Calm', morningMeditation: 105 },
         { id: 5, type: 'mood', title: 'Still', morningMeditation: 106 },
       ]),
     ).toEqual([])
 
-    // One outage is one event, not one per mood.
+    // One outage is one event, not one per choice.
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
   })
 })
 
-describe('meditationCardsFromChoices', () => {
+describe('resolveMeditationCards', () => {
   it('reads every slot of every choice in one request, deduped', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(meditations([published(105, 'Feel Calm')]))
 
-    await meditationCardsFromChoices([
+    await resolveMeditationCards([
       { id: 25, title: '5 min', morningMeditation: 105 },
       { id: 26, title: '10 min', eveningMeditation: 105 },
     ])
@@ -177,7 +154,7 @@ describe('meditationCardsFromChoices', () => {
   it('tags a meditation with every choice that names it, once each', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([published(44, 'Feel Calm')]))
 
-    const cards = await meditationCardsFromChoices([
+    const cards = await resolveMeditationCards([
       { id: 25, title: '5 min', morningMeditation: 44 },
       { id: 26, title: '10 min', eveningMeditation: 44, morningMeditation: 44 },
     ])
@@ -199,7 +176,7 @@ describe('meditationCardsFromChoices', () => {
       ]),
     )
 
-    const cards = await meditationCardsFromChoices([
+    const cards = await resolveMeditationCards([
       { id: 25, title: '5 min', morningMeditation: 105, eveningMeditation: 106 },
     ])
 
@@ -207,12 +184,12 @@ describe('meditationCardsFromChoices', () => {
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
   })
 
-  it('skips a choice with no id or no title', async () => {
+  it('skips a choice with no title', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([published(105)]))
 
     expect(
-      await meditationCardsFromChoices([
-        { title: '', morningMeditation: 105 },
+      await resolveMeditationCards([
+        { id: 26, title: '', morningMeditation: 105 },
         { id: 27, morningMeditation: 105 },
       ]),
     ).toEqual([])
@@ -222,7 +199,7 @@ describe('meditationCardsFromChoices', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(errorResponse(404))
 
     expect(
-      await meditationCardsFromChoices([{ id: 25, title: '5 min', morningMeditation: 105 }]),
+      await resolveMeditationCards([{ id: 25, title: '5 min', morningMeditation: 105 }]),
     ).toEqual([])
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
   })

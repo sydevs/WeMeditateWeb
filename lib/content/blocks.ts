@@ -60,31 +60,30 @@ export interface ContentIndexBlockFields extends Omit<
   resolvedItems?: ResolvedCardItem[] | null
   /** Playable tracks for the songs type (attached in +data). */
   resolvedTracks?: Track[] | null
-  /** Featured moods for the user-choices type (attached in +data). */
-  resolvedMoods?: ResolvedMood[] | null
-  /**
-   * The slot resolved from the visitor's Cloudflare zone, or `null` where there was none to read.
-   */
+  /** Choices for the user-choices type (attached in +data). */
+  resolvedChoices?: ResolvedChoice[] | null
+  /** The visitor's time of day, or `null` where Cloudflare gave no usable time zone. */
   resolvedSlot?: TimeOfDay | null
 }
 
 /**
- * One featured mood a `user-choices` block offers, with the meditation it opens for each time of
- * day.
- *
- * Every slot here has a published meditation: a slot whose meditation is a draft or gone is
- * dropped during the resolve, so no entry links nowhere. A mood left with no slot at all is
- * dropped with it.
+ * One user choice a `user-choices` block lists. The block's own filters decide which kinds (mood,
+ * goal, duration) it holds, and whether they are featured.
  */
-export interface ResolvedMood {
+export interface ResolvedChoice {
   id: string
-  /** The choice's own localized title. Nothing here adds wording. */
   title: string
-  /** The editor's hex colour, or `null` where it is unset or not a hex value. */
+  /** A hex colour, which SahajCloud validates on save. */
   color: string | null
-  /** The choice's SVG, gated for a CSS `url()`, or `null` where it is unset or refused. */
+  /**
+   * The choice's SVG icon. ⚠ Not gated: a component that draws it inside a CSS `url("…")` passes
+   * it through `cssUrl` first.
+   */
   iconUrl: string | null
-  /** The meditation href for each slot this mood has a published meditation in. */
+  /**
+   * The link to the meditation for each time of day, in the order a day runs. It holds only
+   * published meditations, and at least one.
+   */
   slots: Partial<Record<TimeOfDay, string>>
 }
 
@@ -224,23 +223,6 @@ function contentIndexCardTags(
   return undefined
 }
 
-/** Web path for a content-index card by type: meditations route by ID,
- * pages by slug, lectures by ID. Other types have no public route (`null`). */
-function cardHref(
-  type: ContentIndexBlockFields['type'],
-  doc: Record<string, unknown>,
-  id: string | number,
-): string | null {
-  if (type === 'meditations') {
-    return documentHref('meditations', { id })
-  }
-  if (type === 'pages' || type === 'lectures') {
-    return documentHref(type, doc as RelationValue)
-  }
-
-  return null
-}
-
 /**
  * Maps a content-index API document to a card for the given content type.
  *
@@ -259,7 +241,7 @@ export function contentIndexCard(
     return null
   }
   const title = asText(doc.title)
-  const href = cardHref(type, doc, id)
+  const href = documentHref(type, doc as RelationValue)
 
   if (!href || title.length === 0) {
     return null

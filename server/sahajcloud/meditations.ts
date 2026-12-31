@@ -58,15 +58,15 @@ export async function getMeditationSongs(
 }
 
 /**
- * The published meditations among `ids`, keyed by id, in one read rather than one `findByID` each.
+ * The titles of the meditations in `ids`, keyed by id, in one read rather than one per id.
  *
- * ⚠ **`locale: 'all'`, never a single locale** — AGENTS.md says why no other spelling answers.
- * Published is the API's doing and not a filter here, so a draft arrives as an absent id.
+ * ⚠ **`locale: 'all'`, never a single locale** — AGENTS.md says why. SahajCloud answers an API key
+ * with published documents only, so a draft or deleted meditation is absent from the map.
  *
- * It answers `null` for a failure, which the caller must tell from "nothing published": an empty
- * map would drop every entry and warn once per entry, for one outage.
+ * A failed read answers `null`, not an empty map, so the caller does not report every meditation
+ * as unpublished.
  */
-export async function getPublishedMeditations(
+export async function getMeditationsByIds(
   ids: string[],
 ): Promise<Map<string, Record<string, unknown>> | null> {
   if (ids.length === 0) return new Map()
@@ -87,8 +87,8 @@ export async function getPublishedMeditations(
   }
 
   return degrade(() => withRetry(read, { reportFailure: false }), {
-    source: 'getPublishedMeditations',
-    message: 'a content-index block could not read the meditations it names',
+    source: 'getMeditationsByIds',
+    message: 'Meditations read failed; rendering the list empty',
     fallback: null,
   })
 }

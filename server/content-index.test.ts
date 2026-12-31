@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // warnings on the degrade paths.
 vi.mock('./sahajcloud/context', () => ({
   getSahajCloudContext: () => ({ apiKey: 'test-key', baseURL: 'https://sahajcloud.test' }),
-  // No Workers request, so `visitorTimeOfDay` has no zone to read.
+  // No Workers request, so there is no time zone to read.
   tryGetContext: () => undefined,
 }))
 vi.mock('@sentry/cloudflare', () => ({
@@ -102,8 +102,8 @@ describe('resolveContentIndexItems', () => {
       choiceResponses(
         [{ id: 25, title: '5 min', morningMeditation: 105, eveningMeditation: 106 }],
         [
-          { id: 105, title: 'Feel Calm', _status: 'published' },
-          { id: 106, title: 'Feel Still', _status: 'published' },
+          { id: 105, title: 'Feel Calm' },
+          { id: 106, title: 'Feel Still' },
         ],
       )(input)) as never)
 
@@ -452,7 +452,7 @@ describe('resolveContentIndexBlocks', () => {
     expect(fields.resolvedItems).toBeUndefined()
   })
 
-  it('attaches resolvedMoods and resolvedSlot for a user-choices block', async () => {
+  it('attaches resolvedChoices and resolvedSlot for a user-choices block', async () => {
     forgetReportedWarnings()
 
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((async (input: unknown) =>
@@ -467,7 +467,7 @@ describe('resolveContentIndexBlocks', () => {
             morningMeditation: 105,
           },
         ],
-        [{ id: 105, title: 'Feel Calm', _status: 'published' }],
+        [{ id: 105, title: 'Feel Calm' }],
       )(input)) as never)
 
     const content = {
@@ -477,7 +477,7 @@ describe('resolveContentIndexBlocks', () => {
             type: 'block',
             fields: {
               blockType: 'content-index',
-              id: 'ci-moods',
+              id: 'ci-choices',
               type: 'user-choices',
               limit: 10,
               apiEndpoint: '/api/user-choices?where[isFeatured][equals]=true&limit=10',
@@ -490,7 +490,7 @@ describe('resolveContentIndexBlocks', () => {
     const resolved = await resolveContentIndexBlocks(content, { locale: 'en' })
     const fields = (resolved as typeof content).root.children[0].fields as ContentIndexBlockFields
 
-    expect(fields.resolvedMoods).toEqual([
+    expect(fields.resolvedChoices).toEqual([
       {
         id: '4',
         title: 'Calm',
@@ -511,6 +511,7 @@ describe('resolveContentIndexBlocks', () => {
     expect(choicesUrl).toContain('select[filename]=true')
     expect(choicesUrl).toContain('select[color]=true')
     expect(choicesUrl).toContain('select[eveningMeditation]=true')
+    expect(choicesUrl).not.toContain('nightMeditation')
     expect(choicesUrl).toContain('depth=0')
   })
 

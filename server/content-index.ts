@@ -12,7 +12,7 @@
 import { sahajCloudFetch } from './sahajcloud/fetch'
 import { tryGetContext } from './sahajcloud/context'
 import { degrade, warnOnce, withRetry } from './error-utils'
-import { meditationCardsFromChoices, moodsFromChoices, SLOT_FIELDS } from './user-choices'
+import { resolveChoices, resolveMeditationCards, SLOT_FIELDS } from './user-choices'
 import { timeOfDaySlot } from '@/lib/content/time-of-day'
 import type { Audience } from '@/types/payload/payload-types'
 import type { Locale } from '@/types/sahajcloud'
@@ -29,15 +29,13 @@ import { audienceIdList } from './sahajcloud'
 import type { Track } from '@/lib/media/audio'
 
 /**
- * What both choice-backed types select: the choice's own title, and every slot field. The slots
- * come from `SLOT_FIELDS` rather than a second list — one left out comes back undefined, which
- * reads as "no meditation for this slot" and silently drops the entry.
+ * What a `meditations` and a `user-choices` block both select: a choice's title, and its
+ * meditation for each time of day. Built from `SLOT_FIELDS`, because a field left out of a second
+ * list would read as "no meditation at this time of day".
  */
 const CHOICE_SELECT = [
   'select[title]=true',
-  ...Object.values(SLOT_FIELDS)
-    .flat()
-    .map((field) => `select[${field}]=true`),
+  ...Object.values(SLOT_FIELDS).map((field) => `select[${field}]=true`),
 ]
 
 /**
@@ -54,21 +52,18 @@ const QUERY_BY_TYPE: Record<
       'select[title]=true&select[slug]=true&select[path]=true&select[meta]=true&select[tags]=true',
     depth: 1,
   },
-  // Both choice-backed types read the same collection, and both leave every slot a bare id:
-  // `depth: 0` on purpose, because a populated read at the page's locale answers with nothing
-  // (`server/sahajcloud/meditations.ts`). `server/user-choices.ts` reads those ids itself.
+  // This type and `user-choices` both list user choices. `depth: 0` leaves each meditation a bare
+  // id, which `server/user-choices.ts` reads itself: populated at the page's locale, it would come
+  // back empty outside English (`server/sahajcloud/AGENTS.md`).
   meditations: {
     select: CHOICE_SELECT.join('&'),
     depth: 0,
   },
-  // A mood entry adds the icon and colour a consumer paints. `url` is the icon, and an upload's
-  // `url` is a virtual field derived from `filename`, so selecting `url` alone returns null.
-  // `type` is read for the one warning that turns on it, not to filter: SahajCloud bakes the
-  // editor's own kind and featured filters into the endpoint.
+  // `url` is the choice's icon: a virtual field derived from `filename`, so selecting `url` alone
+  // returns null. The editor's kind and featured filters are already in the endpoint.
   'user-choices': {
     select: [
       ...CHOICE_SELECT,
-      'select[type]=true',
       'select[url]=true',
       'select[filename]=true',
       'select[color]=true',
@@ -205,7 +200,7 @@ export async function resolveContentIndexItems(
   // A meditations block lists the choices an editor picked, so its cards come from the second
   // read those choices need, not from the docs themselves.
   if (fields.type === 'meditations') {
-    return meditationCardsFromChoices(docs)
+    return resolveMeditationCards(docs)
   }
 
   return docs
@@ -246,18 +241,17 @@ export async function resolveContentIndexBlocks<T>(
   // ⚠ The only `cf.timezone` read in the app, and it needs an uncached render (CACHING.md).
   // `cf` is the Workers runtime's own property, which the DOM `Request` type does not declare;
   // outside that runtime `tryGetContext` answers undefined and the slot is null.
-  const cf = (tryGetContext()?.req.raw as (Request & { cf?: { timezone?: unknown } }) | undefined)
-    ?.cf
-  const slot = timeOfDaySlot(typeof cf?.timezone === 'string' ? cf.timezone : undefined, new Date())
+  const request = tryGetContext()?.req.raw as (Request & { cf?: { timezone?: string } }) | undefined
+  const slot = timeOfDaySlot(request?.cf?.timezone, new Date())
 
   await Promise.all(
     targets.map(async (fields) => {
-      // Songs feed the MusicLibrary organism (tracks and playback), user choices feed a mood
-      // list, and every other type feeds a list of cards.
+      // Songs feed the MusicLibrary organism (tracks and playback), user choices feed a
+      // list of links by time of day, and every other type feeds a list of cards.
       if (fields.type === 'songs') {
         fields.resolvedTracks = await resolveContentIndexTracks(fields, options)
       } else if (fields.type === 'user-choices') {
-        fields.resolvedMoods = await moodsFromChoices(await fetchContentIndexDocs(fields, options))
+        fields.resolvedChoices = await resolveChoices(await fetchContentIndexDocs(fields, options))
         fields.resolvedSlot = slot
       } else {
         fields.resolvedItems = await resolveContentIndexItems(fields, options)

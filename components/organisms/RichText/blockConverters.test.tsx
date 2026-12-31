@@ -76,7 +76,7 @@ describe('content-index block converter — dispatch', () => {
       convertCI({
         type: 'user-choices',
         resolvedSlot: 'evening',
-        resolvedMoods: [
+        resolvedChoices: [
           {
             id: '4',
             title: 'Calm',
@@ -101,7 +101,7 @@ describe('content-index block converter — dispatch', () => {
       convertCI({
         type: 'user-choices',
         resolvedSlot: null,
-        resolvedMoods: [
+        resolvedChoices: [
           {
             id: '4',
             title: 'Calm',
@@ -121,7 +121,7 @@ describe('content-index block converter — dispatch', () => {
       convertCI({
         type: 'user-choices',
         resolvedSlot: 'morning',
-        resolvedMoods: [
+        resolvedChoices: [
           {
             id: '4',
             title: 'Calm',
@@ -171,7 +171,7 @@ describe('content-index block converter — dispatch', () => {
     expect(convertCI({ type: 'pages', resolvedItems: [] })).toBeNull()
     expect(convertCI({ type: 'songs', resolvedTracks: [] })).toBeNull()
     expect(convertCI({ type: 'pages' })).toBeNull()
-    expect(convertCI({ type: 'user-choices', resolvedMoods: [] })).toBeNull()
+    expect(convertCI({ type: 'user-choices', resolvedChoices: [] })).toBeNull()
     expect(convertCI({ type: 'user-choices' })).toBeNull()
   })
 
@@ -179,7 +179,7 @@ describe('content-index block converter — dispatch', () => {
     expect(
       convertCI({
         type: 'user-choices',
-        resolvedMoods: [{ id: '4', title: 'Calm', color: null, iconUrl: null, slots: {} }],
+        resolvedChoices: [{ id: '4', title: 'Calm', color: null, iconUrl: null, slots: {} }],
       }),
     ).toBeNull()
   })

@@ -99,8 +99,8 @@ read that sends `all`, and its doc owns why that is a second read, not a replace
 `{ locale: { equals: req.locale } }` to every `find` on that collection, and each row belongs to
 one locale rather than localizing its fields, so `?locale=fr&where[id][in]=…` answers
 `totalDocs: 0` and a list of meditations renders empty on a 200 page in every non-English locale.
-`locale=all` is exempt from that filter and is the only spelling that answers; `locale=en` answers
-too but drops a localized row. `getPublishedMeditations` in [meditations.ts](meditations.ts) is
+`locale=all` is exempt from that filter, so it is the only spelling that finds every row;
+`locale=en` finds only the English ones. `getMeditationsByIds` in [meditations.ts](meditations.ts) is
 the reader, and it selects only unlocalized fields, so nothing it reads comes back as a map.
 
 **Only `pages` (and `app-cards`) carry the map.** `meditations` returns `_status` as a plain
