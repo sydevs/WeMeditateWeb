@@ -35,7 +35,7 @@ import { seoDocument } from './head-settings'
 import { isoDuration } from './structured-data'
 import { isSafeJsonLd, type SeoHead } from './head'
 import { APP_STORE_ID, TWITTER_HANDLE } from './site-identity'
-import type { SeoImage, SeoNode, SeoSchema } from './schema'
+import type { SeoImage, SeoNode } from './schema'
 
 const imageNode = (image: SeoImage | undefined) =>
   image &&
@@ -162,7 +162,29 @@ export function renderSeoHead(seo: SeoHead, host: string): string {
   })
 
   if (seo.schema) {
-    pushGraph(head, seo.schema, seo.canonical ?? undefined, host)
+    const { site, nodes, inLanguage } = seo.schema
+    const url = seo.canonical ?? undefined
+    // The player the page is mainly about. Minted here because the WebPage names
+    // it, and the media helpers mint their ids after the fact.
+    const media = nodes.find((node) => node.type === 'audio' || node.type === 'video')
+    const mainEntity = url && media ? `${url}#${media.type}` : undefined
+
+    pushSchemaOrg(
+      head,
+      [
+        defineOrganization({
+          name: site.name,
+          url: host,
+          logo: site.logo,
+          sameAs: [...site.sameAs],
+        }),
+        // The site's own description, never the page's.
+        defineWebSite({ name: site.name, description: site.description }),
+        ...nodes.map((node) => schemaNode(node, { url, inLanguage, mainEntity })),
+      ],
+      // The plugin defaults to `bodyClose`, which a crawler reading only the head misses.
+      { tagPosition: 'head' },
+    )
   } else if (isSafeJsonLd(seo.jsonLd)) {
     // ⚠ Pushed whole, not rebuilt: `/map`'s graph is serialized upstream, and
     // a `JSON.parse` round trip would drop the escaping that makes it safe.
@@ -170,36 +192,6 @@ export function renderSeoHead(seo: SeoHead, host: string): string {
   }
 
   return head.render().headTags
-}
-
-function pushGraph(
-  head: Parameters<typeof pushHead>[0],
-  schema: SeoSchema,
-  url: string | undefined,
-  host: string,
-): void {
-  const { inLanguage } = schema
-  // The player the page is mainly about. Minted here because the WebPage names
-  // it, and the media helpers mint their ids after the fact.
-  const media = schema.nodes.find((node) => node.type === 'audio' || node.type === 'video')
-  const mainEntity = url && media ? `${url}#${media.type}` : undefined
-
-  pushSchemaOrg(
-    head,
-    [
-      defineOrganization({
-        name: schema.site.name,
-        url: host,
-        logo: schema.site.logo,
-        sameAs: [...schema.site.sameAs],
-      }),
-      // The site's own description, never the page's.
-      defineWebSite({ name: schema.site.name, description: schema.site.description }),
-      ...schema.nodes.map((node) => schemaNode(node, { url, inLanguage, mainEntity })),
-    ],
-    // The plugin defaults to `bodyClose`, which a crawler reading only the head misses.
-    { tagPosition: 'head' },
-  )
 }
 
 /**

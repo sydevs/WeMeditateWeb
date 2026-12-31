@@ -156,17 +156,15 @@ jobs:
 
   # This repo has two Cloudflare previews per PR. The URL host tells them apart:
   #   - web   → the Vike app, Workers Builds        (…-wemeditate-web.<acct>.workers.dev)
-  #   - ladle → the component library, Workers Builds   (…-wemeditate-design.<acct>.workers.dev)
+  #   - storybook → the component library, Workers Builds   (…-wemeditate-design.<acct>.workers.dev)
   # One matrix smoke job runs per target. CF_PROJECT_MATCH selects the right one, by plain
   # substring over the preview host, which carries the Worker's own name — see the ⚠ in
   # wrangler.design.jsonc for what a rename drags with it.
   #
-  # ⚠ The library leg is still called `ladle`, and its target name is the whole reason: the
-  # `Protect Main Branch` ruleset requires a check named `Smoke (ladle)`, and a required check
-  # nothing reports blocks every merge. Storybook builds it. Rename the leg in the same attended
-  # edit as the ruleset (#468, docs/cloudflare-previews-ci.md).
+  # ⚠ A `target` is half of a check's name, and the `Protect Main Branch` ruleset requires both
+  # names: rename one only with the ruleset (docs/cloudflare-previews-ci.md).
   #
-  # require_preview is the per-leg policy: `ladle` reddens when discovery finds nothing, `web`
+  # require_preview is the per-leg policy: `storybook` reddens when discovery finds nothing, `web`
   # stays lenient. The wemeditate-web Worker's own Builds-trigger branch filters live in
   # Cloudflare and are not readable from here, so reddening that leg could block a PR for a
   # cause nothing in this repo can observe. sydevs/SahajCloud#903 replaces the discovery for
@@ -183,7 +181,7 @@ jobs:
             project: wemeditate-web
             script: test:smoke
             require_preview: 'false'
-          - target: ladle
+          - target: storybook
             project: wemeditate-design
             script: test:smoke:storybook
             # Quoted on purpose. A bare YAML boolean reaches the `if:` below as a value whose
@@ -194,9 +192,9 @@ jobs:
       # The change scope, as in `gate`. It runs in this job rather than skipping the job: a
       # matrix job skipped by a job-level `if` reports one SKIPPED check under its unexpanded
       # name, `Smoke (${{ matrix.target }})`, which is neither `Smoke (web)` nor
-      # `Smoke (ladle)`, the names the required checks read. A docs-only change builds no preview in Cloudflare (the watch
-      # paths below, and the web Worker's own, match nothing), so without this a light PR
-      # would wait out discovery's timeout for a preview that never comes.
+      # `Smoke (storybook)`, the names the required checks read. A docs-only change builds no
+      # preview in Cloudflare (the watch paths below, and the web Worker's own, match nothing), so
+      # without this a light PR would wait out discovery's timeout for a preview that never comes.
       # (why: sydevs/claude-workflow docs/why.md#a-docs-only-change-takes-the-light-lane)
       - uses: actions/checkout@v7
       - name: Classify the change
@@ -220,7 +218,7 @@ jobs:
       # would wait out its 12-minute timeout before reporting anyway.
       - name: Did Cloudflare build the library preview?
         id: scope
-        if: matrix.target == 'ladle' && github.event_name == 'pull_request' && steps.change.outputs.full == 'true'
+        if: matrix.target == 'storybook' && github.event_name == 'pull_request' && steps.change.outputs.full == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event.action == 'synchronize' && github.event.before || github.event.pull_request.base.sha }}
