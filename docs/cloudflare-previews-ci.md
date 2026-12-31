@@ -72,7 +72,7 @@ at `d3d8ec5`, and the web specs reported a failure the commit under test had not
 Cloudflare posting no build check at all is the #184 case the derivation exists for, so that one
 still spells the address; `tests/guards/preview-discovery.test.ts` holds every other state's
 verdict. `Smoke (web)` then stays green with no preview measured, and a `wemeditate-design` build
-that does not deploy reddens `Smoke (ladle)` in place of measuring the build before it.
+that does not deploy reddens `Smoke (storybook)` in place of measuring the build before it.
 
 | Target | Platform | URL host | Match substring | Config |
 | --- | --- | --- | --- | --- |
@@ -105,7 +105,7 @@ carry these path rules, set through the Cloudflare API on 2026-11-02 (sydevs/Sah
   merge-queue branches build a preview nothing reads, accepted in sydevs/SahajAtlasWeb#266.
 
 Cloudflare evaluates them per push, and `*` crosses `/`, so a push touching none of them gets no
-library preview. `Smoke (ladle)` already checks the same paths first: the files
+library preview. `Smoke (storybook)` already checks the same paths first: the files
 changed since the push's `before` SHA (or since the PR base, on open). It skips discovery when
 none match, instead of waiting out the 12-minute discovery timeout.
 
@@ -114,7 +114,7 @@ Markdown is excluded: a change to it alone reaches the published library with th
 
 ⚠ The list lives in **three** places: the Cloudflare build trigger, `WATCH`/`IGNORE` in
 [ci.yml](../.github/workflows/ci.yml), and the lists above. Change all three together. If the CI
-list is wider, `Smoke (ladle)` reddens for a preview that was never going to come. If it is
+list is wider, `Smoke (storybook)` reddens for a preview that was never going to come. If it is
 narrower, a preview that does exist goes untested.
 
 ## Workers Builds still calls the build `pnpm ladle:build`
@@ -130,23 +130,19 @@ the alias, since `package.json` cannot carry a comment saying why it is there.
 Once the dashboard's command reads `pnpm storybook:build`, and no open pull request still builds
 from a commit without that script, delete the alias and its guard together.
 
-## The library smoke leg is still called `ladle`
+## A smoke leg's name is a required check
 
-The `Protect Main Branch` ruleset names its required checks by their exact text, and it is one
-list for every pull request. It reads `Smoke (ladle)`, the library leg's name under Ladle, and a
-required check nothing reports leaves a pull request waiting forever: GitHub shows it as expected,
-and the loop's merge gate reads it as queued. So the matrix leg keeps `target: ladle`, while
-`script: test:smoke:storybook` is what it runs.
-
-Rename the leg and the ruleset's check in one attended edit: `target: storybook` here, then
-`Smoke (storybook)` there, then merge `main` into the open pull requests. A ruleset edit is the
+The `Protect Main Branch` ruleset names its required checks by their exact text, `Smoke (web)` and
+`Smoke (storybook)`, in one list for every pull request. A required check nothing reports leaves a
+pull request waiting forever. So a leg's `target` changes together with the ruleset, in one
+attended edit, and then `main` is merged into the open pull requests. A ruleset edit is the
 owner's to approve.
 
 ## A missing storybook preview is red, not green
 
-`Smoke (ladle)` fails when discovery finds no preview on a same-repo pull request. Before #184
+`Smoke (storybook)` fails when discovery finds no preview on a same-repo pull request. Before #184
 it passed, having tested nothing — the smoke step was the job's last and was gated on a non-empty
-URL. Three cases stay green, and the "Report a missing ladle preview" step in
+URL. Three cases stay green, and the "Report a missing storybook preview" step in
 [ci.yml](../.github/workflows/ci.yml) says why each one is quiet: nothing was built, the merge
 queue publishes no preview, or the PR is from a fork. The green path names the address it read in
 the step summary, so a pass always says which preview it tested.
