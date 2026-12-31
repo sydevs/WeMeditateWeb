@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { TRAILING_GLYPH } from '@/components/atoms/Button'
 import type { ControlVariant } from '@/components/atoms/props'
 import { Link } from './Link'
 
 const COLORS = ['primary', 'coral', 'neutral'] as const
+const VARIANTS = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
 
 /**
  * These render bare, with no Vike app around them, so `usePageContext()`
@@ -204,9 +206,9 @@ describe('<Link> arrow', () => {
         </Link>,
       ).includes('<svg')
 
-    expect(arrow('floating')).toBe(true)
-    expect(arrow('link')).toBe(true)
-    expect(arrow('flat')).toBe(false)
+    for (const variant of VARIANTS) {
+      expect(arrow(variant), variant).toBe(TRAILING_GLYPH.includes(variant))
+    }
     expect(arrow()).toBe(false)
   })
 

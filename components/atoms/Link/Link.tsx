@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 import { ChevronRight } from 'lucide-react'
-import { controlSurface } from '@/components/atoms/Button'
+import { controlSurface, TRAILING_GLYPH } from '@/components/atoms/Button'
 import { Glyph } from '@/components/atoms/Icons'
 import type { ColorRole, ControlVariant } from '@/components/atoms/props'
 import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
@@ -118,7 +118,7 @@ export function Link({
       {...props}
     >
       {children}
-      {(variant === 'floating' || variant === 'link') && (
+      {variant && TRAILING_GLYPH.includes(variant) && (
         <Glyph className="rtl:-scale-x-100" icon={ChevronRight} />
       )}
       {suffix && !ariaLabel && <span className="sr-only">{suffix}</span>}

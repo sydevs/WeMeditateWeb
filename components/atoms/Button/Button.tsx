@@ -5,6 +5,12 @@ import type { ColorRole, ControlVariant, IconType } from '@/components/atoms/pro
 import { tv, type VariantProps } from '@/lib/styles/tv'
 
 /**
+ * The two looks that lead somewhere rather than act here, so each draws its glyph after the label.
+ * `Link` renders its chevron from this list as well, which is what keeps the pair in one place.
+ */
+export const TRAILING_GLYPH: readonly ControlVariant[] = ['floating', 'link']
+
+/**
  * The shared control surface: the colour and variant matrix, the size scale and the corners. It
  * is exported because it skins two components, `Button`'s own root and a `Link` that looks like a
  * button, so `color` and `variant` mean the same on both. The names match SahajAtlasWeb's
@@ -13,8 +19,7 @@ import { tv, type VariantProps } from '@/lib/styles/tv'
  * A control that paints its own ground names a base colour (`grey-900`), because it looks the same
  * everywhere. The rest name a job (`text-soft`), which turns white on a dark surface.
  *
- * `floating` and `link` are the design's own two actions, a white block and a line of text, and
- * both draw their glyph after the label.
+ * `floating` and `link` are the design's own two actions, a white block and a line of text.
  */
 export const controlSurface = tv({
   base: 'relative inline-flex cursor-pointer items-center justify-center gap-inline font-sans whitespace-nowrap transition-[color,background-color,border-color,scale] duration-200 focus-ring touch-target-overlay',
@@ -31,11 +36,11 @@ export const controlSurface = tv({
         'border bg-surface-main active:scale-98 aria-pressed:border-brand aria-pressed:bg-teal-tint-20 aria-pressed:text-strong',
       /** The design's main action: white, and lifted off the page or picture behind it. */
       floating:
-        'border border-grey-300 bg-white text-grey-800 shadow-tile transition-[box-shadow,scale] hover:shadow-button active:scale-98 icon:order-last',
+        'border border-grey-300 bg-white text-grey-800 shadow-tile transition-[box-shadow,scale] hover:shadow-button active:scale-98',
       /** No fill until hovered, for a control in a row of them. */
       ghost: 'bg-transparent',
       /** Text that reads as a link. */
-      link: 'bg-transparent hover:underline icon:order-last icon:text-[1rem]',
+      link: 'bg-transparent hover:underline icon:text-[1rem]',
     },
     // `touch-target-overlay` gives a short or narrow button its 44px, but two
     // overlays that meet take each other's clicks, so a labelled button is
@@ -50,6 +55,7 @@ export const controlSurface = tv({
     iconOnly: { true: 'shrink-0 px-0 font-regular', false: '' },
   },
   compoundVariants: [
+    { variant: [...TRAILING_GLYPH], class: 'icon:order-last' },
     {
       color: 'primary',
       variant: 'solid',
