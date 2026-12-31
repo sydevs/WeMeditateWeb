@@ -37,7 +37,7 @@
     "@radix-ui/react-tooltip": "^1.4.4",
     "@sentry/cloudflare": "11.27.0",
     "@sentry/react": "11.27.0",
-    "@unhead/schema-org": "3.4.3",
+    "@unhead/schema-org": "3.5.5",
     "@videojs/hlsjs-video": "10.9.0",
     "@videojs/react": "10.9.0",
     "@vikejs/hono": "^0.4.4",
@@ -51,7 +51,7 @@
     "react-use-audio-player": "^4.0.2",
     "tailwind-merge": "3.7.0",
     "tailwind-variants": "4.0.2",
-    "unhead": "3.4.3",
+    "unhead": "3.5.5",
     "vike": "^0.5.1",
     "vike-react": "^0.6.35",
     "zod": "^4.6.7"
