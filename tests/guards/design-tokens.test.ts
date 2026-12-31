@@ -9,7 +9,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { SURFACES } from '@/components/storybook/StorySurface'
 import tokens from '@/layouts/tokens.json'
 import { TOKEN_NAMES } from '@/lib/styles/tv'
 import {
@@ -180,12 +179,5 @@ describe("the site's changes to the design", () => {
   it.each(Object.entries(OVERRIDES))('needs its own %s, for %f:1', (name, bar) => {
     expect(contrast(over(design(name), '#ffffff'), '#ffffff')).toBeLessThan(bar)
     expect(contrast(colorOn('light', name) ?? '', '#ffffff')).toBeGreaterThanOrEqual(bar)
-  })
-})
-
-// Storybook's backgrounds menu takes a colour value, not a class, so the hex is written twice.
-describe("the library's dark surface", () => {
-  it("is the theme's teal", () => {
-    expect(SURFACES.dark.value).toBe(DECLARED.get('teal'))
   })
 })

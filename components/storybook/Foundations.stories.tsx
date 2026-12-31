@@ -116,11 +116,7 @@ export const Type: Story = {
               <div key={name}>
                 <dt
                   style={{
-                    fontSize: style.fontSize,
-                    fontWeight: style.fontWeight,
-                    lineHeight: style.lineHeight,
-                    letterSpacing: style.letterSpacing,
-                    fontStyle: 'fontStyle' in style ? style.fontStyle : undefined,
+                    ...style,
                     textTransform: name.startsWith('overline') ? 'uppercase' : undefined,
                   }}
                 >

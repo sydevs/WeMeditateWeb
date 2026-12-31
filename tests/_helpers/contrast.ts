@@ -138,7 +138,7 @@ export function faintText(classes: string): string[] {
     .map(({ name }) => name)
 }
 
-export interface Pair {
+interface Pair {
   readonly text: string
   readonly fill: string
   readonly ratio: number
