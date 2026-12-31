@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 /** The surfaces a component can sit on, as Storybook's own backgrounds menu offers them. */
 export const SURFACES = {
   light: { name: 'Light surface', value: '#ffffff' },
-  // `teal-900`, the ground every dark surface in the app paints (docs/rules/design-system.md).
-  dark: { name: 'Dark surface', value: '#1f3a38' },
+  // `teal`, the lightest ground `.surface-dark` is measured on (layouts/tailwind.css).
+  dark: { name: 'Dark surface', value: '#1e6c71' },
 } as const
 
 interface StorySurfaceProps {
@@ -23,7 +23,7 @@ interface StorySurfaceProps {
 export function StorySurface({ children, dark, panel }: StorySurfaceProps) {
   return (
     <div
-      className={`text-fg ${dark ? 'surface-dark' : 'surface-light'} ${panel ? 'w-96 max-w-full' : ''}`}
+      className={`text-strong ${dark ? 'surface-dark' : 'surface-light'} ${panel ? 'w-96 max-w-full' : ''}`}
     >
       {children}
     </div>

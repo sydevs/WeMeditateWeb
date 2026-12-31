@@ -6,7 +6,7 @@ import { Button } from './Button'
 import { openTag } from '@/tests/_helpers/markup'
 
 const VARIANTS = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
-const COLORS = ['primary', 'secondary', 'neutral'] as const
+const COLORS = ['primary', 'coral', 'neutral'] as const
 const SIZES = ['sm', 'md', 'lg'] as const
 
 const classes = (button: ReactElement) => {
@@ -86,7 +86,7 @@ describe('Button classes', () => {
             <Button color={color} variant={variant}>
               Go
             </Button>,
-          ).filter((name) => /(?:text|border|bg)-(?:white|gray|teal|coral)/.test(name)),
+          ).filter((name) => /(?:text|border|bg)-(?:white|grey|teal|coral)/.test(name)),
         ).toEqual([])
       }
     }

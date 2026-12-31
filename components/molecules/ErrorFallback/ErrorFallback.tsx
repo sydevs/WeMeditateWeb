@@ -40,14 +40,12 @@ export function ErrorFallback({
   const showStatusLink =
     resolvedType === ErrorType.SERVER && !!statusPageUrl && isSafeHttpUrl(statusPageUrl)
   const isClient = resolvedType === ErrorType.CLIENT
-  // The banner's own text colour, which a control variant would otherwise repaint.
-  const wayOutColor = isClient
-    ? 'text-teal-800 hover:text-teal-800'
-    : 'text-error-dark hover:text-error-dark'
+  // The banner's own text colour and size, which a control variant would otherwise repaint.
+  const wayOutText = `text-small-strong ${isClient ? 'text-brand hover:text-brand' : 'text-error hover:text-error'}`
   const tryAgain = (
     <Button
       key="try-again"
-      className={`${wayOutColor} icon:text-base`}
+      className={`${wayOutText} icon:text-[1rem]`}
       icon={RotateCw}
       variant="link"
       onClick={resetError}
@@ -56,8 +54,8 @@ export function ErrorFallback({
     </Button>
   )
   const backToHome = (
-    <Link key="back-to-home" className={wayOutColor} href="/" variant="link">
-      <Glyph className="text-base" icon={House} />
+    <Link key="back-to-home" className={wayOutText} href="/" variant="link">
+      <Glyph className="text-[1rem]" icon={House} />
       {t('errors.general.back_to_home')}
     </Link>
   )

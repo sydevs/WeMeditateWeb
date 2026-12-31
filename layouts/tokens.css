@@ -1,0 +1,374 @@
+/**
+ * The We Meditate design system's tokens, under the design system's own names.
+ *
+ * `tokens.json` beside this file is the design's copy and the source of every value here;
+ * `tests/guards/design-tokens.test.ts` compares the two. It also says what each token is for, and
+ * the library's Foundations pages show that. Nothing of the site's own goes in this file: what
+ * the design does not define, or what the site changes, is in `tailwind.css`.
+ *
+ * Realigning with a newer design, and which class each token becomes: docs/design-tokens.md.
+ */
+
+/* Every variable the design's prototypes use, so their CSS works here unchanged. Lengths that
+   should follow the reader's font size are in rem; corners, borders and tracking stay in px. */
+:root {
+  --white: #ffffff;
+  --teal: #1e6c71;
+  --coral: #e08e79;
+  --yellow: #ffd591;
+  --sage: #739892;
+  --teal-tint-20: #1e6c7133;
+  --teal-tint-70: #1e6c71b3;
+  --light-blue: #a1c3d7;
+  --light-green: #c5e0dc;
+  --white-tint-10: #ffffff1a;
+  --white-tint-20: #ffffff33;
+  --white-tint-70: #ffffffb3;
+  --grey-200: #fafafa;
+  --grey-300: #f4f4f4;
+  --grey-400: #d4d4d4;
+  --grey-500: #c4c4c4;
+  --grey-600: #9d9d9d;
+  --grey-700: #757575;
+  --grey-800: #676767;
+  --grey-900: #535353;
+  --grey-1000: #242424;
+  --grey-tint-600at20: #9d9d9d33;
+  --grey-tint-1000at20: #24242433;
+  --grey-tint-1000at50: #24242480;
+
+  --shadow-card: 2px 4px 4px 0 #f4f4f4;
+  --shadow-tile: 0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+  --shadow-button: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+
+  --space-4: 0.25rem;
+  --space-6: 0.375rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --space-48: 3rem;
+  --space-56: 3.5rem;
+  --space-64: 4rem;
+  --space-80: 5rem;
+  --inset-page: 1.5rem;
+  --inset-control: 1rem;
+  --gap-inline: 0.5rem;
+  --gap-heading: 0.5rem;
+  --gap-items: 0.75rem;
+  --gap-paragraphs: 1rem;
+  --gap-blocks: 1.5rem;
+  --gap-groups: 2rem;
+  --gap-sections: 2.5rem;
+  --gap-header: 2rem;
+  --gap-buttons: 1.25rem;
+  --gap-footer: 2.5rem;
+  --gap-end: 2rem;
+
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-full: 999px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-sheet: 12px;
+  --radius-panel: 16px;
+
+  --border-1: 1px;
+  --border-1_5: 1.5px;
+  --border-2: 2px;
+
+  --size-10: 0.625rem;
+  --size-12: 0.75rem;
+  --size-14: 0.875rem;
+  --size-16: 1rem;
+  --size-18: 1.125rem;
+  --size-20: 1.25rem;
+  --size-22: 1.375rem;
+  --size-28: 1.75rem;
+  --size-32: 2rem;
+  --size-40: 2.5rem;
+  --size-56: 3.5rem;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --line-none: 1;
+  --line-tight: 1.2;
+  --line-snug: 1.33;
+  --line-normal: 1.5;
+  --line-airy: 1.875;
+  --line-caps: 2.5;
+
+  --track-none: 0;
+  --track-slight: 0.2px;
+  --track-soft: 0.5px;
+  --track-wide: 1px;
+  --track-caps: 0.2em;
+  --track-caps-wide: 0.3em;
+  --font-raleway: Raleway, sans-serif;
+}
+
+/* The colours that name a job. They are set again on `.surface-light`, so a light card inside a
+   dark section gets them back; `.surface-dark` in `tailwind.css` is the site's own. */
+:root,
+.surface-light {
+  --text-strong: var(--grey-900);
+  --text-medium: var(--grey-800);
+  --text-soft: var(--grey-700);
+  --text-faint: var(--grey-600);
+  --text-disabled: var(--grey-500);
+  --text-placeholder: var(--grey-500);
+  --text-on-dark: var(--white);
+  --surface-main: var(--white);
+  --surface-soft: var(--grey-300);
+  --surface-faint: var(--grey-200);
+  --surface-placeholder: var(--grey-tint-600at20);
+  --surface-brand: var(--teal);
+  --surface-overlay: var(--grey-tint-1000at50);
+  --text-strongest: var(--grey-1000);
+  --text-brand: var(--teal);
+  --text-error: var(--coral);
+  --surface-inverse: var(--grey-1000);
+  --surface-progress: var(--sage);
+  --surface-track: var(--grey-400);
+  --border-control: var(--grey-400);
+  --border-soft: var(--grey-300);
+  --border-brand: var(--teal);
+}
+
+/* `inline`, so a class reads the variable where it is used and `.surface-dark` can change it.
+   `reference`, because the variables above are already declared. */
+@theme inline reference {
+  /* Tailwind's own scales, cleared first: a class outside the design system then compiles to
+     nothing and fails `tests/guards/theme-utilities.test.ts`. */
+  --color-*: initial;
+  --text-*: initial;
+  --font-weight-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --color-white: var(--white);
+  --color-teal: var(--teal);
+  --color-coral: var(--coral);
+  --color-yellow: var(--yellow);
+  --color-sage: var(--sage);
+  --color-teal-tint-20: var(--teal-tint-20);
+  --color-teal-tint-70: var(--teal-tint-70);
+  --color-light-blue: var(--light-blue);
+  --color-light-green: var(--light-green);
+  --color-white-tint-10: var(--white-tint-10);
+  --color-white-tint-20: var(--white-tint-20);
+  --color-white-tint-70: var(--white-tint-70);
+  --color-grey-200: var(--grey-200);
+  --color-grey-300: var(--grey-300);
+  --color-grey-400: var(--grey-400);
+  --color-grey-500: var(--grey-500);
+  --color-grey-600: var(--grey-600);
+  --color-grey-700: var(--grey-700);
+  --color-grey-800: var(--grey-800);
+  --color-grey-900: var(--grey-900);
+  --color-grey-1000: var(--grey-1000);
+  --color-grey-tint-600at20: var(--grey-tint-600at20);
+  --color-grey-tint-1000at20: var(--grey-tint-1000at20);
+  --color-grey-tint-1000at50: var(--grey-tint-1000at50);
+
+  --text-color-strong: var(--text-strong);
+  --text-color-medium: var(--text-medium);
+  --text-color-soft: var(--text-soft);
+  --text-color-faint: var(--text-faint);
+  --text-color-disabled: var(--text-disabled);
+  --text-color-placeholder: var(--text-placeholder);
+  --text-color-on-dark: var(--text-on-dark);
+  --background-color-surface-main: var(--surface-main);
+  --background-color-surface-soft: var(--surface-soft);
+  --background-color-surface-faint: var(--surface-faint);
+  --background-color-surface-placeholder: var(--surface-placeholder);
+  --background-color-surface-brand: var(--surface-brand);
+  --background-color-surface-overlay: var(--surface-overlay);
+  --text-color-strongest: var(--text-strongest);
+  --text-color-brand: var(--text-brand);
+  --text-color-error: var(--text-error);
+  --background-color-surface-inverse: var(--surface-inverse);
+  --background-color-surface-progress: var(--surface-progress);
+  --background-color-surface-track: var(--surface-track);
+  --border-color-control: var(--border-control);
+  --border-color-soft: var(--border-soft);
+  --border-color-brand: var(--border-brand);
+
+  --spacing-inset-page: var(--inset-page);
+  --spacing-inset-control: var(--inset-control);
+  --spacing-gap-inline: var(--gap-inline);
+  --spacing-gap-heading: var(--gap-heading);
+  --spacing-gap-items: var(--gap-items);
+  --spacing-gap-paragraphs: var(--gap-paragraphs);
+  --spacing-gap-blocks: var(--gap-blocks);
+  --spacing-gap-groups: var(--gap-groups);
+  --spacing-gap-sections: var(--gap-sections);
+  --spacing-gap-header: var(--gap-header);
+  --spacing-gap-buttons: var(--gap-buttons);
+  --spacing-gap-footer: var(--gap-footer);
+  --spacing-gap-end: var(--gap-end);
+  --gap-inline: var(--gap-inline);
+  --gap-heading: var(--gap-heading);
+  --gap-items: var(--gap-items);
+  --gap-paragraphs: var(--gap-paragraphs);
+  --gap-blocks: var(--gap-blocks);
+  --gap-groups: var(--gap-groups);
+  --gap-sections: var(--gap-sections);
+  --gap-header: var(--gap-header);
+  --gap-buttons: var(--gap-buttons);
+  --gap-footer: var(--gap-footer);
+  --gap-end: var(--gap-end);
+
+  --radius-6: var(--radius-6);
+  --radius-8: var(--radius-8);
+  --radius-12: var(--radius-12);
+  --radius-16: var(--radius-16);
+  --radius-full: var(--radius-full);
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-sheet: var(--radius-sheet);
+  --radius-panel: var(--radius-panel);
+  --shadow-card: var(--shadow-card);
+  --shadow-tile: var(--shadow-tile);
+  --shadow-button: var(--shadow-button);
+  --border-width-1_5: var(--border-1_5);
+
+  --font-sans: var(--font-raleway);
+  --font-weight-regular: var(--weight-regular);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-semibold: var(--weight-semibold);
+  --font-weight-bold: var(--weight-bold);
+  --leading-none: var(--line-none);
+  --leading-tight: var(--line-tight);
+  --leading-snug: var(--line-snug);
+  --leading-normal: var(--line-normal);
+  --leading-airy: var(--line-airy);
+  --leading-caps: var(--line-caps);
+  --tracking-none: var(--track-none);
+  --tracking-slight: var(--track-slight);
+  --tracking-soft: var(--track-soft);
+  --tracking-wide: var(--track-wide);
+  --tracking-caps: var(--track-caps);
+  --tracking-caps-wide: var(--track-caps-wide);
+
+  /* The text styles. One class sets size, weight, line height and tracking together. */
+  --text-display-xl: var(--size-56);
+  --text-display-xl--line-height: var(--line-tight);
+  --text-display-xl--letter-spacing: var(--track-none);
+  --text-display-xl--font-weight: var(--weight-regular);
+  --text-display-l: var(--size-40);
+  --text-display-l--line-height: var(--line-tight);
+  --text-display-l--letter-spacing: var(--track-none);
+  --text-display-l--font-weight: var(--weight-medium);
+  --text-display-m: var(--size-32);
+  --text-display-m--line-height: var(--line-tight);
+  --text-display-m--letter-spacing: var(--track-none);
+  --text-display-m--font-weight: var(--weight-regular);
+  --text-display-s: var(--size-28);
+  --text-display-s--line-height: var(--line-tight);
+  --text-display-s--letter-spacing: var(--track-none);
+  --text-display-s--font-weight: var(--weight-medium);
+  --text-headline-xl: var(--size-32);
+  --text-headline-xl--line-height: var(--line-tight);
+  --text-headline-xl--letter-spacing: var(--track-slight);
+  --text-headline-xl--font-weight: var(--weight-bold);
+  --text-headline-light: var(--size-28);
+  --text-headline-light--line-height: var(--line-tight);
+  --text-headline-light--letter-spacing: var(--track-wide);
+  --text-headline-light--font-weight: var(--weight-regular);
+  --text-headline-l: var(--size-28);
+  --text-headline-l--line-height: var(--line-tight);
+  --text-headline-l--letter-spacing: var(--track-slight);
+  --text-headline-l--font-weight: var(--weight-bold);
+  --text-headline-m: var(--size-22);
+  --text-headline-m--line-height: var(--line-snug);
+  --text-headline-m--letter-spacing: var(--track-soft);
+  --text-headline-m--font-weight: var(--weight-bold);
+  --text-title: var(--size-20);
+  --text-title--line-height: var(--line-tight);
+  --text-title--letter-spacing: var(--track-slight);
+  --text-title--font-weight: var(--weight-bold);
+  --text-title-s: var(--size-18);
+  --text-title-s--line-height: var(--line-tight);
+  --text-title-s--letter-spacing: var(--track-none);
+  --text-title-s--font-weight: var(--weight-semibold);
+  --text-lead: var(--size-18);
+  --text-lead--line-height: var(--line-snug);
+  --text-lead--letter-spacing: var(--track-none);
+  --text-lead--font-weight: var(--weight-regular);
+  --text-body: var(--size-16);
+  --text-body--line-height: var(--line-normal);
+  --text-body--letter-spacing: var(--track-none);
+  --text-body--font-weight: var(--weight-regular);
+  --text-body-strong: var(--size-16);
+  --text-body-strong--line-height: var(--line-tight);
+  --text-body-strong--letter-spacing: var(--track-none);
+  --text-body-strong--font-weight: var(--weight-semibold);
+  --text-body-bold: var(--size-16);
+  --text-body-bold--line-height: var(--line-normal);
+  --text-body-bold--letter-spacing: var(--track-slight);
+  --text-body-bold--font-weight: var(--weight-bold);
+  --text-reading: var(--size-16);
+  --text-reading--line-height: var(--line-airy);
+  --text-reading--letter-spacing: var(--track-slight);
+  --text-reading--font-weight: var(--weight-regular);
+  --text-reading-strong: var(--size-16);
+  --text-reading-strong--line-height: var(--line-airy);
+  --text-reading-strong--letter-spacing: var(--track-slight);
+  --text-reading-strong--font-weight: var(--weight-semibold);
+  --text-small: var(--size-14);
+  --text-small--line-height: var(--line-normal);
+  --text-small--letter-spacing: var(--track-none);
+  --text-small--font-weight: var(--weight-regular);
+  --text-small-strong: var(--size-14);
+  --text-small-strong--line-height: var(--line-tight);
+  --text-small-strong--letter-spacing: var(--track-none);
+  --text-small-strong--font-weight: var(--weight-medium);
+  --text-caption: var(--size-12);
+  --text-caption--line-height: var(--line-snug);
+  --text-caption--letter-spacing: var(--track-none);
+  --text-caption--font-weight: var(--weight-regular);
+  --text-caption-strong: var(--size-12);
+  --text-caption-strong--line-height: var(--line-snug);
+  --text-caption-strong--letter-spacing: var(--track-soft);
+  --text-caption-strong--font-weight: var(--weight-medium);
+  --text-micro: var(--size-10);
+  --text-micro--line-height: var(--line-tight);
+  --text-micro--letter-spacing: var(--track-none);
+  --text-micro--font-weight: var(--weight-regular);
+}
+
+/* Three text styles also set the case or the slant, which a theme entry cannot carry. */
+@utility text-quote {
+  font-size: var(--size-16);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-tight);
+  letter-spacing: var(--track-wide);
+  font-style: italic;
+}
+
+@utility text-overline {
+  font-size: var(--size-14);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-tight);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+}
+
+@utility text-overline-s {
+  font-size: var(--size-12);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-caps);
+  letter-spacing: var(--track-caps-wide);
+  text-transform: uppercase;
+}

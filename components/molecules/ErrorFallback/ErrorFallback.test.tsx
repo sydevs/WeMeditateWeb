@@ -10,7 +10,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { anchorFor } from '@/tests/_helpers/markup'
-import { contrast } from '@/tests/_helpers/contrast'
+import { pairs } from '@/tests/_helpers/contrast'
 import { ErrorType } from '@/lib/errors/error-type'
 import { ERROR_MARKERS } from '@/tests/smoke/_helpers/preview'
 import { ErrorFallback } from './ErrorFallback'
@@ -72,18 +72,17 @@ describe('<ErrorFallback> ways out', () => {
       const html = renderToStaticMarkup(
         <ErrorFallback error={new Error('upstream exploded')} errorType={type} />,
       )
-      const fill = html.match(/ bg-([a-z]+-[a-z0-9]+)/)?.[1]
+      const banner = html.match(/ bg-[\w/-]+/)?.[0]
       const controls = [...html.matchAll(/<(?:a|button)[^>]*class="([^"]*)"/g)].map((m) => m[1])
 
       expect(controls.length, type).toBe(2)
       for (const classes of controls) {
-        const text = classes.match(/(?:^|\s)text-((?:teal|gray|error)-[a-z0-9]+)(?=\s|$)/)?.[1]
+        const found = pairs(`${banner} ${classes}`)
 
-        expect(text, classes).toBeDefined()
-        expect(
-          contrast(text as string, fill as string),
-          `${text} on ${fill}`,
-        ).toBeGreaterThanOrEqual(4.5)
+        expect(found.length, classes).toBeGreaterThan(0)
+        for (const { text, fill, ratio } of found) {
+          expect(ratio, `${text} on ${fill}`).toBeGreaterThanOrEqual(4.5)
+        }
       }
     }
   })

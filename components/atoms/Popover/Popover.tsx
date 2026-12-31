@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react'
 import * as RadixPopover from '@radix-ui/react-popover'
 import { tv } from '@/lib/styles/tv'
 
-const surface = tv({ base: 'z-50 rounded-lg border border-gray-200 bg-white shadow-xl' })
+const surface = tv({ base: 'z-50 rounded-panel border border-soft bg-surface-main shadow-button' })
 
 interface PopoverContentProps {
   /** The side of the trigger to open on. It flips when there is no room. */

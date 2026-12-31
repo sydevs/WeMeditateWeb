@@ -32,14 +32,14 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
       <div className="mb-3">
         <input
           aria-label={t('media.a11y.progress')}
-          className="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-teal-600"
+          className="w-full h-1 bg-surface-track rounded-full appearance-none cursor-pointer accent-teal"
           max={state.duration || 0}
           min="0"
           type="range"
           value={state.currentTime}
           onChange={(e) => playerControls.seek(parseFloat(e.target.value))}
         />
-        <div className="flex justify-between text-xs font-number text-gray-700 mt-1">
+        <div className="flex justify-between text-caption text-soft mt-1">
           <span>{formatDuration(state.currentTime)}</span>
           <span>{formatDuration(state.duration)}</span>
         </div>
@@ -93,7 +93,7 @@ export function AudioPlayer({ state, controls: playerControls }: AudioPlayerProp
           </Button>
           <input
             aria-label={t('media.a11y.volume')}
-            className="w-20 h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-teal-600"
+            className="w-20 h-1 bg-surface-track rounded-full appearance-none cursor-pointer accent-teal"
             max="1"
             min="0"
             step="0.01"

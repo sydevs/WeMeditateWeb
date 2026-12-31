@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Link } from './Link'
 
-const COLORS = ['primary', 'secondary', 'neutral'] as const
+const COLORS = ['primary', 'coral', 'neutral'] as const
 
 /**
  * These render bare, with no Vike app around them, so `usePageContext()`
@@ -182,7 +182,7 @@ describe('<Link> transition', () => {
   })
 
   it('transitions the colour of every role that paints one', () => {
-    for (const color of ['primary', 'secondary'] as const) {
+    for (const color of ['primary', 'coral'] as const) {
       const html = renderToStaticMarkup(
         <Link color={color} href="/about">
           About
@@ -198,15 +198,15 @@ describe('<Link> surface', () => {
   // A link on a dark surface lightens because its colours are surface
   // tokens, not because a caller remembered a `theme` prop.
   it('colours text from surface tokens, never a scale step', () => {
-    for (const color of ['primary', 'secondary'] as const) {
+    for (const color of ['primary', 'coral'] as const) {
       const html = renderToStaticMarkup(
         <Link color={color} href="/about">
           About
         </Link>,
       )
 
-      expect(html).not.toMatch(/\btext-(white|gray|teal|coral)\b/)
-      expect(html).toContain(`text-${color}`)
+      expect(html).not.toMatch(/\btext-(white|grey|teal|coral)\b/)
+      expect(html).toContain(color === 'primary' ? 'text-brand' : 'text-error')
     }
   })
 

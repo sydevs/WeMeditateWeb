@@ -4,6 +4,7 @@ import { sentryVitePlugin } from '@sentry/vite-plugin'
 import react from '@vitejs/plugin-react'
 import vike from 'vike/plugin'
 import { defineConfig } from 'vite'
+import svgr from 'vite-plugin-svgr'
 import { fileURLToPath } from 'node:url'
 
 export default defineConfig(({ command }) => ({
@@ -13,6 +14,8 @@ export default defineConfig(({ command }) => ({
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     vike(),
     react(),
+    // `import Close from '@/assets/icons/ui/close.svg?react'` is an icon component.
+    svgr(),
     // The Sentry plugin has nothing to stamp outside a production build. Skip it in the
     // dev server (`command === 'serve'`). This avoids one Sentry init per
     // Vite environment and a slower cold start (see the workerd-Node RPC warning).

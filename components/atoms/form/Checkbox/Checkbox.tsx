@@ -26,7 +26,7 @@ export function Checkbox({
     <input
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={`size-4 shrink-0 cursor-pointer accent-teal-600 focus-ring disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`size-4 shrink-0 cursor-pointer accent-teal focus-ring disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       type="checkbox"
       {...props}
       {...wiring}
@@ -36,7 +36,7 @@ export function Checkbox({
   if (!children) return box
 
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-gray-800">
+    <label className="flex min-h-11 cursor-pointer items-center gap-inline text-small text-strong">
       {box}
       <span>
         {children}

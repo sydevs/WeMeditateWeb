@@ -34,7 +34,7 @@ export function MusicLibrary({ tracks, filters }: MusicLibraryProps) {
         {/* Left Column: Current Track Art + Player */}
         <div className="space-y-6 max-w-md mx-auto md:mx-0 p-4">
           {/* Current Track Thumbnail with Overlay */}
-          <div className="relative w-full aspect-square rounded-lg overflow-hidden shadow-lg">
+          <div className="relative w-full aspect-square rounded-card overflow-hidden shadow-tile">
             <Image
               alt={currentTrack.title}
               aspectRatio="square"
@@ -48,15 +48,15 @@ export function MusicLibrary({ tracks, filters }: MusicLibraryProps) {
               src={currentTrack.thumbnailURL}
             />
             {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-grey-1000/70 via-grey-1000/20 to-transparent" />
             {/* Track Info Overlay */}
             <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
-              <h2 className="text-lg sm:text-xl font-semibold text-white truncate">
+              <h2 className="text-title-s sm:text-title text-on-dark truncate">
                 {currentTrack.title}
               </h2>
               <Link
                 external
-                className="text-sm text-white/90 hover:text-white truncate block mt-1 transition-colors duration-200"
+                className="text-small text-on-dark truncate block mt-1"
                 href={currentTrack.creditURL}
               >
                 {currentTrack.credit}
@@ -71,7 +71,7 @@ export function MusicLibrary({ tracks, filters }: MusicLibraryProps) {
         {/* Right Column: Playlist with Filters */}
         <div className="relative h-full md:max-h-[90vh]">
           {/* Gradient background - extended above, below, and horizontally */}
-          <div className="absolute -inset-6 bg-linear-to-r from-teal-100/50 to-transparent pointer-events-none -z-10" />
+          <div className="absolute -inset-6 bg-linear-to-r from-light-green/50 to-transparent pointer-events-none -z-10" />
 
           <div className="relative h-full p-6 md:pr-10 z-10">
             <Playlist

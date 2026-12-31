@@ -238,6 +238,7 @@ relevant. This repo declares none of its own: `.claude/skills/` holds only `pr-p
 lean gate's script.
 
 **Reference docs** are long-form: [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md),
+[design-tokens.md](docs/design-tokens.md) (the redesign's tokens, fonts and icons),
 [STORYBOOK.md](docs/STORYBOOK.md), [MCP_USAGE.md](docs/MCP_USAGE.md),
 [docs/cloudflare-previews-ci.md](docs/cloudflare-previews-ci.md),
 [docs/local-environment.md](docs/local-environment.md) and [docs/stack.md](docs/stack.md), the

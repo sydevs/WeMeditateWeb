@@ -41,9 +41,8 @@ const designSystem = await __unstable__loadDesignSystem(themeStylesheet, {
  * named instead.
  */
 const WATCHED_PREFIXES = ((): string[] => {
-  const sample = /--color-([a-z0-9-]+):/.exec(themeStylesheet)?.[1]
   const roots = designSystem.utilities.keys('functional')
-  const compiled = designSystem.candidatesToCss(roots.map((root) => `${root}-${sample}`))
+  const compiled = designSystem.candidatesToCss(roots.map((root) => `${root}-teal`))
 
   return [...roots.filter((_, i) => compiled[i] !== null), 'font', 'rounded']
 })()
@@ -103,13 +102,14 @@ describe('theme utilities', () => {
   it('compiles against the real stylesheet', () => {
     expect(SCANNED_DIRS).toContain('components')
     expect(WATCHED_PREFIXES).toContain('ring-offset')
-    // Ours, Tailwind's own, and a surface token from `@theme inline` — all three must reach the
-    // compiler.
-    expect(utilitiesIn('text-gray-800 text-red-500 text-fg-muted')).toEqual([])
+    // A colour, a text style and a role: all three must reach the compiler.
+    expect(utilitiesIn('text-grey-800 text-body text-soft')).toEqual([])
   })
 
-  it("flags a step the palette dropped, never falling back to Tailwind's own", () => {
-    expect(utilitiesIn('bg-teal-400 text-gray-900')).toEqual(['bg-teal-400', 'text-gray-900'])
+  it("flags Tailwind's own scales, which the design system replaces", () => {
+    const own = 'bg-teal-400 text-gray-900 text-sm font-normal rounded-lg shadow-lg'
+
+    expect(utilitiesIn(own)).toEqual(own.split(' '))
   })
 
   it('flags the utilities #176 removed', () => {
@@ -126,27 +126,25 @@ describe('theme utilities', () => {
    */
   it('flags a dead token in any namespace', () => {
     expect(
-      utilitiesIn('text-error-light bg-accent-soft rounded-pill shadow-brand text-grey-700'),
+      utilitiesIn('text-error-light bg-accent-soft rounded-pill shadow-brand text-grey-650'),
     ).toEqual([
       'text-error-light',
       'bg-accent-soft',
       'rounded-pill',
       'shadow-brand',
-      'text-grey-700',
+      'text-grey-650',
     ])
   })
 
   it('accepts a declared token through a variant, an opacity and an important', () => {
-    expect(
-      utilitiesIn('hover:text-gray-700 bg-teal-600/80 ring-offset-teal-900 border-gray-200!'),
-    ).toEqual([])
+    expect(utilitiesIn('hover:text-soft bg-teal/80 ring-offset-teal border-soft!')).toEqual([])
   })
 
   /** A keyword sharing a prefix with a token, which the old rule special-cased. */
   it('accepts a keyword that shares its prefix with a token', () => {
     expect(
       utilitiesIn(
-        'text-center text-balance font-stretch-expanded border-x-2 rounded-full font-sans font-number',
+        'text-center text-balance font-stretch-expanded border-x-2 rounded-full font-sans',
       ),
     ).toEqual([])
   })

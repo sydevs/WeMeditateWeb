@@ -30,7 +30,7 @@ export const AsButton: Story = {
   args: { href: '/', variant: 'flat', children: 'Back to Home' },
 }
 
-const colors = ['primary', 'secondary', 'neutral'] as const
+const colors = ['primary', 'coral', 'neutral'] as const
 const variants = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
 // A link left without a `variant` reads as text, which the sheet draws as its own column.
 const looks = ['text', ...variants] as const

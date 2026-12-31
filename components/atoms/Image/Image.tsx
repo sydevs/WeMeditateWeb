@@ -51,9 +51,9 @@ export interface ImageProps extends Omit<ComponentProps<'img'>, 'color'> {
 }
 
 const PLACEHOLDER_STYLES = {
-  primary: 'from-teal-100 to-teal-200 text-teal-600',
-  secondary: 'from-coral-100 to-coral-300 text-coral-800',
-  neutral: 'from-gray-100 to-gray-200 text-gray-700',
+  primary: 'bg-teal-tint-20 text-brand',
+  coral: 'bg-coral/20 text-strong',
+  neutral: 'bg-surface-placeholder text-strong',
 }
 
 /**
@@ -174,7 +174,7 @@ export function Image({
         // `absolute inset-0` rather than the intrinsic width and height: those
         // would size the overlay to the raw image, not to its rendered box.
         <div
-          className={`absolute inset-0 flex items-center justify-center overflow-hidden bg-linear-to-br ${PLACEHOLDER_STYLES[color]}`}
+          className={`absolute inset-0 flex items-center justify-center overflow-hidden ${PLACEHOLDER_STYLES[color]}`}
         >
           {hasImg && (
             <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent animate-shimmer" />

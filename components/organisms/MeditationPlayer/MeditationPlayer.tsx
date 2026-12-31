@@ -166,9 +166,9 @@ function VolumeRow({
 }: VolumeRowProps) {
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-xs font-medium uppercase tracking-wide text-gray-700">
+      <p className="text-caption-strong uppercase text-soft">
         {label}
-        {sublabel ? <span className="ml-1 font-normal normal-case">· {sublabel}</span> : null}
+        {sublabel ? <span className="ml-1 font-regular normal-case">· {sublabel}</span> : null}
       </p>
       <div className="flex items-center gap-2">
         <Button
@@ -182,7 +182,7 @@ function VolumeRow({
         </Button>
         <input
           aria-label={volumeLabel}
-          className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-lg bg-gray-300 accent-teal-600"
+          className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-surface-track accent-teal"
           max="1"
           min="0"
           step="0.01"
@@ -564,7 +564,7 @@ export function MeditationPlayer({
 
   return (
     <div
-      className={`@container w-full h-full min-h-0 flex items-center justify-center bg-linear-to-b from-transparent via-teal-200/60 to-transparent ${className}`}
+      className={`@container w-full h-full min-h-0 flex items-center justify-center bg-linear-to-b from-transparent via-light-green/60 to-transparent ${className}`}
       {...props}
     >
       {/* Background-music layer: a hidden, looping <audio> mixed under the guided
@@ -583,17 +583,15 @@ export function MeditationPlayer({
           {/* Label + Founder Info - Top on narrow, right on wide */}
           <div className="flex items-start justify-between @4xl:col-span-3 @4xl:flex-col @4xl:items-end @4xl:justify-start @4xl:order-3 @4xl:space-y-4">
             <div className="@4xl:hidden">
-              <p className="text-xs sm:text-sm tracking-widest text-gray-700 uppercase">
-                {t('meditation.general.label')}
-              </p>
+              <p className="text-overline text-strong">{t('meditation.general.label')}</p>
             </div>
             <div className="flex flex-col items-end gap-2">
               <FounderPortrait name={t('meditation.general.founder_name')} />
               <div className="text-right">
-                <p className="text-xs @4xl:text-sm font-medium text-gray-800">
+                <p className="text-caption-strong @4xl:text-small-strong text-strong">
                   {t('meditation.general.founder_name')}
                 </p>
-                <p className="text-xs @4xl:text-sm italic text-gray-700">
+                <p className="text-caption @4xl:text-small italic text-strong">
                   {t('meditation.general.founder_role')}
                 </p>
               </div>
@@ -645,7 +643,7 @@ export function MeditationPlayer({
 
                   {/* Teal overlay when paused or loading */}
                   {(!state.isPlaying || state.isLoading) && (
-                    <div className="absolute inset-0 bg-teal-700/20" />
+                    <div className="absolute inset-0 bg-teal-tint-20" />
                   )}
 
                   {/* The only play/pause a keyboard can reach — the frame's own `<div onClick>`
@@ -657,7 +655,7 @@ export function MeditationPlayer({
                   >
                     <Button
                       iconOnly
-                      className="border-0 shadow-2xl icon:fill-current"
+                      className="border-0 shadow-button icon:fill-current"
                       icon={state.isPlaying ? Pause : Play}
                       loading={state.isLoading}
                       radius="full"
@@ -685,14 +683,14 @@ export function MeditationPlayer({
                     cy="50"
                     fill="none"
                     r={PROGRESS_RADIUS}
-                    stroke="#0f766e"
+                    stroke="var(--teal)"
                     strokeDasharray={`${(progressPercent / 100) * PROGRESS_CIRCUMFERENCE} ${PROGRESS_CIRCUMFERENCE}`}
                     strokeWidth="1.5"
                   />
                 </svg>
 
                 {/* Leaf at top of progress circle */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 z-25 text-teal-700 pointer-events-none">
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 z-25 text-brand pointer-events-none">
                   <LeafMark />
                 </div>
 
@@ -727,14 +725,14 @@ export function MeditationPlayer({
                 >
                   {/* Visual handle - smaller than clickable area */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="w-3 h-3 rounded-full bg-teal-700 border border-white shadow-lg" />
+                    <div className="w-3 h-3 rounded-full bg-surface-brand border border-white shadow-button" />
                   </div>
                 </div>
               </div>
 
               {/* Time Display */}
               <div className="flex justify-center mt-2">
-                <span className="text-base @4xl:text-lg font-number text-gray-700">
+                <span className="text-body @4xl:text-lead text-strong">
                   {formatDuration(
                     timeDisplay === 'countdown'
                       ? Math.max(0, effectiveDuration - displayTime)
@@ -748,7 +746,7 @@ export function MeditationPlayer({
           {/* Subtitle + Volume - Below player on narrow, left column on wide */}
           <div className="text-center @4xl:text-left @4xl:col-span-3 @4xl:order-1 @4xl:space-y-6">
             {/* Label - hidden on narrow, visible on wide */}
-            <p className="hidden @4xl:block text-sm tracking-widest text-gray-700 uppercase mb-8">
+            <p className="hidden @4xl:block text-overline text-strong mb-8">
               {t('meditation.general.label')}
             </p>
 
@@ -783,7 +781,7 @@ export function MeditationPlayer({
         {/* Upsell Message */}
         {upsell && (
           <div className="mt-8 text-center">
-            <p className="text-sm text-gray-700">
+            <p className="text-small text-strong">
               {upsell === 'web'
                 ? t.rich('meditation.general.upsell_web', {
                     link: (

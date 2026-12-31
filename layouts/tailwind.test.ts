@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import { compile } from 'tailwindcss'
 import { layoutsDir, loadTailwindStylesheet, themeStylesheet } from '@/tests/guards/_source-scan'
-import { contrast } from '@/tests/_helpers/contrast'
+import {
+  colorOn,
+  contrast,
+  over,
+  SURFACE_VARIABLES,
+  type SurfaceName,
+} from '@/tests/_helpers/contrast'
 
 /** Compiles the real stylesheet for the given class candidates. */
 async function build(candidates: string[]): Promise<string> {
@@ -26,58 +32,42 @@ const rule = (css: string, selector: string): string =>
 const declared = (block: string, property: string): string =>
   block.match(new RegExp(`${property}:\\s*([^;]+);`))?.[1].trim() ?? ''
 
-const props = (block: string): string[] =>
-  [...block.matchAll(/(--surface-[\w-]+):/g)].map(([, name]) => name).sort()
-
-/** A surface token's value as a hex, following one `var(--color-*)` hop. */
-const resolve = (css: string, value: string): string => {
-  const name = value.match(/^var\((--color-[\w-]+)\)$/)?.[1]
-
-  return name ? declared(css, name) : value
-}
-
 describe('surfaces', () => {
-  // Without `@theme inline`, `--color-fg` resolves once at `:root`, and a
-  // nested `surface-dark` could never change what `text-fg` draws.
+  // Without `@theme inline`, a class would read the colour `:root` had, and a nested
+  // `surface-dark` could never change what `text-soft` draws.
   it('resolve a token at the element, not at :root', async () => {
-    const css = await build(['text-fg', 'border-line', 'bg-tint'])
+    const css = await build(['text-soft', 'border-control', 'bg-surface-soft', 'mt-gap-items'])
 
-    expect(declared(rule(css, '.text-fg'), 'color')).toBe('var(--surface-fg)')
-    expect(declared(rule(css, '.border-line'), 'border-color')).toBe('var(--surface-line)')
-    expect(declared(rule(css, '.bg-tint'), 'background-color')).toBe('var(--surface-tint)')
+    expect(declared(rule(css, '.text-soft'), 'color')).toBe('var(--text-soft)')
+    expect(declared(rule(css, '.border-control'), 'border-color')).toBe('var(--border-control)')
+    expect(declared(rule(css, '.bg-surface-soft'), 'background-color')).toBe('var(--surface-soft)')
   })
 
-  // A token one surface forgets would inherit the other surface's value.
-  it('define the same tokens on light, dark and :root', async () => {
-    const css = await build(['surface-light', 'surface-dark'])
-    const light = props(rule(css, '.surface-light'))
+  // A misspelt name would change nothing, and a card inside the dark surface that sets
+  // `surface-light` would keep a white it never got back.
+  it('change on dark only what light sets', () => {
+    const names = [...SURFACE_VARIABLES.dark.keys()]
 
-    expect(light.length).toBeGreaterThan(10)
-    expect(props(rule(css, '.surface-dark'))).toEqual(light)
-    expect(props(rule(css, ':root'))).toEqual(light)
+    expect(names.length).toBeGreaterThan(10)
+    expect(names.filter((name) => !SURFACE_VARIABLES.light.has(name))).toEqual([])
   })
 
-  // `--color-bg-warm` is declared with no call site, which `blockConverters.test.tsx` asserts,
-  // so white is the only light background a surface token is read against. 4.5:1 is WCAG 2.1 SC
-  // 1.4.3 for normal-size text, and every one of these drew text under it before #179 —
-  // `gray-700` 4.23, `teal-600` 3.85.
-  it.each([
-    ['--surface-fg', '#fff'],
-    ['--surface-fg-muted', '#fff'],
-    ['--surface-primary', '#fff'],
-    ['--surface-primary-strong', '#fff'],
-    ['--surface-secondary', '#fff'],
-    ['--surface-secondary-strong', '#fff'],
-    ['--surface-on-highlight', '--surface-highlight'],
-  ])('clear 4.5:1 for %s on light', async (token, against) => {
-    const css = await build(['surface-light'])
-    const block = rule(css, '.surface-light')
-    const text = resolve(css, declared(block, token))
-    const background = against.startsWith('--') ? resolve(css, declared(block, against)) : against
+  // 4.5:1 is WCAG 2.1 SC 1.4.3 for normal-size text, and 3:1 is SC 1.4.11 for a field's outline.
+  // The design's `text-faint` and `text-disabled` clear neither, so nothing readable uses them.
+  const GROUNDS = { light: '#ffffff', dark: colorOn('light', 'teal') ?? '' }
 
-    expect(text).toMatch(/^#/)
-    expect(background).toMatch(/^#/)
-    expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5)
+  it.each(
+    (['light', 'dark'] as SurfaceName[]).flatMap((surface) => [
+      ...['strongest', 'strong', 'medium', 'soft', 'brand', 'error'].map(
+        (role) => [`text-${role}`, surface, 4.5] as const,
+      ),
+      ['border-control', surface, 3] as const,
+      ['focus-ring', surface, 3] as const,
+    ]),
+  )('clear the bar for %s on %s', (name, surface, bar) => {
+    const ground = GROUNDS[surface]
+
+    expect(contrast(over(colorOn(surface, name) ?? '', ground), ground)).toBeGreaterThanOrEqual(bar)
   })
 })
 
@@ -89,34 +79,9 @@ describe('focus-ring', () => {
     const block = rule(css, '.focus-ring:focus-visible')
 
     expect(block).toContain('box-shadow:')
-    expect(declared(block, '--tw-ring-color')).toBe('var(--surface-ring)')
-    expect(declared(block, '--tw-ring-offset-color')).toBe('var(--surface-ring-offset)')
+    expect(declared(block, '--tw-ring-color')).toBe('var(--focus-ring)')
+    expect(declared(block, '--tw-ring-offset-color')).toBe('var(--focus-ring-offset)')
     expect(declared(block, 'outline-style')).toBe('none')
     expect(rule(css, '.focus-ring')).toBe('')
-  })
-
-  // The ring must clear the 3:1 of WCAG 2.1 SC 1.4.11 against the band it sits
-  // on. The lighter teal it replaced measured 2.70 on white.
-  it('clears 3:1 against its own offset band on every surface', async () => {
-    const css = await build(['surface-light', 'surface-dark'])
-
-    for (const block of [
-      rule(css, ':root'),
-      rule(css, '.surface-light'),
-      rule(css, '.surface-dark'),
-    ]) {
-      const ring = resolve(css, declared(block, '--surface-ring'))
-      const band = resolve(css, declared(block, '--surface-ring-offset'))
-
-      expect(ring).toMatch(/^#/)
-      expect(band).toMatch(/^#/)
-      expect(contrast(ring, band)).toBeGreaterThanOrEqual(3)
-    }
-  })
-
-  it('rings white on a dark surface, which clears 3:1 on all of them', async () => {
-    const css = await build(['surface-dark'])
-
-    expect(declared(rule(css, '.surface-dark'), '--surface-ring')).toBe('#fff')
   })
 })

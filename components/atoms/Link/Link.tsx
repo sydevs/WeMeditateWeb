@@ -36,9 +36,8 @@ interface LinkProps extends Omit<ComponentProps<'a'>, 'color' | 'href' | 'target
 // own `transition-colors`, so `neutral` adds nothing: a caller painting a transform hover does not
 // have to escape a `transition-property` it never asked for.
 const TEXT_COLOR = {
-  primary: 'text-primary font-medium hover:text-primary-strong transition-colors duration-200',
-  secondary:
-    'text-secondary font-medium hover:text-secondary-strong transition-colors duration-200',
+  primary: 'text-brand font-medium hover:text-strong transition-colors duration-200',
+  coral: 'text-error font-medium hover:text-strong transition-colors duration-200',
   neutral: '',
 }
 

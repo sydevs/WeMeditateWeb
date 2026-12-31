@@ -226,4 +226,4 @@ Never commit a screenshot or another site's picture.
   legitimate is an `ALLOWED` entry with its reason, and a stale entry is refused.
 - `Smoke (storybook)` in CI reads the deployed preview's `index.json` and its crawler refusal
   ([cloudflare-previews-ci.md](cloudflare-previews-ci.md)).
-- `Foundations` draws the live tokens of `layouts/tailwind.css`, so it has nothing to regenerate.
+- `Foundations` draws the live tokens of `layouts/tokens.json` and `assets/icons/`, so it has nothing to regenerate.

@@ -47,7 +47,7 @@ export const Quiet: Story = {
   args: { children: 'Embed', color: 'neutral', icon: Code, size: 'sm', variant: 'ghost' },
 }
 
-const colors = ['primary', 'secondary', 'neutral'] as const
+const colors = ['primary', 'coral', 'neutral'] as const
 const variants = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
 // A glyph alone is no link: the circles leave that one out.
 const iconVariants = variants.filter((variant) => variant !== 'link')

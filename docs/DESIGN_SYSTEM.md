@@ -7,8 +7,8 @@ Tailwind component library, which uses the Atomic Design methodology.
 > sydevs/WeMeditateWeb#403). CMS pages, the menu and the footer render as unstyled semantic HTML.
 > What this guide describes is what the surviving components still use: the meditation player,
 > the lecture and video player, the audio player and music library, the forms, and the atoms
-> under them. The redesign replaces the tokens and adds its own components; until it does, do not
-> add design here.
+> under them. They already use the redesign's tokens ([design-tokens.md](design-tokens.md)). Its
+> components are still being drawn: port them from the design, and add no design of your own here.
 
 ## Atomic Design hierarchy
 
@@ -25,91 +25,32 @@ than demoting.
 
 ## Design tokens
 
-### Colors
-
-Based on the wemeditate.com brand. [layouts/tailwind.css](../layouts/tailwind.css) declares every
-token in its `@theme` block, and Tailwind generates the utilities from there. Name the scale step
-directly, except for a colour that must change on a dark background: that one is a surface token
-(see [Surfaces](#surfaces)).
-
-The tables below copy that block, so
-[tests/guards/design-tokens.test.ts](../tests/guards/design-tokens.test.ts) holds them to it: a
-token renamed, added or re-valued in `@theme` fails the suite until these tables follow.
-
-Three scales carry the brand. Each declares only the steps something draws, and Tailwind's own
-`teal` and `gray` are cleared, so a step missing from this table does not exist. Use the nearest
-one before you add one: a new step has to look different from its neighbours.
-
-| Step | Teal | Coral | Gray |
-| --- | --- | --- | --- |
-| `50` | `#ebf4f3` | — | — |
-| `100` | `#c5e0dc` | `#fce4df` | `#f6f6f6` |
-| `200` | `#a3cec9` | — | `#ebebeb` |
-| `300` | `#83bcb4` | `#f8c0b3` | `#d7d7d6` |
-| `500` | — | — | `#aaaaa9` |
-| `600` | `#427b73` | `#c54d2e` | — |
-| `700` | `#3d726b` | — | `#717171` |
-| `800` | `#2e5652` | `#8b3420` | `#5e6063` |
-| `900` | `#1f3a38` | — | — |
-
-Three tokens stand outside the scales:
-
-| Token | Hex | Use |
-| --- | --- | --- |
-| `--color-error` | `#c34040` | Error text, borders and fills |
-| `--color-error-dark` | `#8b0000` | Text on `error-tint`, and an invalid field's hover border |
-| `--color-error-tint` | `#f9ecec` | The fill of a failure `Alert` |
-
-Which step each role reaches for is the components' own business, and
-`tests/guards/text-contrast.test.ts` measures each text colour they name against the fill
-on the same line, or white. `Alert`'s own tints are measured in `Alert.test.tsx`, and the ways out
-an `ErrorFallback` draws on one in `ErrorFallback.test.tsx`: a colour that passes on white can
-fail there.
-
-`--color-gray-700`, `--color-teal-600` and `--color-error` each sit at the lightest value of their
-own hue and saturation that clears 4.5:1, so the brand reads as close to its original as the bar
-allows (#179). One muted grey, `--color-gray-700`, carries body and secondary text alike, which
-differ by weight or size instead. `--color-gray-500` (2.33:1) serves a border or a placeholder,
-never text.
+The redesign's tokens, fonts and icons are copied from its design repo.
+[design-tokens.md](design-tokens.md) has the class for each token, how to port a component, where
+the site departs from the design, and how to realign with a newer version. Storybook's Foundations
+pages draw them all. Never write a colour, size or corner the design does not name.
 
 ### Surfaces
 
-A colour that depends on the background is a surface token, not a scale step. `surface-light`
-(also `:root`) and `surface-dark` in [layouts/tailwind.css](../layouts/tailwind.css) each set every
-token; a component uses the class and gets whichever surface it sits on.
+A colour that depends on the background is named by its job, and the nearest `surface-light` or
+`surface-dark` ancestor decides its value. `:root` is light. Both are in
+[layouts/tailwind.css](../layouts/tailwind.css).
 
-| Class | Light | Dark | Used for |
-| --- | --- | --- | --- |
-| `text-fg` | `gray-800` | white | Headings |
-| `text-fg-muted` | `gray-700` | white | Body text, neutral links, outline and ghost buttons |
-| `text-primary`, `-strong` | `teal-600`, `teal-700` | `teal-300`, `teal-200` | Links, primary icons and spinners |
-| `text-secondary`, `-strong` | `coral-600`, `coral-800` | `coral-300`, `coral-100` | Secondary links, icons and spinners |
-| `border-line` | `gray-500` | white | Outline button border |
-| `bg-tint` | `gray-100` | white at 20% | Ghost button hover and active fill |
-| `bg-highlight`, `text-on-highlight` | `teal-100`, `gray-800` | white, `gray-800` | Outline hover |
-| `focus-ring` | `teal-600` over white | white over `teal-900` | Every focus indicator |
+| Class | Light | Dark |
+| --- | --- | --- |
+| `text-strongest`, `text-strong`, `text-medium`, `text-soft` | greys, darkest first | white |
+| `text-brand`, `border-brand` | teal | white |
+| `text-error`, `border-error` | a dark coral | white |
+| `text-faint`, `text-disabled`, `text-placeholder` | light greys | white at 70% |
+| `bg-surface-soft`, `bg-surface-faint` | near-white greys | white at 20% and 10% |
+| `border-control`, `border-soft` | greys | white at 70% and 20% |
+| `focus-ring` | teal over white | white over teal |
 
-Each works with any colour utility (`border-primary`, `bg-fg/50`). Filled buttons name scale
-steps, being the same on every surface. The rules for *setting* a surface are in
-[docs/rules/design-system.md](rules/design-system.md).
+`text-faint` (2.71:1) and `text-disabled` are for words nobody has to read. On `surface-soft`,
+`text-soft` falls to 4.19:1, so text there is `text-medium`.
 
-**The dark side is narrower than the light side, and no product component draws on it.**
-`teal-300` and `coral-300` keep the brand colour recognizable but clear 4.5:1 only against a `900`
-step — 5.71:1 on `teal-900`, 3.82:1 on `teal-800`. The only evidence is the story wrappers, which
-sit on `teal-900` (#179). Measure the pair against your own surface before you are the first
-component to draw one.
-
-### Typography
-
-`font-sans` is Raleway, the default for all text. `font-number` is Futura Book, for large
-numbers such as a player's clock. Raleway ships weights 300–700, with `font-light` the body
-default and `font-medium` the heading weight. [layouts/fonts.css](../layouts/fonts.css) loads
-them, and [public/fonts/README.md](../public/fonts/README.md) has the file layout.
-
-### Everything else
-
-Spacing, font sizes, line height, border radius, shadows and transitions stay on Tailwind's
-defaults, so there is no extra configuration.
+**No product component draws on the dark side yet**, and the design has no dark theme: the only
+evidence is the story wrappers. Measure the pair against your own surface before you are the first.
 
 ## Mobile-first and responsive design
 
@@ -144,8 +85,10 @@ into — do not delete one for having no importer today (#412).
 
 ### SVG components
 
-A standard UI icon comes from `lucide-react`. Give any other SVG its own component file beside the one
-component that draws it, and move it to `components/atoms/` when a second one needs it.
+A standard UI icon comes from `lucide-react`, and the design's own icons are imported from
+`assets/icons/` ([design-tokens.md](design-tokens.md#port-a-component-from-the-design)). Give any
+other SVG its own component file beside the one component that draws it, and move it to
+`components/atoms/` when a second one needs it.
 
 - Suffix the name with `Svg`, extend `ComponentProps<'svg'>`, and size through `className`, never
   a custom size prop.
@@ -236,7 +179,7 @@ for it only when composition does not work.
 | Keyboard | Every interactive element is reachable in the visual tab order, drawing `focus-ring` and never a hand-written ring. Escape closes a modal or dropdown. |
 | Semantic HTML | Landmarks and headings in order, `<button>` for an action and `<a>` for navigation. |
 | ARIA | Only where semantic HTML falls short — `aria-expanded` on a dropdown trigger, `aria-busy` on a loading button. |
-| Color contrast | 4.5:1 for normal text, 3:1 for large text (18pt+) and UI components. A logotype and pure decoration owe neither — `aria-hidden` alone does not make informative text decorative. The one deviation is the form placeholder, held at `gray-500` so an empty field does not read as filled in; every field pairs with a visible label, so nothing rests on it (#199). Reach for a surface token, which `tests/guards/text-contrast.test.ts` has already measured. |
+| Color contrast | 4.5:1 for normal text, 3:1 for large text (18pt+) and UI components. A logotype and pure decoration owe neither — `aria-hidden` alone does not make informative text decorative. Name a colour by its job ([Surfaces](#surfaces)): `tests/guards/text-contrast.test.ts` measures each pair a component spells. |
 | Alt text | A decorative image takes `alt=""` and `role="presentation"`; an informative one needs a real description. |
 | Forms | Every input pairs with a `<label htmlFor>`, and an errored field sets `aria-invalid` and `aria-describedby` pointing at an `id` with `role="alert"`. |
 
@@ -249,9 +192,9 @@ A JavaScript-driven animation a visitor's own action triggers checks
 
 ## Tailwind configuration
 
-[layouts/tailwind.css](../layouts/tailwind.css) holds the whole theme; everything else uses
-Tailwind's defaults. There is no `tailwind.config.ts`, and adding one changes nothing without an
-`@config` directive pointing at it. Change the stylesheet and nothing else —
+[layouts/tokens.css](../layouts/tokens.css) holds the design's theme and
+[layouts/tailwind.css](../layouts/tailwind.css) the site's own additions. There is no `tailwind.config.ts`, and adding one changes nothing without an
+`@config` directive pointing at it. Change the stylesheets and nothing else —
 [docs/rules/tailwind.md](rules/tailwind.md) has what it scans and the guard holding utilities
 to it.
 

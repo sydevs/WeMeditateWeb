@@ -7,12 +7,17 @@ paths:
 
 Tailwind v4 runs through the `@tailwindcss/vite` plugin, with CSS-first configuration.
 
-**Theme configuration**: [layouts/tailwind.css](../../layouts/tailwind.css) sets the theme through
-the `@theme` directive:
-- Brand colors — teal, coral, and gray palettes, plus semantic colors (error)
-- Typography — Raleway and Futura Book, weights 300–700
-- One custom animation — `--animate-shimmer`
-- Everything else uses Tailwind's defaults for spacing, font sizes and shadows
+**The theme is in two files.** [layouts/tokens.css](../../layouts/tokens.css) restates the design
+system's tokens, and a test compares it with the design's own `tokens.json`: never add a value of ours
+there. [layouts/tailwind.css](../../layouts/tailwind.css) holds what is the site's own: the overrides,
+the surfaces, the utilities and one animation. [design-tokens.md](../design-tokens.md) maps each token to
+its class.
+
+**Tailwind's own colours, text sizes, weights, line heights, tracking, corners and shadows are
+cleared**, so `text-sm`, `rounded-lg` and `bg-teal-600` compile to nothing. Its spacing scale stays.
+
+⚠ **A new token name also goes in `TOKEN_NAMES`** ([lib/styles/tv.ts](../../lib/styles/tv.ts)).
+Without it tailwind-merge takes `text-body` for a colour and drops it beside `text-soft`, silently.
 
 **There is no JavaScript config file, and adding one back changes nothing on its own.** v4 reads
 a config file only through an `@config` directive, so a `tailwind.config.ts` that no stylesheet
@@ -54,9 +59,8 @@ authors a `className` must have an `@source` line. A `class=` attribute inside a
 sits outside that check, since an exported SVG styles its own `cls-N`.
 
 **A named bundle of classes is an `@utility`, not a copied class string.** The project utilities
-live in [layouts/tailwind.css](../../layouts/tailwind.css): `focus-ring`, the two touch-target utilities that
-[design-system](design-system.md) documents, and the `surface-light` / `surface-dark` pair whose
-tokens `@theme inline` exposes as colours (`text-fg`, `text-primary`, `border-line`, …). A rule
+live in [layouts/tailwind.css](../../layouts/tailwind.css): `focus-ring` and the two touch-target
+utilities that [design-system](design-system.md) documents. A rule
 with a name is greppable and lintable; the same eight classes pasted into three components are
 none of those things, and dropping one of them fails silently. A styling concern shared across
 components keeps its CSS here; TypeScript only chooses which class to apply.
@@ -81,8 +85,5 @@ keep them scannable puts a CSS concern in a `.tsx` file, and the next person mus
 declaring. Folding the arms into one interpolated string is what loses the rule (#193). The rule
 above fires on a class *built* from runtime data, not on a choice between classes.
 
-**Fonts**: [layouts/fonts.css](../../layouts/fonts.css) loads the web fonts:
-- Raleway, weights 300–700 — the primary font family
-- Futura Book, weight 400 — the secondary font family
-- Font files live in [public/fonts/](../../public/fonts/), in WOFF2 and WOFF
-- Every `@font-face` rule sets `font-display: swap`
+**Fonts**: [layouts/fonts.css](../../layouts/fonts.css) loads Raleway, the design's one typeface, in
+weights 400, 500, 600 and 700, as WOFF2 from [public/fonts/raleway/](../../public/fonts/raleway/).

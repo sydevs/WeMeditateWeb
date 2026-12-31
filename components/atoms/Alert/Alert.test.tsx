@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { contrast } from '@/tests/_helpers/contrast'
+import { pairs } from '@/tests/_helpers/contrast'
 import { Alert } from './Alert'
 
 describe('<Alert>', () => {
@@ -28,12 +28,12 @@ describe('<Alert>', () => {
   it('clears 4.5:1 for every message on its tint', () => {
     for (const status of ['success', 'notice', 'failure'] as const) {
       const html = renderToStaticMarkup(<Alert description="x" status={status} />)
-      const fill = html.match(/ bg-([a-z]+-[a-z0-9]+)/)?.[1]
-      const texts = [...html.matchAll(/[ "]text-((?:teal|gray|error)-[a-z0-9]+)/g)].map((m) => m[1])
+      const found = pairs(html)
 
-      expect(texts.length, status).toBe(1)
-      for (const text of texts) {
-        expect(contrast(text, fill as string), `${text} on ${fill}`).toBeGreaterThanOrEqual(4.5)
+      // The message, and the icon.
+      expect(found.length, status).toBe(2)
+      for (const { text, fill, ratio } of found) {
+        expect(ratio, `${text} on ${fill}`).toBeGreaterThanOrEqual(4.5)
       }
     }
   })

@@ -6,8 +6,8 @@ import { pngSize } from '@/tests/_helpers/png'
 
 describe('site-identity', () => {
   it('keeps the theme colour equal to the stylesheet it restates', () => {
-    const css = readFileSync(join(import.meta.dirname, '../../layouts/tailwind.css'), 'utf8')
-    const teal = css.match(/--color-teal-600:\s*(#[0-9a-f]{6})/i)?.[1]
+    const css = readFileSync(join(import.meta.dirname, '../../layouts/tokens.css'), 'utf8')
+    const teal = css.match(/--teal:\s*(#[0-9a-f]{6})/i)?.[1]
 
     expect(teal).toBeTruthy()
     expect(THEME_COLOR.toLowerCase()).toBe(teal?.toLowerCase())

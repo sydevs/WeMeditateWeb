@@ -14,10 +14,10 @@ export function SkipLink() {
   // `fixed`, not `absolute`: the two layouts give it different containing blocks, and
   // `LayoutMap`'s root clips overflow. `z-60` clears the sticky nav at `z-50`, painted later. The
   // focused padding stands in for `touch-target`, whose `min-height` would fight `sr-only`'s 1px
-  // box. `text-fg`, not `text-primary`: `teal-600` reads about 3.7:1 on the white band.
+  // box.
   return (
     <Link
-      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:text-fg focus:shadow-lg"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-control focus:bg-surface-main focus:px-4 focus:py-3 focus:text-body focus:text-strong focus:shadow-button"
       href={`#${MAIN_CONTENT_ID}`}
       // `<main>` is focusable only through the `tabIndex={-1}` the route announcer gives it.
       onClick={(event) => {
