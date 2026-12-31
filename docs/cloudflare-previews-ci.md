@@ -90,15 +90,14 @@ Both of the `wemeditate-design` Worker's **Builds triggers** — `main`, and eve
 carry these path rules, set through the Cloudflare API on 2026-11-02 (sydevs/SahajAtlasWeb#266).
 
 - **Include:** `components/*`, `hooks/*`, `lib/*`, `layouts/*`, `assets/*`, `public/*`,
-  `types/*`, `server/cms-types*`, `server/error-utils*`, `.ladle/*`, `.storybook/*`,
-  `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `.node-version`
+  `types/*`, `server/cms-types*`, `server/error-utils*`, `.storybook/*`, `package.json`,
+  `pnpm-lock.yaml`, `tsconfig.json`, `.node-version`
 
   The Storybook build bundles nothing from `server/` (ESLint refuses the import, and
   `tests/guards/storybook-watch-paths.test.ts` checks the bundle), so `WATCH` names no `server/`
-  path, and it names no `.ladle/` either, which no longer exists. Those three trigger entries can
-  be dropped: `server/cms-types*` and `.ladle/*` match no file, and `server/error-utils*` only
-  builds a preview no lane reads. They are edited in the Cloudflare dashboard, not in this repo,
-  and a stale entry there costs one unread build at most.
+  path. Those two trigger entries can be dropped: `server/cms-types*` matches no file, and
+  `server/error-utils*` only builds a preview no lane reads. They are edited in the Cloudflare
+  dashboard, not in this repo, and a stale entry there costs one unread build at most.
 - **Exclude:** `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.md`
 - **Preview branches:** every branch except `main`. ⚠ The API refuses `gh-readonly-queue/*` with
   `12002 Invalid request body` — a branch rule takes only a literal name or a lone `*` — so
@@ -116,19 +115,6 @@ Markdown is excluded: a change to it alone reaches the published library with th
 [ci.yml](../.github/workflows/ci.yml), and the lists above. Change all three together. If the CI
 list is wider, `Smoke (storybook)` reddens for a preview that was never going to come. If it is
 narrower, a preview that does exist goes untested.
-
-## Workers Builds still calls the build `pnpm ladle:build`
-
-The `wemeditate-design` Worker's build command is set in the Cloudflare dashboard, not in this
-repo, and it is one value for `main` and for every branch. It reads `pnpm ladle:build`, the name
-the library's build had under Ladle. So `package.json` keeps `ladle:build` as an alias of
-`pnpm storybook:build`: without it every design build fails, on `main` and on each open pull
-request, and nothing but a Cloudflare build log says so.
-[tests/guards/storybook-build-alias.test.ts](../tests/guards/storybook-build-alias.test.ts) pins
-the alias, since `package.json` cannot carry a comment saying why it is there.
-
-Once the dashboard's command reads `pnpm storybook:build`, and no open pull request still builds
-from a commit without that script, delete the alias and its guard together.
 
 ## A smoke leg's name is a required check
 

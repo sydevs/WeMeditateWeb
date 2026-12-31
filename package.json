@@ -18,7 +18,6 @@
     "deploy": "vike build && wrangler deploy",
     "storybook": "storybook dev",
     "storybook:build": "storybook build --output-dir build",
-    "ladle:build": "pnpm storybook:build",
     "check:docs": "node scripts/check-prop-docs.mjs",
     "check:usage": "node scripts/check-component-usage.mjs",
     "check:wrangler": "wrangler deploy --dry-run --config wrangler.design.jsonc",
