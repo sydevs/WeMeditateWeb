@@ -102,11 +102,21 @@ export function useAudioPlayer({
 
   const startLoad = (
     loadUrl: string,
-    { autoplay: startNow = false, onEnd }: { autoplay?: boolean; onEnd?: () => void } = {},
+    {
+      autoplay: startNow = false,
+      onEnd,
+      ...volume
+    }: {
+      autoplay?: boolean
+      onEnd?: () => void
+      initialVolume?: number
+      initialMute?: boolean
+    } = {},
   ) => {
     soundIdRef.current = null
     lastLoadRef.current = { url: loadUrl, onEnd }
     player.load(loadUrl, {
+      ...volume,
       autoplay: startNow,
       html5: true,
       onplay: handleOnPlay as () => void,
@@ -147,10 +157,13 @@ export function useAudioPlayer({
   const seek = (time: number) => {
     const howl = player.player
 
-    if (howl && soundIdRef.current !== null) {
-      howl.seek(time, soundIdRef.current)
-    } else {
-      player.seek(time)
+    // Howler replays a dead stream to seek it, so a failed one only notes where to resume.
+    if (!failed) {
+      if (howl && soundIdRef.current !== null) {
+        howl.seek(time, soundIdRef.current)
+      } else {
+        player.seek(time)
+      }
     }
     if (resumeAtRef.current > 0) resumeAtRef.current = time
     positionRef.current = time
@@ -164,7 +177,13 @@ export function useAudioPlayer({
       const { url: failedUrl, onEnd } = lastLoadRef.current
 
       resumeAtRef.current = positionRef.current
-      startLoad(failedUrl, { autoplay: true, onEnd })
+      // The reload is a new sound, which would start unmuted at full volume.
+      startLoad(failedUrl, {
+        autoplay: true,
+        onEnd,
+        initialVolume: player.volume,
+        initialMute: player.isMuted,
+      })
 
       return
     }
