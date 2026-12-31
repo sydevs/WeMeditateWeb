@@ -96,7 +96,7 @@ describe('focus-ring', () => {
   })
 
   // The ring must clear the 3:1 of WCAG 2.1 SC 1.4.11 against the band it sits
-  // on. `teal-500`, the colour it replaced, measures 2.70 on white.
+  // on. The lighter teal it replaced measured 2.70 on white.
   it('clears 3:1 against its own offset band on every surface', async () => {
     const css = await build(['surface-light', 'surface-dark'])
 

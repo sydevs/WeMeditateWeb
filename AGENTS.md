@@ -19,10 +19,10 @@ sydevs/WeMeditateWeb#403). Until that lands:
   `layouts/SiteMenu.tsx` and `RelatedContent` carry no design on purpose. A custom Page block
   with no entry in `blockConverters.tsx` renders nothing. `table-of-contents` has one, as plain
   links, because its anchors must match the heading ids (#266).
-- **`MeditationPlayer`, `MeditationTemplate` and `pages/meditations/` are not to be changed.**
-  They are kept as they were, for the live preview above all.
 - **What still carries design** is the players, the audio and music components, the forms, the
   atlas page, and the atoms under them. A defect in one is fixed; none is redesigned.
+  `MeditationPlayer`, `MeditationTemplate` and `pages/meditations/` were held unchanged beyond
+  that, for the live preview above all, until the owner lifted it on 2026-12-17 (#403).
 - The last commit with the full design is `b574d26`.
 
 ## Debugging: confirm with evidence before concluding

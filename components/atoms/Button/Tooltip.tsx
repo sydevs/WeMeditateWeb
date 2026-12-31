@@ -60,7 +60,7 @@ export function Tooltip({ text, children }: TooltipProps) {
         </RadixTooltip.Trigger>
         <RadixTooltip.Portal>
           <RadixTooltip.Content
-            className="pointer-events-none z-50 max-w-xs rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg"
+            className="pointer-events-none z-50 max-w-xs rounded-md bg-gray-800 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg"
             collisionPadding={8}
             sideOffset={6}
           >

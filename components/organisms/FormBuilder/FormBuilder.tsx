@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Turnstile } from '@marsidev/react-turnstile'
 import { Controller, useForm, type Control, type UseFormRegister } from 'react-hook-form'
-import { Button, Checkbox, Input, Select, Textarea } from '@/components/atoms'
+import { Alert, Button, Checkbox, Input, Select, Textarea } from '@/components/atoms'
 import { InputField } from '@/components/molecules'
 import { RichText } from '@/components/organisms/RichText/RichText'
 import { useT } from '@/hooks/useT'
@@ -233,46 +233,28 @@ export function FormBuilder({ form }: FormBuilderProps) {
 
   if (isSubmitted && !redirect) {
     return (
-      <div
-        aria-live="polite"
-        className="p-6 sm:p-8 bg-teal-50 rounded-lg text-center"
-        role="status"
-      >
-        {/* The panel replaces the form, its own `h2` title included, so its
-            heading takes that level rather than a deeper one (#289). */}
-        <h2 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">
-          {t('forms.general.thank_you')}
-        </h2>
+      // The panel replaces the form, its own `h2` title included, so its heading takes that level
+      // rather than a deeper one (#289).
+      <Alert headingLevel={2} status="success" title={t('forms.general.thank_you')}>
         {form.confirmationMessage ? (
-          <RichText
-            className="text-sm sm:text-base text-gray-700"
-            content={form.confirmationMessage}
-          />
+          <RichText content={form.confirmationMessage} />
         ) : (
-          <p className="text-sm sm:text-base text-gray-700">{t('forms.general.submitted')}</p>
+          <p>{t('forms.general.submitted')}</p>
         )}
-      </div>
+      </Alert>
     )
   }
 
   return (
     <div>
       {form.title && (
-        <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 mb-6 sm:mb-8">
+        <h2 className="text-xl sm:text-2xl font-semibold text-gray-800 mb-6 sm:mb-8">
           {form.title}
         </h2>
       )}
 
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
-        {formError && (
-          <div
-            aria-live="assertive"
-            className="mb-6 p-4 bg-error/10 border border-error rounded text-error text-sm"
-            role="alert"
-          >
-            {formError}
-          </div>
-        )}
+        {formError && <Alert className="mb-6" description={formError} status="failure" />}
 
         {/* One column below `sm`, twelve above, so an authored width can place
             two fields side by side. */}

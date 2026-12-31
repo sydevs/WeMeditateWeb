@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
 
 import { MeditationPlayer } from '@/components/organisms/MeditationPlayer'
-import { OVERLAY_STORY, sampleTracks } from '@/components/storybook'
+import { BROKEN_AUDIO_URL, OVERLAY_STORY, sampleTracks } from '@/components/storybook'
 import { enT } from '@/lib/i18n/i18n'
 
 // What a meditation's page hands the player: the voice, the pictures that follow it, and the
@@ -99,6 +99,12 @@ export const VoiceOnly: Story = {
     ).not.toBeInTheDocument()
   },
 }
+
+/**
+ * The guided voice did not load, or its connection dropped: the player says so, and Try Again or
+ * the play button loads it again, from where it had got to.
+ */
+export const PlaybackFailed: Story = { args: { track: { ...voice, url: BROKEN_AUDIO_URL } } }
 
 /**
  * A phone-width column: the label and the founder come first, then the circle, then the audio

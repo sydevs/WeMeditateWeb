@@ -28,6 +28,7 @@ const state: PlaylistAudioPlayerState = {
   isShuffleOn: false,
   currentTrack: track,
   isLoading: false,
+  failed: false,
 }
 
 const noop = () => {}

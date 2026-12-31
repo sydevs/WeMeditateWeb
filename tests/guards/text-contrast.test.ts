@@ -70,8 +70,8 @@ interface Offence {
 /**
  * Every text/background pairing under 4.5:1 that `pattern` finds as text on a line of `files`. A
  * line naming no background falls back to white, which is what the page paints. An opacity
- * modifier is out of `GROUNDS` on purpose: `bg-error/10` composites to something this cannot
- * resolve, and white is the closer stand-in for a tint that faint.
+ * modifier is out of `GROUNDS` on purpose: it composites to something this cannot resolve, and
+ * white is the closer stand-in for a faint tint.
  */
 function offences(files: string[], pattern: RegExp): Offence[] {
   return files.flatMap((path) => {
@@ -129,7 +129,7 @@ describe('text contrast', () => {
   })
 
   // `gray-700` is tuned to the lightest value that clears the bar on white
-  // (4.88), so `gray-600` (2.71) and below cannot carry text at all. A fill
+  // (4.88), so `gray-500` (2.33) and below cannot carry text at all. A fill
   // named beside it only lowers that: `gray-700` clears `gray-100` (4.52) but
   // not `gray-200`, where `gray-800` (5.29) is the step.
   it('names no grey under the bar for text', () => {

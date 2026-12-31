@@ -52,7 +52,7 @@ export interface ImageProps extends Omit<ComponentProps<'img'>, 'color'> {
 
 const PLACEHOLDER_STYLES = {
   primary: 'from-teal-100 to-teal-200 text-teal-600',
-  secondary: 'from-coral-100 to-coral-200 text-coral-700',
+  secondary: 'from-coral-100 to-coral-300 text-coral-800',
   neutral: 'from-gray-100 to-gray-200 text-gray-700',
 }
 

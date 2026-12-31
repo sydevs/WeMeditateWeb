@@ -43,6 +43,8 @@ export interface PlaylistAudioPlayerState {
   currentTrack: Track
   /** Whether audio is loading/buffering */
   isLoading: boolean
+  /** Whether the current track could not be fetched or decoded; `play` loads it again */
+  failed: boolean
 }
 
 /** Controls returned by usePlaylistAudioPlayer hook */
