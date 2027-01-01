@@ -169,9 +169,9 @@ const MAX_PAGE_PATH_SEGMENTS = 6
  * before it is ancestry, the part that goes stale when a page moves. `/`
  * arrives as `+onBeforeRoute`'s `/index` spelling.
  *
- * shortcut: a parent slugged with a code `lib/i18n/locales.ts` offers sends its
- * children to that language — `/flow` under a section slugged `it` hops to
- * `/it/flow` and then `/it/it/flow`, in Italian. Refuse such a slug upstream.
+ * ⚠ A parent slugged with a locale code would send its children to that
+ * language — `/flow` under a section slugged `it` hops to `/it/flow` and then
+ * `/it/it/flow`, in Italian. SahajCloud's Pages slug field refuses such a slug.
  */
 export function matchPageRoute(
   urlPathname: string,
