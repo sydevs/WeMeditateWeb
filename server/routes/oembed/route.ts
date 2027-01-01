@@ -12,7 +12,7 @@ import {
   type SahajCloudEnv,
 } from '@/server/sahajcloud'
 import { resolveLecture } from '@/lib/content/lecture-shape'
-import { populatedImageUrl } from '@/lib/content/payload-relationships'
+import { resolveMeditation } from '@/lib/content/meditation-shape'
 import { absoluteHref } from '@/lib/urls/urls'
 import { getT } from '@/lib/i18n/i18n'
 import { withA11yFor } from '@/lib/i18n/a11y/catalog'
@@ -41,12 +41,12 @@ async function readMedia(
 
   const meditation = await getDocumentById({ collection: 'meditations', id, locale })
 
-  return (
-    meditation && {
-      title: meditation.title ?? null,
-      thumbnailUrl: populatedImageUrl(meditation.thumbnail) ?? null,
-    }
-  )
+  if (!meditation) {
+    return null
+  }
+  const { title, thumbnail } = resolveMeditation(meditation)
+
+  return { title, thumbnailUrl: thumbnail?.url ?? null }
 }
 
 export function registerOEmbed(app: Hono<SahajCloudEnv>): void {

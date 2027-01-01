@@ -18,7 +18,8 @@ import { useCircularProgress } from './useCircularProgress'
 import { pickRandomIndex, pickNextRandomIndex } from './musicSelection'
 import { useAudioPlayer } from '@/hooks/audio'
 import type { Track } from '@/lib/media/audio'
-import type { MeditationSong } from '@/types/sahajcloud'
+import type { MeditationFrame } from '@/lib/content/meditation-shape'
+import type { MeditationSong } from '@/lib/content/responses'
 import { getImageURL, getVariantName } from '@/lib/media/cloudflare-images'
 import { useT } from '@/hooks/useT'
 import { formatDuration } from '@/lib/media/duration'
@@ -79,22 +80,6 @@ function seekTargetForKey(key: string, time: number, duration: number): number |
   if (!Object.hasOwn(SEEK_KEY_STEPS, key)) return null
 
   return Math.min(duration, Math.max(0, time + SEEK_KEY_STEPS[key]))
-}
-
-export interface MeditationFrame {
-  /** Timestamp in seconds when this frame should be displayed */
-  timestamp: number
-  /** Media to display (image or video) */
-  media: {
-    type: 'image' | 'video'
-    src: string
-    /**
-     * Optional fallback source, for example MP4, for when the browser does not support the primary HLS source.
-     */
-    fallbackSrc?: string
-    /** Optional duration (seconds) from SahajCloud metadata. */
-    duration?: number
-  }
 }
 
 export interface MeditationPlayerProps extends Omit<ComponentProps<'div'>, 'title'> {

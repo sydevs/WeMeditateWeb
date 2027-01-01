@@ -1,6 +1,7 @@
 import { useData } from 'vike-react/useData'
 import type { MeditationPageData } from './+data'
 import { MeditationTemplate } from '@/components/templates'
+import { resolveMeditation } from '@/lib/content/meditation-shape'
 import { useT } from '@/hooks/useT'
 
 /**
@@ -19,7 +20,9 @@ export function Page() {
     <>
       {/* Screen-reader-only: the player draws its own frame art and the design
           carries no visible heading, but a page still owes one outline root. */}
-      <h1 className="sr-only">{meditation.title || t('meditation.general.untitled')}</h1>
+      <h1 className="sr-only">
+        {resolveMeditation(meditation).title ?? t('meditation.general.untitled')}
+      </h1>
 
       <MeditationTemplate meditation={meditation} musicTracks={musicTracks} />
     </>

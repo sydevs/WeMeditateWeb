@@ -429,10 +429,13 @@ describe('meditationSeo', () => {
     expect(audio?.thumbnailUrl).toBe(SHARE_VARIANT)
   })
 
-  it('omits the duration where SahajCloud stored none', () => {
-    expect(
-      graph(seoFor()).find((node) => node['@type'] === 'AudioObject')?.duration,
-    ).toBeUndefined()
+  it('omits the duration where SahajCloud stored none, 0 included', () => {
+    const durationOf = (overrides: Partial<Meditation> = {}) =>
+      graph(seoFor(overrides)).find((node) => node['@type'] === 'AudioObject')?.duration
+
+    expect(durationOf()).toBeUndefined()
+    // A stored 0 is a length nobody measured, so it publishes no claim at all.
+    expect(durationOf({ durationMinutes: 0 })).toBeUndefined()
   })
 
   it('shares its thumbnail, and the default image where it has none', () => {

@@ -1,2 +1,2 @@
 export { MeditationPlayer } from './MeditationPlayer'
-export type { MeditationPlayerProps, MeditationFrame } from './MeditationPlayer'
+export type { MeditationPlayerProps } from './MeditationPlayer'

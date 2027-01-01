@@ -31,6 +31,7 @@ import {
 import { documentEmbedHref } from '@/lib/urls/document-routes'
 import type { SeoAuthor, SeoImage, SeoNode, SeoTrack } from './schema'
 import { lecturePlaybackSeconds } from '@/lib/content/lecture-shape'
+import { resolveMeditation } from '@/lib/content/meditation-shape'
 import { SOCIAL_PROFILES } from './site-identity'
 import { PLAYER_HEIGHT, PLAYER_WIDTH } from '@/lib/media/embed-player'
 
@@ -359,9 +360,10 @@ function playerUrl(route: SeoRoute, collection: 'meditations' | 'lectures', id: 
  * claims no translations (lib/seo/hreflang.ts).
  */
 export function meditationSeo(options: { meditation: Meditation; route: SeoRoute }): SeoDocument {
-  const { meditation, route } = options
+  const { route } = options
   const { t } = route
-  const name = meditation.title || t('meditation.general.untitled')
+  const meditation = resolveMeditation(options.meditation)
+  const name = meditation.title ?? t('meditation.general.untitled')
   const title = composeTitle(name, t('common.general.site_title'))
   const description = t('common.general.site_description')
   const thumbnail = resolveSeoImage(route.origin, meditation.thumbnail)
@@ -381,8 +383,7 @@ export function meditationSeo(options: { meditation: Meditation; route: SeoRoute
         name,
         description,
         thumbnailUrl: thumbnail?.url,
-        durationSeconds:
-          meditation.durationMinutes == null ? undefined : meditation.durationMinutes * 60,
+        durationSeconds: meditation.durationSeconds ?? undefined,
         embedUrl: player,
       },
     ],
