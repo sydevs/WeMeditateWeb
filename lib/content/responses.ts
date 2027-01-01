@@ -23,6 +23,19 @@ export const meditationSongSchema = z.object({
 export type MeditationSong = z.output<typeof meditationSongSchema>
 
 /**
+ * What both `related-*` endpoints answer about a card, bar its length: the two differ only in the
+ * field and the unit they state that in.
+ *
+ * A card with no title or no thumbnail is refused — a link with no words is one nothing can
+ * announce (WCAG 2.1 SC 2.4.4), and these grids draw a poster.
+ */
+const relatedCardBase = z.object({
+  id: z.number(),
+  title: z.string().min(1),
+  thumbnailUrl: z.string().min(1),
+})
+
+/**
  * A meditation related to a lecture, from `GET /api/lectures/:id/related-meditations`
  * (SahajCloud #523).
  *
@@ -32,17 +45,10 @@ export type MeditationSong = z.output<typeof meditationSongSchema>
  *
  * `narratorName` rides along and is not declared: no surface names the narrator.
  */
-export const relatedMeditationCardSchema = z
-  .object({
-    id: z.number(),
-    title: z.string().min(1),
-    thumbnailUrl: z.string().min(1),
-    durationMinutes: z.number().catch(0),
-  })
+export const relatedMeditationCardSchema = relatedCardBase
+  .extend({ durationMinutes: z.number().catch(0) })
   // Seconds, as the lecture card answers, so one mapper draws both.
   .transform(({ durationMinutes, ...card }) => ({ ...card, durationSeconds: durationMinutes * 60 }))
-
-export type RelatedMeditationCard = z.output<typeof relatedMeditationCardSchema>
 
 /**
  * A lecture related to a meditation, from `GET /api/meditations/:id/related-lectures` — the mirror
@@ -51,16 +57,17 @@ export type RelatedMeditationCard = z.output<typeof relatedMeditationCardSchema>
  * It answers the full lecture player projection; this keeps the card subset. `duration` is the
  * playable length, renamed here to say which unit it is in.
  */
-export const relatedLectureCardSchema = z
-  .object({
-    id: z.number(),
-    title: z.string().min(1),
-    thumbnailUrl: z.string().min(1),
-    duration: z.number().catch(0),
-  })
+export const relatedLectureCardSchema = relatedCardBase
+  .extend({ duration: z.number().catch(0) })
   .transform(({ duration, ...card }) => ({ ...card, durationSeconds: duration }))
 
-export type RelatedLectureCard = z.output<typeof relatedLectureCardSchema>
+/**
+ * What either `related-*` endpoint leaves for the card mapper, once its length is in seconds.
+ *
+ * Both reads in `server/sahajcloud/related.ts` declare this as their return type, so a schema that
+ * stopped answering this exact shape is a compile error rather than a drifting second name.
+ */
+export type RelatedCard = z.output<typeof relatedMeditationCardSchema>
 
 /**
  * One lecture in a `content-index` block's `/api/lectures/for-audience` feed.

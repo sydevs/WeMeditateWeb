@@ -5,8 +5,7 @@ import { sahajCloudFetchList } from './fetch'
 import {
   relatedLectureCardSchema,
   relatedMeditationCardSchema,
-  type RelatedLectureCard,
-  type RelatedMeditationCard,
+  type RelatedCard,
 } from '@/lib/content/responses'
 import type { Audience } from '@/types/payload/payload-types'
 import type { WebConfig } from '@/types/sahajcloud'
@@ -43,7 +42,7 @@ export async function getRelatedMeditations(
     id: string
     limit?: number
   },
-): Promise<RelatedMeditationCard[] | null> {
+): Promise<RelatedCard[] | null> {
   const limit = options.limit ?? 8
 
   // A 404 — an unknown anchor ID, or no related route — means no related content.
@@ -86,7 +85,7 @@ export async function getRelatedLectures(
     audiences: WebConfig['audiences']
     limit?: number
   },
-): Promise<RelatedLectureCard[] | null> {
+): Promise<RelatedCard[] | null> {
   const audiences = audienceIdList(options.audiences)
 
   // Audience-gated. With none configured, the site cannot call the endpoint

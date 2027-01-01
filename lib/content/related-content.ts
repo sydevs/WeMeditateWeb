@@ -4,11 +4,11 @@
  * than a collection record, and the schemas in [responses.ts](responses.ts) have already dropped
  * any row missing a field a card renders, so this only translates shape.
  *
- * Both card types use `aspectRatio: 'video'`: meditation thumbnails are about 16:9, and lecture
+ * Every card uses `aspectRatio: 'video'`: meditation thumbnails are about 16:9, and lecture
  * thumbnails are YouTube `mqdefault`, exactly 16:9.
  */
 
-import type { RelatedLectureCard, RelatedMeditationCard } from './responses'
+import type { RelatedCard } from './responses'
 import type { ResolvedCardItem } from './blocks'
 import { documentHref } from '@/lib/urls/document-routes'
 
@@ -23,7 +23,7 @@ import { documentHref } from '@/lib/urls/document-routes'
  */
 export function relatedCards(
   collection: 'meditations' | 'lectures',
-  cards: (RelatedMeditationCard | RelatedLectureCard)[],
+  cards: RelatedCard[],
 ): ResolvedCardItem[] {
   return cards.flatMap((card) => {
     const href = documentHref(collection, card.id)
