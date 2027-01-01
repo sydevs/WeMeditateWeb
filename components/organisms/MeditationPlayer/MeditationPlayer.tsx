@@ -47,21 +47,6 @@ const DEFAULT_MUSIC_VOLUME = 0.4
 // `localeHref` once this app serves wemeditate.com, where `Link` stops treating them as external.
 const WEMEDITATE_DOMAIN = 'wemeditate.com'
 
-// Placeholder image for when no frames are available (the design's light green to teal)
-const PLACEHOLDER_IMAGE =
-  'data:image/svg+xml,' +
-  encodeURIComponent(`
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-    <defs>
-      <radialGradient id="g" cx="50%" cy="50%" r="70%">
-        <stop offset="0%" stop-color="#c5e0dc"/>
-        <stop offset="100%" stop-color="#1e6c71"/>
-      </radialGradient>
-    </defs>
-    <rect width="400" height="400" fill="url(#g)"/>
-  </svg>
-`)
-
 // How far each key moves the progress handle, in seconds.
 const SEEK_KEY_STEPS: Record<string, number> = {
   ArrowRight: 5,
@@ -429,16 +414,11 @@ export function MeditationPlayer({
   // avoid re-sorting frames on every render. It uses displayTime, so frames
   // update during a drag.
   const currentFrame = useMemo(() => {
-    // Handle an empty frames array with a placeholder.
-    if (!frames || frames.length === 0) {
-      return { timestamp: 0, media: { type: 'image' as const, src: PLACEHOLDER_IMAGE } }
-    }
-
     // Sort frames by timestamp and find the current one.
     const sortedFrames = [...frames].sort((a, b) => a.timestamp - b.timestamp)
 
     // Find the last frame whose timestamp is less than or equal to the display time.
-    let currentFrame = sortedFrames[0]
+    let currentFrame = sortedFrames.at(0)
 
     for (const frame of sortedFrames) {
       if (frame.timestamp <= timeForSync) {
@@ -451,11 +431,12 @@ export function MeditationPlayer({
     return currentFrame
   }, [frames, timeForSync])
 
-  const currentMedia = currentFrame.media
+  // Undefined for a meditation with no frames.
+  const currentMedia = currentFrame?.media
   const isHlsSource =
-    currentMedia.type === 'video' && currentMedia.src.split('?')[0].endsWith('.m3u8')
+    currentMedia?.type === 'video' && currentMedia.src.split('?')[0].endsWith('.m3u8')
   const frameKey =
-    currentMedia.type === 'video'
+    currentFrame && currentMedia?.type === 'video'
       ? `${currentFrame.timestamp}|${currentMedia.src}|${currentMedia.fallbackSrc ?? ''}`
       : null
 
@@ -487,7 +468,7 @@ export function MeditationPlayer({
   useEffect(() => {
     const video = videoRef.current
 
-    if (!video || currentMedia.type !== 'video') {
+    if (!video || !currentFrame || currentMedia?.type !== 'video') {
       lastFrameKeyRef.current = null
 
       return
@@ -536,7 +517,7 @@ export function MeditationPlayer({
 
     lastAudioTimeRef.current = audioTime
     lastFrameKeyRef.current = frameKey
-  }, [currentMedia, currentFrame.timestamp, timeForSync, state.isPlaying, isDragging, frameKey])
+  }, [currentMedia, currentFrame, timeForSync, state.isPlaying, isDragging, frameKey])
 
   // Play/pause handler
   const handlePlayPause = () => {
@@ -602,7 +583,7 @@ export function MeditationPlayer({
                   className="group absolute inset-2 rounded-full bg-white overflow-hidden z-0 cursor-pointer border-4 border-white select-none"
                   onClick={handlePlayPause}
                 >
-                  {currentMedia.type === 'video' ? (
+                  {currentMedia?.type === 'video' ? (
                     <video
                       key={frameKey}
                       ref={videoRef}
@@ -621,7 +602,7 @@ export function MeditationPlayer({
                         <source src={currentMedia.fallbackSrc} type="video/mp4" />
                       ) : null}
                     </video>
-                  ) : (
+                  ) : currentMedia ? (
                     <img
                       alt={track.title}
                       className="w-full h-full object-cover"
@@ -633,6 +614,8 @@ export function MeditationPlayer({
                       loading="eager"
                       src={getImageURL(currentMedia.src, FRAME_VARIANT)}
                     />
+                  ) : (
+                    <div className="h-full bg-radial from-light-green to-teal" />
                   )}
 
                   {/* Teal overlay when paused or loading */}
