@@ -20,7 +20,7 @@ import type {
 import { MAP_PREFIX } from '@/lib/atlas/route'
 import { useT } from '@/hooks/useT'
 import { useLocale, useOrigin } from '@/hooks/usePageContext'
-import { formatList } from '@/lib/i18n/locale-names'
+import { formatList, languageName } from '@/lib/i18n/locale-names'
 import { isSafeHttpUrl, isSitePath, sitePathFromUrl } from '@/lib/urls/urls'
 import { Image, Link } from '@/components/atoms'
 
@@ -182,7 +182,7 @@ function EventContent({
   // hand-mirrored from upstream (see types/atlas.ts). If a field
   // silently stops arriving, this avoids a 500 on the page. It falls
   // back to the degraded render the rest of the feature is built for.
-  const languages = content.languages ?? []
+  const languages = (content.languages ?? []).map((code) => languageName(code, locale))
   const lead = content.images?.[0]
 
   const joinUrl = upstreamUrl(content.onlineUrl)

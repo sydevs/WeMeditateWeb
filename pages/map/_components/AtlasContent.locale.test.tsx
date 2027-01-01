@@ -65,6 +65,17 @@ function regionSeo(overrides: Record<string, unknown> = {}): AtlasSeoResponse {
 const render = (seo: AtlasSeoResponse) => renderToStaticMarkup(<AtlasContent seo={seo} />)
 
 describe('an atlas page in a non-English locale', () => {
+  it('names the languages of a class in the page’s language, never by code', () => {
+    ctx.locale = 'fr'
+    const html = render({
+      ...regionSeo(),
+      type: 'event',
+      content: { title: 'Méditation', languages: ['en', 'fr', 'not a code'] },
+    } as unknown as AtlasSeoResponse)
+
+    expect(html).toContain('<dd>anglais, français et not a code</dd>')
+  })
+
   it('points a breadcrumb rung at the French spelling of our own canonical', () => {
     ctx.locale = 'fr'
 
