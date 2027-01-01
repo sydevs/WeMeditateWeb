@@ -176,7 +176,9 @@ const MAX_PAGE_PATH_SEGMENTS = 6
  *
  * shortcut: a parent slugged with a code `lib/i18n/locales.ts` offers sends its
  * children to that language — `/flow` under a section slugged `it` hops to
- * `/it/flow` and then `/it/it/flow`, in Italian. Refuse such a slug upstream.
+ * `/it/flow` and then `/it/it/flow`, in Italian. Nothing refuses such a slug:
+ * SahajCloud's Pages `slugField` passes no `reservedSlugs`. Drop this once it
+ * does.
  */
 export function matchPageRoute(
   urlPathname: string,

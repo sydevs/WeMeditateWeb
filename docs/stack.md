@@ -44,7 +44,7 @@ except where the row names a guard.
 | A slug or an anchor id | `slugify` | a second slugifier | `lib/urls/slugify.ts` |
 | What a SahajCloud record means — a blank title, a poster, a length, frames | that collection's `resolve*` in `lib/content/` | the same rule decided again at a page, a template or a `<head>` builder | `lib/content/lecture-shape.ts` |
 | What a custom SahajCloud endpoint answers | a Zod schema in `lib/atlas/responses.ts` or `lib/content/responses.ts`, passed to `sahajCloudFetch*` | a response type written by hand, or a `typeof` guard per field at the read | `lib/content/responses.ts` |
-| A track's length as text | `formatDuration` | `padStart` at the call site | `lib/media/duration/index.ts` |
+| A track's length, a playback position or a clip's time as text | `formatDuration`, and `secondsToIsoDuration` for a `<time>` element's `dateTime` | `padStart` at the call site, or a second walk over hours, minutes and seconds | `lib/media/duration/index.ts` |
 
 ## A guide owns these
 

@@ -1,5 +1,5 @@
 /**
- * A lecture clip's playback window, and how its clock reads.
+ * A lecture clip's playback window.
  *
  * Video.js 10 has no clipping (videojs/video.js#3040), so the window is this repo's to resolve,
  * to enforce and to display. This file stays pure so each decision is unit-testable on its own,
@@ -29,27 +29,6 @@ export function resolveClipWindow(
   const end = typeof stopTime === 'number' && stopTime > start ? stopTime : null
 
   return start === 0 && end === null ? null : { start, end }
-}
-
-/**
- * Seconds as a clock, in the padding the player's own time displays use: hours unpadded and
- * shown only past the hour, minutes padded beside hours, seconds always padded. `guide` is the
- * duration the display belongs to, so a 0:30 position inside a 2-hour window still reads
- * `0:00:30` and the row does not reflow as the hour digit arrives.
- *
- * shortcut: Latin digits whatever the locale, where the player's own `Time.Value` asks `Intl`
- * for the locale's own. Upgrade it when the site launches a locale that writes numbers in
- * another script.
- */
-export function formatClock(seconds: number, guide = 0): string {
-  const total = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0))
-  const hours = Math.floor(total / 3600)
-  const minutes = Math.floor((total % 3600) / 60)
-  const padded = String(total % 60).padStart(2, '0')
-
-  return hours > 0 || guide >= 3600
-    ? `${hours}:${String(minutes).padStart(2, '0')}:${padded}`
-    : `${minutes}:${padded}`
 }
 
 /** How close to the window's end still counts as the end, given `timeupdate`'s ~250ms. */
@@ -89,18 +68,6 @@ export function replayFrom(window: ClipWindow | null, currentTime: number): numb
   }
 
   return currentTime >= window.end - END_TOLERANCE ? window.start : null
-}
-
-/**
- * Seconds as an ISO 8601 duration, for a `<time>` element's `dateTime`. The player's own
- * `Time.Value` renders a `<time>` carrying one, so the window's displays match it.
- */
-export function secondsToIsoDuration(seconds: number): string {
-  const total = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0))
-  const hours = Math.floor(total / 3600)
-  const minutes = Math.floor((total % 3600) / 60)
-
-  return `PT${hours > 0 ? `${hours}H` : ''}${minutes > 0 ? `${minutes}M` : ''}${total % 60}S`
 }
 
 /**
