@@ -7,7 +7,8 @@ import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
 import { parseLocale } from '@/lib/i18n/locales'
 import { isSafeLinkHref, localeHref } from '@/lib/urls/urls'
-import type { Locale, WebConfig } from '@/types/sahajcloud'
+import type { Locale } from '@/types/sahajcloud'
+import type { WebConfig } from '@/lib/content/records/web-config'
 
 interface LinkProps extends Omit<ComponentProps<'a'>, 'color' | 'href' | 'target'> {
   /** Where it goes. A path on this site is prefixed with the locale automatically. */

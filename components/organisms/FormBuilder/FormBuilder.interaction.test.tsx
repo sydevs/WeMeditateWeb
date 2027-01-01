@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { FormBuilder } from './FormBuilder'
 import { enT } from '@/lib/i18n/i18n'
 import { openSelect, pickOption } from '@/tests/_helpers/select'
-import type { EmbeddedForm } from '@/types/sahajcloud'
+import type { EmbeddedForm } from '@/lib/content/records/form'
 
 /**
  * What a visitor's submit does: which answers reach `/api/submissions`, which stop at the field,

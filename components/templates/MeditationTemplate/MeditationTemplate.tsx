@@ -1,24 +1,22 @@
 /**
- * Renders meditation content, for a meditation page and a preview page alike. It wraps the
- * MeditationPlayer organism, parses the frame JSON, falls back to the thumbnail where frames are
- * unavailable, and validates the fields the player requires.
+ * Draws a meditation, for the full page and the embed alike: the player, or an alert where
+ * there is no audio to play.
  */
 
-import type { Meditation, MeditationSong } from '@/types/sahajcloud'
+import type { MeditationSong } from '@/lib/content/responses'
 import { Alert } from '@/components/atoms'
 import {
-  type MeditationFrame,
   MeditationPlayer,
   type MeditationPlayerProps,
   RelatedContentLoader,
 } from '@/components/organisms'
 import { EmbedButton } from '@/components/molecules'
-import { populatedImageUrl } from '@/lib/content/payload-relationships'
+import type { MeditationData } from '@/lib/content/records/meditation'
+import { documentEmbedHref } from '@/lib/urls/document-routes'
 import { useT } from '@/hooks/useT'
 
 export interface MeditationTemplateProps {
-  /** Meditation data from SahajCloud (PayloadCMS) */
-  meditation: Meditation
+  meditation: MeditationData
   /**
    * Background-music tracks for this meditation (from the `/songs` endpoint),
    * layered under the guided voice inside the player. Empty/omitted ⇒ voice-only.
@@ -64,91 +62,8 @@ export function MeditationTemplate({
   upsell,
 }: MeditationTemplateProps) {
   const t = useT()
-  // Get SahajCloud base URL for building full frame URLs
-  const sahajCloudBaseUrl = import.meta.env.PUBLIC__SAHAJCLOUD_URL || ''
-  const resolveMediaUrl = (url: string): string => {
-    if (!url) {
-      return url
-    }
 
-    // Keep fully-qualified/data/blob URLs as-is.
-    if (/^(?:[a-z]+:)?\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) {
-      return url
-    }
-
-    if (!sahajCloudBaseUrl) {
-      return url
-    }
-
-    try {
-      return new URL(url, sahajCloudBaseUrl).toString()
-    } catch {
-      return url
-    }
-  }
-
-  // Parse and transform frames from SahajCloud format to MeditationPlayer format
-  let frames: MeditationFrame[] = []
-
-  if (meditation.frames) {
-    try {
-      const rawFrames =
-        typeof meditation.frames === 'string'
-          ? JSON.parse(meditation.frames)
-          : Array.isArray(meditation.frames)
-            ? meditation.frames
-            : []
-
-      // Transform SahajCloud frames to MeditationPlayer format
-      frames = rawFrames
-        .filter((frame: { url?: string | null }) => frame.url)
-        .map(
-          (frame: {
-            timestamp?: number
-            url: string
-            downloadUrl?: string | null
-            mimeType?: string | null
-            duration?: number | null
-          }) => {
-            const cleanUrl = frame.url.split('?')[0]
-            const isHls = cleanUrl.endsWith('.m3u8') || frame.mimeType?.includes('mpegurl')
-            const isVideo = frame.mimeType?.startsWith('video/') || isHls
-
-            return {
-              timestamp: frame.timestamp ?? 0,
-              media: {
-                type: isVideo ? 'video' : 'image',
-                src: resolveMediaUrl(frame.url),
-                fallbackSrc: frame.downloadUrl ? resolveMediaUrl(frame.downloadUrl) : undefined,
-                duration: typeof frame.duration === 'number' ? frame.duration : undefined,
-              },
-            }
-          },
-        )
-    } catch (error) {
-      console.error('Failed to parse meditation frames:', error)
-    }
-  }
-
-  // Fallback: use thumbnail as single frame if no frames available
-  if (frames.length === 0) {
-    const thumbnailUrl = populatedImageUrl(meditation.thumbnail)
-
-    if (thumbnailUrl) {
-      frames = [
-        {
-          timestamp: 0,
-          media: {
-            type: 'image',
-            src: thumbnailUrl,
-          },
-        },
-      ]
-    }
-  }
-
-  // Validate required fields
-  if (!meditation.url) {
+  if (!meditation.audioUrl) {
     return (
       <Alert
         description={t('meditation.general.missing_audio')}
@@ -165,7 +80,7 @@ export function MeditationTemplate({
         {embedded ? null : (
           <div className="mb-2 flex justify-end">
             <EmbedButton
-              embedPath={`/meditations/${meditation.id}/embed`}
+              embedPath={documentEmbedHref('meditations', meditation.id)}
               title={meditation.title ?? undefined}
             />
           </div>
@@ -173,20 +88,14 @@ export function MeditationTemplate({
 
         {/* Meditation Player */}
         <MeditationPlayer
-          frames={frames}
+          frames={meditation.frames}
           musicTracks={musicTracks}
           seekTo={seekTo}
           timeDisplay={timeDisplay}
           track={{
-            url: meditation.url,
-            title: meditation.title || t('meditation.general.untitled'),
-            credit: '',
-            creditURL: '',
-            thumbnailURL: populatedImageUrl(meditation.thumbnail) || '',
-            duration:
-              typeof meditation.durationMinutes === 'number' && meditation.durationMinutes > 0
-                ? meditation.durationMinutes * 60
-                : 0,
+            url: meditation.audioUrl,
+            title: meditation.title ?? t('meditation.general.untitled'),
+            duration: meditation.durationSeconds ?? 0,
           }}
           upsell={upsell}
           onPlaybackTimeUpdate={onPlaybackTimeUpdate}

@@ -30,9 +30,6 @@ it('says the voice did not load, and frees the play button', async () => {
       track={{
         url: 'https://example.com/voice.mp3',
         title: 'Test',
-        credit: '',
-        creditURL: '',
-        thumbnailURL: '',
         duration: 600,
       }}
     />,

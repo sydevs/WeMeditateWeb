@@ -37,11 +37,13 @@ describe('droppedImages', () => {
       ),
     )
 
+    // `refId` answers a string, so the report reads the same whichever way
+    // SahajCloud spelled the id.
     expect(found).toEqual([
-      { node: 'upload', id: 377 },
+      { node: 'upload', id: '377' },
       { node: 'upload', id: null },
-      { node: 'upload', id: 9 },
-      { node: 'image-gallery', id: 41 },
+      { node: 'upload', id: '9' },
+      { node: 'image-gallery', id: '41' },
     ])
   })
 
@@ -73,7 +75,7 @@ describe('reportDroppedImages', () => {
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
     expect(vi.mocked(Sentry.captureMessage).mock.calls[0][1]).toMatchObject({
       level: 'warning',
-      extra: { slug: 'sushumna', dropped: [{ node: 'upload', id: 9101 }], locale: 'en' },
+      extra: { slug: 'sushumna', dropped: [{ node: 'upload', id: '9101' }], locale: 'en' },
     })
   })
 

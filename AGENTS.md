@@ -185,6 +185,11 @@ These apply whether or not the matching rule or skill is loaded.
   neither, naming the product's field shapes (`lib/content/payload-relationships.ts`), the
   editor's blocks (`lib/content/blocks.ts`), or paths on **our own** site
   (`lib/urls/document-routes.ts`).
+- **A record's type is a `Pick` of the generated one, in `lib/content/records/`**, tied to the
+  `select` that reads it. Never import the whole record, write its shape by hand, or declare an
+  interface for what a `+data.ts` returns. Read
+  [lib/content/records/AGENTS.md](lib/content/records/AGENTS.md) before you add a type, a field or
+  a converter.
 - **`@payloadcms/live-preview-react` is pinned exact, to SahajCloud's own `payload` version, not
   the newest published one.** Its semantics are the producer's rather than a standard's: it merges
   a `postMessage` SahajCloud mints, and a caret would let a fresh resolve carry the transport

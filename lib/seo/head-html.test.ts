@@ -2,14 +2,15 @@ import { describe, it, expect } from 'vitest'
 import { lectureSeo, pageSeo, seoRoute } from './content-seo'
 import { renderSeoHead, seoHeadHtml } from './head-html'
 import { enT } from '@/lib/i18n/i18n'
-import type { Page, ResolvedLecture } from '@/types/sahajcloud'
+import type { Page } from '@/types/payload/payload-types'
+import type { LectureData } from '@/lib/content/records/lecture'
 import type { SeoHead } from './head'
 import { buildAlternates } from './hreflang'
 import { CF_PUBLIC_URL } from '@/tests/_helpers/cloudflare-images'
 
 const ORIGIN = 'https://wemeditate.com'
 
-const LECTURE: ResolvedLecture = {
+const LECTURE: LectureData = {
   id: 163,
   type: 'full',
   title: 'Interview with Shri Mataji',
@@ -21,7 +22,7 @@ const LECTURE: ResolvedLecture = {
   subtitles: [],
 }
 
-function document(lecture: ResolvedLecture = LECTURE) {
+function document(lecture: LectureData = LECTURE) {
   return lectureSeo({
     lecture,
     route: seoRoute(
@@ -31,7 +32,7 @@ function document(lecture: ResolvedLecture = LECTURE) {
   })
 }
 
-const head = (lecture: ResolvedLecture = LECTURE) => renderSeoHead(document(lecture), ORIGIN)
+const head = (lecture: LectureData = LECTURE) => renderSeoHead(document(lecture), ORIGIN)
 
 function graph(html: string): Record<string, unknown>[] {
   const match = html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)

@@ -12,19 +12,20 @@
  * <PageTemplate page={pageData} />
  */
 
-import type { Page, Author, Video } from '@/types/sahajcloud'
+import type { PageFields } from '@/lib/content/records/page'
 import { RichText } from '@/components/organisms'
 import { VideoPlayer } from '@/components/molecules'
-import { isPopulated, populatedImageUrl } from '@/lib/content/payload-relationships'
+import { isPopulated } from '@/lib/content/payload-relationships'
+import { populatedImageUrl } from '@/lib/content/records/image'
 
 export interface PageTemplateProps {
   /** Page data from PayloadCMS */
-  page: Page
+  page: PageFields
 }
 
 export function PageTemplate({ page }: PageTemplateProps) {
-  const author = isPopulated<Author>(page.author) ? page.author : null
-  const video = isPopulated<Video>(page.featuredVideo) ? page.featuredVideo : null
+  const author = isPopulated(page.author) ? page.author : null
+  const video = isPopulated(page.featuredVideo) ? page.featuredVideo : null
 
   return (
     <article>

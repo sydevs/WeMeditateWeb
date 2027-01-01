@@ -14,6 +14,19 @@ export enum ErrorType {
   UNKNOWN = 'UNKNOWN',
 }
 
+/**
+ * A 200 whose body did not match the schema the read was given.
+ *
+ * It names the endpoint and the paths that failed, never the body: the body is already in the
+ * request log. Classified CLIENT below, because a retry fetches the same bytes.
+ */
+export class SchemaMismatchError extends Error {
+  constructor(label: string, paths: string[]) {
+    super(`${label} answered a body that did not match its schema: ${paths.join(', ')}`)
+    this.name = 'SchemaMismatchError'
+  }
+}
+
 /** Shape of an HTTP-like error this module can read a status code from. */
 interface HttpErrorLike {
   response?: { status?: unknown }
@@ -58,6 +71,10 @@ const SERVER_PHRASE_PATTERN =
 /** Classifies an error as NETWORK, SERVER, CLIENT, or UNKNOWN. */
 export function detectErrorType(error: unknown): ErrorType {
   if (!error) return ErrorType.UNKNOWN
+
+  // Structural, and ahead of the status: the response was OK, and the failing
+  // paths in the message can read as a 5xx (`urls.503.loc`).
+  if (error instanceof SchemaMismatchError) return ErrorType.CLIENT
 
   // HTTP status codes take precedence. They are unambiguous.
   const status = readStatus(error)

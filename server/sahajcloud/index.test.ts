@@ -15,7 +15,8 @@ import { createPayloadClient } from './payload-client'
 import * as Sentry from '@sentry/cloudflare'
 import { forgetReportedWarnings } from '@/server/error-utils'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
-import type { Locale, Page, PageStatus } from '@/types/sahajcloud'
+import type { Locale, PageStatus } from '@/types/sahajcloud'
+import type { Page } from '@/types/payload/payload-types'
 
 // Stub the SDK factory to capture the query.
 vi.mock('./payload-client', () => ({
@@ -453,9 +454,9 @@ describe('getRelatedMeditations', () => {
       {
         id: 141,
         title: 'Meditation for Vishuddhi',
+        // `narratorName` is dropped: no surface reads it.
         durationMinutes: 19,
         thumbnailUrl: 'https://imagedelivery.net/acct/abc/public',
-        narratorName: 'Sidd',
       },
     ])
     const url = fetchMock.mock.calls[0][0] as string
@@ -482,8 +483,7 @@ describe('getRelatedMeditations', () => {
     const cards = await getRelatedMeditations({ id: '163', locale: 'en' })
 
     expect(cards?.map((c) => c.id)).toEqual([3])
-    // narratorName is optional in the payload. It defaults to '', so the card type holds.
-    expect(cards?.[0].narratorName).toBe('')
+    expect(cards?.[0].durationMinutes).toBe(12)
   })
 
   it('answers [] for an unknown lecture id (404), which is an answer', async () => {
@@ -521,7 +521,7 @@ describe('getRelatedLectures', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('sends audiences (bare ids + populated objects) and maps duration seconds', async () => {
+  it('sends audiences (bare ids + populated objects) and rounds seconds to minutes', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       fetchResponse(200, {
         docs: [
@@ -551,7 +551,7 @@ describe('getRelatedLectures', () => {
       {
         id: 150,
         title: 'Truth Has to Be Experienced',
-        durationSeconds: 952,
+        durationMinutes: 16,
         thumbnailUrl: 'https://img.youtube.com/vi/abc/mqdefault.jpg',
       },
     ])

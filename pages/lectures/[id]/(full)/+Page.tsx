@@ -2,9 +2,8 @@ import { useData } from 'vike-react/useData'
 import type { LecturePageData } from './+data'
 import { LectureTemplate } from '@/components/templates'
 import { useT } from '@/hooks/useT'
-import { resolveLecture } from '@/lib/content/lecture-shape'
+import { toLectureData, type LectureData } from '@/lib/content/records/lecture'
 import { LivePreviewDocument } from '@/lib/live-preview/document'
-import type { ResolvedLecture } from '@/types/sahajcloud'
 
 /**
  * Full lecture page (/lectures/:id), with site chrome. The head is the route's `+data.ts`, not
@@ -21,19 +20,19 @@ export function Page() {
 
   return (
     <LivePreviewDocument initialData={lecture} slug="lectures">
-      {(liveLecture) => <LectureBody lecture={resolveLecture(liveLecture)} />}
+      {(liveLecture) => <LectureBody lecture={toLectureData(liveLecture)} />}
     </LivePreviewDocument>
   )
 }
 
 /**
- * The page itself, from a resolved lecture.
+ * The page itself.
  *
  * A component rather than a fragment, because `useT` is a hook and the callback
  * above is not a component. `LectureTemplate` draws the visible `<h1>` whenever
  * the lecture has a title, so this only covers the one that has none.
  */
-function LectureBody({ lecture }: { lecture: ResolvedLecture }) {
+function LectureBody({ lecture }: { lecture: LectureData }) {
   const t = useT()
 
   return (

@@ -1,5 +1,6 @@
 import { useData } from 'vike-react/useData'
-import type { WebConfig, Page } from '@/types/sahajcloud'
+import type { WebConfig } from '@/lib/content/records/web-config'
+import type { PageFields } from '@/lib/content/records/page'
 import { SkipLink } from '@/components/atoms'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
 import { SiteFooter, SiteHeader } from './SiteMenu'
@@ -7,7 +8,7 @@ import { useSiteNav } from './useSiteNav'
 
 interface RouteData {
   settings?: WebConfig
-  page?: Page
+  page?: PageFields
 }
 
 /**

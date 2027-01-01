@@ -1,51 +1,20 @@
 /** Reads the related-content cards SahajCloud ranks for a lecture or a meditation. */
 
 import { degrade, withRetry } from '@/server/error-utils'
-import { sahajCloudFetchOptional } from './fetch'
+import { sahajCloudFetchList } from './fetch'
+import {
+  relatedLectureCardSchema,
+  relatedMeditationCardSchema,
+  type RelatedCard,
+} from '@/lib/content/responses'
+import { refId } from '@/lib/urls/document-routes'
 import type { Audience } from '@/types/payload/payload-types'
-import type { WebConfig, RelatedMeditationCard, RelatedLectureCard } from '@/types/sahajcloud'
+import type { WebConfig } from '@/lib/content/records/web-config'
 import type { LocalizedQueryOptions } from './query'
 
 /** Extracts audience document IDs (populated object or bare ID) as strings. */
 export function audienceIdList(audiences: (number | Audience)[] | null | undefined): string[] {
-  if (!audiences) {
-    return []
-  }
-
-  return audiences
-    .map((a) => (typeof a === 'number' ? String(a) : a?.id != null ? String(a.id) : null))
-    .filter((id): id is string => id !== null)
-}
-
-/** A shaped `related-*` doc carrying the fields every card renders. */
-type RelatedDoc = Record<string, unknown> & {
-  id: number
-  title: string
-  thumbnailUrl: string
-}
-
-function isRenderableCard(doc: Record<string, unknown>): doc is RelatedDoc {
-  return (
-    typeof doc.id === 'number' &&
-    typeof doc.title === 'string' &&
-    doc.title.length > 0 &&
-    typeof doc.thumbnailUrl === 'string' &&
-    doc.thumbnailUrl.length > 0
-  )
-}
-
-/**
- * The cards a shaped `related-*` endpoint answers.
- *
- * The endpoint already shapes cards. Still guard the rendered fields, so a
- * partial doc can never produce a blank card or a broken thumbnail.
- */
-async function readRelatedCards(path: string, label: string): Promise<RelatedDoc[]> {
-  // A 404 — an unknown anchor ID, or no related route — means no related
-  // content, and arrives as `null`.
-  const body = await sahajCloudFetchOptional<{ docs?: Array<Record<string, unknown>> }>(path, label)
-
-  return (Array.isArray(body?.docs) ? body.docs : []).filter(isRenderableCard)
+  return (audiences ?? []).flatMap((audience) => refId(audience) ?? [])
 }
 
 /**
@@ -68,24 +37,18 @@ export async function getRelatedMeditations(
     id: string
     limit?: number
   },
-): Promise<RelatedMeditationCard[] | null> {
+): Promise<RelatedCard[] | null> {
   const limit = options.limit ?? 8
 
-  const read = async () => {
-    const docs = await readRelatedCards(
+  // A 404 — an unknown anchor ID, or no related route — means no related content.
+  const read = () =>
+    sahajCloudFetchList(
       `/api/lectures/${encodeURIComponent(options.id)}/related-meditations` +
         `?locale=${encodeURIComponent(options.locale)}&limit=${limit}`,
       `getRelatedMeditations(${options.id})`,
+      relatedMeditationCardSchema,
+      { emptyOn404: true },
     )
-
-    return docs.map((doc) => ({
-      id: doc.id,
-      title: doc.title,
-      durationMinutes: typeof doc.durationMinutes === 'number' ? doc.durationMinutes : 0,
-      thumbnailUrl: doc.thumbnailUrl,
-      narratorName: typeof doc.narratorName === 'string' ? doc.narratorName : '',
-    }))
-  }
 
   // Related content is supplementary: a failure must never break the page.
   return degrade(() => withRetry(read, { reportFailure: false }), {
@@ -117,7 +80,7 @@ export async function getRelatedLectures(
     audiences: WebConfig['audiences']
     limit?: number
   },
-): Promise<RelatedLectureCard[] | null> {
+): Promise<RelatedCard[] | null> {
   const audiences = audienceIdList(options.audiences)
 
   // Audience-gated. With none configured, the site cannot call the endpoint
@@ -129,21 +92,15 @@ export async function getRelatedLectures(
   }
   const limit = options.limit ?? 8
 
-  const read = async () => {
-    const docs = await readRelatedCards(
+  const read = () =>
+    sahajCloudFetchList(
       `/api/meditations/${encodeURIComponent(options.id)}/related-lectures` +
         `?locale=${encodeURIComponent(options.locale)}&limit=${limit}` +
         `&audiences=${audiences.join(',')}`,
       `getRelatedLectures(${options.id})`,
+      relatedLectureCardSchema,
+      { emptyOn404: true },
     )
-
-    return docs.map((doc) => ({
-      id: doc.id,
-      title: doc.title,
-      durationSeconds: typeof doc.duration === 'number' ? doc.duration : 0,
-      thumbnailUrl: doc.thumbnailUrl,
-    }))
-  }
 
   return degrade(() => withRetry(read, { reportFailure: false }), {
     source: 'getRelatedLectures',

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { submissionBody } from './submissions'
-import type { EmbeddedForm } from '@/types/sahajcloud'
+import type { EmbeddedForm } from '@/lib/content/records/form'
 
 /**
  * The fixture is typed `satisfies EmbeddedForm`, so it is checked against the fields an embedded

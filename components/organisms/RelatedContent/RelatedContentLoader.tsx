@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import type { ResolvedCardItem } from '@/lib/content/blocks'
+import type { CardItem } from '@/lib/content/blocks'
 import type { Locale } from '@/types/sahajcloud'
 import { Spinner } from '@/components/atoms'
 import { RelatedContent } from './RelatedContent'
@@ -74,7 +74,7 @@ function RelatedContentFeed({
   const t = useT()
   const title = t(RELATED_CONTENT_KEYS[kind].title)
   // null → loading (fetch in flight). [] → loaded but empty. [...] → loaded.
-  const [items, setItems] = useState<ResolvedCardItem[] | null>(null)
+  const [items, setItems] = useState<CardItem[] | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -83,7 +83,7 @@ function RelatedContentFeed({
 
     fetch(url)
       .then((res) => (res.ok ? res.json() : { items: [] }))
-      .then((data: { items?: ResolvedCardItem[] }) => {
+      .then((data: { items?: CardItem[] }) => {
         if (!cancelled) {
           setItems(Array.isArray(data.items) ? data.items : [])
         }

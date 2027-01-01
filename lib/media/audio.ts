@@ -16,7 +16,7 @@ export interface Track {
    * Optional filter facets. `id` is the tag slug, the stable filter id and never shown, and `label`
    * is the SongTag's SahajCloud `title`, so the pill reads in the visitor's language — pills used
    * to title-case the slug, which only ever produced English. Same shape as
-   * `ResolvedCardItem.tags` and `MusicFilter`, so a consumer learns one shape.
+   * `CardItem.tags` and `MusicFilter`, so a consumer learns one shape.
    */
   tags?: { id: string; label: string }[]
 }

@@ -1,15 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MeditationPlayer } from './MeditationPlayer'
-import type { Track } from '@/lib/media/audio'
+import type { MeditationPlayerProps } from './MeditationPlayer'
 import { CF_BASE, CF_PUBLIC_URL, PASSTHROUGH_SOURCES } from '@/tests/_helpers/cloudflare-images'
 
-const track: Track = {
+const track: MeditationPlayerProps['track'] = {
   url: 'https://example.com/voice.mp3',
   title: 'Test Meditation',
-  credit: '',
-  creditURL: '',
-  thumbnailURL: '',
   duration: 600,
 }
 

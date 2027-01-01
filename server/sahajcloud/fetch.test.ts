@@ -1,11 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { z } from 'zod'
 import {
   sahajCloudFetch,
+  sahajCloudFetchList,
   sahajCloudFetchOptional,
   SahajCloudResponseError,
   fetchWithErrorDetails,
 } from './fetch'
-import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
+import { detectErrorType, ErrorType, SchemaMismatchError } from '@/lib/errors/error-type'
+import * as Sentry from '@sentry/cloudflare'
+
+vi.mock('@sentry/cloudflare', () => ({
+  captureMessage: vi.fn(),
+  captureException: vi.fn(),
+  addBreadcrumb: vi.fn(),
+}))
+
+/** A schema that accepts whatever the test is not checking. */
+const ANY = z.unknown()
 
 vi.mock('./context', () => ({
   getSahajCloudContext: () => ({ apiKey: 'test-key', baseURL: 'https://sahajcloud.test' }),
@@ -13,6 +25,7 @@ vi.mock('./context', () => ({
 
 beforeEach(() => {
   vi.restoreAllMocks()
+  vi.mocked(Sentry.captureMessage).mockClear()
   vi.spyOn(console, 'log').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
@@ -23,7 +36,7 @@ describe('sahajCloudFetch', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response('{}', { status: 200 }))
 
-    await sahajCloudFetch('/api/atlas/seo?route=%2Fgb', 'getAtlasSeo(/gb)')
+    await sahajCloudFetch('/api/atlas/seo?route=%2Fgb', 'getAtlasSeo(/gb)', ANY)
 
     const [url, init] = fetchSpy.mock.calls[0]
 
@@ -36,7 +49,7 @@ describe('sahajCloudFetch', () => {
 
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }))
 
-    await sahajCloudFetch('/api/pages?limit=1', 'read')
+    await sahajCloudFetch('/api/pages?limit=1', 'read', ANY)
 
     expect(logSpy).toHaveBeenCalledWith(
       '[PayloadCMS] GET https://sahajcloud.test/api/pages?limit=1 → 200',
@@ -48,7 +61,7 @@ describe('sahajCloudFetch', () => {
       new Response(JSON.stringify({ docs: [{ id: 1 }] }), { status: 200 }),
     )
 
-    expect(await sahajCloudFetch('/api/pages', 'read')).toEqual({ docs: [{ id: 1 }] })
+    expect(await sahajCloudFetch('/api/pages', 'read', ANY)).toEqual({ docs: [{ id: 1 }] })
   })
 
   it('throws a labelled SahajCloudResponseError on a non-OK response, and dumps the body', async () => {
@@ -61,7 +74,7 @@ describe('sahajCloudFetch', () => {
       }),
     )
 
-    const error = await sahajCloudFetch('/api/pages', 'getPages()').catch((thrown) => thrown)
+    const error = await sahajCloudFetch('/api/pages', 'getPages()', ANY).catch((thrown) => thrown)
 
     expect(error).toBeInstanceOf(SahajCloudResponseError)
     expect((error as SahajCloudResponseError).message).toBe('getPages() failed: 400')
@@ -79,7 +92,7 @@ describe('sahajCloudFetch', () => {
       new Response(JSON.stringify({ errors: [] }), { status: 404 }),
     )
 
-    await expect(sahajCloudFetch('/api/pages?where=…', 'contentIndex')).rejects.toBeInstanceOf(
+    await expect(sahajCloudFetch('/api/pages?where=…', 'contentIndex', ANY)).rejects.toBeInstanceOf(
       SahajCloudResponseError,
     )
     expect(errorSpy).toHaveBeenCalled()
@@ -93,7 +106,7 @@ describe('sahajCloudFetch', () => {
       // `https://sahajcloud.test` + `@evil.example/…` parses with `sahajcloud.test` as
       // userinfo and `evil.example` as the host, which would hand the API key
       // to whoever answers there.
-      await expect(sahajCloudFetch(path, 'read')).rejects.toThrow('site-relative path')
+      await expect(sahajCloudFetch(path, 'read', ANY)).rejects.toThrow('site-relative path')
       expect(fetchSpy).not.toHaveBeenCalled()
     },
   )
@@ -108,7 +121,7 @@ describe('sahajCloudFetchOptional', () => {
     )
 
     expect(
-      await sahajCloudFetchOptional('/api/meditations/999/songs', 'getMeditationSongs(999)'),
+      await sahajCloudFetchOptional('/api/meditations/999/songs', 'getMeditationSongs(999)', ANY),
     ).toBe(null)
 
     // The request line still records it. Dumping a body here would buffer one
@@ -119,7 +132,7 @@ describe('sahajCloudFetchOptional', () => {
   it('still throws every other non-OK response, so the retry ladder runs', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 522 }))
 
-    const error = await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)').catch(
+    const error = await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', ANY).catch(
       (thrown) => thrown,
     )
 
@@ -132,7 +145,9 @@ describe('sahajCloudFetchOptional', () => {
       new Response(JSON.stringify({ id: 5 }), { status: 200 }),
     )
 
-    expect(await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)')).toEqual({ id: 5 })
+    expect(await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', ANY)).toEqual({
+      id: 5,
+    })
   })
 
   it('signs with the key it is given, and with the context key without one', async () => {
@@ -141,13 +156,129 @@ describe('sahajCloudFetchOptional', () => {
       .spyOn(globalThis, 'fetch')
       .mockImplementation(async () => new Response('{}', { status: 200 }))
 
-    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', 'atlas-key')
-    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)')
+    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', ANY, {
+      apiKey: 'atlas-key',
+    })
+    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', ANY)
 
     expect(fetchSpy.mock.calls.map(([, init]) => (init as RequestInit).headers)).toEqual([
       { Authorization: 'clients API-Key atlas-key' },
       { Authorization: 'clients API-Key test-key' },
     ])
+  })
+})
+
+const answering = (body: unknown, status = 200) =>
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(body), { status }))
+
+describe('the schema every read is given', () => {
+  const song = z.object({ id: z.number(), url: z.string().min(1) })
+
+  it('answers the checked body, with the keys the schema does not name stripped', async () => {
+    answering({ id: 5, url: 'https://cdn/a.mp3', internalLabel: 'do not ship' })
+
+    expect(await sahajCloudFetch('/api/songs/5', 'getSong(5)', song)).toEqual({
+      id: 5,
+      url: 'https://cdn/a.mp3',
+    })
+  })
+
+  it('throws a SchemaMismatchError naming the endpoint and the failing paths', async () => {
+    answering({ id: 'five', url: '' })
+
+    const error = await sahajCloudFetch('/api/songs/5', 'getSong(5)', song).catch((t) => t)
+
+    expect(error).toBeInstanceOf(SchemaMismatchError)
+    expect((error as Error).message).toContain('getSong(5)')
+    expect((error as Error).message).toContain('id, url')
+  })
+
+  it('is never retried: the answer was OK, so a second request fetches the same bytes', async () => {
+    // The failing paths can read as a 5xx (`urls.503.loc`), which the message
+    // patterns would call SERVER, so the classification is structural.
+    expect(detectErrorType(new SchemaMismatchError('getAtlasSitemapUrls', ['urls.503.loc']))).toBe(
+      ErrorType.CLIENT,
+    )
+  })
+})
+
+describe('sahajCloudFetchList', () => {
+  const row = z.object({ id: z.number(), title: z.string().min(1) })
+
+  it('keeps every row that matches', async () => {
+    answering({
+      docs: [
+        { id: 1, title: 'A' },
+        { id: 2, title: 'B' },
+      ],
+    })
+
+    expect(await sahajCloudFetchList('/api/x', 'read', row)).toEqual([
+      { id: 1, title: 'A' },
+      { id: 2, title: 'B' },
+    ])
+  })
+
+  it('drops one malformed row, keeps the rest, and reports the drop once', async () => {
+    answering({
+      docs: [
+        { id: 1, title: 'A' },
+        { id: 2, title: '' },
+        { id: 3, title: 'C' },
+      ],
+    })
+
+    expect(await sahajCloudFetchList('/api/x', 'read', row)).toEqual([
+      { id: 1, title: 'A' },
+      { id: 3, title: 'C' },
+    ])
+    expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(Sentry.captureMessage).mock.calls[0][1]).toMatchObject({
+      level: 'warning',
+      extra: expect.objectContaining({ returned: 3, dropped: 1 }),
+    })
+  })
+
+  it('stays quiet when every row matches', async () => {
+    answering({ docs: [{ id: 1, title: 'A' }] })
+
+    await sahajCloudFetchList('/api/x', 'read', row)
+
+    expect(Sentry.captureMessage).not.toHaveBeenCalled()
+  })
+
+  it('fails on a body carrying no list, which otherwise reads as nothing to show', async () => {
+    // #123: a shape that drifted must never look like a client owning no subtree.
+    answering({ generated: '2027-01-01T00:00:00.000Z' })
+
+    await expect(
+      sahajCloudFetchList('/api/x', 'read', row, { rows: 'urls' }),
+    ).rejects.toBeInstanceOf(SchemaMismatchError)
+  })
+
+  it('fails where rows arrived and none could be read, which would read as an empty list', async () => {
+    answering({ docs: [{ id: 1, name: 'A' }] })
+
+    await expect(sahajCloudFetchList('/api/x', 'read', row)).rejects.toBeInstanceOf(
+      SchemaMismatchError,
+    )
+  })
+
+  it('reads the rows from the property it is given', async () => {
+    answering({ urls: [{ id: 1, title: 'A' }], docs: [{ id: 9, title: 'Z' }] })
+
+    expect(await sahajCloudFetchList('/api/x', 'read', row, { rows: 'urls' })).toEqual([
+      { id: 1, title: 'A' },
+    ])
+  })
+
+  it('answers no rows for a 404 only where the caller says one is an answer', async () => {
+    answering({ errors: [] }, 404)
+
+    expect(await sahajCloudFetchList('/api/x', 'read', row, { emptyOn404: true })).toEqual([])
+    await expect(sahajCloudFetchList('/api/x', 'read', row)).rejects.toBeInstanceOf(
+      SahajCloudResponseError,
+    )
   })
 })
 

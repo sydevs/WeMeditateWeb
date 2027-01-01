@@ -1,11 +1,11 @@
 /** Reads a meditation's background music, and the meditations a content-index list names. */
 
 import { degrade, withRetry } from '@/server/error-utils'
-import { sahajCloudFetchOptional } from './fetch'
+import { sahajCloudFetchList } from './fetch'
 import { createPayloadClient } from './payload-client'
 import { MEDITATION_INDEX_SELECT } from './selects'
 import type { Meditation } from '@/types/payload/payload-types'
-import type { MeditationSong } from '@/types/sahajcloud'
+import { meditationSongSchema, type MeditationSong } from '@/lib/content/responses'
 import type { LocalizedQueryOptions } from './query'
 
 /**
@@ -27,25 +27,16 @@ export async function getMeditationSongs(
     id: string
   },
 ): Promise<MeditationSong[]> {
-  const read = async () => {
-    // A 404 — an unknown meditation ID, or no songs route — means no music,
-    // and arrives as `null`. Every other non-OK throws, so the retry runs.
-    const body = await sahajCloudFetchOptional<{
-      docs?: Array<{ id: number; title?: string | null; url?: string | null }>
-    }>(
+  // A 404 — an unknown meditation ID, or no songs route — means no music. Every other non-OK
+  // throws, so the retry runs. A song with no playable URL is dropped: the player needs a real one.
+  const read = () =>
+    sahajCloudFetchList(
       `/api/meditations/${encodeURIComponent(options.id)}/songs` +
         `?locale=${encodeURIComponent(options.locale)}`,
       `getMeditationSongs(${options.id})`,
+      meditationSongSchema,
+      { emptyOn404: true },
     )
-    const docs = Array.isArray(body?.docs) ? body.docs : []
-
-    // Keep only playable tracks. The player needs a real URL. The
-    // endpoint omits duration, artwork, and credit, so title and url are
-    // all this function returns.
-    return docs
-      .filter((doc) => typeof doc.url === 'string' && doc.url.length > 0)
-      .map((doc) => ({ id: doc.id, title: doc.title ?? '', url: doc.url as string }))
-  }
 
   // Background music is supplementary: a failure, even after the retries,
   // renders the meditation voice-only.

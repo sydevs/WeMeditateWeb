@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { renderSeoHead } from './head-html'
 import type { SeoDocument } from './head'
 import type { SeoNode } from './schema'
-import type { Image, Meditation, Page, ResolvedLecture } from '@/types/sahajcloud'
+import type { Image, Meditation, Page } from '@/types/payload/payload-types'
+import type { LectureData } from '@/lib/content/records/lecture'
 import { lectureSeo, meditationSeo, pageSeo, resolveSeoImage, type SeoRoute } from './content-seo'
 import { enT } from '@/lib/i18n/i18n'
 import type { Track } from '@/lib/media/audio'
@@ -17,7 +18,7 @@ const SHARE_VARIANT = `${CF_BASE}/width=1024`
 /**
  * Fixtures mirror what a real read returns: an image relationship populated to the fields
  * `IMAGE_POPULATE` names (`server/sahajcloud/`) and spelled `…/<id>/public`, `knowledgePages` as
- * the `NavPage[]` `NAV_PAGE_SELECT` narrows (`types/sahajcloud.ts`), and `tags` from the
+ * the `NavPage[]` `NAV_PAGE_SELECT` narrows (`lib/content/records/page.ts`), and `tags` from the
  * `Page['tags']` enum `PAGE_SELECT` requests.
  */
 /** A populated upload, narrowed to the fields `IMAGE_POPULATE` returns. */
@@ -92,7 +93,7 @@ function songsBlock(resolvedTracks: Track[]): Page['content'] {
 }
 
 describe('resolveSeoImage', () => {
-  const urlOf = (image: unknown) => resolveSeoImage(ORIGIN, image)?.url
+  const urlOf = (image: unknown) => resolveSeoImage(ORIGIN, image as Image)?.url
 
   it('appends a large video variant to a Cloudflare image URL', () => {
     expect(urlOf({ url: `${CF_BASE}/` })).toBe(SHARE_VARIANT)
@@ -419,7 +420,7 @@ describe('meditationSeo', () => {
   })
 
   it('describes itself as an AudioObject, with its duration in ISO 8601', () => {
-    const seo = seoFor({ durationMinutes: 20, thumbnail: CF_IMAGE })
+    const seo = seoFor({ duration: 1200, thumbnail: CF_IMAGE })
     const audio = graph(seo).find((node) => node['@type'] === 'AudioObject')
 
     expect(typesIn(seo)).toContain('AudioObject')
@@ -429,10 +430,13 @@ describe('meditationSeo', () => {
     expect(audio?.thumbnailUrl).toBe(SHARE_VARIANT)
   })
 
-  it('omits the duration where SahajCloud stored none', () => {
-    expect(
-      graph(seoFor()).find((node) => node['@type'] === 'AudioObject')?.duration,
-    ).toBeUndefined()
+  it('publishes the exact duration, and none where SahajCloud stored none or 0', () => {
+    const durationOf = (overrides: Partial<Meditation> = {}) =>
+      graph(seoFor(overrides)).find((node) => node['@type'] === 'AudioObject')?.duration
+
+    expect(durationOf()).toBeUndefined()
+    expect(durationOf({ duration: 1117 })).toBe('PT18M37S')
+    expect(durationOf({ duration: 0 })).toBeUndefined()
   })
 
   it('shares its thumbnail, and the default image where it has none', () => {
@@ -578,7 +582,7 @@ describe('the robots meta every published URL carries', () => {
 })
 
 describe('lectureSeo', () => {
-  const lecture = (overrides: Partial<ResolvedLecture> = {}): ResolvedLecture => ({
+  const lecture = (overrides: Partial<LectureData> = {}): LectureData => ({
     id: 1,
     type: 'full',
     title: 'The subtle system',
@@ -591,7 +595,7 @@ describe('lectureSeo', () => {
     ...overrides,
   })
 
-  const seoFor = (overrides: Partial<ResolvedLecture> = {}) =>
+  const seoFor = (overrides: Partial<LectureData> = {}) =>
     lectureSeo({ lecture: lecture(overrides), route: route({ path: '/lectures/1' }) })
 
   /** The lecture's own media descriptor, which Unhead renders (lib/seo/head-html.ts). */
@@ -607,7 +611,7 @@ describe('lectureSeo', () => {
   })
 
   it('shares its poster, and names the same render in the video node', () => {
-    // `resolveLecture` hands back a URL, so the share variant is taken here.
+    // `toLectureData` hands back a URL, so the share variant is taken here.
     // A non-Cloudflare poster passes through untouched.
     const seo = seoFor()
 

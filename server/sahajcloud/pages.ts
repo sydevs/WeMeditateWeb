@@ -2,7 +2,8 @@
 
 import { createPayloadClient } from './payload-client'
 import { degrade, withRetry } from '@/server/error-utils'
-import type { Locale, Page, PageStatus } from '@/types/sahajcloud'
+import type { PageFields } from '@/lib/content/records/page'
+import type { Locale, PageStatus } from '@/types/sahajcloud'
 import { DOCUMENT_READ_DEPTH } from './documents'
 import { LocalizedQueryOptions, withRetryUnlessPreview } from './query'
 import { PAGE_POPULATE, PAGE_SELECT, PAGE_STATUS_SELECT } from './selects'
@@ -22,7 +23,7 @@ export async function getPageBySlug(
     preview?: boolean
     previewToken?: string
   },
-): Promise<Page | null> {
+): Promise<PageFields | null> {
   const isPreview = options.preview === true
 
   return withRetryUnlessPreview(
@@ -55,7 +56,7 @@ export async function getPageBySlug(
         return null
       }
 
-      const page = result.docs[0] as Page
+      const page: PageFields = result.docs[0]
 
       // Belt and braces for the public path: an API key cannot read drafts
       // without a live-preview credential, so this should be unreachable. Under

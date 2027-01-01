@@ -7,7 +7,9 @@
  */
 
 import { useOptionalPageContext } from '@/hooks/usePageContext'
-import type { Locale, NavPage, WebConfig } from '@/types/sahajcloud'
+import type { Locale } from '@/types/sahajcloud'
+import type { NavPage } from '@/lib/content/records/page'
+import type { WebConfig } from '@/lib/content/records/web-config'
 import { localeEndonym } from '@/lib/i18n/locale-names'
 import { documentHref } from '@/lib/urls/document-routes'
 

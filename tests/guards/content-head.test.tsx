@@ -4,7 +4,8 @@
  */
 import { describe, it, expect } from 'vitest'
 import { relative } from 'node:path'
-import type { Meditation, Page, ResolvedLecture } from '@/types/sahajcloud'
+import type { Meditation, Page } from '@/types/payload/payload-types'
+import type { LectureData } from '@/lib/content/records/lecture'
 import { lectureSeo, meditationSeo, pageSeo } from '@/lib/seo/content-seo'
 import type { SeoDocument } from '@/lib/seo/head'
 import { renderSeoHead } from '@/lib/seo/head-html'
@@ -55,7 +56,7 @@ const DOCUMENTS: [string, SeoDocument][] = [
         startTime: null,
         stopTime: null,
         subtitles: [],
-      } satisfies ResolvedLecture,
+      } satisfies LectureData,
       route: route('/lectures/1'),
     }),
   ],

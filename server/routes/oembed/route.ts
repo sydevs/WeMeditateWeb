@@ -6,8 +6,8 @@
 
 import type { Hono } from 'hono'
 import { getDocumentById, getLecture, type SahajCloudEnv } from '@/server/sahajcloud'
-import { resolveLecture } from '@/lib/content/lecture-shape'
-import { populatedImageUrl } from '@/lib/content/payload-relationships'
+import { toLectureData } from '@/lib/content/records/lecture'
+import { toMeditationData } from '@/lib/content/records/meditation'
 import { absoluteHref } from '@/lib/urls/urls'
 import { getT } from '@/lib/i18n/i18n'
 import { JSON_CACHE_CONTROL } from '@/server/cache-headers'
@@ -31,17 +31,17 @@ async function readMedia(
     const lecture = await getLecture({ id, locale })
 
     // A clip reads its title and poster from its parent, as the page does.
-    return lecture && resolveLecture(lecture)
+    return lecture && toLectureData(lecture)
   }
 
   const meditation = await getDocumentById({ collection: 'meditations', id, locale })
 
-  return (
-    meditation && {
-      title: meditation.title ?? null,
-      thumbnailUrl: populatedImageUrl(meditation.thumbnail) ?? null,
-    }
-  )
+  if (!meditation) {
+    return null
+  }
+  const { title, thumbnail } = toMeditationData(meditation)
+
+  return { title, thumbnailUrl: thumbnail?.url ?? null }
 }
 
 export function registerOEmbed(app: Hono<SahajCloudEnv>): void {

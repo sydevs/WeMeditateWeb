@@ -1,29 +1,21 @@
 import type { PageContextServer } from 'vike/types'
 import { render } from 'vike/abort'
-import type { Lecture } from '@/types/sahajcloud'
 import { getLecture } from '@/server/sahajcloud'
 import { idSchema } from '@/server/validation'
 import { loadLivePreview, previewArgs } from '@/server/live-preview'
-
-export interface LectureData {
-  /**
-   * The collection's own shape, as both sibling preview routes carry theirs. `resolveLecture`
-   * flattens it at render, which is where a streamed message has to be flattened too: `mergeData`
-   * lays unsaved fields over the document, so a view model here would take raw fields on top of
-   * itself.
-   */
-  lecture: Lecture
-}
 
 /**
  * Validate the route id and fetch the lecture. Shared by the full
  * (/lectures/:id) and embed (/lectures/:id/embed) routes so the two stay in
  * lockstep. Throws a 404 for an invalid id or a missing lecture.
+ *
+ * It answers the record, not its `LectureData`: live preview lays unsaved raw fields over what it
+ * is given, so the page converts it at render.
  */
 export async function loadLecture(
   pageContext: PageContextServer,
   options: { fallbackLocale?: false } = {},
-): Promise<LectureData> {
+) {
   const { locale, routeParams } = pageContext
 
   let id: string

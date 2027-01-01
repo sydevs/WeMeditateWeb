@@ -1,231 +1,164 @@
 import { describe, it, expect } from 'vitest'
-import { contentIndexCard, contentIndexTrack, populatedImage } from './blocks'
-
-/** A populated Cloudflare image (1600×900, about 16:9, maps to `video`). */
-const cfImage = (over: Record<string, unknown> = {}) => ({
-  id: 1,
-  url: 'https://imagedelivery.net/acct/img/',
-  alt: 'Alt text',
-  width: 1600,
-  height: 900,
-  ...over,
-})
-
-describe('populatedImage', () => {
-  it('resolves a populated image with nearest aspect ratio', () => {
-    expect(populatedImage(cfImage())).toEqual({
-      url: 'https://imagedelivery.net/acct/img/',
-      alt: 'Alt text',
-      width: 1600,
-      height: 900,
-      aspectRatio: 'video',
-    })
-  })
-
-  it('returns null for a bare id or an image with no url', () => {
-    expect(populatedImage(42)).toBeNull()
-    expect(populatedImage(cfImage({ url: '' }))).toBeNull()
-    expect(populatedImage(null)).toBeNull()
-  })
-
-  it('carries a credit trimmed, and none for the "" SahajCloud stores when unset', () => {
-    expect(populatedImage(cfImage({ credit: 'Ma Lin, 13th century ' }))?.credit).toBe(
-      'Ma Lin, 13th century',
-    )
-    expect(populatedImage(cfImage({ credit: '' }))?.credit).toBeUndefined()
-    expect(populatedImage(cfImage({ credit: null }))?.credit).toBeUndefined()
-  })
-})
+import {
+  contentIndexCard,
+  lectureChoiceFacets,
+  pageTagFacets,
+  relatedCards,
+  type PageTag,
+} from './blocks'
 
 describe('contentIndexCard', () => {
-  it('routes pages by their nested path and meditations by id', () => {
-    expect(
-      contentIndexCard(
-        { id: 2, slug: 'guide', path: 'learn/guide', title: 'Guide', meta: { image: cfImage() } },
-        'pages',
-      ),
-    ).toMatchObject({ href: '/learn/guide', playButton: false })
-
-    expect(
-      contentIndexCard({ id: 5, title: 'Med', thumbnail: cfImage() }, 'meditations'),
-    ).toMatchObject({ href: '/meditations/5', playButton: true })
+  it('keeps the link its caller supplies, with no play button unless asked for one', () => {
+    expect(contentIndexCard({ id: 2, title: 'Guide' }, { href: '/learn/guide' })).toMatchObject({
+      href: '/learn/guide',
+      playButton: false,
+    })
+    expect(contentIndexCard({ id: 2, title: 'Guide' }, { href: null })).toBeNull()
   })
 
   it('drops a document with no title, which would render a link with no words', () => {
     // WCAG 2.1 SC 2.4.4: a link nothing can announce. `Meditations.title` is a virtual upstream
     // fallback that can be null, and `pages.title` is an editor's field.
-    expect(
-      contentIndexCard({ id: 5, title: null, label: 'morning-med-5' }, 'meditations'),
-    ).toBeNull()
-    expect(contentIndexCard({ id: 2, slug: 'x', path: 'x', title: '' }, 'pages')).toBeNull()
+    const untitled = { id: 5, title: null, label: 'morning-med-5' }
+
+    expect(contentIndexCard(untitled, { href: '/meditations/5' })).toBeNull()
+    expect(contentIndexCard({ id: 2, title: '' }, { href: '/x' })).toBeNull()
   })
 
-  it('routes lectures by id (/lectures/:id)', () => {
+  it('draws the image its caller supplies, falling back to the title for its words', () => {
+    const doc = { id: 7, title: 'Lecture' }
+
     expect(
-      contentIndexCard({ id: 7, title: 'Lecture', thumbnail: cfImage() }, 'lectures'),
-    ).toMatchObject({ href: '/lectures/7', playButton: false })
-  })
-
-  it('uses the /for-audience feed thumbnailUrl string when there is no thumbnail relationship', () => {
-    const card = contentIndexCard(
-      { id: 7, title: 'Lecture', thumbnailUrl: 'https://img.example/mq.jpg' },
-      'lectures',
-    )
-
-    expect(card).toMatchObject({
-      href: '/lectures/7',
-      thumbnailSrc: 'https://img.example/mq.jpg',
+      contentIndexCard(doc, {
+        href: '/lectures/7',
+        image: {
+          url: 'https://imagedelivery.net/acct/img/',
+          alt: 'Alt text',
+          aspectRatio: 'video',
+        },
+      }),
+    ).toMatchObject({
+      thumbnailSrc: 'https://imagedelivery.net/acct/img/',
+      thumbnailAlt: 'Alt text',
+      aspectRatio: 'video',
     })
+    expect(
+      contentIndexCard(doc, { href: '/lectures/7', image: { url: 'https://img.example/mq.jpg' } }),
+    ).toMatchObject({ thumbnailSrc: 'https://img.example/mq.jpg', thumbnailAlt: 'Lecture' })
+    expect(contentIndexCard(doc, { href: '/lectures/7', image: null })?.thumbnailSrc).toBe('')
   })
 
-  it('returns null when the doc has no id', () => {
-    expect(contentIndexCard({ title: 'x' }, 'pages')).toBeNull()
-  })
+  it('carries the facets and play button its caller supplies, and omits absent tags', () => {
+    const doc = { id: 2, slug: 'guide', path: 'guide', title: 'Guide' }
 
-  it('attaches page-tag facets with display labels, omitting unknown tags', () => {
-    const card = contentIndexCard(
-      {
-        id: 2,
-        slug: 'guide',
-        path: 'guide',
-        title: 'Guide',
-        tags: ['wisdom', 'technique', 'bogus'],
-      },
-      'pages',
-      { wisdom: 'Wisdom', technique: 'Technique' },
-    )
-
-    expect(card?.tags).toEqual([
-      { id: 'wisdom', label: 'Wisdom' },
-      { id: 'technique', label: 'Technique' },
-    ])
-  })
-
-  it('falls back to the enum value when a page-tag label is missing', () => {
-    // A SahajCloud gap must show the identifier, not an empty pill.
-    const card = contentIndexCard(
-      { id: 2, slug: 'guide', path: 'guide', title: 'Guide', tags: ['wisdom'] },
-      'pages',
-    )
-
-    expect(card?.tags).toEqual([{ id: 'wisdom', label: 'wisdom' }])
-  })
-
-  it('labels page-tag facets from SahajCloud, in the page locale', () => {
-    const card = contentIndexCard(
-      { id: 2, slug: 'guide', path: 'guide', title: 'Guide', tags: ['wisdom'] },
-      'pages',
-      {
-        wisdom: 'Sagesse',
-      },
-    )
-
-    expect(card?.tags).toEqual([{ id: 'wisdom', label: 'Sagesse' }])
-  })
-
-  it('attaches lecture facets from populated user-choices (dropping bare ids / empty titles)', () => {
-    const card = contentIndexCard(
-      {
-        id: 7,
-        title: 'Lecture',
-        userChoices: [{ id: 3, title: 'Calm' }, 99, { id: 4, title: '' }],
-      },
-      'lectures',
-    )
-
-    expect(card?.tags).toEqual([{ id: '3', label: 'Calm' }])
-  })
-
-  it('omits tags entirely when none resolve', () => {
-    const card = contentIndexCard({ id: 2, slug: 'guide', path: 'guide', title: 'Guide' }, 'pages')
-
-    expect(card?.tags).toBeUndefined()
+    expect(
+      contentIndexCard(doc, { href: '/guide', tags: [{ id: 'wisdom', label: 'Wisdom' }] })?.tags,
+    ).toEqual([{ id: 'wisdom', label: 'Wisdom' }])
+    expect(contentIndexCard(doc, { href: '/guide' })?.tags).toBeUndefined()
   })
 })
 
-describe('contentIndexTrack', () => {
-  const album = (over: Record<string, unknown> = {}) => ({
-    id: 1,
-    artist: 'Nightingale',
-    artistUrl: 'https://example.com/artist',
-    artwork: cfImage(),
-    ...over,
-  })
+describe('pageTagFacets', () => {
+  /** One SahajCloud added after `pnpm types:cms` last ran. */
+  const unknownTag = 'bogus' as PageTag
 
-  it('maps a song doc to a playable Track (stored duration, tags as id/label facets)', () => {
-    const track = contentIndexTrack({
-      id: 10,
-      title: 'Raga',
-      url: 'https://cdn/audio.mp3',
-      duration: 212,
-      album: album(),
-      tags: [
-        { id: 1, slug: 'strings', title: 'Strings' },
-        42,
-        { id: 2, slug: 'vocal', title: 'Vocal' },
-      ],
-    })
-
-    expect(track).toEqual({
-      url: 'https://cdn/audio.mp3',
-      title: 'Raga',
-      credit: 'Nightingale',
-      creditURL: 'https://example.com/artist',
-      thumbnailURL: 'https://imagedelivery.net/acct/img/',
-      duration: 212,
-      tags: [
-        { id: 'strings', label: 'Strings' },
-        { id: 'vocal', label: 'Vocal' },
-      ],
-    })
-  })
-
-  it('falls back to 0 for a song SahajCloud stores no length for', () => {
-    // `0` is what Playlist reads as "unknown" and prints nothing for.
-    // SahajCloud stores null for a song whose audio it could not measure.
-    const song = { id: 10, title: 'Raga', url: 'https://cdn/audio.mp3' }
-
-    expect(contentIndexTrack({ ...song, duration: null })?.duration).toBe(0)
-  })
-
-  it('labels a song tag from its SahajCloud title, falling back to the slug', () => {
-    // The label used to be title-cased from the slug, which only ever
-    // produced English. An untitled tag now shows its slug instead.
-    const track = contentIndexTrack({
-      id: 10,
-      title: 'Raga',
-      url: 'https://cdn/audio.mp3',
-      tags: [
-        { id: 1, slug: 'wind-instruments', title: 'Instruments à vent' },
-        { id: 2, slug: 'vocal' },
-      ],
-    })
-
-    expect(track?.tags).toEqual([
-      { id: 'wind-instruments', label: 'Instruments à vent' },
-      { id: 'vocal', label: 'vocal' },
+  it('labels each known page tag from SahajCloud, omitting a tag this build has no key for', () => {
+    expect(pageTagFacets(['wisdom', 'technique', unknownTag], { wisdom: 'Sagesse' })).toEqual([
+      { id: 'wisdom', label: 'Sagesse' },
+      // A label the caller did not supply shows the identifier, not an empty pill.
+      { id: 'technique', label: 'technique' },
     ])
   })
 
-  it('returns null for a song with no playable url', () => {
-    expect(contentIndexTrack({ id: 10, title: 'Raga', album: album() })).toBeNull()
+  it('omits the field entirely when the page carries no tag', () => {
+    expect(pageTagFacets(undefined)).toBeUndefined()
+    expect(pageTagFacets([unknownTag])).toBeUndefined()
+  })
+})
+
+describe('lectureChoiceFacets', () => {
+  it('keeps a choice with a title, and drops one without', () => {
+    expect(
+      lectureChoiceFacets({
+        userChoices: [
+          { id: 3, title: 'Calm' },
+          { id: 99, title: null },
+          { id: 4, title: '' },
+        ],
+      }),
+    ).toEqual([{ id: '3', label: 'Calm' }])
   })
 
-  it('degrades gracefully when the album is a bare id (no credit/artwork)', () => {
-    const track = contentIndexTrack({ id: 10, title: 'Raga', url: 'https://cdn/a.mp3', album: 5 })
+  it('omits the field entirely when no choice has a title', () => {
+    expect(lectureChoiceFacets({ userChoices: [] })).toBeUndefined()
+    expect(lectureChoiceFacets({ userChoices: [{ id: 99, title: null }] })).toBeUndefined()
+  })
+})
 
-    expect(track).toMatchObject({ credit: '', creditURL: '', thumbnailURL: '', tags: [] })
+describe('relatedCards for meditations', () => {
+  it('maps to grid cards linking to the full meditation route with a play button', () => {
+    const cards = relatedCards('meditations', [
+      {
+        id: 141,
+        title: 'Meditation for Vishuddhi',
+        durationMinutes: 19,
+        thumbnailUrl: 'https://imagedelivery.net/acct/abc/public',
+      },
+    ])
+
+    expect(cards).toEqual([
+      {
+        id: 141,
+        title: 'Meditation for Vishuddhi',
+        href: '/meditations/141',
+        thumbnailSrc: 'https://imagedelivery.net/acct/abc/public',
+        thumbnailAlt: 'Meditation for Vishuddhi',
+        aspectRatio: 'video',
+        playButton: true,
+        durationMinutes: 19,
+      },
+    ])
   })
 
-  it("falls back to the song's own thumbnailURL when the album has no artwork", () => {
-    const track = contentIndexTrack({
-      id: 10,
-      title: 'Raga',
-      url: 'https://cdn/a.mp3',
-      album: { id: 1, artist: 'Nightingale', artwork: 99 }, // artwork unpopulated (bare id)
-      thumbnailURL: 'https://cdn/song-thumb.jpg',
-    })
+  it('omits a sub-1-minute duration badge (no "0 min")', () => {
+    const [card] = relatedCards('meditations', [
+      { id: 1, title: 'T', durationMinutes: 0, thumbnailUrl: 'https://x/y/public' },
+    ])
 
-    expect(track?.thumbnailURL).toBe('https://cdn/song-thumb.jpg')
+    expect(card.durationMinutes).toBeUndefined()
+  })
+})
+
+describe('relatedCards for lectures', () => {
+  it('maps to grid cards linking to the full lecture route', () => {
+    const cards = relatedCards('lectures', [
+      {
+        id: 150,
+        title: 'Truth Has to Be Experienced',
+        durationMinutes: 16,
+        thumbnailUrl: 'https://img.youtube.com/vi/abc/mqdefault.jpg',
+      },
+    ])
+
+    expect(cards).toEqual([
+      {
+        id: 150,
+        title: 'Truth Has to Be Experienced',
+        href: '/lectures/150',
+        thumbnailSrc: 'https://img.youtube.com/vi/abc/mqdefault.jpg',
+        thumbnailAlt: 'Truth Has to Be Experienced',
+        aspectRatio: 'video',
+        playButton: true,
+        durationMinutes: 16,
+      },
+    ])
+  })
+
+  it('omits the duration badge when the clip length is unknown (0)', () => {
+    const [card] = relatedCards('lectures', [
+      { id: 2, title: 'L', durationMinutes: 0, thumbnailUrl: 'https://img/y.jpg' },
+    ])
+
+    expect(card.durationMinutes).toBeUndefined()
   })
 })

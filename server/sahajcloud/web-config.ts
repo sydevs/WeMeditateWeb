@@ -2,7 +2,9 @@
 
 import { createPayloadClient } from './payload-client'
 import { warnOnce } from '@/server/error-utils'
-import type { Locale, NavPage, WebConfig } from '@/types/sahajcloud'
+import type { Locale } from '@/types/sahajcloud'
+import type { NavPage } from '@/lib/content/records/page'
+import type { WebConfig } from '@/lib/content/records/web-config'
 import { offeredLocales } from '@/lib/i18n/locales'
 import { withRetryUnlessPreview } from './query'
 import { WEB_CONFIG_POPULATE, WEB_CONFIG_SELECT } from './selects'
@@ -89,7 +91,7 @@ export async function getWebConfig(options: { locale?: Locale } = {}): Promise<W
     }
 
     return {
-      ...config,
+      audiences: config.audiences,
       availableLocales: offeredLocales(config.availableLocales),
       // A bare id is an unpublished home page, logged above. Passed through it
       // would render `/` blank with a 200; `null` lets the route redirect to English, or 404 there.
@@ -99,6 +101,6 @@ export async function getWebConfig(options: { locale?: Locale } = {}): Promise<W
       classPages: classPages.published,
       knowledgePages: knowledgePages.published,
       infoPages: infoPages.published,
-    } as WebConfig
+    }
   })
 }
