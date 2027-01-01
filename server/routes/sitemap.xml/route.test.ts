@@ -321,7 +321,7 @@ describe('/sitemap.xml', () => {
     // address that language answers 200 at. Listing the bare English one for a French recording
     // hands a crawler a 302, and listing `/it/…` for a language the site does not offer hands it
     // a 404 (`server/site-context.ts`).
-    it('lists a recording in an offered language at that language\'s address', async () => {
+    it("lists a recording in an offered language at that language's address", async () => {
       stubConfig({ availableLocales: ['en', 'fr'] })
       stubCollections({ meditations: [{ id: 142, locale: 'fr', updatedAt: null }] })
 
