@@ -15,8 +15,8 @@ import { lineAt, parse, readSource, repoRoot, sourceFiles, walk } from './_sourc
 const ATLAS_READS = 'server/sahajcloud/atlas.ts'
 
 /**
- * The readers themselves, where the only call is one forwarding its caller's key. Nothing there
- * can name a service: the second test holds that the key is spelled in the atlas reads alone.
+ * The readers themselves, where the only call forwards its own caller's options. Nothing there can
+ * name a service: the second test holds that the key is spelled in the atlas reads alone.
  */
 const READERS = 'server/sahajcloud/fetch.ts'
 
@@ -30,15 +30,19 @@ function calleeName(expression: ts.Expression): string {
   return ''
 }
 
-/** Whether this call names a key: an `apiKey` in the options object every reader takes last. */
+/**
+ * Whether this call may name a key — an `apiKey` in the options object every reader takes last.
+ *
+ * ⚠ Options the guard cannot read count as naming one. Matching only a literal would let a call
+ * passing a prepared object through a variable hand the atlas key to a content read unseen.
+ */
 function passesAKey(node: ts.CallExpression): boolean {
   const options = node.arguments[3]
 
-  return (
-    !!options &&
-    ts.isObjectLiteralExpression(options) &&
-    options.properties.some((property) => property.name?.getText() === 'apiKey')
-  )
+  if (!options) return false
+  if (!ts.isObjectLiteralExpression(options)) return true
+
+  return options.properties.some((property) => property.name?.getText() === 'apiKey')
 }
 
 /** Every `sahajCloudFetch*` call that passes a key, as `<path>:<line>`. */
