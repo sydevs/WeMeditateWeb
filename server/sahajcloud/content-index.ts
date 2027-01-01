@@ -57,17 +57,12 @@ type ResolvedFields = Pick<
   'resolvedItems' | 'resolvedTracks' | 'resolvedChoices'
 >
 
-/** The documents of an SDK list read, which types `docs` as optional. */
-async function findDocs<T>(find: Promise<{ docs?: T[] }>): Promise<T[]> {
-  return (await find).docs ?? []
-}
-
 /** One block's documents, or `[]` with a report where the read failed. */
 function readDocs<T>(
   type: ContentIndexBlockFields['type'],
-  read: () => Promise<T[]>,
+  read: () => Promise<{ docs?: T[] }>,
 ): Promise<T[]> {
-  return degrade(() => withRetry(read, { reportFailure: false }), {
+  return degrade(() => withRetry(async () => (await read()).docs ?? [], { reportFailure: false }), {
     source: 'resolveContentIndexBlocks',
     message: 'content-index read failed; rendering the list empty',
     // The block type, not the page: every page with this type shares one event per kind of failure.
@@ -92,14 +87,12 @@ async function resolveList(
   switch (type) {
     case 'pages': {
       const docs = await readDocs(type, () =>
-        findDocs(
-          createPayloadClient().find({
-            collection: 'pages',
-            ...list,
-            depth: 1,
-            select: PAGE_INDEX_SELECT,
-          }),
-        ),
+        createPayloadClient().find({
+          collection: 'pages',
+          ...list,
+          depth: 1,
+          select: PAGE_INDEX_SELECT,
+        }),
       )
 
       return {
@@ -121,13 +114,13 @@ async function resolveList(
 
       // `/for-audience` is a custom endpoint answering a fixed shape: it takes no `select`, so
       // its rows are checked row by row instead.
-      const docs = await readDocs(type, () =>
-        sahajCloudFetchList(
+      const docs = await readDocs(type, async () => ({
+        docs: await sahajCloudFetchList(
           `${apiEndpoint}&audiences=${audienceIds.join(',')}&locale=${locale}`,
           'resolveContentIndexBlocks(lectures)',
           lectureFeedCardSchema,
         ),
-      )
+      }))
 
       return {
         resolvedItems: docs.flatMap(
@@ -142,16 +135,14 @@ async function resolveList(
 
     case 'songs': {
       const docs = await readDocs(type, () =>
-        findDocs(
-          createPayloadClient().find({
-            collection: 'songs',
-            ...list,
-            // Song to album to artwork.
-            depth: 2,
-            select: SONG_INDEX_SELECT,
-            populate: SONG_INDEX_POPULATE,
-          }),
-        ),
+        createPayloadClient().find({
+          collection: 'songs',
+          ...list,
+          // Song to album to artwork.
+          depth: 2,
+          select: SONG_INDEX_SELECT,
+          populate: SONG_INDEX_POPULATE,
+        }),
       )
 
       return { resolvedTracks: docs.flatMap((doc) => contentIndexTrack(doc) ?? []) }
@@ -162,14 +153,12 @@ async function resolveList(
     case 'meditations':
     case 'user-choices': {
       const docs = await readDocs(type, () =>
-        findDocs(
-          createPayloadClient().find({
-            collection: 'user-choices',
-            ...list,
-            depth: 0,
-            select: USER_CHOICE_INDEX_SELECT,
-          }),
-        ),
+        createPayloadClient().find({
+          collection: 'user-choices',
+          ...list,
+          depth: 0,
+          select: USER_CHOICE_INDEX_SELECT,
+        }),
       )
 
       return type === 'meditations'
