@@ -189,7 +189,8 @@ These apply whether or not the matching rule or skill is loaded.
   the newest published one.** Its semantics are the producer's rather than a standard's: it merges
   a `postMessage` SahajCloud mints, and a caret would let a fresh resolve carry the transport
   ahead of the CMS (#222 did; #248 restored the pin). Move it when SahajCloud moves, in one bump
-  with the rest of the `@payloadcms/*` family, and **move `.node-version` too where the new
+  with the rest of the `@payloadcms/*` family and `qs-esm`, which must stay the copy the SDK
+  resolves, and **move `.node-version` too where the new
   `engines` floor demands it**. `tests/guards/payload-pins.test.ts` holds the pin and the family,
   never which version, and SahajAtlasWeb's `docs/rules/data-layer.md` states the same rule for the
   other consumer.

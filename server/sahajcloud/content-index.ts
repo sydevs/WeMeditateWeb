@@ -4,7 +4,7 @@
  * SahajCloud publishes the list on the block as `apiEndpoint`, a path and query it computes from
  * the editor's filters. For every type but lectures that query is an ordinary collection read, so
  * the SDK makes it, with this site's own `select`. Anything that cannot be resolved — an unknown
- * type, a failed read, lectures with no audiences — leaves an empty list, never a broken page.
+ * type, a failed read, lectures with no audiences — leaves the list empty or absent, never a broken page.
  */
 
 import { tryGetContext } from 'hono/context-storage'
@@ -47,7 +47,7 @@ type PayloadClient = ReturnType<typeof createPayloadClient>
 
 type ListQuery = Pick<Parameters<PayloadClient['find']>[0], 'where' | 'sort'>
 
-/** What a block's list attaches to its fields: exactly one of the `resolved*` lists. */
+/** What a block's list attaches to its fields: at most one of the `resolved*` lists. */
 type ResolvedFields = Pick<
   ContentIndexBlockFields,
   'resolvedItems' | 'resolvedTracks' | 'resolvedChoices'
@@ -56,9 +56,9 @@ type ResolvedFields = Pick<
 /** One block's documents, or `[]` with a report where the read failed. */
 function readDocs<T>(
   type: ContentIndexBlockFields['type'],
-  read: () => Promise<{ docs: T[] }>,
+  read: () => Promise<{ docs?: T[] }>,
 ): Promise<T[]> {
-  return degrade(() => withRetry(async () => (await read()).docs, { reportFailure: false }), {
+  return degrade(() => withRetry(async () => (await read()).docs ?? [], { reportFailure: false }), {
     source: 'resolveContentIndexBlocks',
     message: 'content-index read failed; rendering the list empty',
     // The block type, not the page: every page with this type shares one event per kind of failure.
@@ -104,7 +104,7 @@ async function resolveList(
 
       // `/for-audience` is a custom endpoint answering a fixed shape: it takes no `select`.
       const docs = await readDocs(type, () =>
-        sahajCloudFetch<{ docs: Record<string, unknown>[] }>(
+        sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
           `${apiEndpoint}&audiences=${audienceIds.join(',')}&locale=${locale}`,
           'resolveContentIndexBlocks(lectures)',
         ),

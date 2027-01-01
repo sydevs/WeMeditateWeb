@@ -223,7 +223,7 @@ describe('resolveContentIndexBlocks, per type', () => {
       forgetReportedWarnings()
       fetchSpy.mockClear().mockResolvedValue(errorResponse(404))
 
-      expect((await resolve(block)).resolvedItems ?? []).toEqual([])
+      expect((await resolve(block)).resolvedItems).toEqual([])
       // A 4xx is an answer, not an outage: retrying it spends the ladder for nothing.
       expect(fetchSpy).toHaveBeenCalledTimes(1)
     } finally {
@@ -238,7 +238,7 @@ describe('resolveContentIndexBlocks, per type', () => {
 
     const { resolvedItems: items } = await resolve(
       { type: 'lectures', limit: 100, apiEndpoint: '/api/lectures/for-audience?limit=100' },
-      { audiences: [1, { id: 2 } as never] },
+      { locale: 'fr', audiences: [1, { id: 2 } as never] },
     )
 
     expect(items?.[0].href).toBe('/lectures/3')
@@ -247,6 +247,22 @@ describe('resolveContentIndexBlocks, per type', () => {
 
     expect(url).toContain('audiences=1,2')
     expect(url).toContain('limit=100')
+    expect(url).toContain('locale=fr')
+  })
+
+  it('renders the page with an empty list when a 200 answer carries no docs', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({}),
+    } as never)
+
+    const { resolvedItems } = await resolve(
+      { type: 'lectures', limit: 100, apiEndpoint: '/api/lectures/for-audience?limit=100' },
+      { audiences: [1] },
+    )
+
+    expect(resolvedItems).toEqual([])
   })
 
   it('degrades to [] on a non-200 (e.g. a malformed endpoint), reporting once per isolate', async () => {
@@ -259,8 +275,8 @@ describe('resolveContentIndexBlocks, per type', () => {
       apiEndpoint: '/api/lectures/for-audience?limit=100',
     }
 
-    expect((await resolve(block, { audiences: [1] })).resolvedItems ?? []).toEqual([])
-    expect((await resolve(block, { audiences: [1] })).resolvedItems ?? []).toEqual([])
+    expect((await resolve(block, { audiences: [1] })).resolvedItems).toEqual([])
+    expect((await resolve(block, { audiences: [1] })).resolvedItems).toEqual([])
 
     // This read runs per render and nothing caches it, so an upstream failure
     // that stands must not bill one Sentry event per page view.
@@ -288,7 +304,7 @@ describe('resolveContentIndexBlocks, per type', () => {
     expect(warn).toHaveBeenCalledTimes(2)
   })
 
-  it('degrades to [] without fetching when a lectures block has no audiences', async () => {
+  it('attaches no list, without fetching, when a lectures block has no audiences', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
 
     const { resolvedItems: items } = await resolve({
@@ -301,11 +317,11 @@ describe('resolveContentIndexBlocks, per type', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('returns [] when the block has no apiEndpoint', async () => {
-    expect((await resolve({ type: 'pages', limit: 10 }, {})).resolvedItems ?? []).toEqual([])
+  it('attaches no list when the block has no apiEndpoint', async () => {
+    expect((await resolve({ type: 'pages', limit: 10 })).resolvedItems).toBeUndefined()
   })
 
-  it('degrades to [], once per type, on a type SahajCloud publishes and this build cannot query', async () => {
+  it('attaches no list, reporting once per type, on a type SahajCloud publishes and this build cannot query', async () => {
     vi.mocked(Sentry.captureMessage).mockClear()
 
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
@@ -315,8 +331,8 @@ describe('resolveContentIndexBlocks, per type', () => {
       apiEndpoint: '/api/something-newer?limit=10',
     } as unknown as ContentIndexBlockFields
 
-    expect((await resolve(block)).resolvedItems ?? []).toEqual([])
-    expect((await resolve(block)).resolvedItems ?? []).toEqual([])
+    expect((await resolve(block)).resolvedItems).toBeUndefined()
+    expect((await resolve(block)).resolvedItems).toBeUndefined()
     expect(fetchSpy).not.toHaveBeenCalled()
 
     // Once per isolate per type: a type nobody has shipped stands until someone

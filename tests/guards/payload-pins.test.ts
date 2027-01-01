@@ -43,4 +43,13 @@ describe('the @payloadcms pins', () => {
 
     expect(resolved).toEqual([dependencies['@payloadcms/live-preview']])
   })
+
+  // `server/sahajcloud/content-index.ts` parses a query that the SDK then writes back out.
+  it('pins qs-esm at the one copy the SDK resolves', () => {
+    const resolved = [
+      ...new Set([...lockfile.matchAll(/^ {2}qs-esm@(\d+\.\d+\.\d+)/gm)].map((m) => m[1])),
+    ]
+
+    expect(resolved).toEqual([dependencies['qs-esm']])
+  })
 })

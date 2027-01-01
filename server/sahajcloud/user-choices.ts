@@ -17,7 +17,7 @@ import type { USER_CHOICE_INDEX_SELECT } from './selects'
 const WARN_SOURCE = 'resolveUserChoices'
 
 /** A choice as the block's list read answers it. */
-export type IndexedChoice = Pick<UserChoice, 'id' | keyof typeof USER_CHOICE_INDEX_SELECT>
+type IndexedChoice = Pick<UserChoice, 'id' | keyof typeof USER_CHOICE_INDEX_SELECT>
 
 /**
  * The choice field holding the meditation for each time of day.
