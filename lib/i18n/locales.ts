@@ -48,8 +48,7 @@ export const DEFAULT_LOCALE: Locale = 'en'
 /**
  * The locales the site offers, from the list `wm-web-config` stores. English is always one, which
  * SahajCloud requires of any list it saves; only an unconfigured global lacks it. An address with
- * no translation redirects there, and `loadSiteContext` 404s any locale outside this set, unless
- * the route passes `everyLocale`.
+ * no translation redirects there.
  */
 export function offeredLocales(stored: readonly string[] | null | undefined): Locale[] {
   const known = (stored ?? []).filter(isLocale)
