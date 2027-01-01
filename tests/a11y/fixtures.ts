@@ -10,8 +10,9 @@
  * `components/organisms/RichText/RichText.tsx` reads.
  */
 
-import type { AtlasSeoResponse } from '@/types/atlas'
-import type { Lecture, Meditation, Page, WebConfig } from '@/types/sahajcloud'
+import type { AtlasSeoResponse } from '@/lib/atlas/responses'
+import type { Lecture, Meditation, Page } from '@/types/payload/payload-types'
+import type { WebConfig } from '@/lib/content/records/web-config'
 
 const IMAGE = {
   url: 'https://imagedelivery.net/acct/fixture-image/public',
@@ -130,8 +131,8 @@ export const articlePage = contentPage(
  * page really carries, with its list resolved as `server/sahajcloud/content-index.ts`
  * hands it over.
  *
- * **Pre-mortem.** The track shape is `contentIndexTrack`'s in
- * `lib/content/blocks.ts`.
+ * **Pre-mortem.** The track shape is `toTrack`'s in
+ * `lib/content/records/song.ts`.
  */
 export const musicPage = contentPage('music-for-meditation', 'Music for Meditation', [
   block('content-index', {
@@ -154,7 +155,7 @@ export const meditation = {
   id: 105,
   title: 'Letting The Day Settle',
   url: 'https://example.invalid/audio/105.mp3',
-  durationMinutes: 12,
+  duration: 720,
   thumbnail: IMAGE,
   frames: null,
 } as unknown as Meditation
@@ -163,8 +164,8 @@ export const meditation = {
  * The raw lecture both lecture routes carry, as a SahajCloud read returns one.
  *
  * **Pre-mortem.** Checked against `LECTURE_SELECT` in
- * `server/sahajcloud/` and `parseLectureMetadata` in
- * `lib/content/lecture-shape.ts`.
+ * `server/sahajcloud/` and `toLectureData` in
+ * `lib/content/records/lecture.ts`.
  */
 export const lecture = {
   id: 42,
@@ -180,23 +181,19 @@ export const lecture = {
 /**
  * `/map`'s landing document — the body a crawler reads before the widget mounts.
  *
- * **Pre-mortem.** `AtlasContent` dispatches on `type`, not on a `kind` field,
- * and the `root` variant carries `id: null` and a `content.paragraphs` list.
- * Checked against the `AtlasSeoResponse` union in `types/atlas.ts` and
- * the switch in `pages/map/_components/AtlasContent.tsx` — an unrecognised
- * discriminator renders nothing at all, which is how this fixture first served
- * a `/map` with no heading.
+ * **Pre-mortem.** `AtlasContent` dispatches on `type`, not on a `kind` field, and the `root`
+ * variant carries a `content.paragraphs` list. Checked against the `atlasSeoSchema` union in
+ * `lib/atlas/responses.ts` and the switch in `pages/map/_components/AtlasContent.tsx` — an
+ * unrecognised discriminator renders nothing at all, which is how this fixture first served a
+ * `/map` with no heading.
  */
 export const atlasSeo: AtlasSeoResponse = {
   type: 'root',
-  id: null,
-  route: '/',
-  locale: 'en',
   title: 'Find a free meditation class near you',
   description: 'Classes run by volunteers, everywhere.',
   canonical: 'https://wemeditate.com/map',
   alternates: [],
-  openGraph: { 'og:image': IMAGE.url } as AtlasSeoResponse['openGraph'],
+  openGraph: { 'og:image': IMAGE.url },
   jsonLd: '{}',
   breadcrumbs: [],
   content: {

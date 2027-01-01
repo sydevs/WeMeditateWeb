@@ -8,7 +8,7 @@
  */
 import { expect } from 'vitest'
 import { JSDOM } from 'jsdom'
-import { type Locale } from '@/types/sahajcloud'
+import type { Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE, offeredLocales } from '@/lib/i18n/locales'
 import { ErrorType } from '@/lib/errors/error-type'
 

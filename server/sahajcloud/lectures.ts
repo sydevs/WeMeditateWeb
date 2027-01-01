@@ -1,15 +1,14 @@
-/** Reads one lecture, resolved to the view model the player renders. */
+/** Reads one lecture, and reports a clip that has nothing to play. */
 
-import { resolveLecture } from '@/lib/content/lecture-shape'
+import { toLectureData, type LectureFields } from '@/lib/content/records/lecture'
 import { warnOnce } from '@/server/error-utils'
-import type { Lecture } from '@/types/sahajcloud'
 import { getDocumentById } from './documents'
 import type { LocalizedQueryOptions } from './query'
 
 /**
  * Gets a lecture by ID.
  *
- * Returns the collection's own shape, which `resolveLecture` flattens at
+ * Returns the collection's own shape, which `toLectureData` flattens at
  * render — on the server and, under live preview, again per streamed message.
  * A clip inherits its playback source (HLS URL, duration, base subtitles,
  * thumbnail fallback) from its parent `fullLecture`, populated at depth 2
@@ -28,23 +27,23 @@ export async function getLecture(
     preview?: boolean
     previewToken?: string
   },
-): Promise<Lecture | null> {
+): Promise<LectureFields | null> {
   const lecture = await getDocumentById({ collection: 'lectures', ...options })
 
   if (!lecture) return null
 
-  const resolved = resolveLecture(lecture)
+  const data = toLectureData(lecture)
 
   // A clip with no resolvable HLS source means its parent `fullLecture` returned unpopulated — a
   // bare id, so unpublished or trashed — or has not synced its Nirmala Vidya metadata. The
   // template degrades to an error state, and the gap is reported (server/AGENTS.md) so it stays
   // visible.
-  if (!options.preview && resolved.type === 'clip' && !resolved.hlsUrl) {
+  if (!options.preview && data.type === 'clip' && !data.hlsUrl) {
     // The gap stands until an editor fixes the parent, and this runs per
     // render. The locale is the first render's in this isolate, not the only one.
-    warnOnce(String(resolved.id), 'Lecture clip has an unresolved parent (no HLS source)', {
+    warnOnce(String(data.id), 'Lecture clip has an unresolved parent (no HLS source)', {
       source: 'getLecture',
-      extra: { lectureId: resolved.id, locale: options.locale ?? null },
+      extra: { lectureId: data.id, locale: options.locale ?? null },
     })
   }
 

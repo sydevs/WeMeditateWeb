@@ -1,7 +1,7 @@
 import { useData } from 'vike-react/useData'
 import type { LectureEmbedPageData } from './+data'
 import { LecturePlayer } from '@/components/templates'
-import { resolveLecture } from '@/lib/content/lecture-shape'
+import { toLectureData } from '@/lib/content/records/lecture'
 
 /**
  * Lecture embed page (/lectures/:id/embed) — designed for iframe embedding.
@@ -16,5 +16,5 @@ import { resolveLecture } from '@/lib/content/lecture-shape'
 export function Page() {
   const { lecture } = useData<LectureEmbedPageData>()
 
-  return <LecturePlayer lecture={resolveLecture(lecture)} posterSizes="100vw" />
+  return <LecturePlayer lecture={toLectureData(lecture)} posterSizes="100vw" />
 }

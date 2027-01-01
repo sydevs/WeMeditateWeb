@@ -5,14 +5,21 @@
  * publish state.
  */
 
-/** Narrows a relationship field to its populated document, not a bare id. */
-export function isPopulated<T extends object = Record<string, unknown>>(
-  value: unknown,
-): value is T {
-  return typeof value === 'object' && value !== null
-}
+/**
+ * A relationship as a read answers it: `Fields`, which that read's `populate` names, or a bare id
+ * where the document is unpublished.
+ */
+export type Relation<Fields> = number | Fields | null
 
-/** Resolves a populated Image relationship to its URL, or undefined if unpopulated. */
-export function populatedImageUrl(image: unknown): string | undefined {
-  return isPopulated(image) && typeof image.url === 'string' ? image.url : undefined
+/**
+ * Narrows a relationship field to its populated document, not a bare id. A typed field needs no
+ * type argument: the document's type is the field's own. Only a value of type `unknown`, such as a
+ * rich-text node's, takes one.
+ */
+export function isPopulated<T extends object>(
+  value: T | number | string | null | undefined,
+): value is T
+export function isPopulated<T extends object = Record<string, unknown>>(value: unknown): value is T
+export function isPopulated(value: unknown): boolean {
+  return typeof value === 'object' && value !== null
 }

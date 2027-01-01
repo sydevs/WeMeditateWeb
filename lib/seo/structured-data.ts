@@ -11,7 +11,7 @@
  * An ISO 8601 duration, as schema.org's `duration` expects.
  *
  * Whole minutes render as `PT20M` rather than `PT1200S`: both are valid, and
- * the first is what a meditation's own `durationMinutes` means.
+ * the first is shorter.
  */
 export function isoDuration(seconds: number): string | null {
   const total = Math.round(seconds)

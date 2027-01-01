@@ -1,15 +1,15 @@
 import { useId } from 'react'
 import { Link } from '@/components/atoms'
-import type { ResolvedCardItem } from '@/lib/content/blocks'
+import type { CardItem } from '@/lib/content/blocks'
 
 export interface RelatedContentProps {
   /** Section heading, for example "Related meditations" or "Related lectures". */
   title: string
   /**
-   * Server-resolved related cards (see lib/content/related-content.ts). An empty list
+   * Server-resolved related cards (see `relatedCards` in lib/content/blocks.ts). An empty list
    * renders nothing at all.
    */
-  items: ResolvedCardItem[]
+  items: CardItem[]
 }
 
 /**

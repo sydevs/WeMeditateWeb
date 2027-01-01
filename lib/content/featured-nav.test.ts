@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import type { Page, WebConfig } from '@/types/sahajcloud'
+import type { Page } from '@/types/payload/payload-types'
+import type { WebConfig } from '@/lib/content/records/web-config'
 import { isKnowledgePage } from './featured-nav'
 
 /** Minimal knowledge-page list keyed by slug. Only `slug` is read. */

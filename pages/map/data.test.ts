@@ -54,9 +54,11 @@ describe('the atlas data hook', () => {
 
     expect(getAtlasSeo.mock.calls[0][0].page).toBeUndefined()
   })
+  // A class with no `languages` at all is `atlasSeoSchema`'s case, not this one: the schema fills
+  // the field before `data` reads it (`lib/atlas/responses.test.ts`).
   it.each([
     [['en', 'fr', 'not a code'], 'anglais, français et not a code'],
-    [undefined, ''],
+    [[], ''],
   ])('words the class languages %j in the page’s language', async (languages, worded) => {
     getAtlasSeo.mockResolvedValue({
       type: 'event',

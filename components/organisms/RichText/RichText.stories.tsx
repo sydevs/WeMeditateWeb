@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { EmbeddedForm } from '@/types/sahajcloud'
+import type { EmbeddedForm } from '@/lib/content/records/form'
 
 import { RichText } from '@/components/organisms/RichText'
 import { sampleTracks } from '@/components/storybook'

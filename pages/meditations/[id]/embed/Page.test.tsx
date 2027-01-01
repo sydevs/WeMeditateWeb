@@ -12,13 +12,13 @@
 import { describe, it, expect, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
-import type { Meditation } from '@/types/sahajcloud'
+import type { Meditation } from '@/types/payload/payload-types'
 
 const meditation = {
   id: 7,
   title: 'Morning Meditation',
   url: 'https://example.com/voice.mp3',
-  durationMinutes: 10,
+  duration: 600,
   thumbnail: null,
   frames: null,
 } as unknown as Meditation

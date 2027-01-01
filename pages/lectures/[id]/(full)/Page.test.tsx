@@ -1,7 +1,7 @@
 /**
- * ## The fixture is a raw Lecture, not a ResolvedLecture
+ * ## The fixture is a raw Lecture, not a LectureData
  *
- * A fixture in the resolved shape would pass against the bug this pins. `LECTURE_SELECT` and
+ * A `LectureData` fixture would pass against the bug this pins. `LECTURE_SELECT` and
  * `LECTURE_POPULATE` (`server/sahajcloud/`) are what the server render and the populate round
  * trip both ask for, so a clip's `fullLecture` arrives as a populated document carrying the
  * parent's `metadata`. The clip below is that shape.
@@ -10,7 +10,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
-import type { Lecture } from '@/types/sahajcloud'
+import type { Lecture } from '@/types/payload/payload-types'
 import { enT } from '@/lib/i18n/i18n'
 import { openTag } from '@/tests/_helpers/markup'
 import type { LecturePageData } from './+data'
@@ -51,7 +51,7 @@ const pageData: { current: LecturePageData } = {
 function serverRendered(document: Lecture): void {
   pageData.current = {
     lecture: document,
-  } as LecturePageData
+  } as unknown as LecturePageData
 }
 
 /** What the panel streams next, or `null` to replay `initialData`. */

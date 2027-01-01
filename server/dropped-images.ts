@@ -7,8 +7,9 @@
  * editor who could fix it (server/AGENTS.md).
  */
 
-import { populatedImage } from '@/lib/content/blocks'
-import { isPopulated } from '@/lib/content/payload-relationships'
+import { populatedImage, type ImageFields } from '@/lib/content/records/image'
+import { isPopulated, type Relation } from '@/lib/content/payload-relationships'
+import { refId } from '@/lib/urls/document-routes'
 import { warnOnce } from './error-utils'
 
 /** One image reference the renderers drop. */
@@ -19,7 +20,7 @@ export interface DroppedImage {
    * The referenced image's id, where the read still names one. A deleted
    * image comes back as `null` at depth, so a page can name only the gap.
    */
-  id: number | string | null
+  id: string | null
 }
 
 /** A Lexical node, as far as finding image references cares. */
@@ -29,20 +30,6 @@ interface ContentNode {
   value?: unknown
   fields?: { blockType?: unknown; items?: unknown }
   children?: unknown
-}
-
-function refId(ref: unknown): number | string | null {
-  if (typeof ref === 'number' || typeof ref === 'string') {
-    return ref
-  }
-  if (
-    isPopulated<{ id?: unknown }>(ref) &&
-    (typeof ref.id === 'number' || typeof ref.id === 'string')
-  ) {
-    return ref.id
-  }
-
-  return null
 }
 
 /**
@@ -57,7 +44,11 @@ export function droppedImages(content: unknown): DroppedImage[] {
     if (!isPopulated<ContentNode>(node)) {
       return
     }
-    if (node.type === 'upload' && node.relationTo === 'images' && !populatedImage(node.value)) {
+    if (
+      node.type === 'upload' &&
+      node.relationTo === 'images' &&
+      !populatedImage(node.value as Relation<ImageFields>)
+    ) {
       dropped.push({ node: 'upload', id: refId(node.value) })
     }
     if (node.type === 'block' && node.fields?.blockType === 'image-gallery') {

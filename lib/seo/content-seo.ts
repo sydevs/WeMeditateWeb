@@ -12,15 +12,18 @@
 
 import logoUrl from '@/assets/logo.svg'
 import type { UseSeoMetaInput } from 'unhead/types'
-import type { Locale, Meditation, Page, ResolvedLecture, WebConfig } from '@/types/sahajcloud'
+import type { Locale } from '@/types/sahajcloud'
+import type { WebConfig } from '@/lib/content/records/web-config'
 import type { SeoDocument } from './head'
 import type { TFunction } from '@/lib/i18n/i18n'
 import { buildAlternates } from './hreflang'
 import { isKnowledgePage } from '@/lib/content/featured-nav'
-import { contentIndexBlocks, type ResolvedCardItem } from '@/lib/content/blocks'
+import { contentIndexBlocks, type CardItem } from '@/lib/content/blocks'
 import type { Track } from '@/lib/media/audio'
 import { getImageURL, getVariantName, getVariantWidth } from '@/lib/media/cloudflare-images'
-import { isPopulated, populatedImageUrl } from '@/lib/content/payload-relationships'
+import { isPopulated, type Relation } from '@/lib/content/payload-relationships'
+import { populatedImageUrl, type ImageFields } from '@/lib/content/records/image'
+import type { PageFields } from '@/lib/content/records/page'
 import {
   absoluteHref,
   isSafeHttpUrl,
@@ -30,7 +33,8 @@ import {
 } from '@/lib/urls/urls'
 import { documentEmbedHref } from '@/lib/urls/document-routes'
 import type { SeoAuthor, SeoImage, SeoNode, SeoTrack } from './schema'
-import { lecturePlaybackSeconds } from '@/lib/content/lecture-shape'
+import { lecturePlaybackSeconds, type LectureData } from '@/lib/content/records/lecture'
+import { toMeditationData, type MeditationFields } from '@/lib/content/records/meditation'
 import { SOCIAL_PROFILES } from './site-identity'
 import { PLAYER_HEIGHT, PLAYER_WIDTH } from '@/lib/media/embed-player'
 
@@ -89,11 +93,14 @@ function absoluteImage(origin: string | null, url: string | null | undefined): s
  * source's ratio at that width. Whether Cloudflare upscales a narrower source
  * is unverified, so such an upload states no geometry at all.
  */
-export function resolveSeoImage(origin: string | null, image: unknown): SeoImage | undefined {
+export function resolveSeoImage(
+  origin: string | null,
+  image: Relation<ImageFields> | undefined,
+): SeoImage | undefined {
   const source = populatedImageUrl(image)
   const url = source ? absoluteImage(origin, shareVariant(source)) : undefined
 
-  if (!url || !isPopulated<{ width?: number; height?: number; alt?: string }>(image)) {
+  if (!url || !isPopulated(image)) {
     return undefined
   }
 
@@ -127,19 +134,16 @@ function openGraphLocale(locale: Locale): string {
 }
 
 /** An article's byline, where SahajCloud populated one. */
-function resolveAuthor(origin: string | null, value: unknown): SeoAuthor | undefined {
-  if (
-    !isPopulated<{ name?: string; title?: string; description?: string; photo?: unknown }>(value) ||
-    !value.name
-  ) {
+function resolveAuthor(origin: string | null, author: PageFields['author']): SeoAuthor | undefined {
+  if (!isPopulated(author) || !author.name) {
     return undefined
   }
 
   return {
-    name: value.name,
-    jobTitle: value.title || undefined,
-    description: value.description || undefined,
-    image: resolveSeoImage(origin, value.photo)?.url,
+    name: author.name,
+    jobTitle: author.title || undefined,
+    description: author.description || undefined,
+    image: resolveSeoImage(origin, author.photo)?.url,
   }
 }
 
@@ -232,7 +236,7 @@ function composeTitle(name: string | null | undefined, siteName: string): string
 }
 
 /** Absolute URLs for the cards a content-index block server-rendered. */
-function listEntries(items: readonly ResolvedCardItem[], route: SeoRoute) {
+function listEntries(items: readonly CardItem[], route: SeoRoute) {
   const { origin, locale } = route
 
   return origin
@@ -266,7 +270,7 @@ function playlistTracks(tracks: readonly Track[]): SeoTrack[] {
  * its own name is the site's name.
  */
 export function pageSeo(options: {
-  page: Page
+  page: PageFields
   settings: Pick<WebConfig, 'knowledgePages'>
   route: SeoRoute
   locales: readonly Locale[]
@@ -347,9 +351,9 @@ export function pageSeo(options: {
 
 /** The absolute player URL for a media document. */
 function playerUrl(route: SeoRoute, collection: 'meditations' | 'lectures', id: number) {
-  const embedPath = documentEmbedHref(collection, id)
-
-  return route.origin && embedPath ? absoluteHref(route.origin, route.locale, embedPath) : undefined
+  return route.origin
+    ? absoluteHref(route.origin, route.locale, documentEmbedHref(collection, id))
+    : undefined
 }
 
 /**
@@ -358,12 +362,17 @@ function playerUrl(route: SeoRoute, collection: 'meditations' | 'lectures', id: 
  * `meditations` carries no per-locale publish state upstream, so the URL
  * claims no translations (lib/seo/hreflang.ts).
  */
-export function meditationSeo(options: { meditation: Meditation; route: SeoRoute }): SeoDocument {
-  const { meditation, route } = options
+export function meditationSeo(options: {
+  meditation: MeditationFields
+  route: SeoRoute
+}): SeoDocument {
+  const { route } = options
   const { t } = route
-  const name = meditation.title || t('meditation.general.untitled')
+  const meditation = toMeditationData(options.meditation)
+  const name = meditation.title ?? t('meditation.general.untitled')
   const title = composeTitle(name, t('common.general.site_title'))
   const description = t('common.general.site_description')
+  // The populated image rather than its URL, so the share render still knows its geometry.
   const thumbnail = resolveSeoImage(route.origin, meditation.thumbnail)
   const player = playerUrl(route, 'meditations', meditation.id)
 
@@ -381,8 +390,7 @@ export function meditationSeo(options: { meditation: Meditation; route: SeoRoute
         name,
         description,
         thumbnailUrl: thumbnail?.url,
-        durationSeconds:
-          meditation.durationMinutes == null ? undefined : meditation.durationMinutes * 60,
+        durationSeconds: meditation.durationSeconds ?? undefined,
         embedUrl: player,
       },
     ],
@@ -395,10 +403,10 @@ export function meditationSeo(options: { meditation: Meditation; route: SeoRoute
  *
  * `lectures` omits `_status` upstream, so the URL claims no translations.
  */
-export function lectureSeo(options: { lecture: ResolvedLecture; route: SeoRoute }): SeoDocument {
+export function lectureSeo(options: { lecture: LectureData; route: SeoRoute }): SeoDocument {
   const { lecture, route } = options
   const { t } = route
-  // `resolveLecture` hands back a URL, not a relationship, so no geometry is known.
+  // `toLectureData` hands back a URL, not a relationship, so no geometry is known.
   const poster = lecture.thumbnailUrl
     ? absoluteImage(route.origin, shareVariant(lecture.thumbnailUrl))
     : undefined

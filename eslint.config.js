@@ -85,6 +85,18 @@ const OWNED = [
   },
   {
     rule: 'imports',
+    // A whole record claims fields its read never asked for, and each arrives `undefined`.
+    entry: {
+      group: ['@/types/payload/payload-types'],
+      // What is not a record: a block, a select, and the config that lists the locales.
+      allowImportNamePattern: '^Config$|(Block|Headings|Select)$',
+      message:
+        'Take the fields a read asks for from @/lib/content/records, never the whole record (lib/content/records/AGENTS.md).',
+    },
+    owners: ['lib/content/records/**', 'server/sahajcloud/**'],
+  },
+  {
+    rule: 'imports',
     entry: {
       group: ['react-use-audio-player'],
       message:
@@ -246,6 +258,9 @@ const CLIENT_FILES = [
   'pages/**',
   '.storybook/**',
 ]
+
+/** The modules that load Zod, which a browser-loadable file names only as a type. */
+const SCHEMA_MODULES = ['lib/{atlas,content}/responses.ts', 'lib/readable-rows.ts']
 
 // A directory's block comes before a file's, so a file inside an owning
 // directory keeps both.
@@ -669,6 +684,7 @@ export default defineConfig([
   },
   {
     files: SERVER_SIDE_PAGES,
+    ignores: SPECS,
     rules: tree(),
   },
   {
@@ -677,6 +693,26 @@ export default defineConfig([
     rules: tree(undefined, WORKER_SENTRY),
   },
   ...OWNER_BLOCKS,
+  {
+    // Its own rule id: the core rule's options are replaced per block, so this would be lost there.
+    files: CLIENT_FILES,
+    ignores: [...SERVER_SIDE_PAGES, ...UNSHIPPED, ...SCHEMA_MODULES],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['zod', 'zod/*', '**/responses', '**/readable-rows'],
+              allowTypeImports: true,
+              message:
+                'Zod must not reach the browser: use `import type` (docs/rules/zod-validation.md).',
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Storybook's own rules for a story file: a default export, a story that can be indexed, no
   // import from a renderer package the framework already re-exports.
   ...storybook.configs['flat/recommended'],

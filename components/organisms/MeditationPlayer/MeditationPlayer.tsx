@@ -18,7 +18,8 @@ import { useCircularProgress } from './useCircularProgress'
 import { pickRandomIndex, pickNextRandomIndex } from './musicSelection'
 import { useAudioPlayer } from '@/hooks/audio'
 import type { Track } from '@/lib/media/audio'
-import type { MeditationSong } from '@/types/sahajcloud'
+import type { MeditationFrame } from '@/lib/content/records/meditation'
+import type { MeditationSong } from '@/lib/content/responses'
 import { getImageURL, getVariantName } from '@/lib/media/cloudflare-images'
 import { useT } from '@/hooks/useT'
 import { formatDuration } from '@/lib/media/duration'
@@ -66,26 +67,10 @@ function seekTargetForKey(key: string, time: number, duration: number): number |
   return Math.min(duration, Math.max(0, time + SEEK_KEY_STEPS[key]))
 }
 
-export interface MeditationFrame {
-  /** Timestamp in seconds when this frame should be displayed */
-  timestamp: number
-  /** Media to display (image or video) */
-  media: {
-    type: 'image' | 'video'
-    src: string
-    /**
-     * Optional fallback source, for example MP4, for when the browser does not support the primary HLS source.
-     */
-    fallbackSrc?: string
-    /** Optional duration (seconds) from SahajCloud metadata. */
-    duration?: number
-  }
-}
-
 export interface MeditationPlayerProps extends Omit<ComponentProps<'div'>, 'title'> {
   /** The guided voice. Its duration shows until the audio reports its own. */
-  track: Track
-  /** The pictures or videos in the round frame, each shown from its timestamp onward. */
+  track: Pick<Track, 'url' | 'title' | 'duration'>
+  /** The pictures or videos in the round frame, each shown from its timestamp onward, in that order. */
   frames: MeditationFrame[]
   /**
    * Background-music tracks layered under the guided voice. The player picks
@@ -410,26 +395,9 @@ export function MeditationPlayer({
 
   const timeForSync = isDragging ? displayTime : state.currentTime
 
-  // Get the current media frame from the display time. This is memoized, to
-  // avoid re-sorting frames on every render. It uses displayTime, so frames
-  // update during a drag.
-  const currentFrame = useMemo(() => {
-    // Sort frames by timestamp and find the current one.
-    const sortedFrames = [...frames].sort((a, b) => a.timestamp - b.timestamp)
-
-    // Find the last frame whose timestamp is less than or equal to the display time.
-    let currentFrame = sortedFrames.at(0)
-
-    for (const frame of sortedFrames) {
-      if (frame.timestamp <= timeForSync) {
-        currentFrame = frame
-      } else {
-        break
-      }
-    }
-
-    return currentFrame
-  }, [frames, timeForSync])
+  // The last frame whose time has come, from the dragged position during a drag.
+  const currentFrame =
+    frames.filter(({ timestamp }) => timestamp <= timeForSync).at(-1) ?? frames.at(0)
 
   // Undefined for a meditation with no frames.
   const currentMedia = currentFrame?.media
@@ -480,9 +448,7 @@ export function MeditationPlayer({
     const mediaDuration =
       Number.isFinite(video.duration) && video.duration > 0
         ? video.duration
-        : typeof currentMedia.duration === 'number' && currentMedia.duration > 0
-          ? currentMedia.duration
-          : null
+        : (currentMedia.duration ?? null)
 
     const targetTime = mediaDuration ? relativeTime % mediaDuration : relativeTime
     const isFrameChange = frameKey !== lastFrameKeyRef.current

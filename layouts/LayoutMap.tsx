@@ -1,5 +1,5 @@
 import { useData } from 'vike-react/useData'
-import type { WebConfig } from '@/types/sahajcloud'
+import type { WebConfig } from '@/lib/content/records/web-config'
 import { SkipLink } from '@/components/atoms'
 import { MAIN_CONTENT_ID } from '@/lib/a11y/route-announcer'
 import { SiteHeader } from './SiteMenu'

@@ -1,20 +1,11 @@
 import type { PageContextServer } from 'vike/types'
-import type { WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
 import { redirectToLocale } from '@/server/locale-redirect'
 import { parseLocale } from '@/lib/i18n/locales'
-import { loadMeditation, type MeditationData } from '@/pages/meditations/[id]/_meditation'
+import { loadMeditation } from '@/pages/meditations/[id]/_meditation'
 import { meditationSeo, seoRoute } from '@/lib/seo/content-seo'
-import type { SeoDocument } from '@/lib/seo/head'
 
-export interface MeditationPageData extends MeditationData {
-  settings: WebConfig
-  /**
-   * Everything the `<head>` publishes for this URL. The embed route builds
-   * none: an iframe target is not a URL to point a crawler at.
-   */
-  seo: SeoDocument
-}
+export type MeditationPageData = Awaited<ReturnType<typeof data>>
 
 /**
  * Fetch the meditation (shared with the embed route) plus the WebConfig
@@ -25,7 +16,7 @@ export interface MeditationPageData extends MeditationData {
  * route renders the related section client-side instead
  * (RelatedContentLoader, which the template draws under the player).
  */
-export async function data(pageContext: PageContextServer): Promise<MeditationPageData> {
+export async function data(pageContext: PageContextServer) {
   // `loadMeditation` reads the document and its songs together, so a redirect, which needs only the
   // document, has paid for an edge-cached songs read it does not use. Splitting them would put the
   // songs behind the document for every reader to spare that rare one.
@@ -45,6 +36,7 @@ export async function data(pageContext: PageContextServer): Promise<MeditationPa
   return {
     ...base,
     settings: site.settings,
+    // The embed route builds none: an iframe target is not a URL to point a crawler at.
     seo: meditationSeo({ meditation: base.meditation, route: seoRoute(pageContext, site.t) }),
   }
 }

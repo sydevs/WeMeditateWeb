@@ -16,7 +16,7 @@ import type {
   AtlasSeoRegionContent,
   AtlasSeoResponse,
   AtlasSeoRootContent,
-} from '@/types/atlas'
+} from '@/lib/atlas/responses'
 import { MAP_PREFIX } from '@/lib/atlas/route'
 import { useT } from '@/hooks/useT'
 import { useOrigin } from '@/hooks/usePageContext'
@@ -27,8 +27,8 @@ import { Image, Link } from '@/components/atoms'
  * A URL as SahajCloud sent it, or `null` where it is absent or not http(s).
  *
  * Nothing upstream validates either field this guards — a region's canonical
- * or a class's own room link, which a coordinator types. This contract also
- * spells "absent" as the empty string, as `address.oneLine` does.
+ * or a class's own room link, which a coordinator types. The scheme is this
+ * side's to refuse whatever the schema says the shape is.
  */
 function upstreamUrl(url: string | null | undefined): string | null {
   return url && isSafeHttpUrl(url) ? url : null
@@ -64,9 +64,8 @@ function Breadcrumbs({ trail }: { trail: AtlasSeoBreadcrumb[] }) {
   const t = useT()
   const origin = useOrigin()
 
-  // The type is hand-mirrored, so a trail that stops arriving renders no
-  // breadcrumb rather than 500ing the page.
-  if (!trail || trail.length < 2) {
+  // One rung is the page itself, which is never a link, so there is no trail to draw.
+  if (trail.length < 2) {
     return null
   }
 
@@ -130,9 +129,7 @@ function RegionContent({
   breadcrumbs: AtlasSeoBreadcrumb[]
 }) {
   const t = useT()
-  // `?? []`, as in EventContent: a listing that stops arriving renders the
-  // region with no classes rather than 500ing the page.
-  const events = content.events ?? []
+  const { events } = content
 
   return (
     <div>
@@ -169,21 +166,18 @@ function RegionContent({
 
 /** A class page: when and where it meets, and what it says about itself. */
 function EventContent({
+  title,
   content,
   breadcrumbs,
   languages,
 }: {
+  title: string
   content: AtlasSeoEventContent
   breadcrumbs: AtlasSeoBreadcrumb[]
   languages: string
 }) {
   const t = useT()
-  // Defensive reads throughout this component. `AtlasSeoResponse` is
-  // hand-mirrored from upstream (see types/atlas.ts). If a field
-  // silently stops arriving, this avoids a 500 on the page. It falls
-  // back to the degraded render the rest of the feature is built for.
-  const lead = content.images?.[0]
-
+  const lead = content.images[0]
   const joinUrl = upstreamUrl(content.onlineUrl)
   const websiteUrl = upstreamUrl(content.website)
   const linkUrl = joinUrl ?? websiteUrl
@@ -192,19 +186,19 @@ function EventContent({
     <div>
       <Breadcrumbs trail={breadcrumbs} />
 
-      <h1>{content.title}</h1>
+      <h1>{title}</h1>
 
       <dl>
-        {content.schedule?.oneLine && (
+        {content.schedule && (
           <div>
             <dt className="sr-only">{t('map.a11y.when')}</dt>
-            <dd>{content.schedule.oneLine}</dd>
+            <dd>{content.schedule}</dd>
           </div>
         )}
-        {content.address?.oneLine && (
+        {content.address && (
           <div>
             <dt className="sr-only">{t('map.a11y.where')}</dt>
-            <dd>{content.address.oneLine}</dd>
+            <dd>{content.address}</dd>
           </div>
         )}
         {languages && (
@@ -215,22 +209,16 @@ function EventContent({
         )}
       </dl>
 
-      {lead && (
-        <Image uncropped alt={lead.alt ?? ''} aspectRatio="video" sizes="100vw" src={lead.url} />
-      )}
+      {lead && <Image uncropped alt={lead.alt} aspectRatio="video" sizes="100vw" src={lead.url} />}
 
-      {(content.paragraphs ?? []).map((paragraph, index) => (
+      {content.paragraphs.map((paragraph, index) => (
         // eslint-disable-next-line @eslint-react/no-array-index-key -- paragraphs of one body of copy: position is identity, and nothing reorders them
         <p key={index}>{paragraph}</p>
       ))}
 
       {linkUrl && (
         <p>
-          <Link
-            external
-
-            href={linkUrl}
-          >
+          <Link external href={linkUrl}>
             {joinUrl ? t('map.general.join_online') : t('map.general.visit_website')}
           </Link>
         </p>
@@ -251,9 +239,7 @@ function RootContent({ title, content }: { title: string; content: AtlasSeoRootC
     <div>
       <h1>{title}</h1>
 
-      {/* `?? []`: the type is hand-mirrored, so a field that stops arriving
-          must degrade rather than 500 the page. */}
-      {(content.paragraphs ?? []).map((paragraph, index) => (
+      {content.paragraphs.map((paragraph, index) => (
         // eslint-disable-next-line @eslint-react/no-array-index-key -- paragraphs of one body of copy: position is identity, and nothing reorders them
         <p key={index}>{paragraph}</p>
       ))}
@@ -268,10 +254,6 @@ function RootContent({ title, content }: { title: string; content: AtlasSeoRootC
  * switch still type-checks: `noImplicitReturns` is off, and React accepts the `undefined` a
  * missing branch returns, so the page would serve a head describing content its body never
  * rendered.
- *
- * It cannot be the only guard: `AtlasSeoResponse` is hand-mirrored and the read casts, so a new
- * variant reaches this switch at runtime before it reaches `tsc`. Render nothing and keep the
- * head — returning the narrowed value hands React an object, which throws in SSR.
  */
 export function AtlasContent({
   seo,
@@ -288,8 +270,16 @@ export function AtlasContent({
       return <RegionContent breadcrumbs={seo.breadcrumbs} content={seo.content} />
     case 'event':
       return (
-        <EventContent breadcrumbs={seo.breadcrumbs} content={seo.content} languages={languages} />
+        <EventContent
+          breadcrumbs={seo.breadcrumbs}
+          content={seo.content}
+          languages={languages}
+          title={seo.title}
+        />
       )
+    // `atlasSeoSchema` keeps the head of an answer whose body cannot be drawn.
+    case 'unknown':
+      return null
     default: {
       const unhandled: never = seo
 

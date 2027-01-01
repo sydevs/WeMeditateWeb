@@ -16,11 +16,16 @@ import type { Audience } from '@/types/payload/payload-types'
 import {
   contentIndexBlocks,
   contentIndexCard,
-  contentIndexTrack,
+  lectureChoiceFacets,
+  pageTagFacets,
   type ContentIndexBlockFields,
   type PageTagLabels,
 } from '@/lib/content/blocks'
-import { sahajCloudFetch } from './fetch'
+import { populatedImage } from '@/lib/content/records/image'
+import { toTrack } from '@/lib/content/records/song'
+import { documentHref } from '@/lib/urls/document-routes'
+import { lectureFeedCardSchema } from '@/lib/content/responses'
+import { sahajCloudFetchList } from './fetch'
 import { createPayloadClient } from './payload-client'
 import type { LocalizedQueryOptions } from './query'
 import { audienceIdList } from './related'
@@ -92,7 +97,14 @@ async function resolveList(
       )
 
       return {
-        resolvedItems: docs.flatMap((doc) => contentIndexCard(doc, type, pageTagLabels) ?? []),
+        resolvedItems: docs.flatMap(
+          (doc) =>
+            contentIndexCard(doc, {
+              href: documentHref('pages', doc),
+              image: populatedImage(doc.meta?.image),
+              tags: pageTagFacets(doc.tags, pageTagLabels),
+            }) ?? [],
+        ),
       }
     }
 
@@ -102,15 +114,27 @@ async function resolveList(
       // The feed refuses a request naming no audience, so with none configured there is no list.
       if (audienceIds.length === 0) return {}
 
-      // `/for-audience` is a custom endpoint answering a fixed shape: it takes no `select`.
-      const docs = await readDocs(type, () =>
-        sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
+      // `/for-audience` is a custom endpoint answering a fixed shape: it takes no `select`, so
+      // its rows are checked row by row instead.
+      const docs = await readDocs(type, async () => ({
+        docs: await sahajCloudFetchList(
           `${apiEndpoint}&audiences=${audienceIds.join(',')}&locale=${locale}`,
           'resolveContentIndexBlocks(lectures)',
+          lectureFeedCardSchema,
         ),
-      )
+      }))
 
-      return { resolvedItems: docs.flatMap((doc) => contentIndexCard(doc, type) ?? []) }
+      return {
+        resolvedItems: docs.flatMap(
+          (doc) =>
+            contentIndexCard(doc, {
+              href: documentHref('lectures', doc),
+              // A plain URL, where the other collections populate an image.
+              image: { url: doc.thumbnailUrl },
+              tags: lectureChoiceFacets(doc),
+            }) ?? [],
+        ),
+      }
     }
 
     case 'songs': {
@@ -125,7 +149,7 @@ async function resolveList(
         }),
       )
 
-      return { resolvedTracks: docs.flatMap((doc) => contentIndexTrack(doc) ?? []) }
+      return { resolvedTracks: docs.flatMap((doc) => toTrack(doc) ?? []) }
     }
 
     // Both list user choices. Their meditations stay bare ids here, because populated at the

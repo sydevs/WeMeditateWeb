@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { atlasSeo } from './seo'
 import { renderSeoHead } from '@/lib/seo/head-html'
-import type { AtlasSeoResponse } from '@/types/atlas'
+import type { AtlasSeoResponse } from '@/lib/atlas/responses'
 
 const ORIGIN = 'https://wemeditate.com'
 
@@ -9,9 +9,6 @@ const ORIGIN = 'https://wemeditate.com'
 function regionSeo(overrides: Partial<AtlasSeoResponse> = {}): AtlasSeoResponse {
   return {
     type: 'region',
-    id: 5,
-    route: '/gb/london',
-    locale: 'en',
     title: 'London, United Kingdom',
     description: null,
     canonical: `${ORIGIN}/map/gb/london`,
@@ -28,7 +25,7 @@ function regionSeo(overrides: Partial<AtlasSeoResponse> = {}): AtlasSeoResponse 
     },
     jsonLd: '{"@context":"https://schema.org","@graph":[{"@type":"City","name":"London"}]}',
     breadcrumbs: [],
-    content: { name: 'London', subtitle: null, level: 'city', events: [], eventCount: 0 },
+    content: { name: 'London', subtitle: null, events: [], eventCount: 0 },
     ...overrides,
   } as AtlasSeoResponse
 }
@@ -125,9 +122,6 @@ describe('atlasSeo', () => {
     // and its canonical is locale-free all the same.
     const root = regionSeo({
       type: 'root',
-      id: null,
-      route: '/',
-      locale: 'fr',
       title: 'Trouvez un cours de méditation',
       description: 'Des cours gratuits, partout dans le monde.',
       canonical: `${ORIGIN}/map`,

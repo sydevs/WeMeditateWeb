@@ -2,30 +2,29 @@
  * Renders a lecture. Both lecture routes render it, and /lectures/:id renders it under the preview
  * panel too, so an editor sees the page.
  *
- * It consumes a normalized `ResolvedLecture` (lib/content/lecture-shape.ts), so it never branches
+ * It consumes a normalized `LectureData` (lib/content/records/lecture.ts), so it never branches
  * on full or clip: a clip already carries its inherited HLS source and its
  * `[startTime, stopTime]` playback window.
  */
 
-import type { ResolvedLecture } from '@/types/sahajcloud'
 import { Alert } from '@/components/atoms'
 import { EmbedButton, VideoPlayer } from '@/components/molecules'
 import { RelatedContentLoader } from '@/components/organisms'
 import { useT } from '@/hooks/useT'
 import type { TFunction } from '@/lib/i18n/i18n'
-import { lecturePlaybackSeconds } from '@/lib/content/lecture-shape'
+import { lecturePlaybackSeconds, type LectureData } from '@/lib/content/records/lecture'
 import { documentEmbedHref } from '@/lib/urls/document-routes'
 
 export interface LecturePlayerProps {
   /** Normalized lecture view model (full or clip). */
-  lecture: ResolvedLecture
+  lecture: LectureData
   /** `sizes` for the server-rendered poster, where no layout bounds the player. */
   posterSizes?: string
   className?: string
 }
 
 /**
- * The bare lecture video player. It maps a `ResolvedLecture` to the shared
+ * The bare lecture video player. It maps a `LectureData` to the shared
  * VideoPlayer (HLS, clip window, per-locale subtitles, poster), and it
  * degrades to a short message when no HLS source resolves. The embed route
  * (`/lectures/:id/embed`) renders it standalone, and LectureTemplate wraps
@@ -55,7 +54,7 @@ export function LecturePlayer({ lecture, posterSizes, className }: LecturePlayer
 
 export interface LectureTemplateProps {
   /** Normalized lecture view model (full or clip). */
-  lecture: ResolvedLecture
+  lecture: LectureData
 }
 
 /**
@@ -99,7 +98,7 @@ export function LectureTemplate({ lecture }: LectureTemplateProps) {
       {displaySeconds > 0 ? <p>{formatLength(displaySeconds, t)}</p> : null}
 
       <EmbedButton
-        embedPath={documentEmbedHref('lectures', lecture.id) ?? ''}
+        embedPath={documentEmbedHref('lectures', lecture.id)}
         title={lecture.title ?? undefined}
       />
 

@@ -16,7 +16,7 @@ file whose name starts with `_` holds what the routes around it share and regist
 ## Nothing outside `server/` imports from it
 
 `server/` is server-only. What the browser shares with it lives in `lib/` (the locale rules, the
-error classifier, the canonical-origin check) and `types/` (the SahajCloud shapes). ESLint
+error classifier, the canonical-origin check, the SahajCloud records) and `types/`. ESLint
 refuses an `@/server/*` import anywhere a browser can load; only `pages/**/+data.ts`,
 `+onBeforeRender.ts` and the `_` loaders they call may reach in. The SahajCloud read rules are in
 [sahajcloud/AGENTS.md](sahajcloud/AGENTS.md).
