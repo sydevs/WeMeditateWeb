@@ -10,103 +10,105 @@ import { tv, type VariantProps } from '@/lib/styles/tv'
  * button, so `color` and `variant` mean the same on both. The names match SahajAtlasWeb's
  * Button; the colours are this site's own.
  *
- * A filled colour names its scale step, because it looks the same on every
- * background. The rest use surface tokens, so they lighten on a dark one.
+ * A control with a background of its own names a base colour (`grey-900`), because it looks the
+ * same everywhere. The rest name a job (`text-soft`), which turns white on a dark surface.
+ *
+ * `floating` and `link` are the design's own two actions, a white block and a line of text, and
+ * both draw their glyph after the label.
  */
 export const controlSurface = tv({
-  base: 'relative inline-flex cursor-pointer items-center justify-center gap-2 font-sans font-medium whitespace-nowrap transition-colors duration-200 focus-ring touch-target-overlay',
+  base: 'relative inline-flex cursor-pointer items-center justify-center gap-inline font-sans whitespace-nowrap transition-[color,background-color,border-color,scale] duration-200 focus-ring touch-target-overlay',
   variants: {
-    color: { primary: '', secondary: '', neutral: '' },
+    color: { primary: '', coral: '', neutral: '' },
     variant: {
-      solid: '',
-      flat: '',
-      bordered: 'border bg-transparent',
-      /** A control lifted off whatever moves behind it. */
-      floating: 'border bg-white shadow-lg',
+      solid: 'active:scale-98',
+      flat: 'active:scale-98',
+      /** With `aria-pressed`, a choice that is on or off. White, or see-through on a dark surface. */
+      bordered:
+        'border bg-surface-main active:scale-98 aria-pressed:border-brand aria-pressed:bg-teal-tint-20 aria-pressed:text-strong',
+      /** The design's main action: white, and lifted off the page or picture behind it. */
+      floating:
+        'border border-grey-300 bg-white text-grey-800 shadow-tile transition-[box-shadow,scale] hover:shadow-button active:scale-98 icon:order-last',
       /** No fill until hovered, for a control in a row of them. */
       ghost: 'bg-transparent',
       /** Text that reads as a link. */
-      link: 'bg-transparent hover:underline',
+      link: 'bg-transparent hover:underline icon:order-last',
     },
     // `touch-target-overlay` gives a short or narrow button its 44px, but two
     // overlays that meet take each other's clicks, so a labelled button is
-    // also drawn at 44px on a touch screen.
+    // also drawn at 44px on a touch screen. `icon:text-*` is the edge of the
+    // glyph, and of the spinner that takes its place.
     size: {
-      sm: 'h-8 px-3 text-sm pointer-coarse:h-11',
-      md: 'h-10 px-4 text-sm pointer-coarse:h-11',
-      lg: 'h-12 px-6 text-base',
+      sm: 'h-8 px-3 text-small-strong pointer-coarse:h-11 icon:text-[1rem]',
+      md: 'h-10 px-inset-control text-body-strong pointer-coarse:h-11 icon:text-[1.25rem]',
+      lg: 'h-14 px-6 text-body-strong icon:text-[1.5rem]',
     },
-    radius: { sm: 'rounded-lg', full: 'rounded-full' },
-    iconOnly: { true: 'shrink-0 px-0', false: '' },
+    radius: { sm: 'rounded-control', full: 'rounded-full' },
+    // Regular weight, so a button that draws no text loads no other font file.
+    iconOnly: { true: 'shrink-0 px-0 font-regular', false: '' },
   },
   compoundVariants: [
     {
       color: 'primary',
-      variant: ['solid', 'floating'],
-      class: 'border-transparent bg-teal-600 text-white hover:bg-teal-700 active:bg-teal-800',
+      variant: 'solid',
+      class: 'bg-surface-brand text-on-dark hover:bg-teal/90',
     },
     {
-      color: 'secondary',
+      color: 'coral',
       variant: 'solid',
-      class: 'bg-coral-600 text-white hover:bg-coral-800 active:bg-coral-800',
+      class: 'bg-coral text-grey-1000 hover:bg-coral/80',
     },
     {
       color: 'neutral',
       variant: 'solid',
-      class: 'bg-gray-800 text-white hover:bg-gray-700',
+      class: 'bg-surface-inverse text-on-dark hover:bg-grey-900',
     },
     {
       color: 'primary',
       variant: 'flat',
-      class: 'bg-teal-100 text-teal-800 hover:bg-teal-200 active:bg-teal-200',
+      class: 'bg-teal-tint-20 text-brand hover:bg-teal/10',
     },
     {
-      color: 'secondary',
+      color: 'coral',
       variant: 'flat',
-      class: 'bg-coral-100 text-coral-800 hover:bg-coral-300 active:bg-coral-300',
+      class: 'bg-coral/20 text-strong hover:bg-coral/30',
     },
     {
       color: 'neutral',
       variant: 'flat',
-      class: 'bg-gray-100 text-gray-800 hover:bg-gray-200 active:bg-gray-200',
+      class: 'bg-surface-soft text-strong hover:bg-surface-track',
     },
-    {
-      color: 'secondary',
-      variant: 'floating',
-      class: 'border-coral-300 text-coral-800 hover:bg-coral-100',
-    },
-    {
-      color: 'neutral',
-      variant: 'floating',
-      class: 'border-gray-200 text-gray-700 hover:bg-gray-100',
-    },
+    // On a floating control the colour tints the glyph, and the label stays grey.
+    { color: 'primary', variant: 'floating', class: 'icon:text-teal' },
+    { color: 'coral', variant: 'floating', class: 'icon:text-coral' },
+    { variant: 'floating', iconOnly: false, class: 'gap-4 icon:text-[1rem]' },
     {
       color: 'primary',
       variant: ['bordered', 'ghost', 'link'],
-      class: 'border-current text-primary hover:text-primary-strong',
+      class: 'border-current text-brand hover:text-strong',
     },
     {
-      color: 'secondary',
+      color: 'coral',
       variant: ['bordered', 'ghost', 'link'],
-      class: 'border-current text-secondary hover:text-secondary-strong',
+      class: 'border-current text-error hover:text-strong',
     },
     {
       color: 'neutral',
       variant: ['bordered', 'ghost', 'link'],
-      class: 'border-line text-fg-muted hover:text-fg',
+      class: 'border-control text-soft hover:text-strong',
     },
-    { variant: ['bordered', 'ghost'], class: 'hover:bg-tint' },
+    { variant: ['bordered', 'ghost'], class: 'hover:bg-surface-soft' },
     // A text link's drawn box is its design, so the 44×44 overlay is owed to a finger only:
     // under a mouse it would cover whatever sits stacked under the link.
     {
       variant: 'link',
-      class: 'h-auto px-0 pointer-coarse:h-auto pointer-fine:before:content-none',
+      class: 'h-auto px-0 pointer-coarse:h-auto pointer-fine:before:content-none icon:text-[1rem]',
     },
     // Media controls are laid out around the drawn square, so it keeps its
     // size on a touch screen and the overlay takes the clicks.
     { iconOnly: true, size: 'sm', class: 'w-8 pointer-coarse:h-8' },
     { iconOnly: true, size: 'md', class: 'w-10 pointer-coarse:h-10' },
-    { iconOnly: true, size: 'lg', class: 'w-12' },
+    { iconOnly: true, size: 'lg', class: 'size-12' },
   ],
 })
 
@@ -124,16 +126,16 @@ type ButtonLook = {
   variant?: ControlVariant
   /** Its height and padding. `sm` and `md` are drawn 44px tall on a touch screen. */
   size?: ButtonVariants['size']
-  /** Its corners: the shared 8px, or fully round. */
+  /** Its corners: the design's own for a control, or fully round. */
   radius?: ButtonVariants['radius']
 }
 
-/** Content: a label with an optional glyph before it, or the glyph alone with the label as its hint. */
+/** Content: a label with an optional glyph beside it, or the glyph alone with the label as its hint. */
 type ButtonContent =
   | {
       /** The label. */
       children: ReactNode
-      /** A glyph drawn before the label, at the size that goes with `size`. */
+      /** A glyph beside the label, at the size that goes with `size`. */
       icon?: IconType
       /** Draws the glyph alone. The label becomes its tooltip and its screen-reader name. */
       iconOnly?: false
@@ -147,19 +149,10 @@ export type ButtonProps = ButtonLook &
     loading?: boolean
   } & Omit<ComponentProps<'button'>, 'color' | 'children'>
 
-// The glyph's font size, which is its edge: one per `size`. A call site changes one glyph with
-// `icon:text-base` on the control's `className`.
-const GLYPH_SIZE = { sm: 'text-base', md: 'text-xl', lg: 'text-2xl' } as const
-// Beside a label the spinner is a step smaller than the button; alone, it fills the glyph's place.
-const SPINNER_SIZE = {
-  labelled: { sm: 'text-base', md: 'text-base', lg: 'text-2xl' },
-  only: { sm: 'text-base', md: 'text-2xl', lg: 'text-[2rem]' },
-} as const
-
 /**
- * The site's one control, a `<button>`: it runs an action. `solid` is a screen's main action,
- * `flat` and `bordered` are secondary, `ghost` sits in a row of controls, `floating` over a
- * picture, and `link` reads as text. For anything that navigates, use `Link`, which takes the
+ * The site's one control, a `<button>`: it runs an action. `floating` at `lg` is a page's main
+ * action, and `link` the quieter one beside it. `solid` sends a form, `bordered` with `aria-pressed` is a
+ * choice, `ghost` sits in a row of controls. For anything that navigates, use `Link`, which takes the
  * same looks.
  */
 export function Button({
@@ -179,11 +172,7 @@ export function Button({
   // Alone, the glyph is named by the label it does not draw. The cast restores what destructuring
   // a union drops: on the `iconOnly` arm the label is a string, so the name is never missing.
   const name = iconOnly ? (children as string) : undefined
-  const glyph = loading ? (
-    <Glyph className={SPINNER_SIZE[iconOnly ? 'only' : 'labelled'][size]} icon={SpinnerGlyph} />
-  ) : (
-    icon && <Glyph className={GLYPH_SIZE[size]} icon={icon} />
-  )
+  const drawnIcon = loading ? SpinnerGlyph : icon
 
   const control = (
     <button
@@ -194,7 +183,7 @@ export function Button({
       type={type}
       {...props}
     >
-      {glyph}
+      {drawnIcon && <Glyph icon={drawnIcon} />}
       {iconOnly ? null : children}
     </button>
   )

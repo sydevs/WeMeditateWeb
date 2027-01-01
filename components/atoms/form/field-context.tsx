@@ -49,5 +49,5 @@ export function useFieldControl(props: Explicit) {
 export function OptionalMark() {
   const t = useT()
 
-  return <span className="font-normal text-gray-700"> {t('forms.general.optional')}</span>
+  return <span className="font-regular text-soft"> {t('forms.general.optional')}</span>
 }

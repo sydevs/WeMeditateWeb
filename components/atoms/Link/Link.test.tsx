@@ -1,8 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
+import type { ControlVariant } from '@/components/atoms/props'
 import { Link } from './Link'
 
-const COLORS = ['primary', 'secondary', 'neutral'] as const
+const COLORS = ['primary', 'coral', 'neutral'] as const
+const VARIANTS = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
 
 /**
  * These render bare, with no Vike app around them, so `usePageContext()`
@@ -182,7 +184,7 @@ describe('<Link> transition', () => {
   })
 
   it('transitions the colour of every role that paints one', () => {
-    for (const color of ['primary', 'secondary'] as const) {
+    for (const color of ['primary', 'coral'] as const) {
       const html = renderToStaticMarkup(
         <Link color={color} href="/about">
           About
@@ -194,19 +196,45 @@ describe('<Link> transition', () => {
   })
 })
 
+describe('<Link> arrow', () => {
+  it('ends the two looks that lead to a page in an arrow, and no other', () => {
+    const arrow = (variant?: ControlVariant) =>
+      renderToStaticMarkup(
+        <Link href="/about" variant={variant}>
+          About
+        </Link>,
+      ).includes('<svg')
+
+    for (const variant of VARIANTS) {
+      expect(arrow(variant), variant).toBe(variant === 'floating' || variant === 'link')
+    }
+    expect(arrow()).toBe(false)
+  })
+
+  it('points the arrow the way the page reads', () => {
+    expect(
+      renderToStaticMarkup(
+        <Link href="/about" variant="link">
+          x
+        </Link>,
+      ),
+    ).toContain('rtl:-scale-x-100')
+  })
+})
+
 describe('<Link> surface', () => {
   // A link on a dark surface lightens because its colours are surface
   // tokens, not because a caller remembered a `theme` prop.
   it('colours text from surface tokens, never a scale step', () => {
-    for (const color of ['primary', 'secondary'] as const) {
+    for (const color of ['primary', 'coral'] as const) {
       const html = renderToStaticMarkup(
         <Link color={color} href="/about">
           About
         </Link>,
       )
 
-      expect(html).not.toMatch(/\btext-(white|gray|teal|coral)\b/)
-      expect(html).toContain(`text-${color}`)
+      expect(html).not.toMatch(/\btext-(white|grey|teal|coral)\b/)
+      expect(html).toContain(color === 'primary' ? 'text-brand' : 'text-error')
     }
   })
 

@@ -18,7 +18,7 @@ const PLAYER_STYLE = {
   // One of the eight custom properties a packaged Video.js skin treats as public, and every
   // active state derives from it. From the brand token, so the player stays in step with the
   // design system instead of duplicating the hex value.
-  '--media-accent-color': 'var(--color-teal-600)',
+  '--media-accent-color': 'var(--teal)',
   // The skin ships its own at 36px, under the 44×44 this project requires of every interactive
   // element (docs/rules/design-system.md), and its buttons all size themselves from it. The
   // `44px` is the floor itself rather than a design value, so it is not a spacing token.
@@ -202,7 +202,7 @@ export function VideoPlayer({
   return (
     <div
       ref={frameRef}
-      className={`relative w-full overflow-hidden rounded-lg bg-black ${className ?? ''}`}
+      className={`relative w-full overflow-hidden rounded-card bg-grey-1000 ${className ?? ''}`}
     >
       <I18nProvider locale={locale ?? pageLocale}>
         <VideoJsPlayer poster={posterURL(poster)} title={title}>

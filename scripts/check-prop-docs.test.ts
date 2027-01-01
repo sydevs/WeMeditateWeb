@@ -77,7 +77,7 @@ describe('the shared looks', () => {
         },
         'atoms-link': {
           name: 'Link',
-          reactComponentMeta: { props: { color: choices('neutral', 'secondary') } },
+          reactComponentMeta: { props: { color: choices('neutral', 'coral') } },
         },
         // A `size` that is a number, or a `variant`, is no shared look.
         'atoms-icon': { name: 'Glyph', reactComponentMeta: { props: { size: {} } } },

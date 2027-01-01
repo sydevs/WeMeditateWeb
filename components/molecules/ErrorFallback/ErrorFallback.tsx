@@ -1,5 +1,5 @@
-import { House, RotateCw } from 'lucide-react'
-import { Alert, Button, Glyph, Link } from '@/components/atoms'
+import { RotateCw } from 'lucide-react'
+import { Alert, Button, Link } from '@/components/atoms'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
 import { isSafeHttpUrl } from '@/lib/urls/urls'
 import { errorMessageKey, errorTitleKey } from '@/lib/errors/error-keys'
@@ -40,15 +40,13 @@ export function ErrorFallback({
   const showStatusLink =
     resolvedType === ErrorType.SERVER && !!statusPageUrl && isSafeHttpUrl(statusPageUrl)
   const isClient = resolvedType === ErrorType.CLIENT
-  // The banner's own text colour, which a control variant would otherwise repaint.
-  const wayOutColor = isClient
-    ? 'text-teal-800 hover:text-teal-800'
-    : 'text-error-dark hover:text-error-dark'
+  const color = isClient ? 'primary' : 'coral'
   const tryAgain = (
     <Button
       key="try-again"
-      className={`${wayOutColor} icon:text-base`}
+      color={color}
       icon={RotateCw}
+      size="sm"
       variant="link"
       onClick={resetError}
     >
@@ -56,8 +54,7 @@ export function ErrorFallback({
     </Button>
   )
   const backToHome = (
-    <Link key="back-to-home" className={wayOutColor} href="/" variant="link">
-      <Glyph className="text-base" icon={House} />
+    <Link key="back-to-home" color={color} href="/" size="sm" variant="link">
       {t('errors.general.back_to_home')}
     </Link>
   )
