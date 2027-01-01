@@ -9,7 +9,7 @@
 
 import type { Locale } from '@/types/sahajcloud'
 
-/** `Intl.DisplayNames` per locale: expensive to construct, and read on every page. */
+/** `Intl.DisplayNames` per locale: expensive to construct, and `languageName` reads per render. */
 const LANGUAGE_NAMES = new Map<Locale, Intl.DisplayNames>()
 
 /**
@@ -32,14 +32,24 @@ export function languageName(code: string, locale: Locale): string {
   }
 }
 
+/** The finished endonym per locale: a constant for its locale, and the chrome maps over the set. */
+const ENDONYMS = new Map<Locale, string>()
+
 /**
  * The language's name in itself, capitalised by its own rules: Turkish `i` uppercases to `İ`, not
  * `I`. A raw code stays as it is, which is still a usable picker entry.
  */
 export function localeEndonym(locale: Locale): string {
-  const name = languageName(locale, locale)
+  const cached = ENDONYMS.get(locale)
 
-  return name === locale ? name : name.charAt(0).toLocaleUpperCase(locale) + name.slice(1)
+  if (cached) return cached
+
+  const name = languageName(locale, locale)
+  const endonym = name === locale ? name : name.charAt(0).toLocaleUpperCase(locale) + name.slice(1)
+
+  ENDONYMS.set(locale, endonym)
+
+  return endonym
 }
 
 /** `Intl.ListFormat` per locale, for the same reason. */
