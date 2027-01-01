@@ -9,7 +9,7 @@ import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
 import { countryOptions } from '@/lib/forms/countries'
 import { submissionBody, SUBMISSION_PATH, TURNSTILE_TOKEN_HEADER } from '@/lib/forms/submissions'
 import { isSafeNavigationUrl, normalizeContentPath } from '@/lib/urls/urls'
-import type { EmbeddedForm } from '@/types/sahajcloud'
+import type { EmbeddedForm } from '@/lib/content/records/form'
 
 /** One entry of the plugin's authored field list. */
 type AuthoredField = NonNullable<EmbeddedForm['fields']>[number]

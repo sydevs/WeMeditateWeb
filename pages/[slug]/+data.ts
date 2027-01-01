@@ -1,14 +1,12 @@
 /** Data for a CMS page, in the requested locale. */
 
 import type { PageContextServer } from 'vike/types'
-import type { Locale, Page, WebConfig } from '@/types/sahajcloud'
 import { getPageBySlug, getPageLocaleStatus, resolveContentIndexBlocks } from '@/server/sahajcloud'
 import { loadLivePreview, previewArgs } from '@/server/live-preview'
 import { loadSiteContext } from '@/server/site-context'
 import { redirectToLocale } from '@/server/locale-redirect'
 import { advertisedLocales } from '@/lib/seo/hreflang'
 import { pageSeo, seoRoute } from '@/lib/seo/content-seo'
-import type { SeoDocument } from '@/lib/seo/head'
 import { pageTagLabels } from '@/lib/content/page-tag-labels'
 import { slugSchema } from '@/server/validation'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
@@ -16,22 +14,9 @@ import { localeRedirectUrl, normalizeContentPath } from '@/lib/urls/urls'
 import { documentHref } from '@/lib/urls/document-routes'
 import { redirect, render } from 'vike/abort'
 
-export interface PageData {
-  page: Page
-  settings: WebConfig
-  locale: Locale
-  slug: string
-  /**
-   * Everything the `<head>` publishes for this URL, rendered by `lib/seo/head-html.ts`.
-   *
-   * shortcut: the whole document, graph descriptors included, rides `data` to the browser, which
-   * reads only its title and description — 5.7 KB on a listing with two content indexes. Move the
-   * render-only half onto `pageContext` once a page's payload measures as a problem.
-   */
-  seo: SeoDocument
-}
+export type PageData = Awaited<ReturnType<typeof data>>
 
-export async function data(pageContext: PageContextServer): Promise<PageData> {
+export async function data(pageContext: PageContextServer) {
   const { locale, routeParams } = pageContext
 
   // Validate the slug parameter. Return 404 for an invalid slug.
@@ -82,7 +67,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
   // Fetch the config, the page, and its per-locale publish state together.
   // The status read needs only the slug, so making it wait on the other two
   // would add a round trip to TTFB for a `<head>` annotation.
-  const [{ settings, t }, page, status] = await Promise.all([
+  const [{ settings, t }, found, status] = await Promise.all([
     site,
     getPageBySlug({ slug: pageSlug, locale, ...pageRead }),
     getPageLocaleStatus({ slug: pageSlug }),
@@ -100,7 +85,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     throw redirectTo('/')
   }
 
-  if (!page) {
+  if (!found) {
     // shortcut: the hop carries the path as asked, so `/it/wrong/kundalini` and `/it/<homeslug>`
     // each chain on to a second 302, the English document's `path` and home slug not being in hand.
     // Upgrade when a crawl reports the chains: read both beside the status.
@@ -112,7 +97,7 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
 
   // `/kundalini` and `/wrong/kundalini` both reach the page at
   // `/subtle-system/kundalini`; 302 for the reason the home redirect is one.
-  const canonicalPath = documentHref('pages', page)
+  const canonicalPath = documentHref('pages', found)
 
   if (
     canonicalPath &&
@@ -128,21 +113,23 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
     throw redirectTo(canonicalPath)
   }
   // Resolve any content-index blocks' live lists for SSR.
-  const content = await resolveContentIndexBlocks(page.content, {
+  const content = await resolveContentIndexBlocks(found.content, {
     locale,
     audiences: settings.audiences,
     pageTagLabels: pageTagLabels(t),
   })
-
-  const resolved = { ...page, content }
+  const page = { ...found, content }
 
   return {
-    page: resolved,
-    locale,
-    slug,
+    page,
     settings,
+    // Everything the `<head>` publishes for this URL, rendered by `lib/seo/head-html.ts`.
+    //
+    // shortcut: the whole document, graph descriptors included, rides `data` to the browser, which
+    // reads only its title and description — 5.7 KB on a listing with two content indexes. Move the
+    // render-only half onto `pageContext` once a page's payload measures as a problem.
     seo: pageSeo({
-      page: resolved,
+      page,
       settings,
       locales: advertised,
       route: seoRoute(pageContext, t),

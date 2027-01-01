@@ -12,7 +12,7 @@
 
 import i18next, { type PostProcessorModule } from 'i18next'
 import type { ReactNode } from 'react'
-import { type Locale } from '@/types/sahajcloud'
+import type { Locale } from '@/types/sahajcloud'
 import { DEFAULT_LOCALE } from './locales'
 import { EN_WEB_TRANSLATIONS, type TranslationKey, type WebTranslations } from './web-translations'
 import { EN_A11Y, withA11y } from './a11y/a11y'

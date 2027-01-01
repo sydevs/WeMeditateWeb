@@ -1,5 +1,3 @@
-import type { LectureFields } from '@/lib/content/lecture-data'
-import type { MeditationFields } from '@/lib/content/meditation-data'
 import type {
   PagesSelect,
   MeditationsSelect,
@@ -15,15 +13,24 @@ import type {
   VideosSelect,
   WmWebConfigSelect,
 } from '@/types/payload/payload-types'
-import type { EmbeddedFormSelect, NavPageSelect } from '@/types/sahajcloud'
+import type { EmbeddedForm } from '@/lib/content/records/form'
+import type { ImageFields } from '@/lib/content/records/image'
+import type { LectureFields } from '@/lib/content/records/lecture'
+import type { MeditationFields } from '@/lib/content/records/meditation'
+import type { AuthorFields, NavPage, PageFields, VideoFields } from '@/lib/content/records/page'
+import type { AlbumFields, SongFields, SongTagFields } from '@/lib/content/records/song'
+import type { WebConfig } from '@/lib/content/records/web-config'
 
 // ===== Field selection, required by the SahajCloud API query-validation hook =====
 // The backend rejects a read omitting `select`, and depth > 1 without `populate`. Each constant is
 // typed against a generated *Select interface, so a SahajCloud schema change is a compile error
 // here rather than a silent 400. ⚠ An upload's `url` needs `filename` selected too, or it is null.
 
-/** A `select` naming every field of `T`, so dropping one that its reader needs cannot compile. */
-type SelectOf<T> = Record<Exclude<keyof T, 'id'>, true>
+/**
+ * A `select` naming every field of `T`, so dropping one that its reader needs cannot compile. A
+ * group is `true` for all of it, or names its own fields. `id` always comes back.
+ */
+type SelectOf<T> = { [K in Exclude<keyof T, 'id'>]: true | SelectOf<NonNullable<T[K]>> }
 
 /** Image fields needed wherever an Image relationship/upload is populated. */
 export const IMAGE_POPULATE = {
@@ -33,7 +40,7 @@ export const IMAGE_POPULATE = {
     alt: true,
     width: true,
     height: true,
-  } satisfies ImagesSelect<true>,
+  } satisfies ImagesSelect<true> & SelectOf<Omit<ImageFields, 'credit'>>,
 }
 
 /** Fields rendered for a full Page (PageTemplate): body, author byline,
@@ -54,7 +61,7 @@ export const PAGE_SELECT = {
   featuredVideo: true,
   tags: true,
   meta: { title: true, description: true, image: true },
-} satisfies PagesSelect<true>
+} satisfies PagesSelect<true> & SelectOf<PageFields>
 
 /**
  * The one field the `hreflang` read needs.
@@ -76,7 +83,7 @@ const AUTHOR_POPULATE = {
   countryCode: true,
   yearsMeditating: true,
   photo: true,
-} satisfies AuthorsSelect<true>
+} satisfies AuthorsSelect<true> & SelectOf<AuthorFields>
 
 /** Video fields the VideoPlayer renders (thumbnail populates via `images`). */
 const VIDEO_POPULATE = {
@@ -85,7 +92,7 @@ const VIDEO_POPULATE = {
   title: true,
   thumbnail: true,
   subtitles: true,
-} satisfies VideosSelect<true>
+} satisfies VideosSelect<true> & SelectOf<VideoFields>
 
 /** Narrow page fields for pages embedded in another page's content. */
 const EMBEDDED_PAGE_SELECT = {
@@ -123,7 +130,7 @@ const EMBEDDED_APP_CARD_SELECT = {
  * A form embedded in page content, as `FormBuilder` renders and submits it. ⚠ **Narrow on purpose,
  * not for payload size:** a collection absent from `populate` comes back fully populated, and a
  * form's `recipient` is a relationship to `managers`, so omitting this entry serializes a manager's
- * record into the page's hydration payload. `EmbeddedFormSelect` ties the list to its type.
+ * record into the page's hydration payload. `SelectOf` ties the list to its type.
  */
 // `actionType` is what the submission's `type` comes from. Who a message is delivered to is
 // SahajCloud's business and never the browser's, which is why `recipient` is not here.
@@ -135,7 +142,7 @@ const EMBEDDED_FORM_SELECT = {
   confirmationMessage: true,
   redirect: true,
   actionType: true,
-} satisfies FormsSelect<true> & EmbeddedFormSelect
+} satisfies FormsSelect<true> & SelectOf<EmbeddedForm>
 
 /**
  * Populate map for a full Page read (depth 3). The backend rejects a
@@ -148,7 +155,8 @@ const EMBEDDED_FORM_SELECT = {
 export const PAGE_POPULATE = {
   // `credit` only here: no other read renders one, and the config's images
   // are serialised into every page's HTML.
-  images: { ...IMAGE_POPULATE.images, credit: true } satisfies ImagesSelect<true>,
+  images: { ...IMAGE_POPULATE.images, credit: true } satisfies ImagesSelect<true> &
+    SelectOf<ImageFields>,
   authors: AUTHOR_POPULATE,
   videos: VIDEO_POPULATE,
   pages: EMBEDDED_PAGE_SELECT,
@@ -171,20 +179,15 @@ export const WEB_CONFIG_SELECT = {
   knowledgePages: true,
   infoPages: true,
   audiences: true,
-} satisfies WmWebConfigSelect<true>
+} satisfies WmWebConfigSelect<true> & SelectOf<WebConfig>
 
-/**
- * The fields a config page relationship comes back with. Annotated with
- * `NavPageSelect`, so this and the `NavPage` type it returns cannot drift:
- * adding a key here without widening `NavPage` is a compile error, and so is
- * dropping one a consumer still reads.
- */
-const NAV_PAGE_SELECT: NavPageSelect = {
+/** The fields a config page relationship comes back with. */
+const NAV_PAGE_SELECT = {
   title: true,
   slug: true,
   path: true,
   meta: { title: true, image: true, description: true },
-} satisfies PagesSelect<true>
+} satisfies PagesSelect<true> & SelectOf<NavPage>
 
 /**
  * Populates the global's page relationships at depth 2, with only what the chrome renders, because
@@ -219,12 +222,13 @@ export const SONG_INDEX_SELECT = {
   thumbnailURL: true,
   duration: true,
   tags: true,
-} satisfies SongsSelect<true>
+} satisfies SongsSelect<true> & SelectOf<SongFields>
 
 /** `song-tags` needs its `title`: it is what a filter pill shows. */
 export const SONG_INDEX_POPULATE = {
-  albums: { artist: true, artistUrl: true, artwork: true } satisfies AlbumsSelect<true>,
-  'song-tags': { slug: true, title: true } satisfies SongTagsSelect<true>,
+  albums: { artist: true, artistUrl: true, artwork: true } satisfies AlbumsSelect<true> &
+    SelectOf<AlbumFields>,
+  'song-tags': { slug: true, title: true } satisfies SongTagsSelect<true> & SelectOf<SongTagFields>,
   images: { url: true, filename: true } satisfies ImagesSelect<true>,
 }
 

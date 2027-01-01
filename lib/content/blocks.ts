@@ -9,19 +9,19 @@
  * they stay unit-testable without rendering.
  */
 
-import type { Album, ContentIndexBlock, Image, SongTag } from '@/types/payload/payload-types'
-import type { Page } from '@/types/sahajcloud'
+import type { ContentIndexBlock } from '@/types/payload/payload-types'
 import type { LectureFeedCard } from './responses'
 // Type-only import (erased at build): reuse the audio player's Track shape so the
 // songs content-index feeds MusicLibrary without a parallel type.
 import type { Track } from '@/lib/media/audio'
 import type { TimeOfDay } from './time-of-day'
 import type { TranslationKey } from '@/lib/i18n/i18n'
-import { isPopulated } from './payload-relationships'
-import { nearestAspectRatio, type AspectRatio } from '@/lib/media/cloudflare-images'
+import type { PopulatedImage } from './records/image'
+import type { PageFields } from './records/page'
+import type { AspectRatio } from '@/lib/media/cloudflare-images'
 
 /** The `pages` collection's tag enum (drives page content-index facets). */
-export type PageTag = NonNullable<Page['tags']>[number]
+export type PageTag = NonNullable<PageFields['tags']>[number]
 
 /**
  * Every page-tag enum value, in schema order. The values are the stable
@@ -131,55 +131,18 @@ export interface CardItem {
   tags?: { id: string; label: string }[]
 }
 
-/** A populated image resolved to the fields the `Image` atom needs. */
-export interface PopulatedImage {
-  url: string
-  alt: string
-  width?: number
-  height?: number
-  /** Nearest configured Cloudflare aspect ratio for the intrinsic dimensions. */
-  aspectRatio: AspectRatio
-  /**
-   * The image's attribution, trimmed, present only when a read selected it
-   * and an editor typed one. SahajCloud stores an unset credit as `""` on
-   * most images, and a typed one can carry trailing space.
-   */
-  credit?: string
-}
-
-/** Resolves an upload or relationship ref to image fields, or `null` if unpopulated. */
-export function populatedImage(ref: unknown): PopulatedImage | null {
-  if (!isPopulated<Image>(ref) || typeof ref.url !== 'string' || ref.url.length === 0) {
-    return null
-  }
-
-  return {
-    url: ref.url,
-    alt: ref.alt ?? '',
-    width: ref.width ?? undefined,
-    height: ref.height ?? undefined,
-    aspectRatio: nearestAspectRatio(ref.width, ref.height),
-    credit: typeof ref.credit === 'string' ? ref.credit.trim() || undefined : undefined,
-  }
-}
-
-/** Coerces a possibly null or absent SahajCloud text field to a string. */
-function asText(value: unknown): string {
-  return typeof value === 'string' ? value : ''
-}
-
 /**
  * Page-tag facets for a `pages` card, as the enum value and its visible label.
  *
  * Returns `undefined`, not `[]`, when empty, so the field is omitted.
  */
 export function pageTagFacets(
-  doc: Record<string, unknown>,
+  tags: PageFields['tags'],
   pageTagLabels: PageTagLabels = {},
 ): CardItem['tags'] {
-  const raw = Array.isArray(doc.tags) ? doc.tags : []
-  const facets = raw
-    .filter((t): t is PageTag => typeof t === 'string' && Object.hasOwn(PAGE_TAG_KEYS, t))
+  const facets = (tags ?? [])
+    // SahajCloud can add a tag before this build knows it.
+    .filter((t) => Object.hasOwn(PAGE_TAG_KEYS, t))
     // A label the caller did not supply falls back to the enum value, so
     // a SahajCloud gap shows the identifier instead of an empty pill.
     .map((t) => ({ id: t, label: pageTagLabels[t] ?? t }))
@@ -236,45 +199,5 @@ export function contentIndexCard(
     aspectRatio: card.image?.aspectRatio,
     playButton: card.playButton ?? false,
     tags: card.tags,
-  }
-}
-
-/**
- * Maps a content-index `songs` API document to a playable {@link Track}
- * for the MusicLibrary organism. Songs with no playable URL are skipped.
- * `duration` is `0` where SahajCloud stores no usable length; AudioPlayer
- * derives the playing track's own from the audio element. `tags` are the
- * populated SongTag slugs, matched against MusicLibrary's filter IDs.
- */
-export function contentIndexTrack(doc: Record<string, unknown>): Track | null {
-  const url = typeof doc.url === 'string' ? doc.url : ''
-
-  if (url.length === 0) {
-    return null
-  }
-  const album = isPopulated<Album>(doc.album) ? doc.album : null
-  const artwork = album ? populatedImage(album.artwork) : null
-  // Prefer the album cover. Fall back to the song's own thumbnail when
-  // the album has no artwork, or is an unpublished or bare-id relationship.
-  const songThumbnail = typeof doc.thumbnailURL === 'string' ? doc.thumbnailURL : ''
-  const populatedTags = (Array.isArray(doc.tags) ? doc.tags : []).filter(
-    (tag): tag is SongTag => isPopulated<SongTag>(tag) && typeof tag.slug === 'string',
-  )
-  // The slug is the filter id; the SahajCloud `title` is what the pill shows. A
-  // tag with no title falls back to its slug rather than to title-casing,
-  // so a SahajCloud gap is visible instead of silently rendering English.
-  const tags = populatedTags.map((tag) => ({
-    id: tag.slug as string,
-    label: typeof tag.title === 'string' && tag.title.length > 0 ? tag.title : (tag.slug as string),
-  }))
-
-  return {
-    url,
-    title: asText(doc.title),
-    credit: album?.artist ?? '',
-    creditURL: album?.artistUrl ?? '',
-    thumbnailURL: artwork?.url ?? songThumbnail,
-    duration: typeof doc.duration === 'number' ? doc.duration : 0,
-    tags,
   }
 }

@@ -2,7 +2,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PageContextServer } from 'vike/types'
-import type { Meditation } from '@/types/sahajcloud'
+import type { Meditation } from '@/types/payload/payload-types'
 import type { LivePreviewSession } from '@/server/live-preview'
 
 const getDocumentById = vi.fn()

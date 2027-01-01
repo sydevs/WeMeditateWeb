@@ -14,7 +14,8 @@ import { createPayloadClient } from './payload-client'
 import * as Sentry from '@sentry/cloudflare'
 import { forgetReportedWarnings } from '@/server/error-utils'
 import { detectErrorType, ErrorType } from '@/lib/errors/error-type'
-import type { Locale, Page, PageStatus } from '@/types/sahajcloud'
+import type { Locale, PageStatus } from '@/types/sahajcloud'
+import type { Page } from '@/types/payload/payload-types'
 
 // Stub the SDK factory to capture the query.
 vi.mock('./payload-client', () => ({

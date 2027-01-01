@@ -9,10 +9,10 @@ paths:
 
 ## Add a new query function
 
-1. Define or import TypeScript types from
-   [types/payload/payload-types.ts](../../types/payload/payload-types.ts).
-2. Add app-specific types to [types/sahajcloud.ts](../../types/sahajcloud.ts) if
-   needed.
+1. Name the fields the site reads in [lib/content/records/](../../lib/content/records/AGENTS.md),
+   as a `Pick` of the generated type.
+2. Tie the read's `select` to them with `SelectOf` in
+   [selects.ts](../../server/sahajcloud/selects.ts).
 3. Add the query function to the file in [server/sahajcloud/](../../server/sahajcloud/) for its
    kind of read (its select and populate go in `selects.ts`), and export it from `index.ts`:
    ```typescript

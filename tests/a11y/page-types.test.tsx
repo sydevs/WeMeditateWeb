@@ -9,7 +9,7 @@
 import { describe, it, expect, vi, afterAll, beforeEach, afterEach } from 'vitest'
 import { writeFileSync } from 'node:fs'
 import type { ReactNode } from 'react'
-import type { Page } from '@/types/sahajcloud'
+import type { Page } from '@/types/payload/payload-types'
 import { renderToStaticMarkup } from 'react-dom/server'
 import axe, { type Result } from 'axe-core'
 import { EN_TRANSLATIONS } from '@/lib/i18n/i18n'

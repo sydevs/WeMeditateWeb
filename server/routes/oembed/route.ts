@@ -11,8 +11,8 @@ import {
   getWebTranslations,
   type SahajCloudEnv,
 } from '@/server/sahajcloud'
-import { toLectureData } from '@/lib/content/lecture-data'
-import { toMeditationData } from '@/lib/content/meditation-data'
+import { toLectureData } from '@/lib/content/records/lecture'
+import { toMeditationData } from '@/lib/content/records/meditation'
 import { absoluteHref } from '@/lib/urls/urls'
 import { getT } from '@/lib/i18n/i18n'
 import { withA11yFor } from '@/lib/i18n/a11y/catalog'

@@ -1,7 +1,7 @@
 import { useData } from 'vike-react/useData'
 import type { LectureEmbedPageData } from './+data'
 import { LecturePlayer } from '@/components/templates'
-import { toLectureData } from '@/lib/content/lecture-data'
+import { toLectureData } from '@/lib/content/records/lecture'
 
 /**
  * Lecture embed page (/lectures/:id/embed) — designed for iframe embedding.

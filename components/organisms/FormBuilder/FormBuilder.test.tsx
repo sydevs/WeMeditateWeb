@@ -1,7 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { FormBuilder } from './FormBuilder'
-import type { EmbeddedForm } from '@/types/sahajcloud'
+import type { EmbeddedForm } from '@/lib/content/records/form'
 import { enT } from '@/lib/i18n/i18n'
 
 /**

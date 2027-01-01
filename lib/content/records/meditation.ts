@@ -1,6 +1,6 @@
 /**
  * What a Meditation record means, the twin of
- * [lecture-data.ts](lecture-data.ts): every rule about what a meditation record *means* is
+ * [lecture.ts](lecture.ts): every rule about what a meditation record *means* is
  * answered here, and the page, the player, the `<head>` and `/oembed` read the answer.
  *
  * It runs on the server and in the browser under live preview, so it stays free of server-only
@@ -12,7 +12,8 @@
  */
 
 import type { Frame, Meditation, MeditationFrames } from '@/types/payload/payload-types'
-import { populatedImage, type PopulatedImage } from './blocks'
+import type { Relation } from '@/lib/content/payload-relationships'
+import { populatedImage, type ImageFields, type PopulatedImage } from './image'
 
 /** One picture or video in the player's round frame, shown from its timestamp onward. */
 export interface MeditationFrame {
@@ -95,10 +96,9 @@ function playerFrames(keyframes: Keyframe[]): MeditationFrame[] {
 }
 
 /** The fields {@link toMeditationData} reads, which `MEDITATION_SELECT` must name. */
-export type MeditationFields = Pick<
-  Meditation,
-  'id' | 'title' | 'url' | 'thumbnail' | 'duration' | 'frames'
->
+export type MeditationFields = Pick<Meditation, 'id' | 'title' | 'url' | 'duration' | 'frames'> & {
+  thumbnail?: Relation<ImageFields>
+}
 
 /** The {@link MeditationData} of a Meditation record. */
 export function toMeditationData(meditation: MeditationFields): MeditationData {

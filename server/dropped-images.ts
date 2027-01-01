@@ -7,8 +7,8 @@
  * editor who could fix it (server/AGENTS.md).
  */
 
-import { populatedImage } from '@/lib/content/blocks'
-import { isPopulated } from '@/lib/content/payload-relationships'
+import { populatedImage, type ImageFields } from '@/lib/content/records/image'
+import { isPopulated, type Relation } from '@/lib/content/payload-relationships'
 import { refId } from '@/lib/urls/document-routes'
 import { warnOnce } from './error-utils'
 
@@ -44,7 +44,11 @@ export function droppedImages(content: unknown): DroppedImage[] {
     if (!isPopulated<ContentNode>(node)) {
       return
     }
-    if (node.type === 'upload' && node.relationTo === 'images' && !populatedImage(node.value)) {
+    if (
+      node.type === 'upload' &&
+      node.relationTo === 'images' &&
+      !populatedImage(node.value as Relation<ImageFields>)
+    ) {
       dropped.push({ node: 'upload', id: refId(node.value) })
     }
     if (node.type === 'block' && node.fields?.blockType === 'image-gallery') {

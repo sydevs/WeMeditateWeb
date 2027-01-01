@@ -4,7 +4,7 @@ import { redirectToLocale } from '@/server/locale-redirect'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
 import { loadLecture } from '@/pages/lectures/[id]/_lecture'
 import { lectureSeo, seoRoute } from '@/lib/seo/content-seo'
-import { toLectureData } from '@/lib/content/lecture-data'
+import { toLectureData } from '@/lib/content/records/lecture'
 
 export type LecturePageData = Awaited<ReturnType<typeof data>>
 

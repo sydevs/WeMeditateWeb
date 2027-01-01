@@ -6,7 +6,8 @@
  *
  * Kept framework-free, so the rule stays unit-testable without rendering.
  */
-import type { Page, WebConfig } from '@/types/sahajcloud'
+import type { PageFields } from '@/lib/content/records/page'
+import type { WebConfig } from '@/lib/content/records/web-config'
 
 /**
  * True when `page` is one of the pages the knowledge menu lists.
@@ -15,7 +16,7 @@ import type { Page, WebConfig } from '@/types/sahajcloud'
  * through it (`lib/seo/content-seo.ts`), so the two read one rule.
  */
 export function isKnowledgePage(
-  page: Pick<Page, 'slug'>,
+  page: Pick<PageFields, 'slug'>,
   settings: Pick<WebConfig, 'knowledgePages'>,
 ): boolean {
   return settings.knowledgePages.some((knowledge) => knowledge.slug === page.slug)

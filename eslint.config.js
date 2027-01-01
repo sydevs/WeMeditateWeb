@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'eslint/config'
 import globals from 'globals'
 import reactPlugin from '@eslint-react/eslint-plugin'
@@ -70,6 +71,17 @@ const WORKER_SENTRY = {
 }
 
 /**
+ * Every record type SahajCloud generates, read off `Config`'s own list so a new collection is
+ * covered the day `pnpm types:cms` brings it.
+ */
+const RECORD_TYPES = ['collections', 'globals'].flatMap((list) => {
+  const source = readFileSync(new URL('types/payload/payload-types.ts', import.meta.url), 'utf8')
+  const [, body] = source.match(new RegExp(`^  ${list}: \\{\\n([^}]*)`, 'm'))
+
+  return [...body.matchAll(/: (\w+);/g)].map(([, name]) => name)
+})
+
+/**
  * One owner per package: a call site imports the owner, never what it wraps
  * (`docs/stack.md`). An owner is a file, or a directory as `dir/**`.
  * ⚠ `import()` is not read, so a lazy barrel still loads its own implementation.
@@ -82,6 +94,17 @@ const OWNED = [
       message: 'Read SahajCloud through @/server/sahajcloud (docs/stack.md).',
     },
     owners: ['server/sahajcloud/payload-client.ts'],
+  },
+  {
+    rule: 'imports',
+    // A whole record claims fields its read never asked for, and each arrives `undefined`.
+    entry: {
+      name: '@/types/payload/payload-types',
+      importNames: RECORD_TYPES,
+      message:
+        'Take the fields a read asks for from @/lib/content/records, never the whole record (lib/content/records/AGENTS.md).',
+    },
+    owners: ['lib/content/records/**', 'server/sahajcloud/**'],
   },
   {
     rule: 'imports',
@@ -669,6 +692,7 @@ export default defineConfig([
   },
   {
     files: SERVER_SIDE_PAGES,
+    ignores: SPECS,
     rules: tree(),
   },
   {

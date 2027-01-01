@@ -5,11 +5,11 @@ import {
 } from '@payloadcms/richtext-lexical/react'
 import type { JSXConverters } from '@payloadcms/richtext-lexical/react'
 import { Image, Link } from '@/components/atoms'
-import { populatedImage } from '@/lib/content/blocks'
+import { populatedImage, type ImageFields } from '@/lib/content/records/image'
 import { FormBuilder } from '@/components/organisms/FormBuilder'
 import { documentHref, type RelationValue } from '@/lib/urls/document-routes'
-import { isPopulated } from '@/lib/content/payload-relationships'
-import type { EmbeddedForm } from '@/types/sahajcloud'
+import { isPopulated, type Relation } from '@/lib/content/payload-relationships'
+import type { EmbeddedForm } from '@/lib/content/records/form'
 import { headingAnchorId, relationshipLabel } from './lexical-helpers'
 import { blockConverters } from './blockConverters'
 
@@ -27,7 +27,7 @@ function renderCaption(caption: unknown): ReactNode {
   if (typeof caption === 'string') {
     return caption
   }
-  if (isPopulated(caption) && 'root' in caption) {
+  if (isPopulated<Record<string, unknown>>(caption) && 'root' in caption) {
     // Captions rarely contain links/blocks, so the library defaults are enough.
     return <LexicalRichText disableContainer data={caption as unknown as LexicalEditorState} />
   }
@@ -118,7 +118,7 @@ const CONVERTERS: JSXConverters = {
   // keeps its own ratio: its width and height reserve the box where SahajCloud knows them. The
   // editor's alignment field is not read, because alignment is design.
   upload: ({ node }) => {
-    const image = populatedImage(node.value)
+    const image = populatedImage(node.value as Relation<ImageFields>)
 
     if (!image) {
       return null

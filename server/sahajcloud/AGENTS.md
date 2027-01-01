@@ -17,9 +17,9 @@ the rules each follows.
   `*Select` interfaces, so a schema change is a compile error, not a runtime 400.
 - ⚠ **Return the shape the `select` asked for, never the generated document.** A read narrowed
   to four fields that hands back a `Page` lets consumers typecheck `page.content` and read
-  `undefined` at runtime. Pair the narrow type with a select type derived from it, so neither can
-  drift — [types/sahajcloud.ts](../../types/sahajcloud.ts) has the pattern. A by-id or by-slug read
-  answers `SelectedDocument`, which does this for you.
+  `undefined` at runtime. A by-id or by-slug read answers `SelectedDocument`, and the SDK narrows
+  any other. `SelectOf` in [selects.ts](selects.ts) checks each constant against the fields its
+  readers take.
 
 ## Treat a bare id as unpublished — degrade, do not break
 
@@ -35,37 +35,12 @@ nothing caches them, so every warning goes through `warnOnce`
 level — a warning nobody can afford to leave on gets turned off, and the gap goes invisible
 again.
 
-## A read returns the raw record; `lib/content/` says what it means
+## A read returns the raw record
 
-A read hands back what SahajCloud sent. **What a record *means* — the title where one field is
-blank, the poster, the length, the frames — is answered once, in that collection's module under
-`lib/content/`**: `toLectureData` ([lecture-data.ts](../../lib/content/lecture-data.ts)) and
-`toMeditationData` ([meditation-data.ts](../../lib/content/meditation-data.ts)) are the two.
-`docs/stack.md` carries the row.
-
-Four rules hold it there:
-
-- **Each is a pure function in `lib/`, never in `server/`.** Live preview runs it again in the
-  browser on every unsaved edit, and ESLint refuses an `@/server/*` import
-  where a browser can load it.
-- **The read keeps returning the raw record.** Live preview lays unsaved raw fields over it, so a
-  converted one cannot take its place.
-- **Neither checks a field's type.** SahajCloud validates a json field on save and publishes its
-  type (`LectureMetadata`, `MeditationFrames`), so the code reads that type. Zod is for a custom
-  endpoint, which has none, and must not reach the browser.
-- **A second read and a `warnOnce` report stay here**, as in [user-choices.ts](user-choices.ts)
-  and `getLecture`.
-
-A collection earns a module once two or more surfaces must answer the **same** question about a
-record — the blank title, the poster, the length, the frames.
-
-Pages and songs have none, though more than one surface reads a page: `PageTemplate` draws
-`page.title` as the `<h1>` and `pageSeo` takes `page.meta?.title || page.title`, and the editor's
-SEO override exists to differ from the heading, so there is no shared answer for a module to hold.
-What those reads do share — a bare relationship id means unpublished — already belongs to
-[payload-relationships.ts](../../lib/content/payload-relationships.ts). Nor does the card builder
-([lib/content/blocks.ts](../../lib/content/blocks.ts)) branch on a collection: its caller passes
-the link, the image and the facets.
+Live preview lays unsaved raw fields over it, so a read never hands back a converted one. What a
+record *means* is answered in [lib/content/records/](../../lib/content/records/AGENTS.md), which
+also owns the types a read's `select` is checked against. A second read and a `warnOnce` report
+stay here, as in [user-choices.ts](user-choices.ts) and `getLecture`.
 
 ## Custom root endpoints are not collection reads
 

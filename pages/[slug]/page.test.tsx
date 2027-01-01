@@ -8,7 +8,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
 import type { LivePreviewState } from '@/lib/live-preview/protocol'
-import type { Locale, Page } from '@/types/sahajcloud'
+import type { Locale } from '@/types/sahajcloud'
+import type { Page } from '@/types/payload/payload-types'
 import { EN_TRANSLATIONS } from '@/lib/i18n/i18n'
 
 const routeData: { current: unknown } = { current: {} }

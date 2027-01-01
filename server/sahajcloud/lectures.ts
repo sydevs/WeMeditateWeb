@@ -1,6 +1,6 @@
 /** Reads one lecture, and reports a clip that has nothing to play. */
 
-import { toLectureData } from '@/lib/content/lecture-data'
+import { toLectureData } from '@/lib/content/records/lecture'
 import { warnOnce } from '@/server/error-utils'
 import { getDocumentById, type SelectedDocument } from './documents'
 import type { LocalizedQueryOptions } from './query'

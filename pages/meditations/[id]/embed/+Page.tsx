@@ -2,7 +2,7 @@ import { useData } from 'vike-react/useData'
 
 import type { MeditationEmbedPageData } from './+data'
 import { MeditationTemplate } from '@/components/templates'
-import { toMeditationData } from '@/lib/content/meditation-data'
+import { toMeditationData } from '@/lib/content/records/meditation'
 import { LivePreviewDocument } from '@/lib/live-preview/document'
 import { useFrameEditorChannel } from '@/lib/live-preview/frame-editor'
 import { sahajCloudOrigin, useDocumentPreviewActive } from '@/lib/live-preview/session'

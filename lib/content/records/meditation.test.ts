@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { Meditation } from '@/types/payload/payload-types'
-import { toMeditationData } from './meditation-data'
+import { toMeditationData } from './meditation'
 
 // Minimal Meditation factory. Only the fields toMeditationData reads matter; the
 // rest are stubbed to satisfy the generated type. `frames` is widened because that

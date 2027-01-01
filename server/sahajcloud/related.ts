@@ -8,7 +8,7 @@ import {
   type RelatedCard,
 } from '@/lib/content/responses'
 import type { Audience } from '@/types/payload/payload-types'
-import type { WebConfig } from '@/types/sahajcloud'
+import type { WebConfig } from '@/lib/content/records/web-config'
 import type { LocalizedQueryOptions } from './query'
 
 /** Extracts audience document IDs (populated object or bare ID) as strings. */

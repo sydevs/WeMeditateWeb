@@ -11,7 +11,8 @@
  */
 
 import type { AtlasSeoResponse } from '@/lib/atlas/responses'
-import type { Lecture, Meditation, Page, WebConfig } from '@/types/sahajcloud'
+import type { Lecture, Meditation, Page } from '@/types/payload/payload-types'
+import type { WebConfig } from '@/lib/content/records/web-config'
 
 const IMAGE = {
   url: 'https://imagedelivery.net/acct/fixture-image/public',

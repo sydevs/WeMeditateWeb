@@ -17,6 +17,7 @@ except where the row names a guard.
 | Job | Use | Not | Example |
 | --- | --- | --- | --- |
 | A SahajCloud read | a read exported from `@/server/sahajcloud` | `@payloadcms/sdk` at a call site, or a deep import of `@/server/sahajcloud/<file>` | `server/sahajcloud/index.ts` |
+| The type of a SahajCloud record | a `Pick` from `lib/content/records/` | the generated record from `payload-types.ts`, or an interface written by hand | `lib/content/records/page.ts` |
 | A call over the network | a `sahajCloudFetch*` reader or the SDK, under `server/sahajcloud/` | a bare `fetch` — the three browser calls to this site's own `/api` are named owners | `server/sahajcloud/fetch.ts` |
 | A warning on a read | `warnOnce` | `Sentry.captureMessage` where a render reaches it | `server/error-utils.ts` |
 | The guided audio track | the `hooks/audio` players | `react-use-audio-player` at a call site, or a second player beside them — a bare `<audio>` stays right for a layer mixed under the voice | `hooks/audio/useAudioPlayer.ts` |
@@ -42,7 +43,7 @@ except where the row names a guard.
 | Retrying a read, or degrading one | `withRetry`, `degrade` | a hand-written loop or fallback | `server/sahajcloud/related.ts` |
 | A URL on this site | `lib/urls/urls.ts`, `lib/urls/document-routes.ts` | a path or an origin joined at the call site | `lib/urls/urls.ts` |
 | A slug or an anchor id | `slugify` | a second slugifier | `lib/urls/slugify.ts` |
-| What a SahajCloud record means — a blank title, a poster, a length, frames | `toLectureData` or `toMeditationData` in `lib/content/` | the same rule decided again at a page, a template or a `<head>` builder | `lib/content/lecture-data.ts` |
+| What a SahajCloud record means — a blank title, a poster, a length, frames | `toLectureData`, `toMeditationData` or `toTrack` in `lib/content/records/` | the same rule decided again at a page, a template or a `<head>` builder | `lib/content/records/lecture.ts` |
 | What a custom SahajCloud endpoint answers | a Zod schema in `lib/atlas/responses.ts` or `lib/content/responses.ts`, passed to `sahajCloudFetch*` | a response type written by hand, or a `typeof` guard per field at the read | `lib/content/responses.ts` |
 | A track's length, a playback position or a clip's time as text | `formatDuration`, and `secondsToIsoDuration` for a `<time>` element's `dateTime` | `padStart` at the call site, or a second walk over hours, minutes and seconds | `lib/media/duration/index.ts` |
 
@@ -51,6 +52,7 @@ except where the row names a guard.
 | Job | Guide |
 | --- | --- |
 | What a SahajCloud read sends and returns, a warning | [server/sahajcloud/AGENTS.md](../server/sahajcloud/AGENTS.md) |
+| A record's fields, its conversion, a loader's return type | [lib/content/records/AGENTS.md](../lib/content/records/AGENTS.md) |
 | A route, a per-request memo | [server/AGENTS.md](../server/AGENTS.md) |
 | A browser-only library | [components/AGENTS.md](../components/AGENTS.md) |
 | Where a schema lives | [rules/zod-validation.md](rules/zod-validation.md) |

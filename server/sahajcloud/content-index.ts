@@ -16,13 +16,13 @@ import type { Audience } from '@/types/payload/payload-types'
 import {
   contentIndexBlocks,
   contentIndexCard,
-  contentIndexTrack,
   lectureChoiceFacets,
   pageTagFacets,
-  populatedImage,
   type ContentIndexBlockFields,
   type PageTagLabels,
 } from '@/lib/content/blocks'
+import { populatedImage } from '@/lib/content/records/image'
+import { toTrack } from '@/lib/content/records/song'
 import { documentHref } from '@/lib/urls/document-routes'
 import { lectureFeedCardSchema } from '@/lib/content/responses'
 import { sahajCloudFetchList } from './fetch'
@@ -102,7 +102,7 @@ async function resolveList(
             contentIndexCard(doc, {
               href: documentHref('pages', doc),
               image: populatedImage(doc.meta?.image),
-              tags: pageTagFacets(doc, pageTagLabels),
+              tags: pageTagFacets(doc.tags, pageTagLabels),
             }) ?? [],
         ),
       }
@@ -149,7 +149,7 @@ async function resolveList(
         }),
       )
 
-      return { resolvedTracks: docs.flatMap((doc) => contentIndexTrack(doc) ?? []) }
+      return { resolvedTracks: docs.flatMap((doc) => toTrack(doc) ?? []) }
     }
 
     // Both list user choices. Their meditations stay bare ids here, because populated at the

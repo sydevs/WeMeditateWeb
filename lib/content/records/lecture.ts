@@ -11,7 +11,8 @@
  */
 
 import type { Lecture, LectureMetadata } from '@/types/payload/payload-types'
-import { isPopulated, populatedImageUrl } from './payload-relationships'
+import { isPopulated, type Relation } from '@/lib/content/payload-relationships'
+import { populatedImageUrl, type ImageFields } from './image'
 
 /** A subtitle track: a locale code and an external WebVTT URL. */
 export interface LectureSubtitleTrack {
@@ -73,16 +74,12 @@ export function mergeSubtitles(
 /** The fields {@link toLectureData} reads, which `LECTURE_SELECT` must name. */
 export type LectureFields = Pick<
   Lecture,
-  | 'id'
-  | 'type'
-  | 'title'
-  | 'thumbnail'
-  | 'startTime'
-  | 'stopTime'
-  | 'subtitles'
-  | 'metadata'
-  | 'fullLecture'
->
+  'id' | 'type' | 'title' | 'startTime' | 'stopTime' | 'subtitles' | 'metadata'
+> & {
+  thumbnail?: Relation<Pick<ImageFields, 'url'>>
+  /** A clip's parent, which holds its playback source. */
+  fullLecture?: Relation<Pick<Lecture, 'metadata'>>
+}
 
 /**
  * The {@link LectureData} of a Lecture record. For a clip the playback source comes from
@@ -92,13 +89,13 @@ export type LectureFields = Pick<
  */
 export function toLectureData(lecture: LectureFields): LectureData {
   const isClip = lecture.type === 'clip'
-  const parent = isClip && isPopulated<Lecture>(lecture.fullLecture) ? lecture.fullLecture : null
+  const parent = isClip && isPopulated(lecture.fullLecture) ? lecture.fullLecture : null
 
   // Source metadata: the parent's for a clip, the lecture's own for a full lecture.
   const sourceMeta = isClip ? parent?.metadata : lecture.metadata
 
   // Thumbnail: the lecture's own Image override wins, else the API thumbnail.
-  const thumbnailUrl = populatedImageUrl(lecture.thumbnail) || sourceMeta?.thumbnailUrl || null
+  const thumbnailUrl = (populatedImageUrl(lecture.thumbnail) ?? sourceMeta?.thumbnailUrl) || null
 
   return {
     id: lecture.id,

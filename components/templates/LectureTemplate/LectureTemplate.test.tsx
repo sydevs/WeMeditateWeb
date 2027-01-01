@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
-import type { LectureData } from '@/types/sahajcloud'
+import type { LectureData } from '@/lib/content/records/lecture'
 import { LectureTemplate, LecturePlayer } from './LectureTemplate'
 import { CF_BASE } from '@/tests/_helpers/cloudflare-images'
 

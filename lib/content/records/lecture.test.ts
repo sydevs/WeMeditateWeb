@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { Lecture, LectureMetadata } from '@/types/payload/payload-types'
-import { mergeSubtitles, toLectureData } from './lecture-data'
+import { mergeSubtitles, toLectureData } from './lecture'
 
 // Minimal Lecture factory. Only the fields toLectureData reads matter.
 // The rest are stubbed to satisfy the generated type.

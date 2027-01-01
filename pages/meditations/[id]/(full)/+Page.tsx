@@ -1,7 +1,7 @@
 import { useData } from 'vike-react/useData'
 import type { MeditationPageData } from './+data'
 import { MeditationTemplate } from '@/components/templates'
-import { toMeditationData } from '@/lib/content/meditation-data'
+import { toMeditationData } from '@/lib/content/records/meditation'
 import { useT } from '@/hooks/useT'
 
 /**

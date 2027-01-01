@@ -6,7 +6,7 @@
  * as a 400 naming the key. Pure, so the whole matrix is testable without rendering.
  */
 
-import type { EmbeddedForm } from '@/types/sahajcloud'
+import type { EmbeddedForm } from '@/lib/content/records/form'
 
 /**
  * The same-origin route a form posts to. The browser cannot post to SahajCloud

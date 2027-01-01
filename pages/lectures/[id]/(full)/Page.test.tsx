@@ -10,7 +10,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
-import type { Lecture } from '@/types/sahajcloud'
+import type { Lecture } from '@/types/payload/payload-types'
 import { enT } from '@/lib/i18n/i18n'
 import { openTag } from '@/tests/_helpers/markup'
 import type { LecturePageData } from './+data'

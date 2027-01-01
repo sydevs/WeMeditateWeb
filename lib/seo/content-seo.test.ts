@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { renderSeoHead } from './head-html'
 import type { SeoDocument } from './head'
 import type { SeoNode } from './schema'
-import type { Image, Meditation, Page, LectureData } from '@/types/sahajcloud'
+import type { Image, Meditation, Page } from '@/types/payload/payload-types'
+import type { LectureData } from '@/lib/content/records/lecture'
 import { lectureSeo, meditationSeo, pageSeo, resolveSeoImage, type SeoRoute } from './content-seo'
 import { enT } from '@/lib/i18n/i18n'
 import type { Track } from '@/lib/media/audio'
@@ -92,7 +93,7 @@ function songsBlock(resolvedTracks: Track[]): Page['content'] {
 }
 
 describe('resolveSeoImage', () => {
-  const urlOf = (image: unknown) => resolveSeoImage(ORIGIN, image)?.url
+  const urlOf = (image: unknown) => resolveSeoImage(ORIGIN, image as Image)?.url
 
   it('appends a large video variant to a Cloudflare image URL', () => {
     expect(urlOf({ url: `${CF_BASE}/` })).toBe(SHARE_VARIANT)

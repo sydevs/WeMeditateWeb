@@ -11,7 +11,7 @@ import {
   RelatedContentLoader,
 } from '@/components/organisms'
 import { EmbedButton } from '@/components/molecules'
-import type { MeditationData } from '@/lib/content/meditation-data'
+import type { MeditationData } from '@/lib/content/records/meditation'
 import { useT } from '@/hooks/useT'
 
 export interface MeditationTemplateProps {

@@ -7,7 +7,7 @@
 
 import { describe, it, expect, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import type { WebConfig } from '@/types/sahajcloud'
+import type { WebConfig } from '@/lib/content/records/web-config'
 import { useSiteNav } from './useSiteNav'
 
 // A request's page context, for whatever in the hook reads one.

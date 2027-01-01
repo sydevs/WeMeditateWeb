@@ -2,9 +2,10 @@ import { useData } from 'vike-react/useData'
 import type { LecturePageData } from './+data'
 import { LectureTemplate } from '@/components/templates'
 import { useT } from '@/hooks/useT'
-import { toLectureData } from '@/lib/content/lecture-data'
+import { toLectureData } from '@/lib/content/records/lecture'
 import { LivePreviewDocument } from '@/lib/live-preview/document'
-import type { Locale, LectureData } from '@/types/sahajcloud'
+import type { Locale } from '@/types/sahajcloud'
+import type { LectureData } from '@/lib/content/records/lecture'
 
 /**
  * Full lecture page (/lectures/:id), with site chrome. The head is the route's `+data.ts`, not

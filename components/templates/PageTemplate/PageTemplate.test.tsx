@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
-import type { Page } from '@/types/sahajcloud'
+import type { Page } from '@/types/payload/payload-types'
 import { PageTemplate } from './PageTemplate'
 
 // VideoPlayer is wrapped in vike-react's ClientOnly; render its fallback (what
