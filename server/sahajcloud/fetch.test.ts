@@ -168,13 +168,11 @@ describe('sahajCloudFetchOptional', () => {
   })
 })
 
+const answering = (body: unknown, status = 200) =>
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(body), { status }))
+
 describe('the schema every read is given', () => {
   const song = z.object({ id: z.number(), url: z.string().min(1) })
-
-  const answering = (body: unknown) =>
-    vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(new Response(JSON.stringify(body), { status: 200 }))
 
   it('answers the checked body, with the keys the schema does not name stripped', async () => {
     answering({ id: 5, url: 'https://cdn/a.mp3', internalLabel: 'do not ship' })
@@ -206,9 +204,6 @@ describe('the schema every read is given', () => {
 
 describe('sahajCloudFetchList', () => {
   const row = z.object({ id: z.number(), title: z.string().min(1) })
-
-  const answering = (body: unknown, status = 200) =>
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(body), { status }))
 
   it('keeps every row that matches', async () => {
     answering({
@@ -259,6 +254,14 @@ describe('sahajCloudFetchList', () => {
     await expect(
       sahajCloudFetchList('/api/x', 'read', row, { rows: 'urls' }),
     ).rejects.toBeInstanceOf(SchemaMismatchError)
+  })
+
+  it('fails where rows arrived and none could be read, which would read as an empty list', async () => {
+    answering({ docs: [{ id: 1, name: 'A' }] })
+
+    await expect(sahajCloudFetchList('/api/x', 'read', row)).rejects.toBeInstanceOf(
+      SchemaMismatchError,
+    )
   })
 
   it('reads the rows from the property it is given', async () => {

@@ -89,8 +89,8 @@ hold:
   does it, unreported. ⚠ A bare `z.array(row).catch([])` or `z.record(key, value).catch({})` is
   all-or-nothing: one bad row would replace the whole list.
 - **A list whose emptiness says something is required** (`requiredRows`, not `rowsOf`): "no classes
-  are listed here" must never be how a missing list reads. An endpoint that answers a list follows
-  the same rule, so a body carrying none is a failure (#123).
+  are listed here" must never be how a missing list reads. It fails where no list arrived, and where
+  rows arrived and none could be read. `sahajCloudFetchList` follows the same rule (#123).
 - **Any other field the page can do without falls back**, with `.catch()`, to empty or `null`. One
   missing field costs that field and not the page.
 - **A failure is a `SchemaMismatchError`**, classified CLIENT, so `withRetry` never re-fetches the
@@ -98,8 +98,7 @@ hold:
 
 ⚠ **Zod must not reach the browser.** The schemas live in `lib/` so both sides can name their
 types, and a browser-loadable file imports only the type, with `import type`, which is erased.
-`tests/guards/schema-value-imports.test.ts` holds that — `tsc` and ESLint both accept a value
-import, and its only other evidence is a bundle nobody weighs.
+ESLint refuses a value import, which `tsc` accepts.
 
 ## An authored form is not validated with Zod here
 

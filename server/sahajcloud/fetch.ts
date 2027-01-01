@@ -139,10 +139,7 @@ function throwIfNotOk(response: Response, label: string): void {
 
 /**
  * The answer, checked against the schema the read was given.
- *
- * ⚠ The failure is a {@link SchemaMismatchError}, which `detectErrorType` classifies CLIENT, so
- * `withRetry` refuses it: a second request fetches the same bytes. The caller's `degrade` turns it
- * into the fallback that read already has.
+ * A failure is a {@link SchemaMismatchError}, which is never retried.
  */
 function checked<S extends z.ZodType>(schema: S, body: unknown, label: string): z.output<S> {
   const parsed = schema.safeParse(body)
@@ -236,9 +233,9 @@ const LIST_BODY = z.record(z.string(), z.unknown())
  * Reads a list endpoint, keeping the rows that match `row`.
  *
  * A row that does not is left out and reported once per endpoint, so one bad row costs that row
- * and the rest still render. **A body carrying no array at all is a failure, not an empty list**:
- * every caller degrades an empty answer to "nothing here", and an answer whose shape drifted must
- * not read that way (#123).
+ * and the rest still render. **A body carrying no array, or rows none of which can be read, is a
+ * failure and not an empty list**: an empty answer means "nothing here", and an answer whose shape
+ * drifted must not read that way (#123).
  */
 export async function sahajCloudFetchList<Row>(
   path: string,
@@ -259,12 +256,14 @@ export async function sahajCloudFetchList<Row>(
   if (!Array.isArray(found)) {
     throw new SchemaMismatchError(label, [rows])
   }
-  const kept: Row[] = []
-
-  for (const entry of found) {
+  const kept = found.flatMap((entry) => {
     const parsed = row.safeParse(entry)
 
-    if (parsed.success) kept.push(parsed.data)
+    return parsed.success ? [parsed.data] : []
+  })
+
+  if (found.length > 0 && kept.length === 0) {
+    throw new SchemaMismatchError(label, [`${rows}: no row could be read`])
   }
 
   if (kept.length < found.length) {
