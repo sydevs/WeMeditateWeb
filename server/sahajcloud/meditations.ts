@@ -1,7 +1,10 @@
-/** Reads a meditation's background music. */
+/** Reads a meditation's background music, and the meditations a content-index list names. */
 
 import { degrade, withRetry } from '@/server/error-utils'
 import { sahajCloudFetchOptional } from './fetch'
+import { createPayloadClient } from './payload-client'
+import { MEDITATION_INDEX_SELECT } from './selects'
+import type { Meditation } from '@/types/payload/payload-types'
 import type { MeditationSong } from '@/types/sahajcloud'
 import type { LocalizedQueryOptions } from './query'
 
@@ -52,5 +55,43 @@ export async function getMeditationSongs(
     key: options.id,
     fallback: [],
     extra: { meditationId: options.id, locale: options.locale },
+  })
+}
+
+/** What {@link getMeditationsByIds} answers for one meditation. */
+export type IndexedMeditation = Pick<Meditation, 'id' | keyof typeof MEDITATION_INDEX_SELECT>
+
+/**
+ * The titles of the meditations in `ids`, keyed by id, in one read rather than one per id.
+ *
+ * ⚠ **`locale: 'all'`, never a single locale** — AGENTS.md says why. SahajCloud answers an API key
+ * with published documents only, so a draft or deleted meditation is absent from the map.
+ *
+ * A failed read answers `null`, not an empty map, so the caller does not report every meditation
+ * as unpublished.
+ */
+export async function getMeditationsByIds(
+  ids: string[],
+): Promise<Map<string, IndexedMeditation> | null> {
+  if (ids.length === 0) return new Map()
+
+  const read = async () => {
+    const client = createPayloadClient()
+    const result = await client.find({
+      collection: 'meditations',
+      where: { id: { in: ids } },
+      locale: 'all',
+      limit: ids.length,
+      depth: 0,
+      select: MEDITATION_INDEX_SELECT,
+    })
+
+    return new Map(result.docs.map((doc) => [String(doc.id), doc]))
+  }
+
+  return degrade(() => withRetry(read, { reportFailure: false }), {
+    source: 'getMeditationsByIds',
+    message: 'Meditations read failed; rendering the list empty',
+    fallback: null,
   })
 }

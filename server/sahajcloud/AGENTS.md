@@ -36,11 +36,15 @@ again.
 
 ## Custom root endpoints are not collection reads
 
-The atlas endpoints, the `related-*` endpoints and a content-index block's computed endpoint
-belong to no collection, so the SDK cannot express them. Every one reads through
-`sahajCloudFetch` ([fetch.ts](fetch.ts)), handed a path and never a URL: it refuses anything not
-site-relative, so a computed endpoint cannot move the request off the SahajCloud origin. Type the
-body yourself; `select` and `populate` do not apply.
+The atlas endpoints, the `related-*` endpoints, a meditation's `/songs` and the lectures
+`/for-audience` feed belong to no collection, so the SDK cannot express them. Every one reads
+through `sahajCloudFetch` ([fetch.ts](fetch.ts)), handed a path and never a URL: it refuses
+anything not site-relative, so a path SahajCloud computed cannot move the request off its origin.
+Type the body yourself; `select` and `populate` do not apply.
+
+A `content-index` block's `apiEndpoint` names a collection read for every type but lectures, so the
+SDK makes it: [content-index.ts](content-index.ts) takes the filters and the sort from the endpoint
+and adds this site's own `select`.
 
 ⚠ **Never call `fetch` for SahajCloud directly.** `fetchWithErrorDetails`, under both the SDK and
 `sahajCloudFetch`, bounds every call; a raw `fetch` has none. `fetch.ts` holds the two bounds and
@@ -65,8 +69,7 @@ Three rules still apply:
 
 - **Degrade on failure, through `degrade`** ([error-utils.ts](../error-utils.ts)), which owns how
   a key is chosen. ⚠ Nothing in this repo caches a read; [CACHING.md](../CACHING.md) says what
-  does. A read that degrades silently still needs `withRetry`, which the cache used to supply, and
-  `fetchContentIndexDocs` is the one still missing it (#128).
+  does. A read that degrades silently still needs `withRetry`, which the cache used to supply.
 - **Never branch on a status. Pick the reader that matches the read.** `sahajCloudFetch` throws on
   every non-OK response. `sahajCloudFetchOptional` is the same read where a 404 is an answer — an
   unknown id, a stale inbound link — and resolves to `null`, so that case never spends the retry
@@ -87,11 +90,20 @@ fields defensively: a missing one degrades, it does not throw.
 A read with `locale: 'all'` returns every **localized** field as `{ locale: value }`, so a read
 for one document in one language must never use it.
 
-Use it only for a locale-agnostic fact. Today there is one: which locales a page is published in.
-`pages` opts into Payload's `versions.drafts.localizeStatus` upstream (SahajCloud#718), so
-`?locale=all&select[_status]=true` answers it in one query. `getPageLocaleStatus` in
-[pages.ts](pages.ts) is the only single-document read that sends `all`, and its doc owns why that
-is a second read, not a replacement.
+Use it only for a locale-agnostic fact, and there are two.
+
+**Which locales a page is published in.** `pages` opts into Payload's
+`versions.drafts.localizeStatus` upstream (SahajCloud#718), so `?locale=all&select[_status]=true`
+answers it in one query. `getPageLocaleStatus` in [pages.ts](pages.ts) is the only single-document
+read that sends `all`, and its doc owns why that is a second read, not a replacement.
+
+⚠ **Reaching a `meditations` row at all.** `filterMeditationsByLocale` appends
+`{ locale: { equals: req.locale } }` to every `find` on that collection, and each row belongs to
+one locale rather than localizing its fields, so `?locale=fr&where[id][in]=…` answers
+`totalDocs: 0` and a list of meditations renders empty on a 200 page in every non-English locale.
+`locale=all` is exempt from that filter, so it is the only spelling that finds every row;
+`locale=en` finds only the English ones. `getMeditationsByIds` in [meditations.ts](meditations.ts) is
+the reader, and it selects only unlocalized fields, so nothing it reads comes back as a map.
 
 To ask whether one localized field is written in the requested locale, do not read twice: pass
 `fallbackLocale: false` to `getDocumentById` / `getLecture`. Only for a route that redirects on the

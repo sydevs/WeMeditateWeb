@@ -7,6 +7,9 @@ import type {
   FormsSelect,
   ImagesSelect,
   AuthorsSelect,
+  SongsSelect,
+  SongTagsSelect,
+  UserChoicesSelect,
   VideosSelect,
   WmWebConfigSelect,
 } from '@/types/payload/payload-types'
@@ -191,6 +194,51 @@ export const WEB_CONFIG_POPULATE = {
   images: IMAGE_POPULATE.images,
   pages: NAV_PAGE_SELECT,
 }
+
+// ===== What a `content-index` block's list draws (content-index.ts) =====
+
+export const PAGE_INDEX_SELECT = {
+  title: true,
+  slug: true,
+  path: true,
+  meta: true,
+  tags: true,
+} satisfies PagesSelect<true>
+
+/** `duration` prints the track's length, and `thumbnailURL` stands in for a missing album cover. */
+export const SONG_INDEX_SELECT = {
+  title: true,
+  album: true,
+  url: true,
+  filename: true,
+  thumbnailURL: true,
+  duration: true,
+  tags: true,
+} satisfies SongsSelect<true>
+
+/** `song-tags` needs its `title`: it is what a filter pill shows. */
+export const SONG_INDEX_POPULATE = {
+  albums: { artist: true, artistUrl: true, artwork: true } satisfies AlbumsSelect<true>,
+  'song-tags': { slug: true, title: true } satisfies SongTagsSelect<true>,
+  images: { url: true, filename: true } satisfies ImagesSelect<true>,
+}
+
+/** A choice's `url` is its icon. */
+export const USER_CHOICE_INDEX_SELECT = {
+  title: true,
+  color: true,
+  url: true,
+  filename: true,
+  morningMeditation: true,
+  afternoonMeditation: true,
+  eveningMeditation: true,
+} satisfies UserChoicesSelect<true>
+
+/**
+ * A meditation read by id. `title` is unlocalized, which is what lets that read send `locale=all`
+ * (AGENTS.md) without it coming back as a per-locale map.
+ */
+export const MEDITATION_INDEX_SELECT = { title: true } satisfies MeditationsSelect<true>
 
 /**
  * Fields rendered for a Meditation (MeditationTemplate) plus draft status. `locale` is not

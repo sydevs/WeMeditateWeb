@@ -301,8 +301,9 @@ describe('getAtlasSeo', () => {
       // Every render still logs, naming its own route.
       expect(console.warn).toHaveBeenCalledTimes(3)
       expect(console.warn).toHaveBeenCalledWith(
-        expect.stringContaining('(/nl/amsterdam)'),
-        expect.anything(),
+        expect.stringContaining('getAtlasSeo failed'),
+        expect.objectContaining({ route: '/nl/amsterdam' }),
+        expect.any(Error),
       )
 
       // A different failure is a different cause, and reported.

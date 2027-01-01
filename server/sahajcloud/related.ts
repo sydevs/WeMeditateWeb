@@ -6,8 +6,7 @@ import type { Audience } from '@/types/payload/payload-types'
 import type { WebConfig, RelatedMeditationCard, RelatedLectureCard } from '@/types/sahajcloud'
 import type { LocalizedQueryOptions } from './query'
 
-/** Extracts audience document IDs (populated object or bare ID) as strings.
- * Shared with the content-index `/for-audience` lecture feed (server/content-index.ts). */
+/** Extracts audience document IDs (populated object or bare ID) as strings. */
 export function audienceIdList(audiences: (number | Audience)[] | null | undefined): string[] {
   if (!audiences) {
     return []

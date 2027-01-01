@@ -9,8 +9,7 @@
  * - In SahajCloud client functions, call getSahajCloudContext() to read the config.
  */
 
-import { getContext } from 'hono/context-storage'
-import type { Context } from 'hono'
+import { tryGetContext } from 'hono/context-storage'
 import { z } from 'zod'
 import { apiKeySchema, baseUrlSchema } from '@/server/validation'
 
@@ -44,19 +43,6 @@ const sahajCloudContextSchema = z.object({
 })
 
 /**
- * Gets the Hono context, or returns undefined when none is available.
- * This handles code that runs outside a request context, for example
- * local development without the Workers runtime.
- */
-function tryGetContext(): Context<SahajCloudEnv> | undefined {
-  try {
-    return getContext<SahajCloudEnv>()
-  } catch {
-    return undefined
-  }
-}
-
-/**
  * Gets SahajCloud configuration from Hono's context storage.
  * Uses Zod for validation with clear error messages.
  *
@@ -71,7 +57,7 @@ function tryGetContext(): Context<SahajCloudEnv> | undefined {
  * @throws Error if configuration validation fails
  */
 export function getSahajCloudContext(): SahajCloudContext {
-  const context = tryGetContext()
+  const context = tryGetContext<SahajCloudEnv>()
 
   const apiKey = context?.env?.SAHAJCLOUD_API_KEY || import.meta.env.SAHAJCLOUD_API_KEY
 

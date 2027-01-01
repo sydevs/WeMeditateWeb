@@ -16,10 +16,11 @@ import type {
   SongTag,
   UserChoice,
 } from '@/types/payload/payload-types'
-import type { Meditation, Page } from '@/types/sahajcloud'
+import type { Page } from '@/types/sahajcloud'
 // Type-only import (erased at build): reuse the audio player's Track shape so the
 // songs content-index feeds MusicLibrary without a parallel type.
 import type { Track } from '@/lib/media/audio'
+import type { TimeOfDay } from './time-of-day'
 import { documentHref, type RelationValue } from '@/lib/urls/document-routes'
 import type { TranslationKey } from '@/lib/i18n/i18n'
 import { isPopulated } from './payload-relationships'
@@ -45,15 +46,45 @@ export const PAGE_TAG_KEYS = {
 /** Visible label per page tag, resolved from SahajCloud by the caller. */
 export type PageTagLabels = Partial<Record<PageTag, string>>
 
-/** `content-index` — the stored `ContentIndexBlock` fields, plus the two lists the
- * server-side pre-resolve pass in `+data` attaches. The editor never stores those.
- * The `*Filters` fields mirror the SahajCloud schema, but rendering does not use
- * them: facets come from the resolved items' own `tags` instead. */
-export type ContentIndexBlockFields = Omit<ContentIndexBlock, 'id' | 'blockName' | 'blockType'> & {
+/**
+ * `content-index` — every stored field of the generated block, plus what the server-side
+ * pre-resolve pass in `+data` attaches. The editor stores none of the `resolved*` fields. The
+ * `*Filters` fields mirror the SahajCloud schema, but rendering does not use them: facets come
+ * from the resolved items' own `tags` instead.
+ */
+export interface ContentIndexBlockFields extends Omit<
+  ContentIndexBlock,
+  'id' | 'blockName' | 'blockType'
+> {
   /** Cards for pages, lectures, and meditations (attached in +data). */
   resolvedItems?: ResolvedCardItem[] | null
   /** Playable tracks for the songs type (attached in +data). */
   resolvedTracks?: Track[] | null
+  /** Choices for the user-choices type (attached in +data). */
+  resolvedChoices?: ResolvedChoice[] | null
+  /** The visitor's time of day, or `null` where Cloudflare gave no usable time zone. */
+  resolvedSlot?: TimeOfDay | null
+}
+
+/**
+ * One user choice a `user-choices` block lists. The block's own filters decide which kinds (mood,
+ * goal, duration) it holds, and whether they are featured.
+ */
+export interface ResolvedChoice {
+  id: string
+  title: string
+  /** A hex colour, which SahajCloud validates on save. */
+  color: string | null
+  /**
+   * The choice's SVG icon. ⚠ Not gated: a component that draws it inside a CSS `url("…")` passes
+   * it through `cssUrl` first.
+   */
+  iconUrl: string | null
+  /**
+   * The link to the meditation for each time of day, in the order a day runs. It holds only
+   * published meditations, and at least one.
+   */
+  slots: Partial<Record<TimeOfDay, string>>
 }
 
 /**
@@ -61,7 +92,7 @@ export type ContentIndexBlockFields = Omit<ContentIndexBlock, 'id' | 'blockName'
  * document order.
  *
  * ⚠ **The objects come back by reference**, which is what lets
- * `server/content-index.ts` fill each block's resolved list in place before
+ * `server/sahajcloud/content-index.ts` fill each block's resolved list in place before
  * SSR. The head reads the same lists (`lib/seo/content-seo.ts`).
  */
 export function contentIndexBlocks(content: unknown): ContentIndexBlockFields[] {
@@ -192,24 +223,13 @@ function contentIndexCardTags(
   return undefined
 }
 
-/** Web path for a content-index card by type: meditations route by ID,
- * pages by slug, lectures by ID. Other types have no public route (`null`). */
-function cardHref(
-  type: ContentIndexBlockFields['type'],
-  doc: Record<string, unknown>,
-  id: string | number,
-): string | null {
-  if (type === 'meditations') {
-    return `/meditations/${id}`
-  }
-  if (type === 'pages' || type === 'lectures') {
-    return documentHref(type, doc as RelationValue)
-  }
-
-  return null
-}
-
-/** Maps a content-index API document to a card for the given content type. */
+/**
+ * Maps a content-index API document to a card for the given content type.
+ *
+ * A document with no title is dropped, like one with no route: a card is a link, and a link with
+ * no words is one nothing can announce and nobody can see (WCAG 2.1 SC 2.4.4). Never a fallback to
+ * another field — `Meditations.label` is SahajCloud's internal name.
+ */
 export function contentIndexCard(
   doc: Record<string, unknown>,
   type: ContentIndexBlockFields['type'],
@@ -221,9 +241,9 @@ export function contentIndexCard(
     return null
   }
   const title = asText(doc.title)
-  const href = cardHref(type, doc, id)
+  const href = documentHref(type, doc as RelationValue)
 
-  if (!href) {
+  if (!href || title.length === 0) {
     return null
   }
   const img = cardImage(doc)
@@ -239,96 +259,8 @@ export function contentIndexCard(
     thumbnailAlt: img?.alt ?? title,
     aspectRatio: img?.aspectRatio,
     playButton: type === 'meditations',
-    durationMinutes:
-      type === 'meditations' && typeof doc.durationMinutes === 'number'
-        ? doc.durationMinutes
-        : undefined,
     tags: contentIndexCardTags(doc, type, pageTagLabels),
   }
-}
-
-/** The four time-of-day meditation slots on a UserChoice category. */
-const USER_CHOICE_MEDITATION_SLOTS = [
-  'morningMeditation',
-  'afternoonMeditation',
-  'eveningMeditation',
-  'nightMeditation',
-] as const
-
-/** Card duration, in minutes, for a populated meditation: the explicit
- * `durationMinutes`, else derived from `duration` (seconds), else omitted.
- * A value below 1 (a sub-minute duration, or `0`) is omitted, since a
- * "0 min" badge is meaningless. */
-function meditationDurationMinutes(med: {
-  durationMinutes?: number | null
-  duration?: number | null
-}): number | undefined {
-  const minutes =
-    typeof med.durationMinutes === 'number'
-      ? med.durationMinutes
-      : typeof med.duration === 'number' && med.duration > 0
-        ? Math.round(med.duration / 60)
-        : undefined
-
-  return minutes !== undefined && minutes >= 1 ? minutes : undefined
-}
-
-/**
- * Flattens a `meditations` content-index into a deduped grid of meditation cards. The block's
- * endpoint resolves to user-choice categories, each referencing up to four meditations, so this
- * merges them into one card list and tags each card with the choices that reference it — a
- * meditation shared across choices appears once, carrying all its facets. Unpopulated slots and
- * unidentifiable docs are skipped.
- */
-export function meditationCardsFromUserChoices(
-  docs: Record<string, unknown>[],
-): ResolvedCardItem[] {
-  const byId = new Map<string | number, ResolvedCardItem>()
-
-  for (const uc of docs) {
-    const ucId = uc.id
-    const title = asText(uc.title)
-
-    if (ucId == null || title.length === 0) {
-      continue
-    }
-    const facet = { id: String(ucId), label: title }
-
-    for (const slot of USER_CHOICE_MEDITATION_SLOTS) {
-      const med = uc[slot]
-
-      if (!isPopulated<Meditation>(med) || med.id == null) {
-        continue
-      }
-      const existing = byId.get(med.id)
-
-      if (existing) {
-        // Referenced by more than one choice. Add the facet, deduped.
-        if (!existing.tags?.some((t) => t.id === facet.id)) {
-          existing.tags = [...(existing.tags ?? []), facet]
-        }
-        continue
-      }
-      const img = populatedImage(med.thumbnail)
-      const medTitle = asText(med.title) || asText(med.label)
-
-      byId.set(med.id, {
-        id: med.id,
-        title: medTitle,
-        href: `/meditations/${med.id}`,
-        thumbnailSrc: img?.url ?? '',
-        // Meditation thumbnails are populated without `alt`. Fall back to
-        // the title (`||`, so an empty alt still falls through).
-        thumbnailAlt: img?.alt || medTitle,
-        aspectRatio: img?.aspectRatio,
-        playButton: true,
-        durationMinutes: meditationDurationMinutes(med),
-        tags: [facet],
-      })
-    }
-  }
-
-  return Array.from(byId.values())
 }
 
 /**

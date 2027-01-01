@@ -84,6 +84,28 @@ export function isSafeHttpUrl(url: string): boolean {
 }
 
 /**
+ * The URL to put inside a CSS `url("…")`, or `null` for one that may not go there.
+ *
+ * ⚠ **A `"` closes that string and a `\` escapes the quote that would close it**, and React
+ * escapes a `style` value for HTML only, so the HTML parser hands both back to the CSS parser as
+ * themselves. `new URL` leaves a `"` in the authority and a `\` in the query and fragment, so the
+ * check reads the serialised string rather than the input. SahajCloud leaves an upload's extension
+ * unsanitised, so either really can reach an upload's `url`.
+ *
+ * It takes an absolute URL, as {@link isSafeHttpUrl} does: percent-encoding a site path that may
+ * already be encoded is how `%20` becomes `%2520`.
+ */
+export function cssUrl(url: string): string | null {
+  if (!isSafeHttpUrl(url)) {
+    return null
+  }
+
+  const href = new URL(url).href
+
+  return href.includes('"') || href.includes('\\') ? null : href
+}
+
+/**
  * True if the URL is safe to navigate the browser to: an http(s) URL, or a root-relative path on
  * this site — wider than {@link isSafeHttpUrl} by exactly the editor's most likely case, since
  * `new URL` alone cannot parse `/thank-you`.

@@ -93,7 +93,6 @@ async function readEvery<T>(
     if (!result?.hasNextPage) return docs
   }
 
-  console.warn(`[getContentSitemapUrls] ${collection} truncated at ${docs.length} documents`)
   warnOnce(collection, 'Sitemap content read hit its page ceiling; the sitemap is truncated', {
     source: 'getContentSitemapUrls',
     extra: { collection, listed: docs.length },
@@ -152,6 +151,7 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
     message: 'getContentSitemapUrls failed; sitemap lists only the home page',
     key: origin,
     fallback: [{ loc: url('/') }],
+    extra: { origin },
   }
 
   return degrade(async () => {
