@@ -121,9 +121,20 @@ const atlasSeoBase = z.object({
    * without knowing any by name. `og:site_name` is deliberately absent upstream — the host page
    * already knows what site it is. A number or a boolean is rendered as its text, so an added
    * numeric property costs nothing; every value reaches an attribute, which React escapes.
+   *
+   * ⚠ Per value, as `rowsOf` is per row: a single property of some other shape would otherwise
+   * drop every tag, `og:image` included.
    */
   openGraph: z
-    .record(z.string(), z.union([z.string(), z.number(), z.boolean()]).transform(String))
+    .record(
+      z.string(),
+      z.union([z.string(), z.number(), z.boolean()]).transform(String).nullable().catch(null),
+    )
+    .transform((tags) =>
+      Object.fromEntries(
+        Object.entries(tags).filter((tag): tag is [string, string] => tag[1] !== null),
+      ),
+    )
     .catch({}),
   /**
    * A complete JSON-LD document, serialized and escaped for `<script type="application/ld+json">`.

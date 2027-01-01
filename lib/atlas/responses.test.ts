@@ -112,6 +112,15 @@ describe('atlasSeoSchema', () => {
     })
   })
 
+  it('keeps every Open Graph tag but the one property it cannot read', () => {
+    const seo = parse({
+      ...REGION,
+      openGraph: { 'og:title': 'London', 'og:image': { url: 'https://img/og.jpg' }, 'og:ttl': 600 },
+    })
+
+    expect(seo.openGraph).toEqual({ 'og:title': 'London', 'og:ttl': '600' })
+  })
+
   it('keeps every row a list can read when one of them cannot be', () => {
     const events = [
       REGION.content.events[0],
