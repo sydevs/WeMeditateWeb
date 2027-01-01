@@ -36,11 +36,15 @@ again.
 
 ## Custom root endpoints are not collection reads
 
-The atlas endpoints, the `related-*` endpoints and a content-index block's computed endpoint
-belong to no collection, so the SDK cannot express them. Every one reads through
-`sahajCloudFetch` ([fetch.ts](fetch.ts)), handed a path and never a URL: it refuses anything not
-site-relative, so a computed endpoint cannot move the request off the SahajCloud origin. Type the
-body yourself; `select` and `populate` do not apply.
+The atlas endpoints, the `related-*` endpoints, a meditation's `/songs` and the lectures
+`/for-audience` feed belong to no collection, so the SDK cannot express them. Every one reads
+through `sahajCloudFetch` ([fetch.ts](fetch.ts)), handed a path and never a URL: it refuses
+anything not site-relative, so a path SahajCloud computed cannot move the request off its origin.
+Type the body yourself; `select` and `populate` do not apply.
+
+A `content-index` block's `apiEndpoint` names a collection read for every type but lectures, so the
+SDK makes it: [content-index.ts](content-index.ts) takes the filters and the sort from the endpoint
+and adds this site's own `select`.
 
 ⚠ **Never call `fetch` for SahajCloud directly.** `fetchWithErrorDetails`, under both the SDK and
 `sahajCloudFetch`, bounds every call; a raw `fetch` has none. `fetch.ts` holds the two bounds and

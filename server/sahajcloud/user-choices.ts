@@ -3,42 +3,40 @@
  * SahajCloud's `user-choices` collection, and both need the meditations those choices name.
  *
  * The choices are read at the page's locale, because their titles are localized. Their
- * meditations are read by id at `locale: 'all'`: `server/sahajcloud/meditations.ts` says why.
+ * meditations are read by id at `locale: 'all'`: `getMeditationsByIds` says why.
  */
 
-import {
-  asText,
-  contentIndexCard,
-  type ResolvedCardItem,
-  type ResolvedChoice,
-} from '@/lib/content/blocks'
+import { contentIndexCard, type ResolvedCardItem, type ResolvedChoice } from '@/lib/content/blocks'
 import type { UserChoice } from '@/types/payload/payload-types'
 import { ALL_TIMES_OF_DAY, type TimeOfDay } from '@/lib/content/time-of-day'
-import { documentHref, refId, type RelationValue } from '@/lib/urls/document-routes'
-import { warnOnce } from './error-utils'
-import { getMeditationsByIds } from './sahajcloud'
+import { documentHref, refId } from '@/lib/urls/document-routes'
+import { warnOnce } from '@/server/error-utils'
+import { getMeditationsByIds, type IndexedMeditation } from './meditations'
+import type { USER_CHOICE_INDEX_SELECT } from './selects'
 
 const WARN_SOURCE = 'resolveUserChoices'
 
+/** A choice as the block's list read answers it. */
+export type IndexedChoice = Pick<UserChoice, 'id' | keyof typeof USER_CHOICE_INDEX_SELECT>
+
 /**
- * The choice field holding the meditation for each time of day. `keyof UserChoice` fails the build
- * on an upstream rename, which would otherwise read as "no meditation at this time of day".
+ * The choice field holding the meditation for each time of day.
  *
  * SahajCloud also has a `nightMeditation`, which the site does not read: night hours count as
  * evening (`lib/content/time-of-day.ts`).
  */
-export const SLOT_FIELDS = {
+const SLOT_FIELDS = {
   morning: 'morningMeditation',
   afternoon: 'afternoonMeditation',
   evening: 'eveningMeditation',
-} as const satisfies Record<TimeOfDay, keyof UserChoice>
+} as const satisfies Record<TimeOfDay, keyof IndexedChoice>
 
 /** A choice a list may show, with the published meditation for each time of day it has one for. */
 interface ChoiceMeditations {
-  doc: Record<string, unknown>
+  doc: IndexedChoice
   id: string
   title: string
-  meditations: Partial<Record<TimeOfDay, Record<string, unknown>>>
+  meditations: Partial<Record<TimeOfDay, IndexedMeditation>>
 }
 
 /**
@@ -48,12 +46,10 @@ interface ChoiceMeditations {
  * reported. A failed read has already reported itself and answers `[]`, so one outage is not also
  * a warning per choice.
  */
-async function readChoiceMeditations(
-  docs: Record<string, unknown>[],
-): Promise<ChoiceMeditations[]> {
+async function readChoiceMeditations(docs: IndexedChoice[]): Promise<ChoiceMeditations[]> {
   const refs = docs.map((doc) =>
     ALL_TIMES_OF_DAY.flatMap((slot) => {
-      const meditationId = refId(doc[SLOT_FIELDS[slot]] as RelationValue | null | undefined)
+      const meditationId = refId(doc[SLOT_FIELDS[slot]])
 
       return meditationId === null ? [] : [{ slot, meditationId }]
     }),
@@ -66,7 +62,7 @@ async function readChoiceMeditations(
 
   return docs.flatMap((doc, index) => {
     const id = String(doc.id)
-    const title = asText(doc.title)
+    const title = doc.title ?? ''
     const meditations: ChoiceMeditations['meditations'] = {}
     const unpublished: Partial<Record<TimeOfDay, string>> = {}
 
@@ -97,14 +93,14 @@ async function readChoiceMeditations(
 }
 
 /** The choices a `user-choices` block lists, each with its meditation link per time of day. */
-export async function resolveChoices(docs: Record<string, unknown>[]): Promise<ResolvedChoice[]> {
+export async function resolveChoices(docs: IndexedChoice[]): Promise<ResolvedChoice[]> {
   const choices = await readChoiceMeditations(docs)
 
   return choices.map(({ doc, id, title, meditations }) => {
     const slots: ResolvedChoice['slots'] = {}
 
     for (const slot of ALL_TIMES_OF_DAY) {
-      const href = documentHref('meditations', meditations[slot] as RelationValue | undefined)
+      const href = documentHref('meditations', meditations[slot])
 
       if (href !== null) slots[slot] = href
     }
@@ -112,8 +108,8 @@ export async function resolveChoices(docs: Record<string, unknown>[]): Promise<R
     return {
       id,
       title,
-      color: asText(doc.color) || null,
-      iconUrl: asText(doc.url) || null,
+      color: doc.color || null,
+      iconUrl: doc.url || null,
       slots,
     }
   })
@@ -123,9 +119,7 @@ export async function resolveChoices(docs: Record<string, unknown>[]): Promise<R
  * The cards a `meditations` block lists: one per meditation its choices name, tagged with every
  * choice that names it.
  */
-export async function resolveMeditationCards(
-  docs: Record<string, unknown>[],
-): Promise<ResolvedCardItem[]> {
+export async function resolveMeditationCards(docs: IndexedChoice[]): Promise<ResolvedCardItem[]> {
   const cards = new Map<string, ResolvedCardItem>()
 
   for (const { id, title, meditations } of await readChoiceMeditations(docs)) {

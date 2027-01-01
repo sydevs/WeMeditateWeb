@@ -92,7 +92,7 @@ export interface ResolvedChoice {
  * document order.
  *
  * ⚠ **The objects come back by reference**, which is what lets
- * `server/content-index.ts` fill each block's resolved list in place before
+ * `server/sahajcloud/content-index.ts` fill each block's resolved list in place before
  * SSR. The head reads the same lists (`lib/seo/content-seo.ts`).
  */
 export function contentIndexBlocks(content: unknown): ContentIndexBlockFields[] {
@@ -170,7 +170,7 @@ export function populatedImage(ref: unknown): PopulatedImage | null {
 }
 
 /** Coerces a possibly null or absent SahajCloud text field to a string. */
-export function asText(value: unknown): string {
+function asText(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 

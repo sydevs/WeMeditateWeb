@@ -4,6 +4,7 @@ import { degrade, withRetry } from '@/server/error-utils'
 import { sahajCloudFetchOptional } from './fetch'
 import { createPayloadClient } from './payload-client'
 import { MEDITATION_INDEX_SELECT } from './selects'
+import type { Meditation } from '@/types/payload/payload-types'
 import type { MeditationSong } from '@/types/sahajcloud'
 import type { LocalizedQueryOptions } from './query'
 
@@ -57,6 +58,9 @@ export async function getMeditationSongs(
   })
 }
 
+/** What {@link getMeditationsByIds} answers for one meditation. */
+export type IndexedMeditation = Pick<Meditation, 'id' | keyof typeof MEDITATION_INDEX_SELECT>
+
 /**
  * The titles of the meditations in `ids`, keyed by id, in one read rather than one per id.
  *
@@ -68,7 +72,7 @@ export async function getMeditationSongs(
  */
 export async function getMeditationsByIds(
   ids: string[],
-): Promise<Map<string, Record<string, unknown>> | null> {
+): Promise<Map<string, IndexedMeditation> | null> {
   if (ids.length === 0) return new Map()
 
   const read = async () => {
@@ -81,9 +85,8 @@ export async function getMeditationsByIds(
       depth: 0,
       select: MEDITATION_INDEX_SELECT,
     })
-    const docs = (result?.docs ?? []) as Record<string, unknown>[]
 
-    return new Map(docs.map((doc) => [String(doc.id), doc]))
+    return new Map(result.docs.map((doc) => [String(doc.id), doc]))
   }
 
   return degrade(() => withRetry(read, { reportFailure: false }), {

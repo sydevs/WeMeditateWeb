@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // Provide SahajCloud config without a request context, and silence Sentry on the degrade paths.
-vi.mock('./sahajcloud/context', () => ({
+vi.mock('./context', () => ({
   getSahajCloudContext: () => ({ apiKey: 'test-key', baseURL: 'https://sahajcloud.test' }),
 }))
 vi.mock('@sentry/cloudflare', () => ({
@@ -12,7 +12,7 @@ vi.mock('@sentry/cloudflare', () => ({
 
 import * as Sentry from '@sentry/cloudflare'
 import { resolveChoices, resolveMeditationCards } from './user-choices'
-import { forgetReportedWarnings } from './error-utils'
+import { forgetReportedWarnings } from '@/server/error-utils'
 
 /** The meditations read that both resolvers make. */
 const meditations = (docs: unknown[]) =>
@@ -46,13 +46,12 @@ describe('resolveChoices', () => {
       await resolveChoices([
         {
           id: 4,
-          type: 'mood',
           title: 'Calm',
           color: '#0F766E',
           url: 'https://assets.sydevelopers.com/calm.svg',
           morningMeditation: 105,
           afternoonMeditation: 106,
-          eveningMeditation: { id: 107 },
+          eveningMeditation: 107,
         },
       ]),
     ).toEqual([
@@ -70,9 +69,7 @@ describe('resolveChoices', () => {
   it('drops a choice left with no published meditation, in one report naming the unpublished one', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([]))
 
-    expect(
-      await resolveChoices([{ id: 4, type: 'mood', title: 'Calm', morningMeditation: 105 }]),
-    ).toEqual([])
+    expect(await resolveChoices([{ id: 4, title: 'Calm', morningMeditation: 105 }])).toEqual([])
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(1)
     expect(vi.mocked(Sentry.captureMessage).mock.calls[0][1]).toMatchObject({
       extra: { choiceId: '4', choiceTitle: 'Calm', unpublished: { morning: '105' } },
@@ -94,26 +91,13 @@ describe('resolveChoices', () => {
     expect(choice).toMatchObject({ color: null, iconUrl: null })
   })
 
-  it('renders what the endpoint returns, since SahajCloud bakes the editor filters into it', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([published(105)]))
-
-    // A block configured for every kind, or for the non-featured choices, lists them: this
-    // resolver second-guessing the endpoint would render such a block empty.
-    const choices = await resolveChoices([
-      { id: 4, type: 'goal', title: 'Sleep better', morningMeditation: 105 },
-      { id: 5, type: 'mood', title: 'Calm', isFeatured: false, morningMeditation: 105 },
-    ])
-
-    expect(choices.map((choice) => choice.title)).toEqual(['Sleep better', 'Calm'])
-  })
-
-  it('reports a choice of any kind that names no meditation', async () => {
+  it('reports each choice that names no meditation', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(meditations([]))
 
     expect(
       await resolveChoices([
-        { id: 4, type: 'mood', title: 'Calm' },
-        { id: 5, type: 'duration', title: '5 min' },
+        { id: 4, title: 'Calm' },
+        { id: 5, title: '5 min' },
       ]),
     ).toEqual([])
     expect(Sentry.captureMessage).toHaveBeenCalledTimes(2)
@@ -124,8 +108,8 @@ describe('resolveChoices', () => {
 
     expect(
       await resolveChoices([
-        { id: 4, type: 'mood', title: 'Calm', morningMeditation: 105 },
-        { id: 5, type: 'mood', title: 'Still', morningMeditation: 106 },
+        { id: 4, title: 'Calm', morningMeditation: 105 },
+        { id: 5, title: 'Still', morningMeditation: 106 },
       ]),
     ).toEqual([])
 

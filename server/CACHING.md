@@ -51,7 +51,7 @@ tests pin the call.
 This Worker stamps `Cache-Control` on its own JSON answers and root files alone
 ([cache-headers.ts](cache-headers.ts)); a rendered page carries none, so every request renders.
 
-⚠ **Revisit `resolveContentIndexBlocks` ([content-index.ts](content-index.ts)) before caching
+⚠ **Revisit `resolveContentIndexBlocks` ([sahajcloud/content-index.ts](sahajcloud/content-index.ts)) before caching
 HTML.** It reads the visitor's time zone, so a cached page would serve one visitor's time of day to
 the next.
 

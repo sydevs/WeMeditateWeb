@@ -21,6 +21,7 @@ const settings = {
 vi.mock('@/server/sahajcloud', () => ({
   getPageBySlug: (...args: unknown[]) => getPageBySlug(...args),
   getPageLocaleStatus: (...args: unknown[]) => getPageLocaleStatus(...args),
+  resolveContentIndexBlocks: async (content: unknown) => content,
 }))
 vi.mock('@/server/site-context', () => ({
   loadSiteContext: async () => ({ settings, t: () => '' }),
@@ -31,9 +32,6 @@ const preview = { active: false, scope: null, token: null }
 vi.mock('@/server/live-preview', () => ({
   loadLivePreview: async () => preview,
   previewArgs: () => ({ preview: preview.active }),
-}))
-vi.mock('@/server/content-index', () => ({
-  resolveContentIndexBlocks: async (content: unknown) => content,
 }))
 
 const { data } = await import('./+data')

@@ -3,7 +3,7 @@
  * RichText's converter map under `blocks` and keyed by each block's `blockType` slug.
  *
  * The current design was removed ahead of a redesign (#404) and its block components with it.
- * What stays is the one block whose data the server resolves (`server/content-index.ts`), drawn
+ * What stays is the one block whose data the server resolves (`server/sahajcloud/content-index.ts`), drawn
  * as a plain list so that reading keeps being exercised on real pages, and the table of contents,
  * whose links must match the heading ids. Every other block type has no entry and renders nothing.
  * The field helpers are still in `lib/content/blocks.ts`.
@@ -44,7 +44,7 @@ function songMusicFilters(tracks: Track[]): MusicFilter[] {
 }
 
 export const blockConverters: BlockConverters = {
-  // The live list resolved server-side in `+data` (server/content-index.ts), dispatched by
+  // The live list resolved server-side in `+data` (server/sahajcloud/content-index.ts), dispatched by
   // content type: `songs` to MusicLibrary, which plays them and filters by its own tags, and
   // every other type to a plain list of links. An empty list renders nothing.
   'content-index': ({ node }) => {

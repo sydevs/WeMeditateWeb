@@ -127,7 +127,7 @@ export const articlePage = contentPage(
 
 /**
  * `/music-for-meditation`: the one `content-index` block of type `songs` that
- * page really carries, with its list resolved as `server/content-index.ts`
+ * page really carries, with its list resolved as `server/sahajcloud/content-index.ts`
  * hands it over.
  *
  * **Pre-mortem.** The track shape is `contentIndexTrack`'s in
