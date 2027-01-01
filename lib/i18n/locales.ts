@@ -48,7 +48,8 @@ export const DEFAULT_LOCALE: Locale = 'en'
 /**
  * The locales the site offers, from the list `wm-web-config` stores. English is always one, which
  * SahajCloud requires of any list it saves; only an unconfigured global lacks it. An address with
- * no translation redirects there, and `loadSiteContext` 404s any locale outside this set.
+ * no translation redirects there, and `loadSiteContext` 404s any locale outside this set, on every
+ * route but the atlas.
  */
 export function offeredLocales(stored: readonly string[] | null | undefined): Locale[] {
   const known = (stored ?? []).filter(isLocale)
@@ -56,13 +57,21 @@ export function offeredLocales(stored: readonly string[] | null | undefined): Lo
   return known.includes(DEFAULT_LOCALE) ? known : [DEFAULT_LOCALE, ...known]
 }
 
+/** `locale` where the site offers it, otherwise {@link DEFAULT_LOCALE}, which it always does. */
+export function offeredOrDefault(locale: Locale, offered: readonly Locale[]): Locale {
+  return offered.includes(locale) ? locale : DEFAULT_LOCALE
+}
+
 /** Accepts only a locale SahajCloud defines. Anything else reads as {@link DEFAULT_LOCALE}. */
 export function parseLocale(raw: string | undefined): Locale {
   return raw && isLocale(raw) ? raw : DEFAULT_LOCALE
 }
 
-/** Locales that read right-to-left. Drives `<html dir>`. */
-const RTL_LOCALES: ReadonlySet<string> = new Set(['fa'])
+/**
+ * Locales that read right-to-left. Drives `<html dir>`. A list, because not every browser's `Intl`
+ * answers this; `locales.test.ts` holds it to the one that does.
+ */
+const RTL_LOCALES: ReadonlySet<Locale> = new Set<Locale>(['fa'])
 
 /** Text direction for a locale, for `<html dir>`. */
 export function localeDirection(locale: Locale): 'ltr' | 'rtl' {

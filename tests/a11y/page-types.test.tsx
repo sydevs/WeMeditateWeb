@@ -113,7 +113,7 @@ const TARGETS = [
     name: 'lecture',
     chrome: true,
     render: () => {
-      routeData.current = { settings: webConfig, lecture, locale: 'en' }
+      routeData.current = { settings: webConfig, lecture }
 
       return (
         <LayoutChrome>
@@ -148,7 +148,7 @@ const TARGETS = [
     name: 'lecture embed',
     chrome: false,
     render: () => {
-      routeData.current = { lecture, locale: 'en' }
+      routeData.current = { lecture }
 
       return <LectureEmbedPage />
     },

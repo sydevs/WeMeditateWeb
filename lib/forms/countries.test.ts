@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import type { Locale } from '@/types/sahajcloud'
 import { countryOptions } from './countries'
 
-const labelOf = (locale: string, code: string) =>
+const labelOf = (locale: Locale, code: string) =>
   countryOptions(locale).find(({ value }) => value === code)?.label
 
 describe('countryOptions', () => {

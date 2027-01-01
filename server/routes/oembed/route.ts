@@ -5,18 +5,13 @@
  */
 
 import type { Hono } from 'hono'
-import {
-  getDocumentById,
-  getLecture,
-  getWebTranslations,
-  type SahajCloudEnv,
-} from '@/server/sahajcloud'
+import { getDocumentById, getLecture, type SahajCloudEnv } from '@/server/sahajcloud'
 import { resolveLecture } from '@/lib/content/lecture-shape'
 import { populatedImageUrl } from '@/lib/content/payload-relationships'
 import { absoluteHref } from '@/lib/urls/urls'
 import { getT } from '@/lib/i18n/i18n'
-import { withA11yFor } from '@/lib/i18n/a11y/catalog'
 import { JSON_CACHE_CONTROL } from '@/server/cache-headers'
+import { readTranslations } from '@/server/site-context'
 import {
   buildOEmbedResponse,
   positiveInteger,
@@ -62,7 +57,7 @@ export function registerOEmbed(app: Hono<SahajCloudEnv>): void {
 
     const target = url ? resolveOEmbedTarget(url, origin) : null
     const [media, translations] = target
-      ? await Promise.all([readMedia(target), getWebTranslations({ locale: target.locale })])
+      ? await Promise.all([readMedia(target), readTranslations({ locale: target.locale })])
       : []
 
     if (!target || !media || !translations) {
@@ -71,7 +66,7 @@ export function registerOEmbed(app: Hono<SahajCloudEnv>): void {
 
     c.header('Cache-Control', JSON_CACHE_CONTROL)
 
-    const t = getT(withA11yFor(translations, target.locale), target.locale)
+    const t = getT(translations, target.locale)
 
     return c.json(
       buildOEmbedResponse({

@@ -7,10 +7,11 @@
  * `[startTime, stopTime]` playback window.
  */
 
-import type { Locale, ResolvedLecture } from '@/types/sahajcloud'
+import type { ResolvedLecture } from '@/types/sahajcloud'
 import { Alert } from '@/components/atoms'
 import { EmbedButton, VideoPlayer } from '@/components/molecules'
 import { RelatedContentLoader } from '@/components/organisms'
+import { useLocale } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
 import type { TFunction } from '@/lib/i18n/i18n'
 import { lecturePlaybackSeconds } from '@/lib/content/lecture-shape'
@@ -19,8 +20,6 @@ import { documentEmbedHref } from '@/lib/urls/document-routes'
 export interface LecturePlayerProps {
   /** Normalized lecture view model (full or clip). */
   lecture: ResolvedLecture
-  /** Current locale. Selects the default subtitle track, and the player controls' language. */
-  locale?: Locale
   /** `sizes` for the server-rendered poster, where no layout bounds the player. */
   posterSizes?: string
   className?: string
@@ -33,8 +32,9 @@ export interface LecturePlayerProps {
  * (`/lectures/:id/embed`) renders it standalone, and LectureTemplate wraps
  * it with a title and duration, so the player wiring stays identical in both.
  */
-export function LecturePlayer({ lecture, locale, posterSizes, className }: LecturePlayerProps) {
+export function LecturePlayer({ lecture, posterSizes, className }: LecturePlayerProps) {
   const t = useT()
+  const locale = useLocale()
 
   if (!lecture.hlsUrl) {
     return <Alert description={t('lecture.general.missing_video')} status="failure" />
@@ -46,7 +46,6 @@ export function LecturePlayer({ lecture, locale, posterSizes, className }: Lectu
       className={className}
       defaultSubtitleLang={locale}
       hlsUrl={lecture.hlsUrl}
-      locale={locale}
       poster={lecture.thumbnailUrl ?? undefined}
       posterSizes={posterSizes}
       startTime={lecture.startTime ?? undefined}
@@ -60,8 +59,6 @@ export function LecturePlayer({ lecture, locale, posterSizes, className }: Lectu
 export interface LectureTemplateProps {
   /** Normalized lecture view model (full or clip). */
   lecture: ResolvedLecture
-  /** Current locale. Selects the default subtitle track, and the player controls' language. */
-  locale?: Locale
 }
 
 /**
@@ -78,7 +75,7 @@ function formatLength(seconds: number, t: TFunction): string {
     : t('media.general.duration_minutes', { count: Math.floor(total / 60) })
 }
 
-export function LectureTemplate({ lecture, locale }: LectureTemplateProps) {
+export function LectureTemplate({ lecture }: LectureTemplateProps) {
   const t = useT()
   const displaySeconds = lecturePlaybackSeconds(lecture) ?? 0
 
@@ -100,13 +97,12 @@ export function LectureTemplate({ lecture, locale }: LectureTemplateProps) {
     <article className="max-w-4xl mx-auto">
       {lecture.title ? <h1>{lecture.title}</h1> : null}
 
-      <LecturePlayer className="mb-4" lecture={lecture} locale={locale} />
+      <LecturePlayer className="mb-4" lecture={lecture} />
 
       {displaySeconds > 0 ? <p>{formatLength(displaySeconds, t)}</p> : null}
 
       <EmbedButton
         embedPath={documentEmbedHref('lectures', lecture.id) ?? ''}
-        locale={locale}
         title={lecture.title ?? undefined}
       />
 

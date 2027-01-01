@@ -43,8 +43,8 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
 }
 
 /**
- * Loads the locale's UI strings, once per request, degrading to the declared English where the
- * read fails or answers an empty global.
+ * The locale's UI strings, degrading to the declared English where the read fails or answers an
+ * empty global. For a Hono route, which has no `pageContext`; a page calls {@link loadTranslations}.
  *
  * ⚠ SahajCloud fills every declared key from code — the locale's override, its machine
  * translation, then English (SahajCloud #1377) — so a short answer is an upstream fault, never a
@@ -54,38 +54,45 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
  * Whichever strings result, the locale's screen-reader strings are mounted last, so even the
  * English fallback speaks the visitor's language there.
  */
-export function loadTranslations(pageContext: PageContextServer): Promise<WebTranslations> {
-  const locale = pageContext.locale
+export async function readTranslations(
+  options: Parameters<typeof getWebTranslations>[0],
+): Promise<WebTranslations> {
+  const { locale } = options
 
-  return perRequest(translationsCache, pageContext, () =>
-    loadLivePreview(pageContext)
-      .then((preview) =>
-        // Only under the `wm-web-translations` scope: a preview of a PAGE
-        // should render that page's draft inside the published chrome an
-        // ordinary visitor sees, not a second document's unsaved edits.
-        getWebTranslations({ locale, ...previewArgs(preview, 'wm-web-translations') }),
-      )
-      .then((translations) => {
-        if (!isEmpty(translations)) return translations
+  const degrade = (message: string, error?: unknown) => {
+    warnOnce(locale, message, {
+      source: 'readTranslations',
+      extra: { locale },
+      ...(error !== undefined && { error }),
+    })
 
-        warnOnce(locale, 'Translations global is empty; rendering the declared English', {
-          source: 'loadTranslations',
-          extra: { locale },
-        })
+    return EN_TRANSLATIONS
+  }
 
-        return EN_TRANSLATIONS
-      })
-      .catch((error: unknown) => {
-        warnOnce(locale, 'Translations read failed; rendering the declared English', {
-          source: 'loadTranslations',
-          extra: { locale },
-          error,
-        })
-
-        return EN_TRANSLATIONS
-      })
-      .then((translations) => withA11yFor(translations, locale)),
+  const translations = await getWebTranslations(options).then(
+    (read) =>
+      isEmpty(read)
+        ? degrade('Translations global is empty; rendering the declared English')
+        : read,
+    (error: unknown) => degrade('Translations read failed; rendering the declared English', error),
   )
+
+  return withA11yFor(translations, locale)
+}
+
+/** {@link readTranslations} for a page, once per request. */
+export function loadTranslations(pageContext: PageContextServer): Promise<WebTranslations> {
+  return perRequest(translationsCache, pageContext, async () => {
+    const preview = await loadLivePreview(pageContext)
+
+    // Only under the `wm-web-translations` scope: a preview of a PAGE
+    // should render that page's draft inside the published chrome an
+    // ordinary visitor sees, not a second document's unsaved edits.
+    return readTranslations({
+      locale: pageContext.locale,
+      ...previewArgs(preview, 'wm-web-translations'),
+    })
+  })
 }
 
 /**

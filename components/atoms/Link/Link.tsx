@@ -5,7 +5,7 @@ import { Glyph } from '@/components/atoms/Icons'
 import type { ColorRole, ControlVariant } from '@/components/atoms/props'
 import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
-import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
+import { offeredOrDefault } from '@/lib/i18n/locales'
 import { isSafeLinkHref, localeHref } from '@/lib/urls/urls'
 import type { Locale, WebConfig } from '@/types/sahajcloud'
 
@@ -79,8 +79,7 @@ export function Link({
   // route 404s one the site does not offer (`loadSiteContext`). So from a page
   // in such a locale, a link leaves it for the default rather than lead to a
   // dead end. A route whose data carries no settings keeps the page's locale.
-  const linkLocale =
-    locale ?? (offered && !offered.includes(pageLocale) ? DEFAULT_LOCALE : pageLocale)
+  const linkLocale = locale ?? (offered ? offeredOrDefault(pageLocale, offered) : pageLocale)
 
   const safe = isSafeLinkHref(href)
 

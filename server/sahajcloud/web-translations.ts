@@ -14,8 +14,8 @@ import { withRetryUnlessPreview } from './query'
  * its committed machine translation, then English — so the site does no merge of its own and a
  * locale nobody published still serves machine text rather than `{}`.
  *
- * Errors propagate; `loadSiteContext` degrades to the declared English. The result holds no
- * screen-reader strings: SahajCloud declares none, and `loadTranslations` mounts them from
+ * Errors propagate; `readTranslations` degrades to the declared English. The result holds no
+ * screen-reader strings: SahajCloud declares none, and `readTranslations` mounts them from
  * `lib/i18n/a11y/`.
  *
  * @param options.locale - The locale to retrieve strings in

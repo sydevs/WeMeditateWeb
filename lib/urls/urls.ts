@@ -2,8 +2,8 @@
  * How this site spells a URL: which locale a path is served in, the locale-free path, and the
  * absolute URL a given locale serves that path at.
  *
- * These rules belong to routing, not to any one consumer. The language dropdown
- * (`layouts/LayoutChrome.tsx`), the canonical (`lib/seo/head.tsx`) and the `hreflang` cluster
+ * These rules belong to routing, not to any one consumer. The footer's language
+ * links (`layouts/useSiteNav.ts`), the canonical (`lib/seo/content-seo.ts`) and the `hreflang` cluster
  * (`lib/seo/hreflang.ts`) all need the same answer, so they read it from here rather than each
  * restating the routing rule. Nothing here does I/O.
  */
@@ -27,6 +27,11 @@ export interface PathLocale {
 /** The routing spelling of a home page, which is never a URL. */
 const INDEX_PATH = /^\/index\/?$/
 
+/** The shape of a path segment that may name a locale, `fr` or `pt-BR`, as a pattern's source. */
+export const LOCALE_SEGMENT = '[a-z]{2}(?:-[A-Z]{2})?'
+
+const LOCALE_PREFIX = new RegExp(`^/(${LOCALE_SEGMENT})(?:/(.*))?$`)
+
 /** Where a path stops and a slash becomes content rather than a separator. */
 const HAS_QUERY_OR_HASH = /[?#]/
 
@@ -38,7 +43,7 @@ const HAS_QUERY_OR_HASH = /[?#]/
  * keeps a 404 in the language of the URL that produced it.
  */
 export function localeFromPath(pathname: string): PathLocale {
-  const match = pathname.match(/^\/([a-z]{2}(?:-[A-Z]{2})?)(?:\/(.*))?$/)
+  const match = pathname.match(LOCALE_PREFIX)
 
   // A segment shaped like a locale but not one SahajCloud defines is a normal
   // path segment, not a locale. `/status/` must reach the Pages route, not

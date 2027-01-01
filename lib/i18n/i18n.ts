@@ -164,8 +164,7 @@ type TranslationsPageContext = { locale?: Locale; translations?: unknown } | nul
  * that pair is written once.
  *
  * There is no `pageContext` outside a Vike app — Storybook, a unit test rendering
- * a component bare — and `pages/+onBeforeRender.ts` leaves `translations`
- * unset when the SahajCloud read fails. Both land on the declared English.
+ * a component bare — and that lands on the declared English.
  *
  * `lib/live-preview/translations.tsx` reads it too: the preview session builds
  * its own accessor over the same base rather than through `getT`.

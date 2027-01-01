@@ -53,11 +53,6 @@ export interface VideoPlayerProps {
   subtitleTracks?: { locale: string; url: string }[]
   /** The video's title. The skin draws it across the top of the player, and names it. */
   title?: string
-  /**
-   * Which language the player's own controls speak. Defaults to the page's locale, which is
-   * what every in-app caller wants; the embed route and the live preview pass their own.
-   */
-  locale?: string
   /** Which `subtitleTracks` locale to mark as the default, active track. */
   defaultSubtitleLang?: string
   /** Loads the stream once the player is on screen, not when the viewer presses play. */
@@ -135,11 +130,10 @@ export function VideoPlayer({
   subtitleTracks,
   defaultSubtitleLang,
   title,
-  locale,
   autoLoad = false,
   className,
 }: VideoPlayerProps) {
-  const pageLocale = useLocale()
+  const locale = useLocale()
   const clip = useMemo<ClipWindow | null>(
     () => resolveClipWindow(startTime, stopTime),
     [startTime, stopTime],
@@ -204,7 +198,7 @@ export function VideoPlayer({
       ref={frameRef}
       className={`relative w-full overflow-hidden rounded-card bg-grey-1000 ${className ?? ''}`}
     >
-      <I18nProvider locale={locale ?? pageLocale}>
+      <I18nProvider locale={locale}>
         <VideoJsPlayer poster={posterURL(poster)} title={title}>
           {/* Video.js 10 ships no default box, and `index.tsx` matches its SSR poster to this
               one so hydration does not jump. */}

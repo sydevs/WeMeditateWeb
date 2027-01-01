@@ -51,14 +51,13 @@ export const Subtitled: Story = {
 }
 
 /**
- * A lecture on a Spanish page: it starts loading once it is on screen, and offers a subtitle file
- * per language, the page's own on by default.
+ * A lecture: it starts loading once it is on screen, and offers a subtitle file per language, here
+ * with Spanish on by default.
  */
 export const Lecture: Story = {
   args: {
     autoLoad: true,
     defaultSubtitleLang: 'es',
-    locale: 'es',
     subtitleTracks: SUBTITLE_TRACKS,
   },
   decorators: [withControls],
