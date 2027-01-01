@@ -68,8 +68,16 @@ export function parseLocale(raw: string | undefined): Locale {
 
 /**
  * Text direction for a locale, for `<html dir>`. ⚠ Server only: not every browser's `Intl` answers
- * this.
+ * this, and one answering neither spelling reads as `ltr`.
  */
 export function localeDirection(locale: Locale): 'ltr' | 'rtl' {
-  return new Intl.Locale(locale).getTextInfo().direction === 'rtl' ? 'rtl' : 'ltr'
+  // TC39 renamed the `textInfo` getter to `getTextInfo()` while Intl Locale Info was standardising,
+  // so a runtime ships one or the other: Node 22 the getter, workerd the method. `+htmlAttributes`
+  // calls this on every render, and nothing in the build pins a floor that would catch the gap.
+  const info: { getTextInfo?: () => Intl.TextInfo; textInfo?: Intl.TextInfo } = new Intl.Locale(
+    locale,
+  )
+  const { direction } = info.getTextInfo?.() ?? info.textInfo ?? {}
+
+  return direction === 'rtl' ? 'rtl' : 'ltr'
 }
