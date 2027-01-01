@@ -1,11 +1,8 @@
 /**
- * Renders meditation content, for a meditation page and a preview page alike. It wraps the
- * MeditationPlayer organism, and what a meditation record *means* — its title, poster, length and
- * frames — is `resolveMeditation`'s answer, not this component's
- * ([lib/content/meditation-shape.ts](../../../lib/content/meditation-shape.ts)).
+ * Draws a resolved meditation, for the full page and the embed alike: the player, or an alert where
+ * there is no audio to play.
  */
 
-import type { Meditation } from '@/types/sahajcloud'
 import type { MeditationSong } from '@/lib/content/responses'
 import { Alert } from '@/components/atoms'
 import {
@@ -14,12 +11,12 @@ import {
   RelatedContentLoader,
 } from '@/components/organisms'
 import { EmbedButton } from '@/components/molecules'
-import { resolveMeditation } from '@/lib/content/meditation-shape'
+import type { ResolvedMeditation } from '@/lib/content/meditation-shape'
 import { useT } from '@/hooks/useT'
 
 export interface MeditationTemplateProps {
-  /** Meditation data from SahajCloud (PayloadCMS) */
-  meditation: Meditation
+  /** The meditation, resolved by its caller as a lecture is. */
+  meditation: ResolvedMeditation
   /**
    * Background-music tracks for this meditation (from the `/songs` endpoint),
    * layered under the guided voice inside the player. Empty/omitted ⇒ voice-only.
@@ -65,9 +62,8 @@ export function MeditationTemplate({
   upsell,
 }: MeditationTemplateProps) {
   const t = useT()
-  const resolved = resolveMeditation(meditation)
 
-  if (!resolved.audioUrl) {
+  if (!meditation.audioUrl) {
     return (
       <Alert
         description={t('meditation.general.missing_audio')}
@@ -85,25 +81,25 @@ export function MeditationTemplate({
           <div className="mb-2 flex justify-end">
             {/* No locale prop: EmbedButton self-resolves it from page context (like Link). */}
             <EmbedButton
-              embedPath={`/meditations/${resolved.id}/embed`}
-              title={resolved.title ?? undefined}
+              embedPath={`/meditations/${meditation.id}/embed`}
+              title={meditation.title ?? undefined}
             />
           </div>
         )}
 
         {/* Meditation Player */}
         <MeditationPlayer
-          frames={resolved.frames}
+          frames={meditation.frames}
           musicTracks={musicTracks}
           seekTo={seekTo}
           timeDisplay={timeDisplay}
           track={{
-            url: resolved.audioUrl,
-            title: resolved.title ?? t('meditation.general.untitled'),
+            url: meditation.audioUrl,
+            title: meditation.title ?? t('meditation.general.untitled'),
             credit: '',
             creditURL: '',
-            thumbnailURL: resolved.thumbnail?.url ?? '',
-            duration: resolved.durationSeconds ?? 0,
+            thumbnailURL: meditation.thumbnail?.url ?? '',
+            duration: meditation.durationSeconds ?? 0,
           }}
           upsell={upsell}
           onPlaybackTimeUpdate={onPlaybackTimeUpdate}
@@ -112,7 +108,7 @@ export function MeditationTemplate({
 
       {/* Related lectures (SahajCloud cross-type mirror), loaded client-side so
           the slow ranking endpoint never blocks SSR. */}
-      {embedded ? null : <RelatedContentLoader anchorId={resolved.id} kind="related-lectures" />}
+      {embedded ? null : <RelatedContentLoader anchorId={meditation.id} kind="related-lectures" />}
     </>
   )
 }

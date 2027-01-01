@@ -154,7 +154,7 @@ export const meditation = {
   id: 105,
   title: 'Letting The Day Settle',
   url: 'https://example.invalid/audio/105.mp3',
-  durationMinutes: 12,
+  duration: 720,
   thumbnail: IMAGE,
   frames: null,
 } as unknown as Meditation

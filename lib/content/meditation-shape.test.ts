@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { Meditation } from '@/types/payload/payload-types'
-import { parseMeditationFrames, resolveMeditation } from './meditation-shape'
+import { resolveMeditation } from './meditation-shape'
 
 // Minimal Meditation factory. Only the fields resolveMeditation reads matter; the
-// rest are stubbed to satisfy the generated type. `frames` is widened because the
-// generated type says array while live preview sends the serialized string.
+// rest are stubbed to satisfy the generated type. `frames` is widened because that
+// type leaves out the `Frame` fields a read spreads over each keyframe.
 function makeMeditation(
   overrides: Partial<Omit<Meditation, 'frames'>> & { frames?: unknown },
 ): Meditation {
@@ -32,52 +32,43 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('parseMeditationFrames', () => {
-  it('reads the json as an array and as the string live preview sends', () => {
-    const frames = [{ id: 1, timestamp: 12, url: 'https://cdn/a.jpg' }]
+/** The player's frames for these keyframes, as SahajCloud answers them. */
+const framesOf = (...frames: Record<string, unknown>[]) =>
+  resolveMeditation(makeMeditation({ frames })).frames
 
-    expect(parseMeditationFrames(frames)).toEqual([
-      { timestamp: 12, media: { type: 'image', src: 'https://cdn/a.jpg' } },
-    ])
-    expect(parseMeditationFrames(JSON.stringify(frames))).toEqual(parseMeditationFrames(frames))
-  })
-
-  it('answers no frames for malformed json, a non-array, and nothing', () => {
-    expect(parseMeditationFrames('{not json')).toEqual([])
-    expect(parseMeditationFrames('{"a":1}')).toEqual([])
-    expect(parseMeditationFrames(undefined)).toEqual([])
-    expect(parseMeditationFrames(null)).toEqual([])
-  })
-
-  it('leaves out a frame with no url, and defaults a missing timestamp to 0', () => {
+describe('the frames of a resolved meditation', () => {
+  it('leaves out a frame with no url, as one SahajCloud could not read', () => {
     expect(
-      parseMeditationFrames([{ id: 1, url: '' }, { id: 2 }, { id: 3, url: 'https://cdn/c.jpg' }]),
-    ).toEqual([{ timestamp: 0, media: { type: 'image', src: 'https://cdn/c.jpg' } }])
+      framesOf(
+        { id: 1, timestamp: 0 },
+        { id: 2, timestamp: 3, url: null },
+        { id: 3, timestamp: 9, url: 'https://cdn/c.jpg' },
+      ),
+    ).toEqual([{ timestamp: 9, media: { type: 'image', src: 'https://cdn/c.jpg' } }])
   })
 
-  it('calls an HLS playlist or a video mime type a video, by path and not by query', () => {
+  it('calls a video mime type or an HLS playlist a video, by path and not by query', () => {
     expect(
-      parseMeditationFrames([
+      framesOf(
         { id: 1, timestamp: 0, url: 'https://cdn/v.m3u8?token=abc' },
-        { id: 2, timestamp: 1, url: 'https://cdn/v', mimeType: 'application/x-mpegurl' },
-        { id: 3, timestamp: 2, url: 'https://cdn/v.mp4', mimeType: 'video/mp4' },
-        { id: 4, timestamp: 3, url: 'https://cdn/i.jpg?v=1', mimeType: 'image/jpeg' },
-      ]).map((frame) => frame.media.type),
-    ).toEqual(['video', 'video', 'video', 'image'])
+        { id: 2, timestamp: 1, url: 'https://cdn/v', mimeType: 'video/mp4' },
+        { id: 3, timestamp: 2, url: 'https://cdn/i.jpg?v=.m3u8', mimeType: 'image/jpeg' },
+      ).map((frame) => frame.media.type),
+    ).toEqual(['video', 'video', 'image'])
   })
 
-  it('carries a download fallback and a clip duration only when the frame states one', () => {
+  it('carries the MP4 for a browser that cannot play HLS, and a clip length where there is one', () => {
     expect(
-      parseMeditationFrames([
+      framesOf(
         {
           id: 1,
           timestamp: 0,
           url: 'https://cdn/v.m3u8',
-          downloadUrl: 'https://cdn/v.mp4',
+          mp4Url: 'https://cdn/v.mp4',
           duration: 8,
         },
-        { id: 2, timestamp: 9, url: 'https://cdn/i.jpg' },
-      ]),
+        { id: 2, timestamp: 9, url: 'https://cdn/i.jpg', mp4Url: null, duration: null },
+      ),
     ).toEqual([
       {
         timestamp: 0,
@@ -92,27 +83,22 @@ describe('parseMeditationFrames', () => {
     ])
   })
 
-  it('resolves a relative url against SahajCloud, and leaves every other spelling alone', () => {
+  it('resolves a relative url against SahajCloud, and leaves an absolute one alone', () => {
     vi.stubEnv('PUBLIC__SAHAJCLOUD_URL', 'https://cloud.test')
 
     expect(
-      parseMeditationFrames([
+      framesOf(
         { id: 1, timestamp: 0, url: '/api/frames/1/file.jpg' },
         { id: 2, timestamp: 1, url: 'https://cdn/a.jpg' },
-        { id: 3, timestamp: 2, url: '//cdn/b.jpg' },
-        { id: 4, timestamp: 3, url: 'data:image/gif;base64,R0lGOD' },
-      ]).map((frame) => frame.media.src),
-    ).toEqual([
-      'https://cloud.test/api/frames/1/file.jpg',
-      'https://cdn/a.jpg',
-      '//cdn/b.jpg',
-      'data:image/gif;base64,R0lGOD',
-    ])
+      ).map((frame) => frame.media.src),
+    ).toEqual(['https://cloud.test/api/frames/1/file.jpg', 'https://cdn/a.jpg'])
   })
 
   it('leaves a relative url alone where the build names no SahajCloud', () => {
-    expect(parseMeditationFrames([{ id: 1, timestamp: 0, url: '/api/frames/1/file.jpg' }])).toEqual(
-      [{ timestamp: 0, media: { type: 'image', src: '/api/frames/1/file.jpg' } }],
+    vi.stubEnv('PUBLIC__SAHAJCLOUD_URL', '')
+
+    expect(framesOf({ id: 1, timestamp: 0, url: '/api/frames/1/file.jpg' })[0].media.src).toBe(
+      '/api/frames/1/file.jpg',
     )
   })
 })
@@ -124,7 +110,7 @@ describe('resolveMeditation', () => {
         makeMeditation({
           title: 'Meditation for Anahat',
           url: 'https://cloud.test/audio.mp3',
-          durationMinutes: 19,
+          duration: 1117,
           thumbnail: THUMBNAIL as Meditation['thumbnail'],
           frames: [{ id: 1, timestamp: 0, url: 'https://cdn/a.jpg' }],
         }),
@@ -140,7 +126,7 @@ describe('resolveMeditation', () => {
         height: 900,
         aspectRatio: 'video',
       },
-      durationSeconds: 19 * 60,
+      durationSeconds: 1117,
       frames: [{ timestamp: 0, media: { type: 'image', src: 'https://cdn/a.jpg' } }],
     })
   })
@@ -156,10 +142,9 @@ describe('resolveMeditation', () => {
     expect(resolveMeditation(makeMeditation({ thumbnail: 9 })).thumbnail).toBeNull()
   })
 
-  it('answers a null duration for 0, which is SahajCloud never having measured one', () => {
-    expect(resolveMeditation(makeMeditation({ durationMinutes: 0 })).durationSeconds).toBeNull()
-    expect(resolveMeditation(makeMeditation({ durationMinutes: null })).durationSeconds).toBeNull()
-    expect(resolveMeditation(makeMeditation({ durationMinutes: 1 })).durationSeconds).toBe(60)
+  it('answers a null duration where SahajCloud has not measured one', () => {
+    expect(resolveMeditation(makeMeditation({ duration: 0 })).durationSeconds).toBeNull()
+    expect(resolveMeditation(makeMeditation({ duration: null })).durationSeconds).toBeNull()
   })
 
   it('answers a null audio url for a meditation with no recording', () => {
@@ -172,9 +157,6 @@ describe('resolveMeditation', () => {
     expect(resolveMeditation(makeMeditation(withThumbnail)).frames).toEqual([
       { timestamp: 0, media: { type: 'image', src: THUMBNAIL.url } },
     ])
-    expect(
-      resolveMeditation(makeMeditation({ ...withThumbnail, frames: '{not json' })).frames,
-    ).toEqual([{ timestamp: 0, media: { type: 'image', src: THUMBNAIL.url } }])
     expect(
       resolveMeditation(
         makeMeditation({

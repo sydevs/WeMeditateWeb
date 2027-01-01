@@ -18,7 +18,7 @@ const meditation = {
   id: 7,
   title: 'Morning Meditation',
   url: 'https://example.com/voice.mp3',
-  durationMinutes: 10,
+  duration: 600,
   thumbnail: null,
   frames: null,
 } as unknown as Meditation

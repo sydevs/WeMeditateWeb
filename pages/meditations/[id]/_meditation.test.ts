@@ -25,7 +25,7 @@ const { LIVE_PREVIEW_OFF } = await import('@/server/live-preview')
 const MEDITATION = {
   id: 17,
   title: 'Meditation for Right Channel',
-  durationMinutes: 11,
+  duration: 660,
   _status: 'published',
   frames: [{ id: 12, timestamp: 0, url: 'https://example.test/12/public', mimeType: 'image/webp' }],
 } as unknown as Meditation

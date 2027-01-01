@@ -1,7 +1,7 @@
 /**
  * Pure normalization for the Meditation content type, the twin of
  * [lecture-shape.ts](lecture-shape.ts): every rule about what a meditation record *means* is
- * answered here, and the page, the template, the `<head>` and `/oembed` read the answer.
+ * answered here, and the page, the player, the `<head>` and `/oembed` read the answer.
  *
  * It runs on the server and in the browser under live preview, so it stays free of server-only
  * dependencies. The "untitled" wording is not here: it is a translation, and only a caller holds
@@ -11,9 +11,8 @@
  * arrives relative to SahajCloud's own origin, and every surface must resolve it identically.
  */
 
-import type { Meditation } from '@/types/payload/payload-types'
+import type { Frame, Meditation, MeditationFrames } from '@/types/payload/payload-types'
 import { populatedImage, type PopulatedImage } from './blocks'
-import { asFiniteNumber } from './payload-relationships'
 
 /** One picture or video in the player's round frame, shown from its timestamp onward. */
 export interface MeditationFrame {
@@ -30,7 +29,7 @@ export interface MeditationFrame {
 }
 
 /** Flat view model every meditation surface consumes. */
-interface ResolvedMeditation {
+export interface ResolvedMeditation {
   id: number
   /** `null` when SahajCloud holds no public title — never the internal `label`. */
   title: string | null
@@ -38,91 +37,57 @@ interface ResolvedMeditation {
   audioUrl: string | null
   /** The poster, with its words and geometry, or `null` when unpublished or unset. */
   thumbnail: PopulatedImage | null
-  /**
-   * How long the recording plays, in seconds, or `null` when nothing says. A stored `0` is
-   * nothing saying: SahajCloud writes it for a meditation whose length was never measured.
-   */
+  /** How long the recording plays, in seconds, or `null` where SahajCloud has not measured it. */
   durationSeconds: number | null
-  /**
-   * The frames in timestamp order as stored. Falls back to the thumbnail as a single frame, so
-   * the player always has something to draw.
-   */
+  /** The frames in timestamp order, or the thumbnail as the only one where there are none. */
   frames: MeditationFrame[]
 }
 
-/** One frame as the `frames` json holds it, before any field is trusted. */
-interface RawFrame {
-  timestamp?: unknown
-  url?: unknown
-  downloadUrl?: unknown
-  mimeType?: unknown
-  duration?: unknown
-}
-
-/** A URL that already says where it points: it carries a scheme, or it is protocol-relative. */
-const ABSOLUTE_URL = /^[a-z][a-z0-9+.-]*:|^\/\//i
+/**
+ * A keyframe as a read answers it: SahajCloud spreads the whole `Frame` document over the stored id
+ * and timestamp, which the generated `MeditationFrames` leaves untyped. Derived from `Frame`, so a
+ * field renamed upstream is a compile error here.
+ *
+ * Partial, because SahajCloud answers the bare id and timestamp where it could not read the frame.
+ */
+type Keyframe = Pick<MeditationFrames[number], 'timestamp'> &
+  Partial<Pick<Frame, 'url' | 'mp4Url' | 'mimeType' | 'duration'>>
 
 /**
- * A frame URL made absolute against SahajCloud.
- *
- * An absolute URL is left alone; so is a relative one where the build names no SahajCloud, which
- * is the state a unit run and a misconfigured deploy share.
+ * A frame URL made absolute against SahajCloud, which answers a relative one where no CDN serves
+ * its files. A URL that cannot be resolved is left as it is.
  */
-function resolveMediaUrl(url: string, base: string | undefined): string {
-  if (!base || ABSOLUTE_URL.test(url)) {
-    return url
-  }
-
+function resolveMediaUrl(url: string): string {
   try {
-    return new URL(url, base).toString()
+    // `||`, not `??`: an unset `PUBLIC__` value compiles to the empty string.
+    return new URL(url, import.meta.env.PUBLIC__SAHAJCLOUD_URL || undefined).toString()
   } catch {
     return url
   }
 }
 
 /**
- * The frames a meditation draws, from the untyped `frames` json.
+ * The frames a meditation draws. One with no `url` has nothing to draw and is left out.
  *
- * SahajCloud stores it as a json field, which a read answers as an array and live preview as the
- * string an editor's unsaved edit is serialized to. A frame with no `url` has nothing to draw and
- * is left out; malformed json leaves no frames at all, and {@link resolveMeditation} then falls
- * back to the thumbnail.
+ * SahajCloud has already dropped a malformed keyframe and sorted the rest, on a page read and a
+ * live-preview one alike.
  */
-export function parseMeditationFrames(value: unknown): MeditationFrame[] {
-  let raw: unknown = value
-
-  if (typeof value === 'string') {
-    try {
-      raw = JSON.parse(value)
-    } catch {
+function playerFrames(keyframes: Keyframe[]): MeditationFrame[] {
+  return keyframes.flatMap(({ timestamp, url, mp4Url, mimeType, duration }) => {
+    if (!url) {
       return []
     }
-  }
-
-  if (!Array.isArray(raw)) {
-    return []
-  }
-  // Read once for the whole list rather than per frame.
-  const base = import.meta.env.PUBLIC__SAHAJCLOUD_URL
-
-  return raw.flatMap((entry: RawFrame) => {
-    if (typeof entry?.url !== 'string' || entry.url.length === 0) {
-      return []
-    }
-    const mimeType = typeof entry.mimeType === 'string' ? entry.mimeType : undefined
     // The query string carries a signature, so the extension is read off the path alone.
-    const isHls = entry.url.split('?')[0].endsWith('.m3u8') || !!mimeType?.includes('mpegurl')
-    const fallbackSrc = typeof entry.downloadUrl === 'string' ? entry.downloadUrl : undefined
-    const duration = asFiniteNumber(entry.duration)
+    const isVideo = mimeType?.startsWith('video/') || url.split('?')[0].endsWith('.m3u8')
 
     return [
       {
-        timestamp: asFiniteNumber(entry.timestamp) ?? 0,
+        timestamp,
         media: {
-          type: mimeType?.startsWith('video/') || isHls ? ('video' as const) : ('image' as const),
-          src: resolveMediaUrl(entry.url, base),
-          ...(fallbackSrc && { fallbackSrc: resolveMediaUrl(fallbackSrc, base) }),
-          ...(duration !== undefined && { duration }),
+          type: isVideo ? ('video' as const) : ('image' as const),
+          src: resolveMediaUrl(url),
+          ...(mp4Url && { fallbackSrc: resolveMediaUrl(mp4Url) }),
+          ...(duration && { duration }),
         },
       },
     ]
@@ -132,8 +97,7 @@ export function parseMeditationFrames(value: unknown): MeditationFrame[] {
 /** Collapses a raw Meditation into a flat {@link ResolvedMeditation}. */
 export function resolveMeditation(meditation: Meditation): ResolvedMeditation {
   const thumbnail = populatedImage(meditation.thumbnail)
-  const frames = parseMeditationFrames(meditation.frames)
-  const minutes = asFiniteNumber(meditation.durationMinutes) ?? 0
+  const frames = playerFrames((meditation.frames ?? []) as Keyframe[])
   const poster: MeditationFrame[] = thumbnail
     ? [{ timestamp: 0, media: { type: 'image', src: thumbnail.url } }]
     : []
@@ -143,7 +107,7 @@ export function resolveMeditation(meditation: Meditation): ResolvedMeditation {
     title: meditation.title || null,
     audioUrl: meditation.url || null,
     thumbnail,
-    durationSeconds: minutes > 0 ? minutes * 60 : null,
+    durationSeconds: meditation.duration || null,
     frames: frames.length > 0 ? frames : poster,
   }
 }

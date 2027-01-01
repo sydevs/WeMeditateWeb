@@ -11,7 +11,7 @@
  */
 
 import type { Lecture } from '@/types/payload/payload-types'
-import { asFiniteNumber, isPopulated, populatedImageUrl } from './payload-relationships'
+import { isPopulated, populatedImageUrl } from './payload-relationships'
 
 /** A resolved subtitle track: a locale code and an external WebVTT URL. */
 export interface LectureSubtitleTrack {
@@ -61,6 +61,10 @@ function isNonEmptyString(value: unknown): value is string {
 
 function asString(value: unknown): string | undefined {
   return isNonEmptyString(value) ? value : undefined
+}
+
+function asFiniteNumber(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
 
 /** Reads the untyped SahajCloud `metadata` json defensively into a `LectureMetadata`. */

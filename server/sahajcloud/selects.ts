@@ -249,7 +249,8 @@ export const MEDITATION_SELECT = {
   url: true,
   filename: true,
   title: true,
-  durationMinutes: true,
+  // Exact seconds. `durationMinutes` is this rounded up, for a card.
+  duration: true,
   frames: true,
   thumbnail: true,
   _status: true,

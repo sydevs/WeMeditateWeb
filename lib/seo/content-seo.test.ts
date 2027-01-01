@@ -419,7 +419,7 @@ describe('meditationSeo', () => {
   })
 
   it('describes itself as an AudioObject, with its duration in ISO 8601', () => {
-    const seo = seoFor({ durationMinutes: 20, thumbnail: CF_IMAGE })
+    const seo = seoFor({ duration: 1200, thumbnail: CF_IMAGE })
     const audio = graph(seo).find((node) => node['@type'] === 'AudioObject')
 
     expect(typesIn(seo)).toContain('AudioObject')
@@ -429,13 +429,13 @@ describe('meditationSeo', () => {
     expect(audio?.thumbnailUrl).toBe(SHARE_VARIANT)
   })
 
-  it('omits the duration where SahajCloud stored none, 0 included', () => {
+  it('publishes the exact duration, and none where SahajCloud stored none or 0', () => {
     const durationOf = (overrides: Partial<Meditation> = {}) =>
       graph(seoFor(overrides)).find((node) => node['@type'] === 'AudioObject')?.duration
 
     expect(durationOf()).toBeUndefined()
-    // A stored 0 is a length nobody measured, so it publishes no claim at all.
-    expect(durationOf({ durationMinutes: 0 })).toBeUndefined()
+    expect(durationOf({ duration: 1117 })).toBe('PT18M37S')
+    expect(durationOf({ duration: 0 })).toBeUndefined()
   })
 
   it('shares its thumbnail, and the default image where it has none', () => {

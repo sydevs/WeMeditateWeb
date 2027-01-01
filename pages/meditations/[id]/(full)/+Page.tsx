@@ -13,16 +13,15 @@ import { useT } from '@/hooks/useT'
  * head is the route's `+data.ts`, for the same reason.
  */
 export function Page() {
-  const { meditation, musicTracks } = useData<MeditationPageData>()
+  const { meditation: record, musicTracks } = useData<MeditationPageData>()
+  const meditation = resolveMeditation(record)
   const t = useT()
 
   return (
     <>
       {/* Screen-reader-only: the player draws its own frame art and the design
           carries no visible heading, but a page still owes one outline root. */}
-      <h1 className="sr-only">
-        {resolveMeditation(meditation).title ?? t('meditation.general.untitled')}
-      </h1>
+      <h1 className="sr-only">{meditation.title ?? t('meditation.general.untitled')}</h1>
 
       <MeditationTemplate meditation={meditation} musicTracks={musicTracks} />
     </>
