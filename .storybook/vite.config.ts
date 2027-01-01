@@ -69,8 +69,7 @@ function propControls(): Plugin {
 }
 
 export default defineConfig({
-  // `svgr()` is here alone: `import.meta.glob('@/assets/icons/*/*.svg', { query: '?react' })` in
-  // the Foundations gallery is the only `?react` consumer, and the components draw Lucide's.
+  // `*.svg?react` is an icon component, as in vite.config.ts.
   plugins: [tailwindcss(), svgr(), propControls()],
   // Kept apart from `pnpm dev`'s optimizer cache: two servers with different `configHash`es
   // rewriting one `node_modules/.vite` mix react chunks from two passes in the browser.
