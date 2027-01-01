@@ -70,12 +70,11 @@ export function MusicLibrary({ tracks, filters }: MusicLibraryProps) {
 
         {/* Right Column: Playlist with Filters */}
         <div className="relative h-full md:max-h-[90vh]">
-          {/* Gradient background - extended above, below, and horizontally */}
-          <div className="absolute -inset-6 bg-linear-to-r from-light-green/50 to-transparent pointer-events-none -z-10" />
+          {/* Runs out to the edge of the library's own padding. Any further scrolls a phone sideways. */}
+          <div className="absolute -inset-x-4 -inset-y-6 sm:-inset-x-6 bg-linear-to-r from-light-green/50 to-transparent pointer-events-none -z-10" />
 
           <div className="relative h-full p-6 md:pr-10 z-10">
             <Playlist
-              className="min-w-xs"
               currentTrackIndex={state.currentTrackIndex}
               filters={filters}
               selectedFilter={selectedFilter}
