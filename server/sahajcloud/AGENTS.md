@@ -52,10 +52,16 @@ Three rules hold it there:
 - **A second read and a `warnOnce` report stay here**, as in [user-choices.ts](user-choices.ts)
   and `getLecture`.
 
-A collection earns a module once two or more surfaces interpret its records. Pages and songs have
-none: only the content-index card builder reads them, and that builder is already one function
-([lib/content/blocks.ts](../../lib/content/blocks.ts)), handed the link and the facets by the
-caller rather than branching on the collection itself.
+A collection earns a module once two or more surfaces must answer the **same** question about a
+record — the blank title, the poster, the length, the frames.
+
+Pages and songs have none, though more than one surface reads a page: `PageTemplate` draws
+`page.title` as the `<h1>` and `pageSeo` takes `page.meta?.title || page.title`, and the editor's
+SEO override exists to differ from the heading, so there is no shared answer for a module to hold.
+What those reads do share — a bare relationship id means unpublished — already belongs to
+[payload-relationships.ts](../../lib/content/payload-relationships.ts). The card builder is one
+function ([lib/content/blocks.ts](../../lib/content/blocks.ts)), handed the link and the facets by
+the caller rather than branching on the collection itself.
 
 ## Custom root endpoints are not collection reads
 
