@@ -55,10 +55,11 @@ export function visibleTracks(
     .filter(({ track }) => !selectedFilter || track.tags?.some((tag) => tag.id === selectedFilter))
 }
 
-// One row per line: `tests/guards/text-contrast.test.ts` reads a fill and its label off one line.
+// The playing row has a dark background, so it declares `surface-dark`, and every colour and focus
+// ring inside it follows.
 const ROW = {
-  playing: 'bg-teal-700 text-white shadow-md',
-  idle: 'bg-white/80 hover:bg-gray-100 text-gray-800',
+  playing: 'bg-surface-brand surface-dark shadow-tile',
+  idle: 'bg-surface-main/80 hover:bg-surface-soft',
 }
 
 /** PlaylistItem is a subcomponent: an individual track item in the playlist. */
@@ -77,24 +78,26 @@ function PlaylistItem({ track, index, current, onTrackClick }: PlaylistItemProps
   // so a click anywhere on it still plays; the link is positioned too, and
   // later in the tree, so it paints above the button and takes its own clicks.
   return (
-    <li className={`relative p-3 rounded transition-all ${current ? ROW.playing : ROW.idle}`}>
+    <li
+      className={`relative p-3 rounded-card text-strong transition-all ${
+        current ? ROW.playing : ROW.idle
+      }`}
+    >
       <button
         aria-current={current ? 'true' : undefined}
         aria-labelledby={titleId}
-        className="absolute inset-0 rounded cursor-pointer focus-ring"
+        className="absolute inset-0 rounded-card cursor-pointer focus-ring"
         onClick={() => onTrackClick(index)}
       />
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0 flex flex-col justify-center">
-          <span className="text-sm font-medium truncate" id={titleId}>
+          <span className="text-small-strong truncate" id={titleId}>
             {track.title}
           </span>
           <Link
             external
-            className={`relative text-xs truncate self-start mt-1 ${
-              current ? 'text-teal-50 hover:text-white transition-colors duration-200' : ''
-            }`}
-            color={current ? 'neutral' : 'primary'}
+            className="relative text-caption truncate self-start mt-1"
+            color="primary"
             href={track.creditURL}
           >
             {track.credit}
@@ -102,11 +105,7 @@ function PlaylistItem({ track, index, current, onTrackClick }: PlaylistItemProps
         </div>
         {/* `0:00` is worse than a blank where SahajCloud stores no duration. */}
         {track.duration > 0 && (
-          <span
-            className={`text-sm font-number font-medium whitespace-nowrap flex items-center ${
-              current ? 'text-teal-50' : 'text-gray-700'
-            }`}
-          >
+          <span className="text-small-strong whitespace-nowrap flex items-center text-medium">
             {formatDuration(track.duration)}
           </span>
         )}
@@ -136,7 +135,7 @@ export function Playlist({
       {/* `/music-for-meditation`'s body is this list alone, so a level below
           `h2` here skips one after the page's `h1` (#289). */}
       <div className="relative mb-4">
-        <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
+        <h2 className="text-title-s text-strong">{title}</h2>
       </div>
 
       {/* Filters row (if provided) */}
@@ -147,11 +146,8 @@ export function Playlist({
               <Button
                 key={filter.id}
                 aria-pressed={selectedFilter === filter.id}
-                color={selectedFilter === filter.id ? 'primary' : 'neutral'}
                 icon={filter.icon}
-                radius="full"
-                size="sm"
-                variant={selectedFilter === filter.id ? 'solid' : 'ghost'}
+                variant="bordered"
                 onClick={() => onFilterChange?.(filter.id)}
               >
                 {filter.label}

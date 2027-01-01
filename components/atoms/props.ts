@@ -9,8 +9,11 @@ import type { ComponentType } from 'react'
  */
 export type IconType = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 
-/** The palette roles a control or a link can take. */
-export type ColorRole = 'primary' | 'secondary' | 'neutral'
+/**
+ * The colours a control or a link can take. `coral`, the design's own name, marks an error or a
+ * destructive action.
+ */
+export type ColorRole = 'primary' | 'coral' | 'neutral'
 
 /**
  * How much surface a control draws, on a `Button` and on a `Link` drawn as one. The names are

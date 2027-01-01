@@ -14,6 +14,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, relative, resolve, sep } from 'node:path'
+import { compile } from 'tailwindcss'
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -66,6 +67,26 @@ export async function loadTailwindStylesheet(
 
   return { content: readFileSync(path, 'utf8'), base: dirname(path), path }
 }
+
+/** The CSS the real stylesheet emits for these classes. */
+export async function buildTheme(candidates: string[]): Promise<string> {
+  const compiler = await compile(themeStylesheet, {
+    base: layoutsDir,
+    loadStylesheet: loadTailwindStylesheet,
+  })
+
+  return compiler.build(candidates)
+}
+
+/** Every declaration under `selector`, across all the blocks that use it. */
+export const cssRule = (css: string, selector: string): string =>
+  [
+    ...css.matchAll(
+      new RegExp(`(?:^|[\\s}])${selector.replace(/[.:]/g, '\\$&')}\\s*\\{([^}]*)\\}`, 'g'),
+    ),
+  ]
+    .map(([, block]) => block)
+    .join('')
 
 /**
  * The tree the guards about a component scan. One definition, so a new

@@ -23,7 +23,7 @@ function VideoPlayerFallback({
   // Video.js 10 ships no default 16:9 box, so `VideoPlayer` declares `aspect-video` on the skin
   // to match the one below.
   return (
-    <div className={`relative w-full overflow-hidden rounded-lg bg-black ${className ?? ''}`}>
+    <div className={`relative w-full overflow-hidden rounded-card bg-grey-1000 ${className ?? ''}`}>
       {poster ? (
         <img
           alt=""

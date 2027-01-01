@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { controlSurface } from '@/components/atoms/Button'
+import { Glyph } from '@/components/atoms/Icons'
 import type { ColorRole, ControlVariant } from '@/components/atoms/props'
 import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
@@ -18,10 +20,13 @@ interface LinkProps extends Omit<ComponentProps<'a'>, 'color' | 'href' | 'target
   color?: ColorRole
 
   /**
-   * Draws it as a `Button` of that look, for a call to action that navigates. Left out, it reads
-   * as text.
+   * Draws it as a `Button` of that look, for a call to action that navigates. `floating` and
+   * `link` end in an arrow. Left out, it reads as text.
    */
   variant?: ControlVariant
+
+  /** Its height and padding, as on `Button`, where it has a `variant` to draw. */
+  size?: 'sm' | 'md' | 'lg'
 
   /**
    * Opens it in a new tab, with the security attributes and the screen-reader announcement that
@@ -36,9 +41,8 @@ interface LinkProps extends Omit<ComponentProps<'a'>, 'color' | 'href' | 'target
 // own `transition-colors`, so `neutral` adds nothing: a caller painting a transform hover does not
 // have to escape a `transition-property` it never asked for.
 const TEXT_COLOR = {
-  primary: 'text-primary font-medium hover:text-primary-strong transition-colors duration-200',
-  secondary:
-    'text-secondary font-medium hover:text-secondary-strong transition-colors duration-200',
+  primary: 'text-brand font-medium hover:text-strong transition-colors duration-200',
+  coral: 'text-error font-medium hover:text-strong transition-colors duration-200',
   neutral: '',
 }
 
@@ -56,6 +60,7 @@ export function Link({
   href,
   color = 'neutral',
   variant,
+  size = 'md',
   locale,
   external = false,
   className = '',
@@ -83,7 +88,7 @@ export function Link({
 
   // A control's surface draws its own focus ring; text takes the ring alone.
   const classes = variant
-    ? controlSurface({ color, variant, size: 'md', radius: 'sm', className })
+    ? controlSurface({ color, variant, size, radius: 'sm', className })
     : `focus-ring ${TEXT_COLOR[color]} ${className}`
 
   // A refused href opens nothing, so it announces nothing and opens no tab.
@@ -109,6 +114,9 @@ export function Link({
       {...props}
     >
       {children}
+      {(variant === 'floating' || variant === 'link') && (
+        <Glyph className="rtl:-scale-x-100" icon={ChevronRight} />
+      )}
       {suffix && !ariaLabel && <span className="sr-only">{suffix}</span>}
     </a>
   )

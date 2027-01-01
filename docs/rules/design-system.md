@@ -158,13 +158,18 @@ component a job takes. These are the rules the types cannot state.
 
 Import a glyph from `lucide-react` and pass it as a component: `icon={Play}`, never an element. The
 atom draws it through `Glyph`, at 1em of the glyph's own font size and `aria-hidden`. A call site
-changes one glyph with the `icon:` class variant on the control: `className="icon:text-base"`. A
+changes one glyph with the `icon:` class variant on the control: `className="icon:text-[1rem]"`. A
 glyph that carries meaning with no control around it takes `role="img"` and an `aria-label`.
 
 ### Button
 
 `Button` runs an action and takes no `href`: anything that navigates is a `Link`, which takes the
 same `color` and `variant`. Never nest one inside the other.
+
+**A page's main action is `floating`, and a form's Submit is `solid`, both at `size="lg"`** (owner
+decision, 2026-12-31).
+The design draws no form, so the filled teal is this site's own. `Button`'s own description says
+what every other `variant` is for.
 
 An `iconOnly` button draws its glyph alone. Its label is still its `children`, a string: it becomes
 the hover hint and the screen-reader name, so the type refuses a second `aria-label`. That makes
@@ -222,18 +227,19 @@ field without it says "(optional)", so the form's own validation must agree with
 ### Surfaces
 
 A component never takes a `theme` prop. Anything that should change on a dark background uses a
-**surface token** from the table in [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md#surfaces), resolved
-against the nearest `surface-light` / `surface-dark` ancestor. `:root` is light.
+**job-named colour**, resolved against the nearest `surface-light` / `surface-dark` ancestor
+([DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md#surfaces)). `:root` is light.
 
-- **Only a component that paints a background sets a surface**, and **a dark ground is a `900`
-  step, never an `800`**: the dark surface draws `text-primary` as `teal-300`, which clears 4.5:1
-  on `teal-900` (5.71) and on nothing lighter (#179).
+- **Only a component that paints a background sets a surface**, and **a dark background is `teal` or
+  darker**: the dark surface's 70% white is measured there, and falls below 3:1 on a lighter one.
+- **A component that sets a surface sets its text colour too.** CSS inherits the colour already
+  worked out, not the variable, so plain text inside keeps the colour of the surface outside.
 - **A surface the component cannot know comes in as a `surface` prop.** A component painting an
   image cannot tell whether it is dark; SahajCloud's `textColor` says so, and whichever module
   reads that field inverts it into a `Surface` once. Nothing reads it until the redesign.
 - **Never set a surface on an interactive element.** Its focus ring sits outside it, on the
   surface around it.
-- **A colour that does not change with the surface names its scale step**, and owes its own 4.5:1
+- **A colour that does not change with the surface names its swatch** (`bg-teal`), and owes its own 4.5:1
   against the label it carries; `tests/guards/text-contrast.test.ts` measures each pair a class
   string names.
 
@@ -253,11 +259,11 @@ Three rules the atoms broke before it existed:
   width.
 - **The ring colour is per surface, never per variant.** A per-variant axis let every light
   colour drift under the 3:1 of WCAG 2.1 SC 1.4.11 — three brand tints measured 2.70, 2.53 and
-  1.71 on white. `teal-600` measures 4.87.
+  1.71 on white. `teal` measures 6.11.
 - **Pin `ring-offset-<color>`.** `--tw-ring-offset-color` defaults to `#fff`, so a component on a
   dark surface draws a white band between itself and its ring unless you say otherwise.
 
-Dark surfaces vary — `teal-900`, a gradient, a photograph — so the dark ring is `white`, which
+Dark surfaces vary — `teal`, a gradient, a photograph — so the dark ring is `white`, which
 clears 3:1 on all of them (4.68 on the lightest, `#8a6f56`); a brand colour would not. The dark band stays because it gives that white ring its 3:1 against a white fill, and the
 band is per surface, not per variant.
 

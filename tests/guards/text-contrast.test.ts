@@ -1,8 +1,7 @@
 /**
- * Normal-size text that names a scale step outright must clear the 4.5:1 of WCAG 2.1 SC 1.4.3.
- * `layouts/tailwind.test.ts` covers the surface tokens; this covers the steps a component spells
- * itself, read against white, because `--color-bg-warm` is declared with no call site (asserted
- * by `blockConverters.test.tsx`). #179 moved the pairings that failed.
+ * Normal-size text must clear the 4.5:1 of WCAG 2.1 SC 1.4.3 on the fill beside it.
+ * `layouts/tailwind.test.ts` covers what each surface sets; this covers the pairs a component
+ * spells itself, read on the light surface.
  *
  * `Button` is rendered, because only its merged class list puts a fill beside the label of one
  * variant. Everything else is read from the source one line at a time, so a background named two
@@ -14,139 +13,76 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, it, expect } from 'vitest'
 
 import { Button, type ButtonProps } from '@/components/atoms/Button'
-import { contrast, isColor } from '@/tests/_helpers/contrast'
-import { repoRoot, readSource, sourceFiles } from './_source-scan'
+import { unreadableText, textOnFills } from '@/tests/_helpers/contrast'
+import { componentGlobs, repoRoot, readSource, sourceFiles } from './_source-scan'
 
-/**
- * Pairings this guard does not measure, as `<path>:<text step>`: the one
- * deviation the reviewer took outright. What SC 1.4.3 exempts (a logotype,
- * pure decoration) belongs here too, when a component draws one.
- */
-const EXEMPT = new Map([
-  // Not an exemption: a placeholder is text, and this fails 1.4.3 at 2.33:1.
-  // Darkening it to the bar makes an empty field read as filled in, and #199
-  // took that trade. Every call site pairs the field with a visible `<label
-  // htmlFor>`, so the placeholder carries nothing on its own.
-  ['components/atoms/form/Input/Input.tsx:gray-500', 'placeholder'],
-  ['components/atoms/form/Textarea/Textarea.tsx:gray-500', 'placeholder'],
-])
+const colors = ['primary', 'coral', 'neutral'] as const
+const variants = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
 
-/**
- * Every fill step each of `Button`'s variant and colour pairs draws, beside the
- * label it draws there. Rendered, because only the merged class list holds a
- * fill and its label together. A pair whose label is a surface token belongs to
- * the surface specs, so it is skipped.
- */
-function filledVariants(): { name: string; fill: string; label: string }[] {
-  const colors = ['primary', 'secondary', 'neutral'] as const
-  const variants = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
+/** Every fill each of `Button`'s looks draws, beside its label. A look with no fill at rest or hovered has no pair. */
+const BUTTONS = colors.flatMap((color) =>
+  variants.flatMap((variant) => {
+    const props: ButtonProps = { color, variant, children: 'x' }
+    const classes = renderToStaticMarkup(createElement(Button, props))
 
-  return colors.flatMap((color) =>
-    variants.flatMap((variant) => {
-      const props: ButtonProps = { color, variant, children: 'x' }
-      const classes = renderToStaticMarkup(createElement(Button, props))
-      const label = classes.match(/(?:^|[\s"])text-((?:gray|teal|coral)-\d+|white)(?=[\s"])/)?.[1]
-      const fills = classes.matchAll(
-        /(?:^|[\s"])(?:hover:|active:)?bg-([a-z]+-\d+|white)(?=[\s"])/g,
-      )
-
-      return label
-        ? [...fills].map(([, fill]) => ({ name: `${color} ${variant}`, fill, label }))
-        : []
-    }),
-  )
-}
-
-/** `bg-teal-700`, and the `hover:` or `after:` form, but never `bg-teal-700/40`. */
-const GROUNDS = /\b(?:hover:|active:|group-hover:|after:)?bg-([a-z]+(?:-\d+)?)(?=[\s'"`}]|$)/g
-
-interface Offence {
-  readonly file: string
-  readonly row: number
-  readonly text: string
-  readonly ground: string
-}
-
-/**
- * Every text/background pairing under 4.5:1 that `pattern` finds as text on a line of `files`. A
- * line naming no background falls back to white, which is what the page paints. An opacity
- * modifier is out of `GROUNDS` on purpose: it composites to something this cannot resolve, and
- * white is the closer stand-in for a faint tint.
- */
-function offences(files: string[], pattern: RegExp): Offence[] {
-  return files.flatMap((path) => {
-    const file = path.slice(repoRoot.length + 1)
-    const source = readSource(path)
-
-    return source.split('\n').flatMap((line, index) => {
-      const texts = [...line.matchAll(pattern)]
-        .map(([, step]) => step)
-        .filter((step) => isColor(step) && !EXEMPT.has(`${file}:${step}`))
-
-      if (texts.length === 0) return []
-
-      const named = [...line.matchAll(GROUNDS)].map(([, ground]) => ground).filter(isColor)
-      const grounds = named.length > 0 ? named : ['white']
-
-      return texts.flatMap((text) =>
-        grounds
-          .filter((ground) => contrast(text, ground) < 4.5)
-          .map((ground) => ({ file, row: index + 1, text, ground })),
-      )
-    })
-  })
-}
-
-const report = (found: Offence[]): string[] =>
-  found.map(
-    ({ file, row, text, ground }) =>
-      `${file}:${row} — text-${text} on ${ground} (${contrast(text, ground).toFixed(2)}:1)`,
-  )
+    return textOnFills(classes).map((pair) => ({ name: `${color} ${variant}`, ...pair }))
+  }),
+)
 
 /** Stories supply their own fixture copy, so `sourceFiles` leaves them out. */
-const COMPONENTS = sourceFiles(['components/**/*.tsx', 'pages/**/*.tsx', 'layouts/**/*.tsx'])
-const VARIANTS = filledVariants()
+const COMPONENTS = sourceFiles([...componentGlobs, 'components/**/*.ts'])
+
+const lines = COMPONENTS.flatMap((path) =>
+  readSource(path)
+    .split('\n')
+    .map((line, index) => ({ line, at: `${path.slice(repoRoot.length + 1)}:${index + 1}` })),
+)
 
 describe('text contrast', () => {
   // `it.each` over an empty list creates no test and reports nothing, so the
   // count is what makes a parse failure visible.
-  it('reads a fill and a label off every filled variant', () => {
-    expect([...new Set(VARIANTS.map(({ name }) => name))].sort()).toEqual([
-      'neutral flat',
-      'neutral floating',
-      'neutral solid',
-      'primary flat',
-      'primary floating',
-      'primary solid',
-      'secondary flat',
-      'secondary floating',
-      'secondary solid',
-    ])
+  it('reads a fill and a label off every look that has a fill', () => {
+    expect([...new Set(BUTTONS.map(({ name }) => name))].sort()).toEqual(
+      colors
+        .flatMap((color) =>
+          variants.filter((variant) => variant !== 'link').map((variant) => `${color} ${variant}`),
+        )
+        .sort(),
+    )
   })
 
-  it.each(VARIANTS)('clears 4.5:1 for a $name button ($label on $fill)', ({ fill, label }) => {
-    expect(contrast(label, fill)).toBeGreaterThanOrEqual(4.5)
+  it.each(BUTTONS)('clears 4.5:1 for a $name button ($text on $fill)', ({ ratio }) => {
+    expect(ratio).toBeGreaterThanOrEqual(4.5)
   })
 
-  // `gray-700` is tuned to the lightest value that clears the bar on white
-  // (4.88), so `gray-500` (2.33) and below cannot carry text at all. A fill
-  // named beside it only lowers that: `gray-700` clears `gray-100` (4.52) but
-  // not `gray-200`, where `gray-800` (5.29) is the step.
-  it('names no grey under the bar for text', () => {
-    expect(report(offences(COMPONENTS, /\btext-(gray-\d+)\b/g))).toEqual([])
+  // SC 1.4.3 exempts a disabled control and decoration, and nothing here draws either yet.
+  it('names no text colour that is readable on neither background', () => {
+    expect(unreadableText('text-faint text-disabled text-coral text-teal-tint-70')).toHaveLength(4)
+    expect(
+      lines.flatMap(({ line, at }) => unreadableText(line).map((name) => `${at} — ${name}`)),
+    ).toEqual([])
   })
 
-  // A component that paints its own fill and its own label on one line owes the
-  // pair, whatever scale either names — `Playlist`'s current track drew white on
-  // `teal-600` (3.85) the way the primary button did.
+  it('measures a state against what it leaves unchanged', () => {
+    expect(
+      textOnFills('bg-white text-grey-800 active:bg-teal active:text-white').map(
+        ({ text, fill }) => `${text} on ${fill}`,
+      ),
+    ).toEqual(['grey-800 on white', 'white on teal'])
+  })
+
+  // A component that paints its own fill and its own label on one line owes the pair, whatever
+  // either names.
   it('clears 4.5:1 for a label on a fill it names itself', () => {
-    const pattern = /\btext-([a-z]+(?:-\d+)?)(?=[\s'"`}]|$)/g
-    const found = offences(COMPONENTS, pattern).filter(
-      // A line naming no fill is the grey check's business, above: `text-white`
-      // there sits on a surface the line does not name.
-      ({ ground }) => ground !== 'white',
+    const measured = lines.flatMap(({ line, at }) =>
+      textOnFills(line).map((pair) => ({ at, ...pair })),
     )
 
-    expect(report(found)).toEqual([])
+    expect(measured.length).toBeGreaterThan(5)
+    expect(
+      measured
+        .filter(({ ratio }) => ratio < 4.5)
+        .map(({ at, text, fill, ratio }) => `${at} — ${text} on ${fill} (${ratio.toFixed(2)}:1)`),
+    ).toEqual([])
   })
 })

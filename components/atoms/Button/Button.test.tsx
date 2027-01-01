@@ -6,7 +6,7 @@ import { Button } from './Button'
 import { openTag } from '@/tests/_helpers/markup'
 
 const VARIANTS = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
-const COLORS = ['primary', 'secondary', 'neutral'] as const
+const COLORS = ['primary', 'coral', 'neutral'] as const
 const SIZES = ['sm', 'md', 'lg'] as const
 
 const classes = (button: ReactElement) => {
@@ -19,6 +19,25 @@ const classes = (button: ReactElement) => {
 describe('Button element', () => {
   it('is a plain button by default, so it never submits a form by accident', () => {
     expect(openTag(renderToStaticMarkup(<Button>Go</Button>), 'button')).toContain('type="button"')
+  })
+})
+
+describe('Button size', () => {
+  it('is the one a caller asks for, in every look but `link`', () => {
+    const HEIGHT = { sm: 'h-8', md: 'h-10', lg: 'h-14' }
+
+    for (const variant of VARIANTS.filter((each) => each !== 'link')) {
+      for (const size of SIZES) {
+        expect(
+          classes(
+            <Button size={size} variant={variant}>
+              Go
+            </Button>,
+          ),
+          `${variant} ${size}`,
+        ).toContain(HEIGHT[size])
+      }
+    }
   })
 })
 
@@ -43,20 +62,20 @@ describe('Button touch target (44x44 minimum)', () => {
 
     expect(icon).toEqual(expect.arrayContaining(['h-10', 'w-10', 'pointer-coarse:h-10', 'px-0']))
     expect(icon).not.toContain('pointer-coarse:h-11')
-    expect(icon).not.toContain('px-4')
+    expect(icon).not.toContain('px-inset-control')
   })
 })
 
 describe('Button classes', () => {
   it('lets a caller replace a class of its own', () => {
     const floating = classes(
-      <Button className="border-0 shadow-2xl" variant="floating">
+      <Button className="border-0 shadow-card" variant="floating">
         Go
       </Button>,
     )
 
-    expect(floating).toContain('shadow-2xl')
-    expect(floating).not.toContain('shadow-lg')
+    expect(floating).toContain('shadow-card')
+    expect(floating).not.toContain('shadow-tile')
     expect(floating).not.toContain('border')
   })
 
@@ -86,7 +105,10 @@ describe('Button classes', () => {
             <Button color={color} variant={variant}>
               Go
             </Button>,
-          ).filter((name) => /(?:text|border|bg)-(?:white|gray|teal|coral)/.test(name)),
+          )
+            // A see-through tint, so it suits any surface.
+            .filter((name) => name !== 'aria-pressed:bg-teal-tint-20')
+            .filter((name) => /(?:text|border|bg)-(?:white|grey|teal|coral)/.test(name)),
         ).toEqual([])
       }
     }
@@ -100,6 +122,19 @@ describe('Button icon', () => {
     expect(openTag(html, 'svg')).toContain('data-icon=""')
     expect(openTag(html, 'svg')).toContain('aria-hidden="true"')
     expect(html.indexOf('<svg')).toBeLessThan(html.indexOf('Listen'))
+  })
+
+  // The design's two actions end in their glyph. The order is CSS alone, so the markup is the same.
+  it('draws the glyph after the label of a floating or a link button', () => {
+    for (const variant of VARIANTS) {
+      const trailing = classes(
+        <Button icon={Play} variant={variant}>
+          Listen
+        </Button>,
+      ).includes('icon:order-last')
+
+      expect(trailing, variant).toBe(variant === 'floating' || variant === 'link')
+    }
   })
 
   // One string is the hint a sighted visitor reads and the name a screen reader speaks.
@@ -140,6 +175,25 @@ describe('Button loading', () => {
     for (const html of [only, labelled]) {
       expect(html).toContain('animate-spin')
       expect(html).not.toContain('<svg')
+    }
+  })
+
+  // The recipe sizes whichever of the two is drawn, so the label does not move when loading starts.
+  it('draws the spinner at the size of the icon it replaces', () => {
+    for (const size of SIZES) {
+      const idle = classes(
+        <Button icon={Play} size={size}>
+          Listen
+        </Button>,
+      )
+      const busy = classes(
+        <Button loading icon={Play} size={size}>
+          Listen
+        </Button>,
+      )
+
+      expect(idle.filter((name) => name.startsWith('icon:text-'))).toHaveLength(1)
+      expect(busy).toEqual(idle)
     }
   })
 })

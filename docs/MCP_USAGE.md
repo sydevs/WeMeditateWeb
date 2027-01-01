@@ -77,7 +77,7 @@ start — another agent may depend on it. Closing Chrome disconnects every sessi
 4. Extract computed styles with `window.getComputedStyle(el)` inside the same function — read
    layout, spacing, typography, and color properties from the result.
 5. Map each extracted value to a Tailwind token (see
-   [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)). Example: `8px` → `2`, `16px` → `4`, `14px` → `text-sm`.
+   [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)). Example: `8px` → `2`, `16px` → `4`, `14px` → `text-small`.
 
 Prefer style extraction over screenshots for token mapping. Use a screenshot only for visual
 confirmation, or when the source is a Figma/Sketch file instead of a live page.

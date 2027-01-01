@@ -18,7 +18,7 @@ const meta = {
         </Popover.Trigger>
         <Popover.Content align="end" aria-label="Embed this player" className="min-w-72">
           <div className="flex flex-col gap-3 p-4">
-            <p className="text-sm font-medium text-gray-700">Embed this player</p>
+            <p className="text-small-strong text-strong">Embed this player</p>
             <Button color="primary" icon={Clipboard} size="sm">
               Copy
             </Button>
