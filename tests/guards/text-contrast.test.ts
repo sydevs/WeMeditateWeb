@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, it, expect } from 'vitest'
 
 import { Button, type ButtonProps } from '@/components/atoms/Button'
-import { faintText, pairs } from '@/tests/_helpers/contrast'
+import { unreadableText, textOnFills } from '@/tests/_helpers/contrast'
 import { componentGlobs, repoRoot, readSource, sourceFiles } from './_source-scan'
 
 const colors = ['primary', 'coral', 'neutral'] as const
@@ -25,7 +25,7 @@ const BUTTONS = colors.flatMap((color) =>
     const props: ButtonProps = { color, variant, children: 'x' }
     const classes = renderToStaticMarkup(createElement(Button, props))
 
-    return pairs(classes).map((pair) => ({ name: `${color} ${variant}`, ...pair }))
+    return textOnFills(classes).map((pair) => ({ name: `${color} ${variant}`, ...pair }))
   }),
 )
 
@@ -56,16 +56,16 @@ describe('text contrast', () => {
   })
 
   // SC 1.4.3 exempts a disabled control and decoration, and nothing here draws either yet.
-  it('names no text colour that is readable on neither ground', () => {
-    expect(faintText('text-faint text-disabled text-coral text-teal-tint-70')).toHaveLength(4)
+  it('names no text colour that is readable on neither background', () => {
+    expect(unreadableText('text-faint text-disabled text-coral text-teal-tint-70')).toHaveLength(4)
     expect(
-      lines.flatMap(({ line, at }) => faintText(line).map((name) => `${at} — ${name}`)),
+      lines.flatMap(({ line, at }) => unreadableText(line).map((name) => `${at} — ${name}`)),
     ).toEqual([])
   })
 
   it('measures a state against what it leaves unchanged', () => {
     expect(
-      pairs('bg-white text-grey-800 active:bg-teal active:text-white').map(
+      textOnFills('bg-white text-grey-800 active:bg-teal active:text-white').map(
         ({ text, fill }) => `${text} on ${fill}`,
       ),
     ).toEqual(['grey-800 on white', 'white on teal'])
@@ -74,7 +74,9 @@ describe('text contrast', () => {
   // A component that paints its own fill and its own label on one line owes the pair, whatever
   // either names.
   it('clears 4.5:1 for a label on a fill it names itself', () => {
-    const measured = lines.flatMap(({ line, at }) => pairs(line).map((pair) => ({ at, ...pair })))
+    const measured = lines.flatMap(({ line, at }) =>
+      textOnFills(line).map((pair) => ({ at, ...pair })),
+    )
 
     expect(measured.length).toBeGreaterThan(5)
     expect(

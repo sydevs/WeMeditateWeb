@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 /** The surfaces a component can sit on, as Storybook's own backgrounds menu offers them. */
 export const SURFACES = {
   light: { name: 'Light surface', value: '#ffffff' },
-  // ⚠ Restates `--teal`, the lightest ground `.surface-dark` is measured on, because a
+  // ⚠ Restates `--teal`, the lightest background `.surface-dark` is measured on, because a
   // backgrounds entry cannot read a CSS custom property. `layouts/tailwind.test.ts` keeps them equal.
   dark: { name: 'Dark surface', value: '#1e6c71' },
 } as const

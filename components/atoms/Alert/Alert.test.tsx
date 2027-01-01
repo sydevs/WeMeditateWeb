@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { pairs } from '@/tests/_helpers/contrast'
+import { textOnFills } from '@/tests/_helpers/contrast'
 import { Alert } from './Alert'
 
 describe('<Alert>', () => {
@@ -31,7 +31,7 @@ describe('<Alert>', () => {
     ['notice', ['strong']],
     ['failure', ['strong', 'error']],
   ] as const)('clears 4.5:1 for every colour %s draws on its tint', (status, expected) => {
-    const found = pairs(
+    const found = textOnFills(
       renderToStaticMarkup(<Alert description="x" status={status} />).replaceAll('icon:', ''),
     )
 

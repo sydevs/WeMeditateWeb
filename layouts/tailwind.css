@@ -6,8 +6,8 @@
  */
 
 /* `source(none)`: the @source lines below are the whole scan set, not an
-   addition to it. A new top-level directory that authors a className needs a
-   fourth line here — see docs/rules/tailwind.md (#186). */
+   addition to it. A new top-level directory that authors a className needs its
+   own line here — see docs/rules/tailwind.md (#186). */
 @import 'tailwindcss' source(none);
 
 /* The design system's tokens. Everything below is the site's own. */
@@ -51,9 +51,7 @@
  * `touch-target-overlay` is for a control whose drawn size *is* the design —
  * a 16px dismiss cross, a 40px media button in a row sized around it. It
  * leaves the box alone and hangs a centred, invisible 44×44 `::before` off
- * it, which takes the clicks on the button's behalf. It is `::before` and
- * not `::after` because Button's hover fill owns `::after`, and pairs it
- * with `overflow-hidden` that would clip this.
+ * it, which takes the clicks on the button's behalf.
  *
  * Two of these side by side closer than 44px apart will overlap, and the
  * later sibling wins the overlapping strip. Button puts one on every
@@ -100,9 +98,11 @@
 }
 
 /**
- * Where the site departs from the design system. Each value here fails WCAG 2.1 AA as the design
- * draws it, and `tests/guards/design-tokens.test.ts` lists the same names: delete a line in both
- * places once the design's own value passes.
+ * Where the site departs from the design system.
+ *
+ * The first three replace a value of the design's that fails WCAG 2.1 AA.
+ * `tests/guards/design-tokens.test.ts` lists the same names: delete a line in both places once the
+ * design's own value passes. The focus ring's two are additions, which the design has no token for.
  */
 :root,
 .surface-light {
@@ -113,7 +113,7 @@
   --text-placeholder: var(--grey-700);
   /* `grey-400` is 1.48:1 on white, and a field's outline needs 3:1. This is 3.03:1. */
   --border-control: #949494;
-  /* The design has no token for the focus indicator. Its prototype draws a 2px teal outline. */
+  /* The design's prototype draws a 2px teal outline. */
   --focus-ring: var(--teal);
   --focus-ring-offset: var(--white);
 }
@@ -131,8 +131,9 @@
  * the colour; `:root` is light. Only a component that paints a background sets a surface.
  *
  * The tokens have a light theme only, and the prototype's purple evening is not taken, so these
- * values are the site's own, measured on `teal`, the lightest dark ground there is. White at 70% is
- * 3.90:1 there: enough for an outline or a word nobody must read, and nothing else.
+ * values are the site's own, measured on `teal`, the lightest dark background the site uses. White at
+ * 70% is 3.90:1 there. That passes for an outline (3:1) but not for text (4.5:1), so the only words
+ * in it are ones nobody has to read.
  */
 .surface-dark {
   --text-strongest: var(--white);
@@ -145,12 +146,13 @@
   --text-disabled: var(--white-tint-70);
   /* White at 80%: 4.57:1, because a placeholder is text. */
   --text-placeholder: #ffffffcc;
-  /* A field or a chip shows the dark ground through, so its white text stays readable. */
+  /* A field or a filter shows the dark background through, so its white text stays readable. */
   --surface-main: transparent;
   --surface-faint: var(--white-tint-10);
-  /* A glyph only, so SC 1.4.11's 3:1 is the bar this one answers. */
+  /* Holds an icon and no text, so it needs 3:1. */
   --surface-placeholder: var(--white-tint-20);
-  /* These two carry a white label, and lightening the ground leaves it at 3.99:1 — SC 1.4.3 wants 4.5. */
+  /* These two hold white text, which needs 4.5:1. They darken the background, because lightening it
+     gives 3.99:1. */
   --surface-soft: var(--grey-tint-1000at20);
   --surface-track: var(--grey-tint-1000at20);
   --border-control: var(--white-tint-70);

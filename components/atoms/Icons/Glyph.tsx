@@ -9,8 +9,8 @@ export type GlyphProps = {
 
 /**
  * How an atom draws the `icon` it was given: 1em square, so its size is its font size. The atom
- * sets a default (`text-[1.25rem]`), and a call site changes one glyph through the `icon:` variant on
- * that atom's `className` (`icon:text-[1rem]`, `icon:stroke-3`), which `data-icon` is the hook for.
+ * sets a default, and a call site changes one glyph through the `icon:` variant on that atom's
+ * `className` (`icon:text-[1rem]`, `icon:stroke-3`), which matches `data-icon`.
  */
 export function Glyph({ icon: Icon, className = '' }: GlyphProps) {
   return <Icon aria-hidden className={`size-[1em] shrink-0 ${className}`} data-icon="" />

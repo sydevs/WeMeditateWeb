@@ -14,8 +14,8 @@ import { TOKEN_NAMES } from '@/lib/styles/tv'
 import {
   colorOn,
   contrast,
-  follow,
-  over,
+  resolveVariable,
+  blend,
   SURFACE_VARIABLES,
   variables,
 } from '@/tests/_helpers/contrast'
@@ -164,7 +164,7 @@ describe('lib/styles/tv.ts', () => {
 const OVERRIDES = { 'text-error': 4.5, 'text-placeholder': 4.5, 'border-control': 3 }
 
 describe("the site's changes to the design", () => {
-  const design = (name: string) => follow(name, (each) => EXPECTED.get(each)) ?? ''
+  const design = (name: string) => resolveVariable(name, (each) => EXPECTED.get(each)) ?? ''
 
   it('changes only the tokens listed here', () => {
     const changed = [...DECLARED].filter(
@@ -176,7 +176,7 @@ describe("the site's changes to the design", () => {
 
   // Fails when a newer design passes on its own: the site's value has no reason left, so delete it.
   it.each(Object.entries(OVERRIDES))('needs its own %s, for %f:1', (name, bar) => {
-    expect(contrast(over(design(name), '#ffffff'), '#ffffff')).toBeLessThan(bar)
+    expect(contrast(blend(design(name), '#ffffff'), '#ffffff')).toBeLessThan(bar)
     expect(contrast(colorOn('light', name) ?? '', '#ffffff')).toBeGreaterThanOrEqual(bar)
   })
 })

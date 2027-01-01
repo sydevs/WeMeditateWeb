@@ -26,7 +26,7 @@ A class-shaped string anywhere else emits nothing — a test fixture, a code com
 in this file. Before `source(none)`, 18 utilities in the production stylesheet came from exactly
 those places, six of them from doc lines telling a reader *not* to write the class (#186).
 
-**A new top-level directory that authors a className needs a fourth `@source` line** in
+**A new top-level directory that authors a className needs its own `@source` line** in
 [layouts/tailwind.css](../../layouts/tailwind.css). Without one its classes compile to no CSS, and
 the failure shows as an unstyled element on first render. `hooks/` is the live code directory
 outside the set today, and it authors no class.

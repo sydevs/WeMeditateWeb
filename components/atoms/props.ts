@@ -9,7 +9,10 @@ import type { ComponentType } from 'react'
  */
 export type IconType = ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 
-/** The colours a control or a link can take. `coral` is the design's warm accent, by its own name. */
+/**
+ * The colours a control or a link can take. `coral`, the design's own name, marks an error or a
+ * destructive action.
+ */
 export type ColorRole = 'primary' | 'coral' | 'neutral'
 
 /**

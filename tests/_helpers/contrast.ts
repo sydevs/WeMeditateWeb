@@ -37,19 +37,19 @@ export const SURFACE_VARIABLES = {
 export type SurfaceName = keyof typeof SURFACE_VARIABLES
 
 /** The value a variable ends at, through the `var()` references between. */
-export function follow(
+export function resolveVariable(
   name: string,
   valueOf: (name: string) => string | undefined,
 ): string | undefined {
   const value = valueOf(name)
   const next = value?.match(/^var\(--([\w-]+)\)$/)?.[1]
 
-  return next ? follow(next, valueOf) : value
+  return next ? resolveVariable(next, valueOf) : value
 }
 
 /** A colour variable's hex on a surface, or null where the name is no colour. */
 export function colorOn(surface: SurfaceName, name: string): string | null {
-  const value = follow(
+  const value = resolveVariable(
     name,
     (each) => SURFACE_VARIABLES[surface].get(each) ?? SURFACE_VARIABLES.light.get(each),
   )
@@ -65,10 +65,10 @@ const channels = (hex: string): number[] => {
 }
 
 /** A see-through colour as it looks painted over an opaque one. */
-export function over(color: string, ground: string, opacity = 1): string {
+export function blend(color: string, background: string, opacity = 1): string {
   const [r, g, b, a = 255] = channels(color)
   const alpha = (a / 255) * opacity
-  const under = channels(ground)
+  const under = channels(background)
 
   return `#${[r, g, b]
     .map((channel, i) => Math.round(channel * alpha + under[i] * (1 - alpha)))
@@ -103,7 +103,7 @@ const fillColor = (name: string): string | null => {
   const [token, opacity = '100'] = name.split('/')
   const hex = colorOn('light', token)
 
-  return hex && over(hex, WHITE, Number(opacity) / 100)
+  return hex && blend(hex, WHITE, Number(opacity) / 100)
 }
 
 // The variants before a class are the state it shows in: `hover:`, `data-[state=open]:`, or none.
@@ -129,12 +129,12 @@ const named = (
     return hex ? [{ state, name, hex }] : []
   })
 
-/** The text colours too light for white and too dark for `teal`, the two grounds there are. */
-export function faintText(classes: string): string[] {
-  const grounds = [WHITE, colorOn('light', 'teal') ?? '']
+/** The text colours too light for white and too dark for `teal`, the two backgrounds there are. */
+export function unreadableText(classes: string): string[] {
+  const backgrounds = [WHITE, colorOn('light', 'teal') ?? '']
 
   return named(classes, TEXT, textColor)
-    .filter(({ hex }) => grounds.every((ground) => contrast(over(hex, ground), ground) < 4.5))
+    .filter(({ hex }) => backgrounds.every((each) => contrast(blend(hex, each), each) < 4.5))
     .map(({ name }) => name)
 }
 
@@ -148,7 +148,7 @@ interface Pair {
  * Each text and fill a class list shows together on a white page: at rest, then in each state with
  * what that state changes.
  */
-export function pairs(classes: string): Pair[] {
+export function textOnFills(classes: string): Pair[] {
   const texts = named(classes, TEXT, textColor)
   const fills = named(classes, FILL, fillColor)
   const shownIn = (all: Named[], state: string) => {
@@ -162,7 +162,7 @@ export function pairs(classes: string): Pair[] {
       shownIn(fills, state).map((fill) => ({
         text: text.name,
         fill: fill.name,
-        ratio: contrast(over(text.hex, WHITE), fill.hex),
+        ratio: contrast(blend(text.hex, WHITE), fill.hex),
       })),
     ),
   )

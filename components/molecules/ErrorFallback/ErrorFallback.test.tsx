@@ -10,7 +10,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { anchorFor } from '@/tests/_helpers/markup'
-import { pairs } from '@/tests/_helpers/contrast'
+import { textOnFills } from '@/tests/_helpers/contrast'
 import { ErrorType } from '@/lib/errors/error-type'
 import { ERROR_MARKERS } from '@/tests/smoke/_helpers/preview'
 import { ErrorFallback } from './ErrorFallback'
@@ -77,7 +77,7 @@ describe('<ErrorFallback> ways out', () => {
 
       expect(controls.length, type).toBe(2)
       for (const classes of controls) {
-        const found = pairs(`${banner} ${classes}`)
+        const found = textOnFills(`${banner} ${classes}`)
 
         expect(found.length, classes).toBeGreaterThan(0)
         for (const { text, fill, ratio } of found) {

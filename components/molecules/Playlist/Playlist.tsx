@@ -55,9 +55,8 @@ export function visibleTracks(
     .filter(({ track }) => !selectedFilter || track.tags?.some((tag) => tag.id === selectedFilter))
 }
 
-// The playing row paints `teal`, the ground `surface-dark` was measured on, so it declares the
-// surface and everything inside — the title, the duration, the credit link, the focus ring —
-// resolves against it. `layouts/tailwind.test.ts` holds what the surface sets.
+// The playing row has a dark background, so it declares `surface-dark`, and every colour and focus
+// ring inside it follows.
 const ROW = {
   playing: 'bg-surface-brand surface-dark shadow-tile',
   idle: 'bg-surface-main/80 hover:bg-surface-soft',

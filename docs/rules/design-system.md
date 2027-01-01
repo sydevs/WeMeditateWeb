@@ -166,7 +166,8 @@ glyph that carries meaning with no control around it takes `role="img"` and an `
 `Button` runs an action and takes no `href`: anything that navigates is a `Link`, which takes the
 same `color` and `variant`. Never nest one inside the other.
 
-**A page's main action is `floating`, and a form's Submit is `solid`** (owner decision, 2026-12-31).
+**A page's main action is `floating`, and a form's Submit is `solid`, both at `size="lg"`** (owner
+decision, 2026-12-31).
 The design draws no form, so the filled teal is this site's own. `Button`'s own description says
 what every other `variant` is for.
 
@@ -229,8 +230,8 @@ A component never takes a `theme` prop. Anything that should change on a dark ba
 **job-named colour**, resolved against the nearest `surface-light` / `surface-dark` ancestor
 ([DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md#surfaces)). `:root` is light.
 
-- **Only a component that paints a background sets a surface**, and **a dark ground is `teal` or
-  darker**: the dark surface's 70% white is measured there, and falls below 3:1 on anything lighter.
+- **Only a component that paints a background sets a surface**, and **a dark background is `teal` or
+  darker**: the dark surface's 70% white is measured there, and falls below 3:1 on a lighter one.
 - **A component that sets a surface sets its text colour too.** CSS inherits the colour already
   worked out, not the variable, so plain text inside keeps the colour of the surface outside.
 - **A surface the component cannot know comes in as a `surface` prop.** A component painting an
