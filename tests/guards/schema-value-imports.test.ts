@@ -10,10 +10,20 @@
  */
 import { describe, it, expect } from 'vitest'
 import { relative } from 'node:path'
-import { readSource, repoRoot, sourceFiles, specifiers } from './_source-scan'
+import { readSource, repoRoot, resolveModule, sourceFiles, specifiers } from './_source-scan'
 
 /** The schema modules a browser-loadable file may name, and only as a type. */
-const SCHEMA_MODULES = ['@/lib/atlas/responses', '@/lib/content/responses']
+const SCHEMA_MODULES = ['lib/atlas/responses.ts', 'lib/content/responses.ts']
+
+/**
+ * Whether a specifier names a schema module, by where it resolves rather than how it is spelled.
+ * A sibling reaches `./responses`, which no list of alias spellings matches.
+ */
+function namesSchema(from: string, specifier: string): boolean {
+  const module = resolveModule(from, specifier)
+
+  return module !== null && SCHEMA_MODULES.includes(module)
+}
 
 /** What a browser can load, as `eslint.config.js` spells it, less the files that never ship. */
 const CLIENT_FILES = [
@@ -44,7 +54,7 @@ function valueImports(): string[] {
     const source = readSource(file)
 
     for (const { text, typeOnly } of specifiers(source)) {
-      if (!typeOnly && SCHEMA_MODULES.includes(text)) {
+      if (!typeOnly && namesSchema(file, text)) {
         found.push(`${path}:${text}`)
       }
     }
@@ -60,7 +70,7 @@ describe('a schema module', () => {
 
   it('is named at all, so this guard is not watching an empty set', () => {
     const typeImports = sourceFiles(CLIENT_FILES).filter((file) =>
-      specifiers(readSource(file)).some(({ text }) => SCHEMA_MODULES.includes(text)),
+      specifiers(readSource(file)).some(({ text }) => namesSchema(file, text)),
     )
 
     expect(typeImports.length).toBeGreaterThan(0)
