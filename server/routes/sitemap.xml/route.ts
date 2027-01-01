@@ -127,8 +127,8 @@ async function readContentDocs() {
     ),
     // ⚠ `locale: 'all'` is the only spelling that reaches a meditation recorded in another
     // language: SahajCloud narrows every other `find` on the collection to the one requested
-    // (server/sahajcloud/AGENTS.md). `locale` and `updatedAt` are unlocalized, so neither comes
-    // back as a per-locale map.
+    // (server/sahajcloud/AGENTS.md). `locale` is the document's own language, not a localized
+    // field, so it arrives as a plain string.
     readEvery('meditations', (page) =>
       client.find({
         collection: 'meditations',
