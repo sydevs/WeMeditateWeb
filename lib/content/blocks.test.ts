@@ -127,7 +127,7 @@ describe('lectureChoiceFacets', () => {
   })
 
   it('omits the field entirely when no choice resolves', () => {
-    expect(lectureChoiceFacets({})).toBeUndefined()
+    expect(lectureChoiceFacets({ userChoices: [] })).toBeUndefined()
     expect(lectureChoiceFacets({ userChoices: [99] })).toBeUndefined()
   })
 })

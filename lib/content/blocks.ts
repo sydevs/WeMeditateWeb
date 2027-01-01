@@ -208,10 +208,12 @@ export function pageTagFacets(
  *
  * The feed answers either a populated choice or a bare id, and a bare one names no label, so it
  * carries no facet. As above, empty is `undefined`.
+ *
+ * `lectureFeedCardSchema` is the only producer and has already made the field a list, so the
+ * parameter says so rather than checking it again.
  */
-export function lectureChoiceFacets(doc: Record<string, unknown>): ResolvedCardItem['tags'] {
-  const raw = Array.isArray(doc.userChoices) ? doc.userChoices : []
-  const facets = raw
+export function lectureChoiceFacets(doc: { userChoices: unknown[] }): ResolvedCardItem['tags'] {
+  const facets = doc.userChoices
     .map((uc) =>
       isPopulated<UserChoice>(uc) && typeof uc.title === 'string' && uc.title.length > 0
         ? { id: String(uc.id), label: uc.title }
