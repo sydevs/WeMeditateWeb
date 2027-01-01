@@ -364,6 +364,17 @@ describe('an answer this build cannot draw', () => {
   })
 })
 
+describe('<AtlasContent> class languages', () => {
+  it('prints the line the server worded, and no empty entry without one', () => {
+    const withLanguages = renderToStaticMarkup(
+      <AtlasContent languages="anglais et français" seo={eventSeo()} />,
+    )
+
+    expect(withLanguages).toContain('<dd>anglais et français</dd>')
+    expect(render(eventSeo())).not.toContain('<dd></dd>')
+  })
+})
+
 describe('<AtlasContent> lead image', () => {
   it('is lazy, and visible to a reader who never hydrates', () => {
     const html = render(eventSeo())

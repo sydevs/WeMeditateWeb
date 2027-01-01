@@ -14,7 +14,7 @@ import { toLectureData } from '@/lib/content/records/lecture'
  * this one route.
  */
 export function Page() {
-  const { lecture, locale } = useData<LectureEmbedPageData>()
+  const { lecture } = useData<LectureEmbedPageData>()
 
-  return <LecturePlayer lecture={toLectureData(lecture)} locale={locale} posterSizes="100vw" />
+  return <LecturePlayer lecture={toLectureData(lecture)} posterSizes="100vw" />
 }

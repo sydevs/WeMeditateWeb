@@ -19,8 +19,7 @@ import type {
 } from '@/lib/atlas/responses'
 import { MAP_PREFIX } from '@/lib/atlas/route'
 import { useT } from '@/hooks/useT'
-import { useLocale, useOrigin } from '@/hooks/usePageContext'
-import { formatList } from '@/lib/i18n/locale-names'
+import { useOrigin } from '@/hooks/usePageContext'
 import { isSafeHttpUrl, isSitePath, sitePathFromUrl } from '@/lib/urls/urls'
 import { Image, Link } from '@/components/atoms'
 
@@ -170,13 +169,14 @@ function EventContent({
   title,
   content,
   breadcrumbs,
+  languages,
 }: {
   title: string
   content: AtlasSeoEventContent
   breadcrumbs: AtlasSeoBreadcrumb[]
+  languages: string
 }) {
   const t = useT()
-  const locale = useLocale()
   const lead = content.images[0]
   const joinUrl = upstreamUrl(content.onlineUrl)
   const websiteUrl = upstreamUrl(content.website)
@@ -201,10 +201,10 @@ function EventContent({
             <dd>{content.address}</dd>
           </div>
         )}
-        {content.languages.length > 0 && (
+        {languages && (
           <div>
             <dt className="sr-only">{t('map.a11y.languages')}</dt>
-            <dd>{formatList(content.languages, locale)}</dd>
+            <dd>{languages}</dd>
           </div>
         )}
       </dl>
@@ -255,14 +255,28 @@ function RootContent({ title, content }: { title: string; content: AtlasSeoRootC
  * missing branch returns, so the page would serve a head describing content its body never
  * rendered.
  */
-export function AtlasContent({ seo }: { seo: AtlasSeoResponse }) {
+export function AtlasContent({
+  seo,
+  languages = '',
+}: {
+  seo: AtlasSeoResponse
+  /** {@link MapPageData.languages}. */
+  languages?: string
+}) {
   switch (seo.type) {
     case 'root':
       return <RootContent content={seo.content} title={seo.title} />
     case 'region':
       return <RegionContent breadcrumbs={seo.breadcrumbs} content={seo.content} />
     case 'event':
-      return <EventContent breadcrumbs={seo.breadcrumbs} content={seo.content} title={seo.title} />
+      return (
+        <EventContent
+          breadcrumbs={seo.breadcrumbs}
+          content={seo.content}
+          languages={languages}
+          title={seo.title}
+        />
+      )
     // `atlasSeoSchema` keeps the head of an answer whose body cannot be drawn.
     case 'unknown':
       return null

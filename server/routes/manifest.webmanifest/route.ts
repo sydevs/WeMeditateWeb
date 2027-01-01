@@ -2,17 +2,16 @@
 
 import type { Context, Hono } from 'hono'
 import { getT } from '@/lib/i18n/i18n'
-import { withA11yFor } from '@/lib/i18n/a11y/catalog'
-import { localeFromPath } from '@/lib/urls/urls'
+import { LOCALE_SEGMENT, localeFromPath } from '@/lib/urls/urls'
 import { ROOT_FILE_CACHE_CONTROL } from '@/server/cache-headers'
-import { getWebTranslations, type SahajCloudEnv } from '@/server/sahajcloud'
+import type { SahajCloudEnv } from '@/server/sahajcloud'
+import { readTranslations } from '@/server/site-context'
 import { buildWebManifest } from './manifest'
 
 const manifestHandler = async (c: Context<SahajCloudEnv>) => {
   const { origin, pathname } = new URL(c.req.url)
   const { locale } = localeFromPath(pathname)
-  const strings = withA11yFor(await getWebTranslations({ locale }), locale)
-  const t = getT(strings, locale)
+  const t = getT(await readTranslations({ locale }), locale)
 
   c.header('Content-Type', 'application/manifest+json; charset=utf-8')
   c.header('Cache-Control', ROOT_FILE_CACHE_CONTROL)
@@ -27,6 +26,6 @@ export function registerManifest(app: Hono<SahajCloudEnv>): void {
   // Two paths, one handler: the link in the head is locale-prefixed, so the
   // manifest is in the language of the page that named it, and the bare path
   // still answers for anything that guesses it.
-  app.get('/:locale{[a-z]{2}(?:-[A-Z]{2})?}/manifest.webmanifest', manifestHandler)
+  app.get(`/:locale{${LOCALE_SEGMENT}}/manifest.webmanifest`, manifestHandler)
   app.get('/manifest.webmanifest', manifestHandler)
 }

@@ -6,6 +6,7 @@ import {
   getPageBySlug,
   getPageLocaleStatus,
   getWebConfig,
+  getWebTranslations,
   partitionPublishedPages,
   getRelatedMeditations,
   getRelatedLectures,
@@ -409,6 +410,19 @@ describe('retry policy', () => {
     await getPageBySlug({ slug: 'about', locale: 'en', preview: true, previewToken: 't' })
 
     expect(retrySpy).not.toHaveBeenCalled()
+  })
+
+  it('leaves a failed translations read for `degrade` to report', async () => {
+    // Every page reads this one, and `readTranslations` degrades it rather
+    // than failing the render, so a standing fault reported here as well
+    // would bill one event per page view beside `degrade`'s one per isolate.
+    vi.mocked(createPayloadClient).mockReturnValue({
+      findGlobal: vi.fn().mockResolvedValue({ id: 1 }),
+    } as never)
+
+    await getWebTranslations({ locale: 'en' })
+
+    expect(retrySpy).toHaveBeenCalledWith(expect.objectContaining({ reportFailure: false }))
   })
 })
 

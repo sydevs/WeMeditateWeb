@@ -85,8 +85,6 @@ const ARTICLE = page('about-meditation', 'About Meditation')
 function render(document: Page, pageContext: (typeof context)['current']) {
   routeData.current = {
     page: document,
-    // The route param, as `+data.ts` returns it: `/` arrives as `index`.
-    slug: pageContext.urlPathname.split('/').pop(),
   }
   context.current = pageContext
 

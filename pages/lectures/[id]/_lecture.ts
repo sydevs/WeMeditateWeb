@@ -42,5 +42,5 @@ export async function loadLecture(
     throw render(404, `Lecture with ID "${id}" not found.`)
   }
 
-  return { lecture, locale }
+  return { lecture }
 }

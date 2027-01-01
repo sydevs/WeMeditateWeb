@@ -12,7 +12,7 @@ const VARIANTS = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as c
  */
 describe('<Link> locale prefixing', () => {
   it('spells the home page /fr, not /fr/', () => {
-    // The language dropdown hands `Link` the normalized `/` on the home page.
+    // The footer's language links hand `Link` the normalized `/` on the home page.
     // `/fr/` would contradict the canonical the same page emits.
     const html = renderToStaticMarkup(
       <Link href="/" locale="fr">

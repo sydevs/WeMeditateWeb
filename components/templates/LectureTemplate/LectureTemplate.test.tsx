@@ -30,7 +30,7 @@ function makeLecture(overrides: Partial<LectureData> = {}): LectureData {
 
 describe('<LectureTemplate>', () => {
   it('renders the title, poster fallback and whole-source duration for a full lecture', () => {
-    const html = renderToStaticMarkup(<LectureTemplate lecture={makeLecture()} locale="en" />)
+    const html = renderToStaticMarkup(<LectureTemplate lecture={makeLecture()} />)
 
     expect(html).toContain('The Subtle System')
     expect(html).toContain('src="https://cdn.nv/thumb.jpg"') // poster fallback
@@ -70,9 +70,7 @@ describe('<LectureTemplate>', () => {
 
 describe('<LecturePlayer> (bare, used by the embed route)', () => {
   it('renders only the player — no title heading or duration badge', () => {
-    const html = renderToStaticMarkup(
-      <LecturePlayer lecture={makeLecture({ duration: 600 })} locale="en" />,
-    )
+    const html = renderToStaticMarkup(<LecturePlayer lecture={makeLecture({ duration: 600 })} />)
 
     expect(html).toContain('src="https://cdn.nv/thumb.jpg"') // the player (poster fallback)
     expect(html).not.toContain('<h1') // no title heading

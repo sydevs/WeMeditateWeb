@@ -7,6 +7,7 @@
  */
 
 import type { EmbeddedForm } from '@/lib/content/records/form'
+import type { Locale } from '@/types/sahajcloud'
 
 /**
  * The same-origin route a form posts to. The browser cannot post to SahajCloud
@@ -106,7 +107,7 @@ export function submissionBody({
 }: {
   form: EmbeddedForm
   answers: Record<string, string | boolean | number>
-  locale: string
+  locale: Locale
   path?: string
 }): SubmissionBody {
   const emailField = emailFieldName(form)

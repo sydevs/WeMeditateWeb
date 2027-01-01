@@ -136,7 +136,7 @@ describe('loadSiteContext', () => {
     const { inData } = await hookViews({ locale: 'fr' })
 
     await expect(loadSiteContext(inData, { everyLocale: true })).resolves.toMatchObject({
-      locale: 'fr',
+      translations: TRANSLATIONS,
     })
   })
 })
@@ -208,7 +208,7 @@ describe('translations degrade reporting', () => {
 
     expect(Sentry.captureMessage).toHaveBeenCalledWith(
       'Translations read failed; rendering the declared English',
-      expect.objectContaining({ extra: { locale: 'ru', error: 'SahajCloud down' } }),
+      expect.objectContaining({ extra: { locale: 'ru', status: null, error: 'SahajCloud down' } }),
     )
   })
 })

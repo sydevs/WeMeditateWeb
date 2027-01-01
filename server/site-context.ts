@@ -11,10 +11,9 @@
 import { render } from 'vike/abort'
 import type { PageContextServer } from 'vike/types'
 import { getWebConfig, getWebTranslations } from './sahajcloud'
-import { warnOnce } from './error-utils'
+import { degrade, warnOnce } from './error-utils'
 import { loadLivePreview, previewArgs } from './live-preview'
 import { perRequest } from './request-memo'
-import type { Locale } from '@/types/sahajcloud'
 import type { WebConfig } from '@/lib/content/records/web-config'
 import type { SahajCloudWebTranslations, WebTranslations } from '@/lib/i18n/web-translations'
 import { EN_TRANSLATIONS, getT, type TFunction } from '@/lib/i18n/i18n'
@@ -23,7 +22,6 @@ import { withA11yFor } from '@/lib/i18n/a11y/catalog'
 export interface SiteContext {
   settings: WebConfig
   translations: WebTranslations
-  locale: Locale
   /** The accessor bound to this request's locale and strings. */
   t: TFunction
 }
@@ -44,8 +42,8 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
 }
 
 /**
- * Loads the locale's UI strings, once per request, degrading to the declared English where the
- * read fails or answers an empty global.
+ * The locale's UI strings, degrading to the declared English where the read fails or answers an
+ * empty global. For a Hono route, which has no `pageContext`; a page calls {@link loadTranslations}.
  *
  * ⚠ SahajCloud fills every declared key from code — the locale's override, its machine
  * translation, then English (SahajCloud #1377) — so a short answer is an upstream fault, never a
@@ -55,38 +53,43 @@ function isEmpty(translations: SahajCloudWebTranslations): boolean {
  * Whichever strings result, the locale's screen-reader strings are mounted last, so even the
  * English fallback speaks the visitor's language there.
  */
+export async function readTranslations(
+  options: Parameters<typeof getWebTranslations>[0],
+): Promise<WebTranslations> {
+  const { locale } = options
+  const source = 'readTranslations'
+
+  const read = await degrade(() => getWebTranslations(options), {
+    source,
+    message: 'Translations read failed; rendering the declared English',
+    key: locale,
+    fallback: EN_TRANSLATIONS,
+    extra: { locale },
+  })
+
+  if (!isEmpty(read)) return withA11yFor(read, locale)
+
+  warnOnce(locale, 'Translations global is empty; rendering the declared English', {
+    source,
+    extra: { locale },
+  })
+
+  return withA11yFor(EN_TRANSLATIONS, locale)
+}
+
+/** {@link readTranslations} for a page, once per request. */
 export function loadTranslations(pageContext: PageContextServer): Promise<WebTranslations> {
-  const locale = pageContext.locale
+  return perRequest(translationsCache, pageContext, async () => {
+    const preview = await loadLivePreview(pageContext)
 
-  return perRequest(translationsCache, pageContext, () =>
-    loadLivePreview(pageContext)
-      .then((preview) =>
-        // Only under the `wm-web-translations` scope: a preview of a PAGE
-        // should render that page's draft inside the published chrome an
-        // ordinary visitor sees, not a second document's unsaved edits.
-        getWebTranslations({ locale, ...previewArgs(preview, 'wm-web-translations') }),
-      )
-      .then((translations) => {
-        if (!isEmpty(translations)) return translations
-
-        warnOnce(locale, 'Translations global is empty; rendering the declared English', {
-          source: 'loadTranslations',
-          extra: { locale },
-        })
-
-        return EN_TRANSLATIONS
-      })
-      .catch((error: unknown) => {
-        warnOnce(locale, 'Translations read failed; rendering the declared English', {
-          source: 'loadTranslations',
-          extra: { locale },
-          error,
-        })
-
-        return EN_TRANSLATIONS
-      })
-      .then((translations) => withA11yFor(translations, locale)),
-  )
+    // Only under the `wm-web-translations` scope: a preview of a PAGE
+    // should render that page's draft inside the published chrome an
+    // ordinary visitor sees, not a second document's unsaved edits.
+    return readTranslations({
+      locale: pageContext.locale,
+      ...previewArgs(preview, 'wm-web-translations'),
+    })
+  })
 }
 
 /**
@@ -128,6 +131,6 @@ export function loadSiteContext(
 
     // `getT`, not `createT`: `useT()` builds the component tree's accessor the
     // same way, so both sides of a render share one closure pair per request.
-    return { settings, translations, locale, t: getT(translations, locale) }
+    return { settings, translations, t: getT(translations, locale) }
   })
 }

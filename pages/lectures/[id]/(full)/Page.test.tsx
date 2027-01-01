@@ -51,7 +51,6 @@ const pageData: { current: LecturePageData } = {
 function serverRendered(document: Lecture): void {
   pageData.current = {
     lecture: document,
-    locale: 'en',
   } as unknown as LecturePageData
 }
 

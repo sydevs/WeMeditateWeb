@@ -32,6 +32,7 @@ function render(data: Partial<MapPageData>) {
   pageData.current = {
     atlas,
     seo: atlas ? atlasSeo(atlas) : null,
+    languages: '',
     settings: {} as MapPageData['settings'],
     base: '/map',
     ...data,

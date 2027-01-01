@@ -94,7 +94,7 @@ export async function getWebConfig(options: { locale?: Locale } = {}): Promise<W
       audiences: config.audiences,
       availableLocales: offeredLocales(config.availableLocales),
       // A bare id is an unpublished home page, logged above. Passed through it
-      // would render `/` blank with a 200; `null` lets the route 404.
+      // would render `/` blank with a 200; `null` lets the route redirect to English, or 404 there.
       homePage: typeof config.homePage === 'object' ? config.homePage : null,
       featuredPages: featured.published,
       featuredArticles: featuredArticles.published,

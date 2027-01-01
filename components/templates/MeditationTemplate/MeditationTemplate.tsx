@@ -79,7 +79,6 @@ export function MeditationTemplate({
       <div className="max-w-6xl mx-auto h-full">
         {embedded ? null : (
           <div className="mb-2 flex justify-end">
-            {/* No locale prop: EmbedButton self-resolves it from page context (like Link). */}
             <EmbedButton
               embedPath={documentEmbedHref('meditations', meditation.id)}
               title={meditation.title ?? undefined}

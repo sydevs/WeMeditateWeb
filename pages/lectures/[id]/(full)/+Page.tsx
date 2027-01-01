@@ -4,7 +4,6 @@ import { LectureTemplate } from '@/components/templates'
 import { useT } from '@/hooks/useT'
 import { toLectureData, type LectureData } from '@/lib/content/records/lecture'
 import { LivePreviewDocument } from '@/lib/live-preview/document'
-import type { Locale } from '@/types/sahajcloud'
 
 /**
  * Full lecture page (/lectures/:id), with site chrome. The head is the route's `+data.ts`, not
@@ -17,11 +16,11 @@ import type { Locale } from '@/types/sahajcloud'
  * owns the off-preview case and then renders `children(initialData)` with no subscription.
  */
 export function Page() {
-  const { lecture, locale } = useData<LecturePageData>()
+  const { lecture } = useData<LecturePageData>()
 
   return (
     <LivePreviewDocument initialData={lecture} slug="lectures">
-      {(liveLecture) => <LectureBody lecture={toLectureData(liveLecture)} locale={locale} />}
+      {(liveLecture) => <LectureBody lecture={toLectureData(liveLecture)} />}
     </LivePreviewDocument>
   )
 }
@@ -33,7 +32,7 @@ export function Page() {
  * above is not a component. `LectureTemplate` draws the visible `<h1>` whenever
  * the lecture has a title, so this only covers the one that has none.
  */
-function LectureBody({ lecture, locale }: { lecture: LectureData; locale: Locale }) {
+function LectureBody({ lecture }: { lecture: LectureData }) {
   const t = useT()
 
   return (
@@ -42,7 +41,7 @@ function LectureBody({ lecture, locale }: { lecture: LectureData; locale: Locale
           the page would have no heading at all, so this stands in, unseen. */}
       {lecture.title ? null : <h1 className="sr-only">{t('lecture.a11y.untitled_heading')}</h1>}
 
-      <LectureTemplate lecture={lecture} locale={locale} />
+      <LectureTemplate lecture={lecture} />
     </>
   )
 }

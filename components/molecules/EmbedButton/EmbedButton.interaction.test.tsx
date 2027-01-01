@@ -15,9 +15,7 @@ const { media } = EN_TRANSLATIONS
 
 describe('EmbedButton, open', () => {
   it('opens a dialog named by its own visible heading', async () => {
-    render(
-      <EmbedButton embedPath="/meditations/123/embed" locale="en" title="Letting The Day Settle" />,
-    )
+    render(<EmbedButton embedPath="/meditations/123/embed" title="Letting The Day Settle" />)
 
     const { trigger, panel: dialog } = openPanel(enT('media.general.embed'))
 
@@ -31,7 +29,7 @@ describe('EmbedButton, open', () => {
   })
 
   it('falls back to the generic heading for its name when there is no title', () => {
-    render(<EmbedButton embedPath="/lectures/456/embed" locale="en" />)
+    render(<EmbedButton embedPath="/lectures/456/embed" />)
 
     fireEvent.click(screen.getByRole('button', { name: media.general.embed }))
 

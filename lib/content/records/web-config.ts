@@ -8,7 +8,7 @@ import type { NavPage } from './page'
 export type WebConfig = Pick<WmWebConfig, 'audiences'> & {
   /**
    * The locales the site offers, never empty: `getWebConfig` normalises an
-   * unconfigured SahajCloud row to `['en']`. A locale prefix outside this set 404s.
+   * unconfigured SahajCloud row to `['en']`.
    */
   availableLocales: Locale[]
   /**

@@ -48,4 +48,14 @@ describe('/manifest.webmanifest', () => {
     expect(manifest).toMatchObject({ lang: 'fr', display: 'browser' })
     expect(manifest.name, 'the name comes from the translations').not.toMatch(/^common\./)
   })
+
+  it('answers in English while SahajCloud is down, as a page does', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    findGlobal.mockRejectedValue(new Error('SahajCloud down'))
+
+    const response = await get('/fr/manifest.webmanifest')
+
+    expect(response.status).toBe(200)
+    expect((await response.json()).name).toBe(EN_TRANSLATIONS.common.general.site_title)
+  })
 })
