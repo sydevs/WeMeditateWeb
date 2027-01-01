@@ -9,7 +9,7 @@ const nameOf = (item: Named) => (typeof item === 'string' ? item : item.name)
  * taste: packed tighter, a matrix's demo controls overlap each other's tap areas.
  */
 const padding = 'px-2 py-1.5 pointer-coarse:px-3 pointer-coarse:py-3 sm:px-3 sm:py-2'
-const heading = `${padding} text-center text-sm font-semibold text-fg-muted sm:text-base`
+const heading = `${padding} text-center text-small-strong text-soft`
 
 interface VariantGridProps<Row extends Named, Column extends Named> {
   /** One table row per entry, named by its own text or its `name`. */
@@ -50,7 +50,7 @@ export function VariantGrid<Row extends Named, Column extends Named>({
               className="mb-4 block border-b pb-4 sm:mb-0 sm:table-row sm:border-b-0 sm:pb-0"
             >
               <td
-                className={`block sm:table-cell ${padding} text-xs font-semibold text-fg-muted sm:text-sm sm:font-medium`}
+                className={`block sm:table-cell ${padding} text-caption-strong text-soft sm:text-small-strong`}
               >
                 {nameOf(row)}
               </td>

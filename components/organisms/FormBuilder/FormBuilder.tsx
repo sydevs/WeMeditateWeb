@@ -248,9 +248,7 @@ export function FormBuilder({ form }: FormBuilderProps) {
   return (
     <div>
       {form.title && (
-        <h2 className="text-xl sm:text-2xl font-semibold text-gray-800 mb-6 sm:mb-8">
-          {form.title}
-        </h2>
+        <h2 className="text-title sm:text-headline-m text-strong mb-6 sm:mb-8">{form.title}</h2>
       )}
 
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -265,7 +263,7 @@ export function FormBuilder({ form }: FormBuilderProps) {
               return (
                 <div key={field.id ?? 'message'} className={fieldSpanClass()}>
                   <RichText
-                    className="text-sm sm:text-base text-gray-700 leading-relaxed"
+                    className="text-small sm:text-body text-soft"
                     content={field.message ?? undefined}
                   />
                 </div>
@@ -308,7 +306,13 @@ export function FormBuilder({ form }: FormBuilderProps) {
         )}
 
         <div className="mt-8">
-          <Button className="min-w-32" color="primary" loading={isSubmitting} type="submit">
+          <Button
+            className="min-w-32"
+            color="primary"
+            loading={isSubmitting}
+            size="lg"
+            type="submit"
+          >
             {form.submitButtonLabel || t('forms.general.submit')}
           </Button>
         </div>

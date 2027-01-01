@@ -35,17 +35,18 @@ const designSystem = await __unstable__loadDesignSystem(themeStylesheet, {
 })
 
 /**
- * Probed with a declared colour token rather than hand-listed. Probing the
- * other namespaces this way does not work: an ambiguous value like `lg`
- * compiles under `w-`, `blur-` and `basis-` too, so `font` and `rounded` are
- * named instead.
+ * Probed with a declared token that only its own namespace knows: a colour, a line height and a
+ * tracking. The weights and corners have none (`medium`, `6`), so `font` and `rounded` are named.
  */
 const WATCHED_PREFIXES = ((): string[] => {
-  const sample = /--color-([a-z0-9-]+):/.exec(themeStylesheet)?.[1]
   const roots = designSystem.utilities.keys('functional')
-  const compiled = designSystem.candidatesToCss(roots.map((root) => `${root}-${sample}`))
+  const taking = (token: string) => {
+    const compiled = designSystem.candidatesToCss(roots.map((root) => `${root}-${token}`))
 
-  return [...roots.filter((_, i) => compiled[i] !== null), 'font', 'rounded']
+    return roots.filter((_, i) => compiled[i] !== null)
+  }
+
+  return [...['teal', 'airy', 'caps-wide'].flatMap(taking), 'font', 'rounded']
 })()
 
 /**
@@ -69,15 +70,18 @@ interface DeadUtility {
 }
 
 /**
- * The two regions where a component writes CSS rather than classes: in an inline `<style>` block
- * `stroke-width` is a property name, and a `style` prop holds CSS values under watched roots, whose
- * keys React spells in camelCase. Non-greedy to the first `}}`, which can only end the prop early —
- * a `}}` the object does not close cannot exist before the one that does.
+ * Where a component writes CSS rather than classes: inside a class's `[…]`, in a `<style>` block,
+ * and in a `style` prop. The last stops at the first `}}`, which can only end the prop early: a
+ * `}}` the object does not close cannot exist before the one that does.
  */
-const CSS_REGIONS = [/<style\b[^>]*>[\s\S]*?<\/style>/g, /\bstyle=\{\{[\s\S]*?\}\}/g]
+const CSS_REGIONS = [
+  /-\[[^\]\s]*\]/g,
+  /<style\b[^>]*>[\s\S]*?<\/style>/g,
+  /\bstyle=\{\{[\s\S]*?\}\}/g,
+]
 
 /**
- * Blanks both, here rather than in `_source-scan`: the other guards read a file
+ * Blanks them, here rather than in `_source-scan`: the other guards read a file
  * and never a bare string, while `findDeadUtilities` is handed both, so the
  * strip has to sit with the matcher to apply in either case.
  */
@@ -103,13 +107,15 @@ describe('theme utilities', () => {
   it('compiles against the real stylesheet', () => {
     expect(SCANNED_DIRS).toContain('components')
     expect(WATCHED_PREFIXES).toContain('ring-offset')
-    // Ours, Tailwind's own, and a surface token from `@theme inline` — all three must reach the
-    // compiler.
-    expect(utilitiesIn('text-gray-800 text-red-500 text-fg-muted')).toEqual([])
+    // A colour, a text style and a role: all three must reach the compiler.
+    expect(utilitiesIn('text-grey-800 text-body text-soft')).toEqual([])
   })
 
-  it("flags a step the palette dropped, never falling back to Tailwind's own", () => {
-    expect(utilitiesIn('bg-teal-400 text-gray-900')).toEqual(['bg-teal-400', 'text-gray-900'])
+  it("flags Tailwind's own scales, which the design system replaces", () => {
+    const own =
+      'bg-teal-400 text-gray-900 text-sm font-normal leading-relaxed tracking-widest rounded-lg shadow-lg'
+
+    expect(utilitiesIn(own)).toEqual(own.split(' '))
   })
 
   it('flags the utilities #176 removed', () => {
@@ -126,27 +132,25 @@ describe('theme utilities', () => {
    */
   it('flags a dead token in any namespace', () => {
     expect(
-      utilitiesIn('text-error-light bg-accent-soft rounded-pill shadow-brand text-grey-700'),
+      utilitiesIn('text-error-light bg-accent-soft rounded-pill shadow-brand text-grey-650'),
     ).toEqual([
       'text-error-light',
       'bg-accent-soft',
       'rounded-pill',
       'shadow-brand',
-      'text-grey-700',
+      'text-grey-650',
     ])
   })
 
   it('accepts a declared token through a variant, an opacity and an important', () => {
-    expect(
-      utilitiesIn('hover:text-gray-700 bg-teal-600/80 ring-offset-teal-900 border-gray-200!'),
-    ).toEqual([])
+    expect(utilitiesIn('hover:text-soft bg-teal/80 ring-offset-teal border-soft!')).toEqual([])
   })
 
   /** A keyword sharing a prefix with a token, which the old rule special-cased. */
   it('accepts a keyword that shares its prefix with a token', () => {
     expect(
       utilitiesIn(
-        'text-center text-balance font-stretch-expanded border-x-2 rounded-full font-sans font-number',
+        'text-center text-balance font-stretch-expanded border-x-2 rounded-full font-sans',
       ),
     ).toEqual([])
   })

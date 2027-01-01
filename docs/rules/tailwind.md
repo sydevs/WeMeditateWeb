@@ -7,12 +7,14 @@ paths:
 
 Tailwind v4 runs through the `@tailwindcss/vite` plugin, with CSS-first configuration.
 
-**Theme configuration**: [layouts/tailwind.css](../../layouts/tailwind.css) sets the theme through
-the `@theme` directive:
-- Brand colors — teal, coral, and gray palettes, plus semantic colors (error)
-- Typography — Raleway and Futura Book, weights 300–700
-- One custom animation — `--animate-shimmer`
-- Everything else uses Tailwind's defaults for spacing, font sizes and shadows
+**The theme is in two files.** [layouts/tokens.css](../../layouts/tokens.css) restates the design
+system's tokens, and a test compares it with the design's own `tokens.json`: never add a value of ours
+there. [layouts/tailwind.css](../../layouts/tailwind.css) holds what is the site's own: the overrides,
+the surfaces, the utilities and one animation. [design-tokens.md](../design-tokens.md) maps each token to
+its class.
+
+⚠ **A new token name also goes in `TOKEN_NAMES`** ([lib/styles/tv.ts](../../lib/styles/tv.ts)).
+Without it tailwind-merge takes `text-body` for a colour and drops it beside `text-soft`, silently.
 
 **There is no JavaScript config file, and adding one back changes nothing on its own.** v4 reads
 a config file only through an `@config` directive, so a `tailwind.config.ts` that no stylesheet
@@ -24,7 +26,7 @@ A class-shaped string anywhere else emits nothing — a test fixture, a code com
 in this file. Before `source(none)`, 18 utilities in the production stylesheet came from exactly
 those places, six of them from doc lines telling a reader *not* to write the class (#186).
 
-**A new top-level directory that authors a className needs a fourth `@source` line** in
+**A new top-level directory that authors a className needs its own `@source` line** in
 [layouts/tailwind.css](../../layouts/tailwind.css). Without one its classes compile to no CSS, and
 the failure shows as an unstyled element on first render. `hooks/` is the live code directory
 outside the set today, and it authors no class.
@@ -38,10 +40,9 @@ trailing `!` go to the compiler with the utility; a variant prefix is dropped, s
 neither a dead utility live nor a live one dead.
 
 **Reach** comes from Tailwind too, for the colour namespace: a root takes a colour exactly when
-`<root>-<a declared colour token>` compiles, which is 51 roots today and follows a version bump on
-its own. `font` and `rounded` are named by hand, because probing those namespaces needs an
-ambiguous value (`lg` compiles under `w-` and `blur-` as well). A root outside that set is
-unwatched, never wrongly flagged. Three shapes stay out of scope on purpose: an arbitrary value
+`<root>-<a declared colour token>` compiles, so the list follows a version bump on its own. Line
+heights and tracking are probed the same way. `font` and `rounded` are named by hand, because no
+token of theirs is theirs alone. A root outside that set is unwatched, never wrongly flagged. Three shapes stay out of scope on purpose: an arbitrary value
 (`text-[16px]`, `bg-(--var)`) names no token, a match preceded by `<word>-` is a slug rather
 than a utility, and a match followed by `:` or `=` is CSS rather than a class — 44 kebab-case
 property names sit under a watched root, and a declaration, an arbitrary property
@@ -54,10 +55,9 @@ authors a `className` must have an `@source` line. A `class=` attribute inside a
 sits outside that check, since an exported SVG styles its own `cls-N`.
 
 **A named bundle of classes is an `@utility`, not a copied class string.** The project utilities
-live in [layouts/tailwind.css](../../layouts/tailwind.css): `focus-ring`, the two touch-target utilities that
-[design-system](design-system.md) documents, and the `surface-light` / `surface-dark` pair whose
-tokens `@theme inline` exposes as colours (`text-fg`, `text-primary`, `border-line`, …). A rule
-with a name is greppable and lintable; the same eight classes pasted into three components are
+live in [layouts/tailwind.css](../../layouts/tailwind.css): `focus-ring` and the two touch-target
+utilities that [design-system](design-system.md) documents, and `range-track`, a player's slider. A
+rule with a name is greppable and lintable; the same eight classes pasted into three components are
 none of those things, and dropping one of them fails silently. A styling concern shared across
 components keeps its CSS here; TypeScript only chooses which class to apply.
 
@@ -80,9 +80,3 @@ keep them scannable puts a CSS concern in a `.tsx` file, and the next person mus
 **A ternary over whole literals is not that case.** The scanner sees every arm, so nothing needs
 declaring. Folding the arms into one interpolated string is what loses the rule (#193). The rule
 above fires on a class *built* from runtime data, not on a choice between classes.
-
-**Fonts**: [layouts/fonts.css](../../layouts/fonts.css) loads the web fonts:
-- Raleway, weights 300–700 — the primary font family
-- Futura Book, weight 400 — the secondary font family
-- Font files live in [public/fonts/](../../public/fonts/), in WOFF2 and WOFF
-- Every `@font-face` rule sets `font-display: swap`
