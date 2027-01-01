@@ -366,6 +366,7 @@ export function meditationSeo(options: { meditation: Meditation; route: SeoRoute
   const name = meditation.title ?? t('meditation.general.untitled')
   const title = composeTitle(name, t('common.general.site_title'))
   const description = t('common.general.site_description')
+  // The resolver hands back the populated image, so the share render still knows its geometry.
   const thumbnail = resolveSeoImage(route.origin, meditation.thumbnail)
   const player = playerUrl(route, 'meditations', meditation.id)
 

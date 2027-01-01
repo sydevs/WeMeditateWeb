@@ -2,8 +2,9 @@
  * The one read path for SahajCloud endpoints the Payload SDK cannot express. A custom root
  * endpoint belongs to no collection, so each read hand-rolled the same preamble and the copies
  * drifted: one lost its request log, and a status-less throw cost a Cloudflare-origin 5xx its
- * retry (#127). Every read resolves its base URL, signs, logs and answers a non-OK response the
- * same way here, and a caller keeps only its own retry wrapper and degrade value.
+ * retry (#127). Every read resolves its base URL, signs, logs, answers a non-OK response and
+ * checks the body against the schema it was given here, and a caller keeps only its own retry
+ * wrapper and degrade value.
  *
  * It sits outside `payload-client.ts` because `index.test.ts` and `atlas.test.ts` replace that
  * module wholesale, so anything exported from it is `undefined` in both suites.
