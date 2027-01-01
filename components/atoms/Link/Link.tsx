@@ -3,7 +3,7 @@ import { controlSurface } from '@/components/atoms/Button'
 import type { ColorRole, ControlVariant } from '@/components/atoms/props'
 import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
-import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
+import { servedLocale } from '@/lib/i18n/locales'
 import { isSafeLinkHref, localeHref } from '@/lib/urls/urls'
 import type { Locale, WebConfig } from '@/types/sahajcloud'
 
@@ -70,12 +70,10 @@ export function Link({
     ?.availableLocales
   const t = useT()
 
-  // `/{locale}/map` answers in every locale SahajCloud defines, and every other
-  // route 404s one the site does not offer (`loadSiteContext`). So from a page
-  // in such a locale, a link leaves it for the default rather than lead to a
-  // dead end. A route whose data carries no settings keeps the page's locale.
-  const linkLocale =
-    locale ?? (offered && !offered.includes(pageLocale) ? DEFAULT_LOCALE : pageLocale)
+  // `/{locale}/map` answers in every locale SahajCloud defines, so a page in one the site does not
+  // offer is reachable, and a link off it must leave it rather than lead to a dead end. A route
+  // whose data carries no settings keeps the page's locale.
+  const linkLocale = locale ?? servedLocale(pageLocale, offered)
 
   const safe = isSafeLinkHref(href)
 

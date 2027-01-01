@@ -56,6 +56,17 @@ export function offeredLocales(stored: readonly string[] | null | undefined): Lo
   return known.includes(DEFAULT_LOCALE) ? known : [DEFAULT_LOCALE, ...known]
 }
 
+/**
+ * The locale the site can serve `wanted` in: `wanted` itself where the site offers it, else
+ * {@link DEFAULT_LOCALE}. Every route but `/{locale}/map` 404s a locale outside the offered set
+ * (`server/site-context.ts`), so an address in one is a dead end rather than a language choice.
+ *
+ * `offered` is undefined where the caller cannot know the set, and `wanted` then stands.
+ */
+export function servedLocale(wanted: Locale, offered: readonly Locale[] | undefined): Locale {
+  return !offered || offered.includes(wanted) ? wanted : DEFAULT_LOCALE
+}
+
 /** Accepts only a locale SahajCloud defines. Anything else reads as {@link DEFAULT_LOCALE}. */
 export function parseLocale(raw: string | undefined): Locale {
   return raw && isLocale(raw) ? raw : DEFAULT_LOCALE

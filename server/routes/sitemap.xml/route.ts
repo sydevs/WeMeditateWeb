@@ -22,7 +22,7 @@ import { buildSitemapXml, type SitemapUrl } from './sitemap'
 import { isCanonicalOrigin } from '@/lib/seo/canonical-origin'
 import { buildAlternates, advertisedLocales } from '@/lib/seo/hreflang'
 import { type Locale } from '@/types/sahajcloud'
-import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
+import { DEFAULT_LOCALE, servedLocale } from '@/lib/i18n/locales'
 import { localeUrl } from '@/lib/urls/urls'
 import { documentHref } from '@/lib/urls/document-routes'
 import type { PagesSelect, MeditationsSelect, LecturesSelect } from '@/types/payload/payload-types'
@@ -51,7 +51,11 @@ const PAGE_SITEMAP_SELECT = {
   updatedAt: true,
   _status: true,
 } satisfies PagesSelect<true>
-const MEDITATION_SITEMAP_SELECT = { updatedAt: true } satisfies MeditationsSelect<true>
+// `locale` is the language the recording was made in, which decides the address its row carries.
+const MEDITATION_SITEMAP_SELECT = {
+  locale: true,
+  updatedAt: true,
+} satisfies MeditationsSelect<true>
 const LECTURE_SITEMAP_SELECT = { updatedAt: true } satisfies LecturesSelect<true>
 
 /** `updatedAt` as a `<lastmod>` value, or null when the row has none. */
@@ -104,9 +108,10 @@ async function readEvery<T>(
 /** Every page, meditation and lecture, with what the sitemap lists of each. */
 async function readContentDocs() {
   const client = createPayloadClient()
-  // Sorted by id so a document created mid-walk lands on the last page,
-  // rather than shifting every later page by one.
-  const read = { limit: CONTENT_READ_LIMIT, depth: 0, locale: 'en' as const, sort: 'id' }
+  // Sorted by id so a document created mid-walk lands on the last page, rather than shifting
+  // every later page by one. Each read spells its own `locale`: a shared default that two of the
+  // three override is what left the meditation list narrowed to English.
+  const read = { limit: CONTENT_READ_LIMIT, depth: 0, sort: 'id' }
 
   const [pages, meditations, lectures] = await Promise.all([
     // `locale: 'all'` makes `_status` arrive as a per-locale map, and adds
@@ -121,11 +126,27 @@ async function readContentDocs() {
         select: PAGE_SITEMAP_SELECT,
       }),
     ),
+    // ⚠ `locale: 'all'` is the only spelling that reaches a meditation recorded in another
+    // language: SahajCloud narrows every other `find` on the collection to the one requested
+    // (server/sahajcloud/AGENTS.md). `locale` and `updatedAt` are unlocalized, so neither comes
+    // back as a per-locale map.
     readEvery('meditations', (page) =>
-      client.find({ collection: 'meditations', ...read, page, select: MEDITATION_SITEMAP_SELECT }),
+      client.find({
+        collection: 'meditations',
+        ...read,
+        page,
+        locale: 'all',
+        select: MEDITATION_SITEMAP_SELECT,
+      }),
     ),
     readEvery('lectures', (page) =>
-      client.find({ collection: 'lectures', ...read, page, select: LECTURE_SITEMAP_SELECT }),
+      client.find({
+        collection: 'lectures',
+        ...read,
+        page,
+        locale: DEFAULT_LOCALE,
+        select: LECTURE_SITEMAP_SELECT,
+      }),
     ),
   ])
 
@@ -186,8 +207,11 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
             ? [{ loc: url(path), lastmod: lastmodOf(doc), alternates: cluster(path, doc._status) }]
             : []
         }),
+      // A meditation is recorded in one language and carries no translation, so its row is
+      // spelled in the language its own page answers 200 in, rather than at the bare English
+      // address every other row takes.
       ...docs.meditations.map((doc) => ({
-        loc: url(`/meditations/${doc.id}`),
+        loc: localeUrl(origin, servedLocale(doc.locale, offered), `/meditations/${doc.id}`),
         lastmod: lastmodOf(doc),
       })),
       ...docs.lectures.map((doc) => ({
