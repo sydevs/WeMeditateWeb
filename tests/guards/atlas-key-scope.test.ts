@@ -42,7 +42,27 @@ function passesAKey(node: ts.CallExpression): boolean {
   if (!options) return false
   if (!ts.isObjectLiteralExpression(options)) return true
 
-  return options.properties.some((property) => property.name?.getText() === 'apiKey')
+  return options.properties.some((property) => {
+    // A spread carries no name and a computed one is not a name this parse can read: either may
+    // hold the key, so both count as naming it.
+    if (!property.name || ts.isComputedPropertyName(property.name)) return true
+
+    return property.name.getText() === 'apiKey'
+  })
+}
+
+/** Whether {@link passesAKey} reads a key in the one signed read this snippet calls. */
+function detectsKey(call: string): boolean {
+  const tree = parse(call)
+  let found = false
+
+  walk(tree, (node) => {
+    if (ts.isCallExpression(node) && SIGNED_READS.has(calleeName(node.expression))) {
+      found ||= passesAKey(node)
+    }
+  })
+
+  return found
 }
 
 /** Every `sahajCloudFetch*` call that passes a key, as `<path>:<line>`. */
@@ -77,6 +97,20 @@ describe('a SahajCloud read signed with another service key', () => {
     // Without this the test passes on a repo where nothing passes a key at all.
     expect(callers, 'the atlas reads should pass one').toContain(ATLAS_READS)
     expect(callers, 'no other read may name another service').toEqual([ATLAS_READS])
+  })
+
+  it.each([
+    'sahajCloudFetch(p, l, s, { apiKey: k })',
+    'sahajCloudFetch(p, l, s, options)',
+    'sahajCloudFetch(p, l, s, { ...options })',
+    "sahajCloudFetch(p, l, s, { ['api' + 'Key']: k })",
+  ])('is seen in `%s`, however the options are written', (call) => {
+    expect(detectsKey(call)).toBe(true)
+  })
+
+  it('is not read into options that name none', () => {
+    expect(detectsKey("sahajCloudFetchList(p, l, s, { rows: 'urls' })")).toBe(false)
+    expect(detectsKey('sahajCloudFetch(p, l, s)')).toBe(false)
   })
 
   it('names the atlas key and never the server key', () => {
