@@ -2,7 +2,7 @@ import type { PageContextServer } from 'vike/types'
 import type { WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
 import { redirectToLocale } from '@/server/locale-redirect'
-import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
+import { parseLocale } from '@/lib/i18n/locales'
 import { loadMeditation, type MeditationData } from '@/pages/meditations/[id]/_meditation'
 import { meditationSeo, seoRoute } from '@/lib/seo/content-seo'
 import type { SeoDocument } from '@/lib/seo/head'
@@ -37,11 +37,9 @@ export async function data(pageContext: PageContextServer): Promise<MeditationPa
   // A meditation is spoken in one language, so a request in any other goes to the recording's, or to
   // English where the site does not offer it. Not in the embed route, which is framed on other
   // sites.
-  const recorded = base.meditation.locale
-
   await redirectToLocale(
     pageContext,
-    site.settings.availableLocales.includes(recorded) ? recorded : DEFAULT_LOCALE,
+    parseLocale(base.meditation.locale, site.settings.availableLocales),
   )
 
   return {

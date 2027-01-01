@@ -63,9 +63,7 @@ describe('buildEmbedSnippet', () => {
 
 describe('<EmbedButton>', () => {
   it('renders the "Embed" trigger', () => {
-    const html = renderToStaticMarkup(
-      <EmbedButton embedPath="/meditations/123/embed" locale="en" />,
-    )
+    const html = renderToStaticMarkup(<EmbedButton embedPath="/meditations/123/embed" />)
 
     expect(html).toContain('Embed')
   })
@@ -73,9 +71,7 @@ describe('<EmbedButton>', () => {
   it('keeps the snippet collapsed until the popover is opened (closed by default)', () => {
     // The Popover renders its children only when open, so the iframe snippet is
     // absent from the initial markup — its `Open` story is what opens it.
-    const html = renderToStaticMarkup(
-      <EmbedButton embedPath="/meditations/123/embed" locale="en" />,
-    )
+    const html = renderToStaticMarkup(<EmbedButton embedPath="/meditations/123/embed" />)
 
     expect(html).not.toContain('<iframe')
     expect(html).not.toContain('Copied!')

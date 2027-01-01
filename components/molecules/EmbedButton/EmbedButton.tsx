@@ -21,25 +21,17 @@ export function buildEmbedSnippet(embedPath: string, locale: Locale, origin: str
 export interface EmbedButtonProps {
   /** Locale-agnostic embed path, for example `/meditations/123/embed` or `/lectures/456/embed`. */
   embedPath: string
-  /**
-   * Locale for path prefixing. This falls back to the current page locale,
-   * then to the default one, mirroring `Link`.
-   */
-  locale?: Locale
   /** Content title, used to label the popover. */
   title?: string
 }
 
-export function EmbedButton({ embedPath, locale, title }: EmbedButtonProps) {
+export function EmbedButton({ embedPath, title }: EmbedButtonProps) {
   const t = useT()
-  // The locale prop wins; otherwise the page's, or the default outside Vike.
-  // `useLocale` owns the no-pageContext guard (the component library, unit tests).
-  const pageLocale = useLocale()
-  const resolvedLocale = locale || pageLocale
+  const locale = useLocale()
 
   const resolvedOrigin = typeof window !== 'undefined' ? window.location.origin : ''
 
-  const snippet = buildEmbedSnippet(embedPath, resolvedLocale, resolvedOrigin)
+  const snippet = buildEmbedSnippet(embedPath, locale, resolvedOrigin)
 
   const { copy, copied } = useClipboard()
 

@@ -1,6 +1,6 @@
 import type { PageContextServer } from 'vike/types'
 import { render } from 'vike/abort'
-import type { Locale, Meditation, MeditationSong } from '@/types/sahajcloud'
+import type { Meditation, MeditationSong } from '@/types/sahajcloud'
 import { getDocumentById, getMeditationSongs } from '@/server/sahajcloud'
 import { idSchema } from '@/server/validation'
 import { loadLivePreview, previewArgs } from '@/server/live-preview'
@@ -12,8 +12,6 @@ export interface MeditationData {
    * when the meditation has no eligible songs (the player renders voice-only).
    */
   musicTracks: MeditationSong[]
-  locale: Locale
-  id: string
 }
 
 /**
@@ -46,5 +44,5 @@ export async function loadMeditation(pageContext: PageContextServer): Promise<Me
     throw render(404, `Meditation with ID "${id}" not found.`)
   }
 
-  return { meditation, musicTracks, locale, id }
+  return { meditation, musicTracks }
 }

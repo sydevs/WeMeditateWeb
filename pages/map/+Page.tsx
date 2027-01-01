@@ -11,7 +11,7 @@ import { AtlasContent } from './_components/AtlasContent'
  * to a host's head — which is what makes the split safe rather than a race.
  */
 export function Page() {
-  const { atlas, base } = useData<MapPageData>()
+  const { atlas, languages, base } = useData<MapPageData>()
   const embedKey = import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY
 
   return (
@@ -21,7 +21,7 @@ export function Page() {
           then resolves to zero against an `auto` parent, and it renders uncontained, filling the
           window under our `z-50` nav. `overflow-y-auto` keeps the content reachable with no JS. */}
       <sahaj-atlas className="block h-full overflow-y-auto">
-        {atlas && <AtlasContent seo={atlas} />}
+        {atlas && <AtlasContent languages={languages} seo={atlas} />}
       </sahaj-atlas>
 
       {/* `type="module"` is required and `async` and `defer` are omitted, per the loader's

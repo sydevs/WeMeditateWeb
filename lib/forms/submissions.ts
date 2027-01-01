@@ -6,7 +6,7 @@
  * as a 400 naming the key. Pure, so the whole matrix is testable without rendering.
  */
 
-import type { EmbeddedForm } from '@/types/sahajcloud'
+import type { EmbeddedForm, Locale } from '@/types/sahajcloud'
 
 /**
  * The same-origin route a form posts to. The browser cannot post to SahajCloud
@@ -106,7 +106,7 @@ export function submissionBody({
 }: {
   form: EmbeddedForm
   answers: Record<string, string | boolean | number>
-  locale: string
+  locale: Locale
   path?: string
 }): SubmissionBody {
   const emailField = emailFieldName(form)

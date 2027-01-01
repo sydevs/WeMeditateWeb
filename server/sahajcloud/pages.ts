@@ -82,8 +82,8 @@ export async function getPageBySlug(
  *
  * A **second, locale-agnostic read** beside the content read, never a replacement: `locale: 'all'`
  * turns every localized field into a `{ locale: value }` map, which every consumer of `Page` would
- * have to unpick, so this selects `_status` alone and sends no locale, sharing one edge entry
- * across locales. It answers `{}`, never `null`, and degrades to `{}` after a single attempt.
+ * have to unpick, so this selects `_status` alone, and every locale shares its one edge
+ * entry. It answers `{}`, never `null`, and degrades to `{}` after a single attempt.
  *
  * The one cast sits at that boundary: the generated `Page._status` spells the field as the plain
  * string a single-locale read returns, and this is the only read asking for the map.
