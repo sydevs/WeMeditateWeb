@@ -137,6 +137,9 @@ function throwIfNotOk(response: Response, label: string): void {
   }
 }
 
+/** The most failing paths a {@link SchemaMismatchError} names: a message, not a dump. */
+const MOST_REPORTED_PATHS = 5
+
 /**
  * The answer, checked against the schema the read was given.
  *
@@ -154,14 +157,12 @@ function checked<S extends z.ZodType>(schema: S, body: unknown, label: string): 
   return parsed.data
 }
 
-/** The paths a failed parse named, deduplicated and bounded: a message, not a dump. */
+/** The distinct paths a failed parse named. */
 function failingPaths(error: z.ZodError): string[] {
   const paths = error.issues.map((issue) => issue.path.join('.') || '(root)')
 
   return [...new Set(paths)].slice(0, MOST_REPORTED_PATHS)
 }
-
-const MOST_REPORTED_PATHS = 5
 
 /**
  * Reads a SahajCloud endpoint the SDK cannot express, and returns its checked body.
