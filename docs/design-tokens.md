@@ -32,7 +32,7 @@ classes and the fonts together.
 | `space-16` | `p-4` | Tailwind's own scale: divide by 4 |
 | `radius-card` | `rounded-card` | |
 | `shadow-tile` | `shadow-tile` | |
-| `border-1`, `border-1_5`, `border-2` | — | no class: read the variable, as `outline-(length:--border-1_5)` does |
+| `border-1`, `border-1_5`, `border-2` | — | no class: read the variable, as in `border-(length:--border-1_5)` |
 | `weight-medium`, `line-tight`, `track-caps` | `font-medium`, `leading-tight`, `tracking-caps` | only to change a text style |
 
 - **Nothing else exists.** Tailwind's own colours, text sizes, weights, line heights, tracking,
@@ -62,15 +62,19 @@ classes and the fonts together.
    The site's current components draw Lucide icons. Which set the site keeps is undecided, so follow
    the components around yours.
 5. Name colours by job (`text-soft`), not by swatch (`text-grey-700`): only the first kind changes on
-   a dark ground ([Surfaces](DESIGN_SYSTEM.md#surfaces)).
+   a dark background ([Surfaces](DESIGN_SYSTEM.md#surfaces)).
 6. Add stories, as [STORYBOOK.md](STORYBOOK.md) says.
 
 ## Where the site departs from the design
 
 Each value of ours is in `layouts/tailwind.css`, with the design's own and the reason beside it.
 
-The components depart in one place: a form's Submit is filled teal, where every button of the design
-is white. The design's Primary button study draws a teal pill instead, and that choice is open.
+The components depart in two places:
+
+- **A form's Submit is filled teal**, where every button of the design is white. The design's Primary
+  button study draws a teal pill instead, and that choice is open.
+- **A focused field's outline is 2px**, where the design draws 1.5px, which many screens round down
+  to the 1px of a field at rest.
 
 Raleway has no fixed-width digits, so a running clock shifts slightly each second. That was accepted
 on 2026-12-31 and raised with the designer.
