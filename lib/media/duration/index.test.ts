@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatDuration } from './index'
+import { formatDuration, secondsToIsoDuration } from './index'
 
 describe('formatDuration', () => {
   it.each([
@@ -32,5 +32,18 @@ describe('formatDuration', () => {
     [Number.POSITIVE_INFINITY, '0:00'],
   ])('answers 0:00 for %s', (seconds, expected) => {
     expect(formatDuration(seconds)).toBe(expected)
+  })
+})
+
+describe('secondsToIsoDuration', () => {
+  it.each([
+    [0, 'PT0S'],
+    [45, 'PT45S'],
+    [90, 'PT1M30S'],
+    [3661, 'PT1H1M1S'],
+    [3600, 'PT1H0S'],
+    [Number.NaN, 'PT0S'],
+  ])('renders %s as %s', (seconds, expected) => {
+    expect(secondsToIsoDuration(seconds)).toBe(expected)
   })
 })

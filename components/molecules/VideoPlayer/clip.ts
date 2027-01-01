@@ -71,18 +71,6 @@ export function replayFrom(window: ClipWindow | null, currentTime: number): numb
 }
 
 /**
- * Seconds as an ISO 8601 duration, for a `<time>` element's `dateTime`. The player's own
- * `Time.Value` renders a `<time>` carrying one, so the window's displays match it.
- */
-export function secondsToIsoDuration(seconds: number): string {
-  const total = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0))
-  const hours = Math.floor(total / 3600)
-  const minutes = Math.floor((total % 3600) / 60)
-
-  return `PT${hours > 0 ? `${hours}H` : ''}${minutes > 0 ? `${minutes}M` : ''}${total % 60}S`
-}
-
-/**
  * How much of the window has buffered, as a 0–100 percentage.
  *
  * The media's buffered ranges are absolute, so only the last one's end matters — which is what

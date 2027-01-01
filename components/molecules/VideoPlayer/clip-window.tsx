@@ -13,8 +13,8 @@ import { useTranslator } from '@videojs/react/i18n'
 import { seekText } from '@videojs/react/i18n/text/slider'
 import { currentText, durationText } from '@videojs/react/i18n/text/time'
 import { usePlayer } from '@videojs/react/video'
-import { formatDuration } from '@/lib/media/duration'
-import { bufferedPercent, percentSeek, secondsToIsoDuration, type ClipWindow } from './clip'
+import { formatDuration, secondsToIsoDuration } from '@/lib/media/duration'
+import { bufferedPercent, percentSeek, type ClipWindow } from './clip'
 
 /**
  * The control-bar row the packaged skin lays its three time controls out in, and the attribute

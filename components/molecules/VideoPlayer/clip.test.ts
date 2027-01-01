@@ -1,12 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  bufferedPercent,
-  holdInWindow,
-  percentSeek,
-  replayFrom,
-  resolveClipWindow,
-  secondsToIsoDuration,
-} from './clip'
+import { bufferedPercent, holdInWindow, percentSeek, replayFrom, resolveClipWindow } from './clip'
 
 describe('resolveClipWindow', () => {
   // A full lecture carries neither bound (`lib/content/lecture-shape.ts`), and must get no seek and no
@@ -89,19 +82,6 @@ describe('replayFrom', () => {
     ['a window with no stop', { start: 5, end: null }],
   ])('leaves %s alone', (_label, window) => {
     expect(replayFrom(window, 9_999)).toBeNull()
-  })
-})
-
-describe('secondsToIsoDuration', () => {
-  it.each([
-    [0, 'PT0S'],
-    [45, 'PT45S'],
-    [90, 'PT1M30S'],
-    [3661, 'PT1H1M1S'],
-    [3600, 'PT1H0S'],
-    [Number.NaN, 'PT0S'],
-  ])('renders %s as %s', (seconds, expected) => {
-    expect(secondsToIsoDuration(seconds)).toBe(expected)
   })
 })
 

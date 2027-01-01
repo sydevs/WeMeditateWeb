@@ -42,7 +42,7 @@ except where the row names a guard.
 | Retrying a read, or degrading one | `withRetry`, `degrade` | a hand-written loop or fallback | `server/sahajcloud/related.ts` |
 | A URL on this site | `lib/urls/urls.ts`, `lib/urls/document-routes.ts` | a path or an origin joined at the call site | `lib/urls/urls.ts` |
 | A slug or an anchor id | `slugify` | a second slugifier | `lib/urls/slugify.ts` |
-| A track's length, a playback position or a clip's time as text | `formatDuration` | `padStart` at the call site, or a second clock formatter | `lib/media/duration/index.ts` |
+| A track's length, a playback position or a clip's time as text | `formatDuration`, and `secondsToIsoDuration` for a `<time>` element's `dateTime` | `padStart` at the call site, or a second walk over hours, minutes and seconds | `lib/media/duration/index.ts` |
 
 ## A guide owns these
 
