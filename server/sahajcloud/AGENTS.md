@@ -17,9 +17,9 @@ the rules each follows.
   `*Select` interfaces, so a schema change is a compile error, not a runtime 400.
 - ⚠ **Return the shape the `select` asked for, never the generated document.** A read narrowed
   to four fields that hands back a `Page` lets consumers typecheck `page.content` and read
-  `undefined` at runtime. A by-id or by-slug read answers `SelectedDocument`, and the SDK narrows
-  any other. `SelectOf` in [selects.ts](selects.ts) checks each constant against the fields its
-  readers take.
+  `undefined` at runtime. A by-id or by-slug read answers the record's `XFields`, and the SDK
+  narrows any other. `SelectOf` in [selects.ts](selects.ts) checks each constant against the
+  fields its readers take.
 
 ## Treat a bare id as unpublished — degrade, do not break
 
@@ -56,13 +56,6 @@ schemas live in [lib/atlas/responses.ts](../../lib/atlas/responses.ts) and
 [lib/content/responses.ts](../../lib/content/responses.ts), where both sides can name their types;
 [docs/rules/zod-validation.md](../../docs/rules/zod-validation.md) owns the boundary.
 
-Pick the reader by the answer's shape:
-
-| The answer | Read it with |
-| --- | --- |
-| One document | `sahajCloudFetch`, or `sahajCloudFetchOptional` where a 404 is an answer |
-| A list of rows | `sahajCloudFetchList`, which drops and reports a row the schema refuses, and fails on a body carrying no list at all |
-
 A `content-index` block's `apiEndpoint` names a collection read for every type but lectures, so the
 SDK makes it: [content-index.ts](content-index.ts) takes the filters and the sort from the endpoint
 and adds this site's own `select`.
@@ -94,12 +87,10 @@ Three rules still apply:
 - **Never branch on a status. Pick the reader that matches the read.** `sahajCloudFetch` throws on
   every non-OK response. `sahajCloudFetchOptional` is the same read where a 404 is an answer — an
   unknown id, a stale inbound link — and resolves to `null`, so that case never spends the retry
-  ladder, reaches Sentry, or dumps a body. A data-gap 404 takes `sahajCloudFetch` instead. The SDK
-  has no such pair, so `getDocumentById` reads the status through
-  `readStatus`, the one place a status is read off an error.
-  `SahajCloudResponseError`'s doc says why it has to ride there. **A 200 whose body fails its
-  schema is a `SchemaMismatchError`**, classified CLIENT so the ladder never spends a retry
-  fetching the same bytes, and answered by the caller's own `degrade` fallback.
+  ladder, reaches Sentry, or dumps a body. A data-gap 404 takes `sahajCloudFetch` instead, and a
+  list of rows takes `sahajCloudFetchList`. The SDK has no such pair, so `getDocumentById` reads
+  the status through `readStatus`, the one place a status is read off an error.
+  `SahajCloudResponseError`'s doc says why it has to ride there.
 - **Role gating is real**: the atlas endpoints 403 locally, lacking the `sahaj-atlas-client` role
   ([local-environment](../../docs/local-environment.md)). A refusal means render without the data,
   never a 500.

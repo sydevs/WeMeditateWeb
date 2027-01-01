@@ -47,14 +47,13 @@ describe('the frames of a meditation', () => {
     ).toEqual([{ timestamp: 9, media: { type: 'image', src: 'https://cdn/c.jpg' } }])
   })
 
-  it('calls a video mime type or an HLS playlist a video, by path and not by query', () => {
+  it('calls a frame a video by its mime type', () => {
     expect(
       framesOf(
-        { id: 1, timestamp: 0, url: 'https://cdn/v.m3u8?token=abc' },
-        { id: 2, timestamp: 1, url: 'https://cdn/v', mimeType: 'video/mp4' },
-        { id: 3, timestamp: 2, url: 'https://cdn/i.jpg?v=.m3u8', mimeType: 'image/jpeg' },
+        { id: 1, timestamp: 0, url: 'https://cdn/v.m3u8', mimeType: 'video/mp4' },
+        { id: 2, timestamp: 1, url: 'https://cdn/i.jpg', mimeType: 'image/jpeg' },
       ).map((frame) => frame.media.type),
-    ).toEqual(['video', 'video', 'image'])
+    ).toEqual(['video', 'image'])
   })
 
   it('carries the MP4 for a browser that cannot play HLS, and a clip length where there is one', () => {
@@ -64,6 +63,7 @@ describe('the frames of a meditation', () => {
           id: 1,
           timestamp: 0,
           url: 'https://cdn/v.m3u8',
+          mimeType: 'video/mp4',
           mp4Url: 'https://cdn/v.mp4',
           duration: 8,
         },

@@ -12,7 +12,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { WebTranslations } from '@/lib/i18n/web-translations'
 import { EN_TRANSLATIONS } from '@/lib/i18n/i18n'
-import type { Track } from '@/lib/media/audio'
+import type { MeditationPlayerProps } from './MeditationPlayer'
 
 // Spread rather than hand-built, so the fixture needs no cast and stays valid
 // when `WebTranslations` gains a required branch.
@@ -35,12 +35,9 @@ vi.mock('vike-react/usePageContext', () => ({
 
 const { MeditationPlayer } = await import('./MeditationPlayer')
 
-const track: Track = {
+const track: MeditationPlayerProps['track'] = {
   url: 'https://example.com/voice.mp3',
   title: 'Méditation',
-  credit: '',
-  creditURL: '',
-  thumbnailURL: '',
   duration: 600,
 }
 

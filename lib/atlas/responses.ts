@@ -1,6 +1,5 @@
 /**
- * What the atlas endpoints answer, as schemas (SahajCloud #645/#646, stage C3), replacing the
- * response types this repo used to mirror by hand.
+ * What the atlas endpoints answer, as schemas (SahajCloud #645/#646, stage C3).
  * [docs/rules/zod-validation.md](../../docs/rules/zod-validation.md) owns the boundary these sit
  * on — including why a component may import only the types from here.
  */
@@ -33,18 +32,20 @@ const eventCardSchema = z.object({
 
 export type AtlasSeoEventCard = z.output<typeof eventCardSchema>
 
-/** The body content of a class page. */
+/** A `{ oneLine }` group, as its one line. Empty where the group is absent or says nothing. */
+const oneLine = z
+  .object({ oneLine: z.string() })
+  .transform((group) => group.oneLine)
+  .catch('')
+
+/** The body content of a class page, which is headed by the answer's own `title`. */
 const eventContentSchema = z.object({
-  title: z.string().catch(''),
   /** ISO 639-1 codes the class is conducted in. */
   languages: rowsOf(z.string()),
-  /** `oneLine` is e.g. `Every week on Saturday at 9:26 AM`, empty for a dormant class. */
-  schedule: z.object({ oneLine: z.string().catch('') }).catch({ oneLine: '' }),
-  /** `null` for an online class. `oneLine` drops the blank parts of the address. */
-  address: z
-    .object({ oneLine: z.string().catch('') })
-    .nullable()
-    .catch(null),
+  /** E.g. `Every week on Saturday at 9:26 AM`. Empty for a dormant class. */
+  schedule: oneLine,
+  /** Without the address's blank parts. Empty for an online class. */
+  address: oneLine,
   onlineUrl: z.string().nullable().catch(null),
   website: z.string().nullable().catch(null),
   /**
@@ -55,7 +56,7 @@ const eventContentSchema = z.object({
    */
   paragraphs: rowsOf(z.string()),
   /** Images ready for `og:image` or an `<img>`. */
-  images: rowsOf(z.object({ url: z.string(), alt: z.string().nullable().catch(null) })),
+  images: rowsOf(z.object({ url: z.string(), alt: z.string().catch('') })),
 })
 
 export type AtlasSeoEventContent = z.output<typeof eventContentSchema>
@@ -107,21 +108,16 @@ const atlasSeoBase = z.object({
   /** `<link rel="alternate" hreflang>` rows: the enabled atlas locales plus `x-default`. */
   alternates: rowsOf(z.object({ hreflang: z.string(), href: z.string() })),
   /**
-   * Open Graph properties keyed by their `property` attribute, so a caller can emit them in a loop
-   * without knowing any by name. `og:site_name` is deliberately absent upstream — the host page
-   * already knows what site it is. A number or a boolean becomes its text.
+   * Open Graph properties by name. `og:site_name` is absent upstream: the host page knows its site.
    *
-   * ⚠ Per value, as `rowsOf` is per row: a single property of some other shape would otherwise
+   * ⚠ Filtered per value, as `rowsOf` is per row: one property of another shape would otherwise
    * drop every tag, `og:image` included.
    */
   openGraph: z
-    .record(
-      z.string(),
-      z.union([z.string(), z.number(), z.boolean()]).transform(String).nullable().catch(null),
-    )
+    .record(z.string(), z.unknown())
     .transform((tags) =>
       Object.fromEntries(
-        Object.entries(tags).filter((tag): tag is [string, string] => tag[1] !== null),
+        Object.entries(tags).filter((tag): tag is [string, string] => typeof tag[1] === 'string'),
       ),
     )
     .catch({}),

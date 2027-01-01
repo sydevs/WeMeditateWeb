@@ -6,7 +6,7 @@ export interface RelatedContentProps {
   /** Section heading, for example "Related meditations" or "Related lectures". */
   title: string
   /**
-   * Server-resolved related cards (see lib/content/related-content.ts). An empty list
+   * Server-resolved related cards (see `relatedCards` in lib/content/blocks.ts). An empty list
    * renders nothing at all.
    */
   items: CardItem[]

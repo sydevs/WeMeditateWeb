@@ -28,9 +28,6 @@ const { AtlasContent, atlasHref } = await import('./AtlasContent')
 function regionSeo(overrides: Record<string, unknown> = {}): AtlasSeoResponse {
   return {
     type: 'region',
-    id: 5,
-    route: '/gb/london',
-    locale: 'fr',
     title: 'Londres, Royaume-Uni',
     description: null,
     canonical: `${ORIGIN}/map/gb/london`,
@@ -44,7 +41,6 @@ function regionSeo(overrides: Record<string, unknown> = {}): AtlasSeoResponse {
     content: {
       name: 'Londres',
       subtitle: 'Grand Londres',
-      level: 'city',
       events: [
         {
           id: 1204,

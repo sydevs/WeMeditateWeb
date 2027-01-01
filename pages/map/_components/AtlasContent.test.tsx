@@ -50,10 +50,9 @@ function eventSeo(content: Partial<AtlasSeoResponse['content']> = {}): AtlasSeoR
     jsonLd: '{}',
     breadcrumbs,
     content: {
-      title: 'Saturday morning meditation',
       languages: ['en'],
-      schedule: { oneLine: 'Every week on Saturday at 9:30 AM' },
-      address: { oneLine: '12 Beethoven Street, London, GB W10' },
+      schedule: 'Every week on Saturday at 9:30 AM',
+      address: '12 Beethoven Street, London, GB W10',
       onlineUrl: null,
       website: null,
       paragraphs: ['A weekly class for beginners.'],
@@ -146,6 +145,7 @@ describe('a region page', () => {
   it('says so plainly when a region lists nothing yet', () => {
     const html = render(regionSeo({ events: [], eventCount: 0 }))
 
+    expect(html).toContain('Greater London')
     expect(html).toContain('No meditation classes are listed here yet.')
   })
 
@@ -175,13 +175,6 @@ describe('a region page', () => {
     expect(html).toContain('aria-label="Breadcrumb"')
     expect(html).toContain('href="https://wemeditate.com/map/gb"')
     expect(html).toContain('aria-current="page"')
-  })
-
-  it('renders the region without classes when its listing is empty', () => {
-    const html = render(regionSeo({ events: [], eventCount: 0 }))
-
-    expect(html).toContain('Greater London')
-    expect(html).toContain('No meditation classes are listed here yet.')
   })
 
   it('draws no breadcrumb for an empty trail', () => {
@@ -217,7 +210,7 @@ describe('a class page', () => {
   })
 
   it('offers the join link for an online class, as a link off this site', () => {
-    const html = render(eventSeo({ onlineUrl: 'https://meet.test/room', address: null }))
+    const html = render(eventSeo({ onlineUrl: 'https://meet.test/room', address: '' }))
     const room = anchorFor(html, 'https://meet.test/room')
 
     expect(room).toContain('target="_blank"')
@@ -258,7 +251,9 @@ describe('a class page', () => {
   })
 
   it('renders the class with only its title where everything optional is empty', () => {
-    const html = render(eventSeo({ images: [], languages: [], paragraphs: [] }))
+    const html = render(
+      eventSeo({ images: [], languages: [], paragraphs: [], schedule: '', address: '' }),
+    )
 
     expect(html).toContain('Saturday morning meditation')
   })

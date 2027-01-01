@@ -13,7 +13,6 @@
 import logoUrl from '@/assets/logo.svg'
 import type { UseSeoMetaInput } from 'unhead/types'
 import type { Locale } from '@/types/sahajcloud'
-import type { LectureData } from '@/lib/content/records/lecture'
 import type { WebConfig } from '@/lib/content/records/web-config'
 import type { SeoDocument } from './head'
 import type { TFunction } from '@/lib/i18n/i18n'
@@ -34,7 +33,7 @@ import {
 } from '@/lib/urls/urls'
 import { documentEmbedHref } from '@/lib/urls/document-routes'
 import type { SeoAuthor, SeoImage, SeoNode, SeoTrack } from './schema'
-import { lecturePlaybackSeconds } from '@/lib/content/records/lecture'
+import { lecturePlaybackSeconds, type LectureData } from '@/lib/content/records/lecture'
 import { toMeditationData, type MeditationFields } from '@/lib/content/records/meditation'
 import { SOCIAL_PROFILES } from './site-identity'
 import { PLAYER_HEIGHT, PLAYER_WIDTH } from '@/lib/media/embed-player'
@@ -352,9 +351,9 @@ export function pageSeo(options: {
 
 /** The absolute player URL for a media document. */
 function playerUrl(route: SeoRoute, collection: 'meditations' | 'lectures', id: number) {
-  const embedPath = documentEmbedHref(collection, id)
-
-  return route.origin && embedPath ? absoluteHref(route.origin, route.locale, embedPath) : undefined
+  return route.origin
+    ? absoluteHref(route.origin, route.locale, documentEmbedHref(collection, id))
+    : undefined
 }
 
 /**

@@ -43,8 +43,6 @@ except where the row names a guard.
 | Retrying a read, or degrading one | `withRetry`, `degrade` | a hand-written loop or fallback | `server/sahajcloud/related.ts` |
 | A URL on this site | `lib/urls/urls.ts`, `lib/urls/document-routes.ts` | a path or an origin joined at the call site | `lib/urls/urls.ts` |
 | A slug or an anchor id | `slugify` | a second slugifier | `lib/urls/slugify.ts` |
-| What a SahajCloud record means — a blank title, a poster, a length, frames | `toLectureData`, `toMeditationData` or `toTrack` in `lib/content/records/` | the same rule decided again at a page, a template or a `<head>` builder | `lib/content/records/lecture.ts` |
-| What a custom SahajCloud endpoint answers | a Zod schema in `lib/atlas/responses.ts` or `lib/content/responses.ts`, passed to `sahajCloudFetch*` | a response type written by hand, or a `typeof` guard per field at the read | `lib/content/responses.ts` |
 | A track's length, a playback position or a clip's time as text | `formatDuration`, and `secondsToIsoDuration` for a `<time>` element's `dateTime` | `padStart` at the call site, or a second walk over hours, minutes and seconds | `lib/media/duration/index.ts` |
 
 ## A guide owns these
@@ -52,9 +50,9 @@ except where the row names a guard.
 | Job | Guide |
 | --- | --- |
 | What a SahajCloud read sends and returns, a warning | [server/sahajcloud/AGENTS.md](../server/sahajcloud/AGENTS.md) |
-| A record's fields, its conversion, a loader's return type | [lib/content/records/AGENTS.md](../lib/content/records/AGENTS.md) |
+| A record's fields, what it means (a blank title, a poster, a length), a loader's return type | [lib/content/records/AGENTS.md](../lib/content/records/AGENTS.md) |
 | A route, a per-request memo | [server/AGENTS.md](../server/AGENTS.md) |
 | A browser-only library | [components/AGENTS.md](../components/AGENTS.md) |
-| Where a schema lives | [rules/zod-validation.md](rules/zod-validation.md) |
+| What a custom SahajCloud endpoint answers, where a schema lives | [rules/zod-validation.md](rules/zod-validation.md) |
 | A component's level, an icon, a button | [rules/design-system.md](rules/design-system.md) |
 | A component's props, its stories, which component a job takes | [component-rules.md](component-rules.md), [which-component.md](which-component.md) |

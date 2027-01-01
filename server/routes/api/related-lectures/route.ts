@@ -11,7 +11,7 @@ import type { Hono } from 'hono'
 import { getRelatedLectures, getWebConfig, type SahajCloudEnv } from '@/server/sahajcloud'
 import { idSchema } from '@/server/validation'
 import { parseLocale } from '@/lib/i18n/locales'
-import { relatedCards } from '@/lib/content/related-content'
+import { relatedCards } from '@/lib/content/blocks'
 import { relatedAnswer } from '@/server/routes/api/_related'
 
 export function registerRelatedLectures(app: Hono<SahajCloudEnv>): void {

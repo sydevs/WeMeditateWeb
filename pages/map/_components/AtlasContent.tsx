@@ -167,9 +167,11 @@ function RegionContent({
 
 /** A class page: when and where it meets, and what it says about itself. */
 function EventContent({
+  title,
   content,
   breadcrumbs,
 }: {
+  title: string
   content: AtlasSeoEventContent
   breadcrumbs: AtlasSeoBreadcrumb[]
 }) {
@@ -184,19 +186,19 @@ function EventContent({
     <div>
       <Breadcrumbs trail={breadcrumbs} />
 
-      <h1>{content.title}</h1>
+      <h1>{title}</h1>
 
       <dl>
-        {content.schedule.oneLine && (
+        {content.schedule && (
           <div>
             <dt className="sr-only">{t('map.a11y.when')}</dt>
-            <dd>{content.schedule.oneLine}</dd>
+            <dd>{content.schedule}</dd>
           </div>
         )}
-        {content.address?.oneLine && (
+        {content.address && (
           <div>
             <dt className="sr-only">{t('map.a11y.where')}</dt>
-            <dd>{content.address.oneLine}</dd>
+            <dd>{content.address}</dd>
           </div>
         )}
         {content.languages.length > 0 && (
@@ -207,9 +209,7 @@ function EventContent({
         )}
       </dl>
 
-      {lead && (
-        <Image uncropped alt={lead.alt ?? ''} aspectRatio="video" sizes="100vw" src={lead.url} />
-      )}
+      {lead && <Image uncropped alt={lead.alt} aspectRatio="video" sizes="100vw" src={lead.url} />}
 
       {content.paragraphs.map((paragraph, index) => (
         // eslint-disable-next-line @eslint-react/no-array-index-key -- paragraphs of one body of copy: position is identity, and nothing reorders them
@@ -218,11 +218,7 @@ function EventContent({
 
       {linkUrl && (
         <p>
-          <Link
-            external
-
-            href={linkUrl}
-          >
+          <Link external href={linkUrl}>
             {joinUrl ? t('map.general.join_online') : t('map.general.visit_website')}
           </Link>
         </p>
@@ -266,7 +262,7 @@ export function AtlasContent({ seo }: { seo: AtlasSeoResponse }) {
     case 'region':
       return <RegionContent breadcrumbs={seo.breadcrumbs} content={seo.content} />
     case 'event':
-      return <EventContent breadcrumbs={seo.breadcrumbs} content={seo.content} />
+      return <EventContent breadcrumbs={seo.breadcrumbs} content={seo.content} title={seo.title} />
     // `atlasSeoSchema` keeps the head of an answer whose body cannot be drawn.
     case 'unknown':
       return null

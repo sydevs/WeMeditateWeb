@@ -1,5 +1,5 @@
 /**
- * The Page fields the site reads. A page has no `PageData`: `PageTemplate` draws the record as it
+ * The Page fields the site reads. A page has no converter: `PageTemplate` draws the record as it
  * is, and the heading and the `<head>` differ on purpose, so there is no shared answer to convert to.
  */
 
@@ -17,10 +17,10 @@ export type VideoFields = Pick<Video, 'hlsUrl' | 'title' | 'subtitles'> & {
   thumbnail?: Relation<ImageFields>
 }
 
-/** The fields `PageTemplate` and `pageSeo` read, which `PAGE_SELECT` must name. */
+/** The fields the page route reads, which `PAGE_SELECT` must name. */
 export type PageFields = Pick<
   Page,
-  'id' | 'title' | 'slug' | 'content' | 'tags' | 'createdAt' | 'updatedAt'
+  'id' | 'title' | 'slug' | 'path' | '_status' | 'content' | 'tags' | 'createdAt' | 'updatedAt'
 > & {
   author?: Relation<AuthorFields>
   featuredVideo?: Relation<VideoFields>

@@ -46,6 +46,30 @@ describe('ESLint', () => {
     expect(await refusals('server/sahajcloud/documents.ts')).toBe(0)
   })
 
+  it('refuses a schema module, or Zod itself, where a browser would load it', async () => {
+    const refusals = async (code: string, filePath: string) => {
+      const [{ messages }] = await eslint.lintText(code, { filePath })
+
+      return messages.filter(({ ruleId }) => ruleId === '@typescript-eslint/no-restricted-imports')
+        .length
+    }
+    const value =
+      "import { atlasSeoSchema } from '@/lib/atlas/responses'\n\nexport default atlasSeoSchema\n"
+    const sibling =
+      "import { lectureFeedCardSchema } from './responses'\n\nexport default lectureFeedCardSchema\n"
+    const zod = "import { z } from 'zod'\n\nexport default z\n"
+    const type =
+      "import type { AtlasSeoResponse } from '@/lib/atlas/responses'\n\nexport type Seo = AtlasSeoResponse\n"
+
+    expect(await refusals(value, 'pages/map/_components/AtlasContent.tsx')).toBe(1)
+    expect(await refusals(sibling, 'lib/content/blocks.ts')).toBe(1)
+    // An owner of some other package keeps this ban.
+    expect(await refusals(zod, 'lib/seo/head-html.ts')).toBe(1)
+    expect(await refusals(type, 'pages/map/_components/AtlasContent.tsx')).toBe(0)
+    expect(await refusals(value, 'server/sahajcloud/atlas.ts')).toBe(0)
+    expect(await refusals(zod, 'lib/content/responses.ts')).toBe(0)
+  })
+
   /** Every Worker-scoped rule, not only the `server/**` globs naming `WORKER_ENTRY` today. */
   it("gives the Worker entry at the root a server file's rules", async () => {
     const workerScoped = async (file: string) => {

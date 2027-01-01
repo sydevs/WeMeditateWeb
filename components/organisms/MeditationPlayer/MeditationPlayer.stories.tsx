@@ -11,9 +11,6 @@ import { enT } from '@/lib/i18n/i18n'
 const voice = {
   url: sampleTracks[0].url,
   title: 'Delving Deeper',
-  credit: '',
-  creditURL: '',
-  thumbnailURL: '',
   duration: 485,
 }
 

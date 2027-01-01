@@ -7,19 +7,14 @@ import {
   relatedMeditationCardSchema,
   type RelatedCard,
 } from '@/lib/content/responses'
+import { refId } from '@/lib/urls/document-routes'
 import type { Audience } from '@/types/payload/payload-types'
 import type { WebConfig } from '@/lib/content/records/web-config'
 import type { LocalizedQueryOptions } from './query'
 
 /** Extracts audience document IDs (populated object or bare ID) as strings. */
 export function audienceIdList(audiences: (number | Audience)[] | null | undefined): string[] {
-  if (!audiences) {
-    return []
-  }
-
-  return audiences
-    .map((a) => (typeof a === 'number' ? String(a) : a?.id != null ? String(a.id) : null))
-    .filter((id): id is string => id !== null)
+  return (audiences ?? []).flatMap((audience) => refId(audience) ?? [])
 }
 
 /**

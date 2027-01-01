@@ -12,6 +12,7 @@ import {
 } from '@/components/organisms'
 import { EmbedButton } from '@/components/molecules'
 import type { MeditationData } from '@/lib/content/records/meditation'
+import { documentEmbedHref } from '@/lib/urls/document-routes'
 import { useT } from '@/hooks/useT'
 
 export interface MeditationTemplateProps {
@@ -80,7 +81,7 @@ export function MeditationTemplate({
           <div className="mb-2 flex justify-end">
             {/* No locale prop: EmbedButton self-resolves it from page context (like Link). */}
             <EmbedButton
-              embedPath={`/meditations/${meditation.id}/embed`}
+              embedPath={documentEmbedHref('meditations', meditation.id)}
               title={meditation.title ?? undefined}
             />
           </div>
@@ -95,9 +96,6 @@ export function MeditationTemplate({
           track={{
             url: meditation.audioUrl,
             title: meditation.title ?? t('meditation.general.untitled'),
-            credit: '',
-            creditURL: '',
-            thumbnailURL: meditation.thumbnail?.url ?? '',
             duration: meditation.durationSeconds ?? 0,
           }}
           upsell={upsell}

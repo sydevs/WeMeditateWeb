@@ -2,19 +2,18 @@
  * Renders a lecture. Both lecture routes render it, and /lectures/:id renders it under the preview
  * panel too, so an editor sees the page.
  *
- * It consumes a normalized `LectureData` (lib/content/lecture-data.ts), so it never branches
+ * It consumes a normalized `LectureData` (lib/content/records/lecture.ts), so it never branches
  * on full or clip: a clip already carries its inherited HLS source and its
  * `[startTime, stopTime]` playback window.
  */
 
 import type { Locale } from '@/types/sahajcloud'
-import type { LectureData } from '@/lib/content/records/lecture'
 import { Alert } from '@/components/atoms'
 import { EmbedButton, VideoPlayer } from '@/components/molecules'
 import { RelatedContentLoader } from '@/components/organisms'
 import { useT } from '@/hooks/useT'
 import type { TFunction } from '@/lib/i18n/i18n'
-import { lecturePlaybackSeconds } from '@/lib/content/records/lecture'
+import { lecturePlaybackSeconds, type LectureData } from '@/lib/content/records/lecture'
 import { documentEmbedHref } from '@/lib/urls/document-routes'
 
 export interface LecturePlayerProps {
@@ -106,7 +105,7 @@ export function LectureTemplate({ lecture, locale }: LectureTemplateProps) {
       {displaySeconds > 0 ? <p>{formatLength(displaySeconds, t)}</p> : null}
 
       <EmbedButton
-        embedPath={documentEmbedHref('lectures', lecture.id) ?? ''}
+        embedPath={documentEmbedHref('lectures', lecture.id)}
         locale={locale}
         title={lecture.title ?? undefined}
       />

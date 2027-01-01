@@ -5,17 +5,14 @@
  * and reads `undefined`. `SelectOf` in `server/sahajcloud/selects.ts` turns that into a compile
  * error, but only for a type it is applied to, and nothing else notices one it is not.
  */
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { repoRoot, sourceFiles, stripComments } from './_source-scan'
+import { readSource, repoRoot, sourceFiles } from './_source-scan'
 
-const selects = stripComments(readFileSync(join(repoRoot, 'server/sahajcloud/selects.ts'), 'utf8'))
+const selects = readSource(join(repoRoot, 'server/sahajcloud/selects.ts'))
 
 const declared = sourceFiles(['lib/content/records/*.ts']).flatMap((file) =>
-  [...stripComments(readFileSync(file, 'utf8')).matchAll(/export type (\w+) = Pick</g)].map(
-    ([, name]) => name,
-  ),
+  [...readSource(file).matchAll(/export type (\w+) = Pick</g)].map(([, name]) => name),
 )
 
 describe('the fields of a SahajCloud record', () => {

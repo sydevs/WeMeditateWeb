@@ -10,7 +10,7 @@
  */
 
 import type { ContentIndexBlock } from '@/types/payload/payload-types'
-import type { LectureFeedCard } from './responses'
+import type { LectureFeedCard, RelatedCard } from './responses'
 // Type-only import (erased at build): reuse the audio player's Track shape so the
 // songs content-index feeds MusicLibrary without a parallel type.
 import type { Track } from '@/lib/media/audio'
@@ -19,6 +19,7 @@ import type { TranslationKey } from '@/lib/i18n/i18n'
 import type { PopulatedImage } from './records/image'
 import type { PageFields } from './records/page'
 import type { AspectRatio } from '@/lib/media/cloudflare-images'
+import { documentHref, type EmbeddableCollection } from '@/lib/urls/document-routes'
 
 /** The `pages` collection's tag enum (drives page content-index facets). */
 export type PageTag = NonNullable<PageFields['tags']>[number]
@@ -181,6 +182,7 @@ export function contentIndexCard(
     href: string | null
     image?: (Pick<PopulatedImage, 'url'> & Partial<PopulatedImage>) | null
     playButton?: boolean
+    durationMinutes?: number
     tags?: CardItem['tags']
   },
 ): CardItem | null {
@@ -198,6 +200,25 @@ export function contentIndexCard(
     thumbnailAlt: card.image?.alt ?? title,
     aspectRatio: card.image?.aspectRatio,
     playButton: card.playButton ?? false,
+    durationMinutes: card.durationMinutes,
     tags: card.tags,
   }
+}
+
+/**
+ * Cards for the documents a `related-*` endpoint ranked (SahajCloud #523).
+ *
+ * Every poster is drawn 16:9: a meditation's is close to it, and a lecture's is YouTube's. The
+ * minutes badge is left out below one minute, because "0 min" says nothing.
+ */
+export function relatedCards(collection: EmbeddableCollection, cards: RelatedCard[]): CardItem[] {
+  return cards.flatMap(
+    (card) =>
+      contentIndexCard(card, {
+        href: documentHref(collection, card.id),
+        image: { url: card.thumbnailUrl, aspectRatio: 'video' },
+        playButton: true,
+        durationMinutes: card.durationMinutes >= 1 ? card.durationMinutes : undefined,
+      }) ?? [],
+  )
 }

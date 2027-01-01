@@ -1,38 +1,28 @@
 import { describe, it, expect } from 'vitest'
-import { contentIndexCard, lectureChoiceFacets, pageTagFacets, type PageTag } from './blocks'
-import { documentHref } from '@/lib/urls/document-routes'
+import {
+  contentIndexCard,
+  lectureChoiceFacets,
+  pageTagFacets,
+  relatedCards,
+  type PageTag,
+} from './blocks'
 
 describe('contentIndexCard', () => {
-  /** A card as `resolveList` builds one: the collection decides the link. */
-  const cardFor = (
-    doc: Parameters<typeof contentIndexCard>[0] & Record<string, unknown>,
-    collection: 'pages' | 'meditations' | 'lectures',
-    card: { playButton?: boolean; tags?: { id: string; label: string }[] } = {},
-  ) => contentIndexCard(doc, { href: documentHref(collection, doc), ...card })
-
-  it('routes pages by their nested path and meditations by id', () => {
-    expect(
-      cardFor({ id: 2, slug: 'guide', path: 'learn/guide', title: 'Guide' }, 'pages'),
-    ).toMatchObject({ href: '/learn/guide', playButton: false })
-
-    expect(cardFor({ id: 5, title: 'Med' }, 'meditations', { playButton: true })).toMatchObject({
-      href: '/meditations/5',
-      playButton: true,
+  it('keeps the link its caller supplies, with no play button unless asked for one', () => {
+    expect(contentIndexCard({ id: 2, title: 'Guide' }, { href: '/learn/guide' })).toMatchObject({
+      href: '/learn/guide',
+      playButton: false,
     })
+    expect(contentIndexCard({ id: 2, title: 'Guide' }, { href: null })).toBeNull()
   })
 
   it('drops a document with no title, which would render a link with no words', () => {
     // WCAG 2.1 SC 2.4.4: a link nothing can announce. `Meditations.title` is a virtual upstream
     // fallback that can be null, and `pages.title` is an editor's field.
-    expect(cardFor({ id: 5, title: null, label: 'morning-med-5' }, 'meditations')).toBeNull()
-    expect(cardFor({ id: 2, slug: 'x', path: 'x', title: '' }, 'pages')).toBeNull()
-  })
+    const untitled = { id: 5, title: null, label: 'morning-med-5' }
 
-  it('routes lectures by id (/lectures/:id)', () => {
-    expect(cardFor({ id: 7, title: 'Lecture' }, 'lectures')).toMatchObject({
-      href: '/lectures/7',
-      playButton: false,
-    })
+    expect(contentIndexCard(untitled, { href: '/meditations/5' })).toBeNull()
+    expect(contentIndexCard({ id: 2, title: '' }, { href: '/x' })).toBeNull()
   })
 
   it('draws the image its caller supplies, falling back to the title for its words', () => {
@@ -102,5 +92,73 @@ describe('lectureChoiceFacets', () => {
   it('omits the field entirely when no choice has a title', () => {
     expect(lectureChoiceFacets({ userChoices: [] })).toBeUndefined()
     expect(lectureChoiceFacets({ userChoices: [{ id: 99, title: null }] })).toBeUndefined()
+  })
+})
+
+describe('relatedCards for meditations', () => {
+  it('maps to grid cards linking to the full meditation route with a play button', () => {
+    const cards = relatedCards('meditations', [
+      {
+        id: 141,
+        title: 'Meditation for Vishuddhi',
+        durationMinutes: 19,
+        thumbnailUrl: 'https://imagedelivery.net/acct/abc/public',
+      },
+    ])
+
+    expect(cards).toEqual([
+      {
+        id: 141,
+        title: 'Meditation for Vishuddhi',
+        href: '/meditations/141',
+        thumbnailSrc: 'https://imagedelivery.net/acct/abc/public',
+        thumbnailAlt: 'Meditation for Vishuddhi',
+        aspectRatio: 'video',
+        playButton: true,
+        durationMinutes: 19,
+      },
+    ])
+  })
+
+  it('omits a sub-1-minute duration badge (no "0 min")', () => {
+    const [card] = relatedCards('meditations', [
+      { id: 1, title: 'T', durationMinutes: 0, thumbnailUrl: 'https://x/y/public' },
+    ])
+
+    expect(card.durationMinutes).toBeUndefined()
+  })
+})
+
+describe('relatedCards for lectures', () => {
+  it('maps to grid cards linking to the full lecture route', () => {
+    const cards = relatedCards('lectures', [
+      {
+        id: 150,
+        title: 'Truth Has to Be Experienced',
+        durationMinutes: 16,
+        thumbnailUrl: 'https://img.youtube.com/vi/abc/mqdefault.jpg',
+      },
+    ])
+
+    expect(cards).toEqual([
+      {
+        id: 150,
+        title: 'Truth Has to Be Experienced',
+        href: '/lectures/150',
+        thumbnailSrc: 'https://img.youtube.com/vi/abc/mqdefault.jpg',
+        thumbnailAlt: 'Truth Has to Be Experienced',
+        aspectRatio: 'video',
+        playButton: true,
+        durationMinutes: 16,
+      },
+    ])
+  })
+
+  it('omits the duration badge when the clip length is unknown (0)', () => {
+    const [card] = relatedCards('lectures', [
+      { id: 2, title: 'L', durationMinutes: 0, thumbnailUrl: 'https://img/y.jpg' },
+    ])
+
+    expect(card.durationMinutes).toBeUndefined()
   })
 })

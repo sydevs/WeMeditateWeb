@@ -111,13 +111,8 @@ export type EmbeddableCollection = (typeof EMBEDDABLE_COLLECTIONS)[number]
  * The embed route for a document: the one owner of the `/embed` suffix, which
  * the paste-ready snippet, `og:video` and `/oembed` all read.
  */
-export function documentEmbedHref(
-  collection: EmbeddableCollection,
-  value: RelationValue | null | undefined,
-): string | null {
-  const href = documentHref(collection, value)
-
-  return href && `${href}/embed`
+export function documentEmbedHref(collection: EmbeddableCollection, id: number | string): string {
+  return `/${collection}/${id}/embed`
 }
 
 /**

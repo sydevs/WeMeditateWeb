@@ -229,7 +229,8 @@ export const SONG_INDEX_POPULATE = {
   albums: { artist: true, artistUrl: true, artwork: true } satisfies AlbumsSelect<true> &
     SelectOf<AlbumFields>,
   'song-tags': { slug: true, title: true } satisfies SongTagsSelect<true> & SelectOf<SongTagFields>,
-  images: { url: true, filename: true } satisfies ImagesSelect<true>,
+  images: { url: true, filename: true } satisfies ImagesSelect<true> &
+    SelectOf<Pick<ImageFields, 'url'>>,
 }
 
 /** A choice's `url` is its icon. */

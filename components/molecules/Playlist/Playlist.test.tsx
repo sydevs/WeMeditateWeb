@@ -10,7 +10,7 @@ import { Music } from 'lucide-react'
 import { openTag } from '@/tests/_helpers/markup'
 
 // `tags[].id` is the SongTag slug, which is also the `MusicFilter.id` a pill reports — checked
-// against `contentIndexTrack` in lib/content/blocks.ts and `songMusicFilters` in
+// against `toTrack` in lib/content/records/song.ts and `songMusicFilters` in
 // components/organisms/RichText/blockConverters.tsx. The two facets interleave, so a filtered
 // row's position in the rendered list never matches its position here.
 const tracks: Track[] = [
@@ -248,7 +248,7 @@ describe('Playlist durations', () => {
   })
 
   it('prints no duration where a song states none', () => {
-    // `contentIndexTrack` hands over `0` where SahajCloud stores no duration.
+    // `toTrack` hands over `0` where SahajCloud stores no duration.
     const undated = tracks.map((track) => ({ ...track, duration: 0 }))
 
     expect(markup(undefined, 0, undated)).not.toContain('0:00')

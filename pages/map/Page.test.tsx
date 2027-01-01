@@ -16,11 +16,8 @@ vi.mock('vike-react/useData', () => ({ useData: () => pageData.current }))
 
 const { Page } = await import('./+Page')
 
-const atlas = {
+const atlas: AtlasSeoResponse = {
   type: 'region',
-  id: 5,
-  route: '/gb/london',
-  locale: 'en',
   title: 'London, United Kingdom',
   description: null,
   canonical: 'https://wemeditate.com/map/gb/london',
@@ -28,8 +25,8 @@ const atlas = {
   openGraph: {},
   jsonLd: '{}',
   breadcrumbs: [],
-  content: { name: 'London', subtitle: null, level: 'city', events: [], eventCount: 0 },
-} as unknown as AtlasSeoResponse
+  content: { name: 'London', subtitle: null, events: [], eventCount: 0 },
+}
 
 function render(data: Partial<MapPageData>) {
   pageData.current = {

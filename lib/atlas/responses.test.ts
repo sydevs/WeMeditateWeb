@@ -67,21 +67,28 @@ describe('atlasSeoSchema', () => {
     })
   })
 
-  it('fills every optional field of a class, keeping its title', () => {
-    const seo = parse({ ...REGION, type: 'event', content: { title: 'Saturday meditation' } })
+  it('fills every field of a class', () => {
+    const seo = parse({ ...REGION, type: 'event', content: {} })
 
     expect(seo).toMatchObject({
       type: 'event',
       content: {
-        title: 'Saturday meditation',
         languages: [],
-        schedule: { oneLine: '' },
-        address: null,
+        schedule: '',
+        address: '',
         onlineUrl: null,
         website: null,
         paragraphs: [],
         images: [],
       },
+    })
+  })
+
+  it("reads a class's schedule and address as their one line", () => {
+    const content = { schedule: { oneLine: 'Daily at 7 PM', days: [1] }, address: null }
+
+    expect(parse({ ...REGION, type: 'event', content })).toMatchObject({
+      content: { schedule: 'Daily at 7 PM', address: '' },
     })
   })
 
@@ -121,10 +128,10 @@ describe('atlasSeoSchema', () => {
   it('keeps every Open Graph tag but the one property it cannot read', () => {
     const seo = parse({
       ...REGION,
-      openGraph: { 'og:title': 'London', 'og:image': { url: 'https://img/og.jpg' }, 'og:ttl': 600 },
+      openGraph: { 'og:title': 'London', 'og:image': { url: 'https://img/og.jpg' } },
     })
 
-    expect(seo.openGraph).toEqual({ 'og:title': 'London', 'og:ttl': '600' })
+    expect(seo.openGraph).toEqual({ 'og:title': 'London' })
   })
 
   it('keeps every row a list can read when one of them cannot be', () => {

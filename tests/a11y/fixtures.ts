@@ -131,8 +131,8 @@ export const articlePage = contentPage(
  * page really carries, with its list resolved as `server/sahajcloud/content-index.ts`
  * hands it over.
  *
- * **Pre-mortem.** The track shape is `contentIndexTrack`'s in
- * `lib/content/blocks.ts`.
+ * **Pre-mortem.** The track shape is `toTrack`'s in
+ * `lib/content/records/song.ts`.
  */
 export const musicPage = contentPage('music-for-meditation', 'Music for Meditation', [
   block('content-index', {
@@ -164,8 +164,8 @@ export const meditation = {
  * The raw lecture both lecture routes carry, as a SahajCloud read returns one.
  *
  * **Pre-mortem.** Checked against `LECTURE_SELECT` in
- * `server/sahajcloud/` and `parseLectureMetadata` in
- * `lib/content/lecture-data.ts`.
+ * `server/sahajcloud/` and `toLectureData` in
+ * `lib/content/records/lecture.ts`.
  */
 export const lecture = {
   id: 42,

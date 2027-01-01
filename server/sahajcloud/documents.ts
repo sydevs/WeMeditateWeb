@@ -5,7 +5,9 @@
 
 import { createPayloadClient } from './payload-client'
 import { readStatus } from '@/lib/errors/error-type'
-import type { Config } from '@/types/payload/payload-types'
+import type { LectureFields } from '@/lib/content/records/lecture'
+import type { MeditationFields } from '@/lib/content/records/meditation'
+import type { PageFields } from '@/lib/content/records/page'
 import { LocalizedQueryOptions, withRetryUnlessPreview } from './query'
 import {
   IMAGE_POPULATE,
@@ -38,17 +40,12 @@ const COLLECTION_BY_ID_CONFIG = {
 
 type FindByIdCollection = keyof typeof COLLECTION_BY_ID_CONFIG
 
-/**
- * A document holding only the fields its `select` asked for, `id` included. Derived from both, so
- * reading a field the `select` leaves out is a compile error rather than `undefined` at runtime.
- */
-export type SelectedDocument<C extends FindByIdCollection> = Pick<
-  Config['collections'][C],
-  Extract<
-    keyof Config['collections'][C],
-    'id' | keyof (typeof COLLECTION_BY_ID_CONFIG)[C]['select']
-  >
->
+/** What a read of each collection answers, which its `select` is tied to. */
+interface DocumentFields {
+  pages: PageFields
+  meditations: MeditationFields
+  lectures: LectureFields
+}
 
 /**
  * The depth every single-document read asks for, and the one live preview's
@@ -116,7 +113,7 @@ export async function getDocumentById<C extends FindByIdCollection>(
     preview?: boolean
     previewToken?: string
   },
-): Promise<SelectedDocument<C> | null> {
+): Promise<DocumentFields[C] | null> {
   const config = COLLECTION_BY_ID_CONFIG[options.collection]
   const isPreview = options.preview === true
 
@@ -153,7 +150,7 @@ export async function getDocumentById<C extends FindByIdCollection>(
         throw error
       }
 
-      const result = found as SelectedDocument<C> | null
+      const result = found as DocumentFields[C] | null
 
       if (!result) return null
       // Public requests must never render a draft. A collection with no

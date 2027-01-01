@@ -41,8 +41,7 @@ describe('toTrack', () => {
   })
 
   it('labels a song tag from its SahajCloud title, falling back to the slug', () => {
-    // The label used to be title-cased from the slug, which only ever
-    // produced English. An untitled tag now shows its slug instead.
+    // Never title-cased from the slug, which would only ever be English.
     const track = toTrack({
       title: 'Raga',
       url: 'https://cdn/audio.mp3',

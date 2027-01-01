@@ -1,8 +1,8 @@
 /** Reads one lecture, and reports a clip that has nothing to play. */
 
-import { toLectureData } from '@/lib/content/records/lecture'
+import { toLectureData, type LectureFields } from '@/lib/content/records/lecture'
 import { warnOnce } from '@/server/error-utils'
-import { getDocumentById, type SelectedDocument } from './documents'
+import { getDocumentById } from './documents'
 import type { LocalizedQueryOptions } from './query'
 
 /**
@@ -27,7 +27,7 @@ export async function getLecture(
     preview?: boolean
     previewToken?: string
   },
-): Promise<SelectedDocument<'lectures'> | null> {
+): Promise<LectureFields | null> {
   const lecture = await getDocumentById({ collection: 'lectures', ...options })
 
   if (!lecture) return null

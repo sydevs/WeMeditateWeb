@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { defineConfig } from 'eslint/config'
 import globals from 'globals'
 import reactPlugin from '@eslint-react/eslint-plugin'
@@ -71,17 +70,6 @@ const WORKER_SENTRY = {
 }
 
 /**
- * Every record type SahajCloud generates, read off `Config`'s own list so a new collection is
- * covered the day `pnpm types:cms` brings it.
- */
-const RECORD_TYPES = ['collections', 'globals'].flatMap((list) => {
-  const source = readFileSync(new URL('types/payload/payload-types.ts', import.meta.url), 'utf8')
-  const [, body] = source.match(new RegExp(`^  ${list}: \\{\\n([^}]*)`, 'm'))
-
-  return [...body.matchAll(/: (\w+);/g)].map(([, name]) => name)
-})
-
-/**
  * One owner per package: a call site imports the owner, never what it wraps
  * (`docs/stack.md`). An owner is a file, or a directory as `dir/**`.
  * ⚠ `import()` is not read, so a lazy barrel still loads its own implementation.
@@ -99,8 +87,9 @@ const OWNED = [
     rule: 'imports',
     // A whole record claims fields its read never asked for, and each arrives `undefined`.
     entry: {
-      name: '@/types/payload/payload-types',
-      importNames: RECORD_TYPES,
+      group: ['@/types/payload/payload-types'],
+      // What is not a record: a block, a select, and the config that lists the locales.
+      allowImportNamePattern: '^Config$|(Block|Headings|Select)$',
       message:
         'Take the fields a read asks for from @/lib/content/records, never the whole record (lib/content/records/AGENTS.md).',
     },
@@ -269,6 +258,9 @@ const CLIENT_FILES = [
   'pages/**',
   '.storybook/**',
 ]
+
+/** The modules that load Zod, which a browser-loadable file names only as a type. */
+const SCHEMA_MODULES = ['lib/{atlas,content}/responses.ts', 'lib/readable-rows.ts']
 
 // A directory's block comes before a file's, so a file inside an owning
 // directory keeps both.
@@ -701,6 +693,26 @@ export default defineConfig([
     rules: tree(undefined, WORKER_SENTRY),
   },
   ...OWNER_BLOCKS,
+  {
+    // Its own rule id: the core rule's options are replaced per block, so this would be lost there.
+    files: CLIENT_FILES,
+    ignores: [...SERVER_SIDE_PAGES, ...UNSHIPPED, ...SCHEMA_MODULES],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['zod', 'zod/*', '**/responses', '**/readable-rows'],
+              allowTypeImports: true,
+              message:
+                'Zod must not reach the browser: use `import type` (docs/rules/zod-validation.md).',
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Storybook's own rules for a story file: a default export, a story that can be indexed, no
   // import from a renderer package the framework already re-exports.
   ...storybook.configs['flat/recommended'],

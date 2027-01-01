@@ -10,7 +10,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MeditationPlayer } from './MeditationPlayer'
 import type { AudioPlayerControls, AudioPlayerState } from '@/hooks/audio'
-import type { Track } from '@/lib/media/audio'
+import type { MeditationPlayerProps } from './MeditationPlayer'
 
 // Howler never plays under jsdom, so the core hook is replaced by a recorder
 // reporting a fixed position in a ten-minute track.
@@ -33,12 +33,9 @@ vi.mock('@/hooks/audio/useAudioPlayer', () => ({
   ],
 }))
 
-const track: Track = {
+const track: MeditationPlayerProps['track'] = {
   url: 'https://example.com/voice.mp3',
   title: 'Test Meditation',
-  credit: '',
-  creditURL: '',
-  thumbnailURL: '',
   duration: 600,
 }
 

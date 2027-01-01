@@ -15,7 +15,7 @@ import { isPopulated, type Relation } from '@/lib/content/payload-relationships'
 import { populatedImageUrl, type ImageFields } from './image'
 
 /** A subtitle track: a locale code and an external WebVTT URL. */
-export interface LectureSubtitleTrack {
+interface LectureSubtitleTrack {
   locale: string
   url: string
 }

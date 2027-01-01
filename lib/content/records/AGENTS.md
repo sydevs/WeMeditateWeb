@@ -32,9 +32,7 @@ Add `to<Type>Data` when two or more surfaces must answer the **same** question a
 blank title, the poster, the length, the frames. `toMeditationData` and `toLectureData` are two. A
 song becomes the player's own `Track`, so its converter is `toTrack`.
 
-A page has none. `PageTemplate` draws `page.title` as the `<h1>` and `pageSeo` takes
-`page.meta?.title || page.title`, and the editor's SEO override exists to differ from the heading,
-so there is no shared answer to hold.
+A page has none ([page.ts](page.ts) says why).
 
 - **Name it `to<Type>Data`**, never `resolve…` or `parse…`. It cannot fail, and it reads nothing.
   `resolve…` is for a function that looks up other documents, such as `resolveChoices`.

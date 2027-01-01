@@ -18,7 +18,7 @@ const SHARE_VARIANT = `${CF_BASE}/width=1024`
 /**
  * Fixtures mirror what a real read returns: an image relationship populated to the fields
  * `IMAGE_POPULATE` names (`server/sahajcloud/`) and spelled `…/<id>/public`, `knowledgePages` as
- * the `NavPage[]` `NAV_PAGE_SELECT` narrows (`types/sahajcloud.ts`), and `tags` from the
+ * the `NavPage[]` `NAV_PAGE_SELECT` narrows (`lib/content/records/page.ts`), and `tags` from the
  * `Page['tags']` enum `PAGE_SELECT` requests.
  */
 /** A populated upload, narrowed to the fields `IMAGE_POPULATE` returns. */

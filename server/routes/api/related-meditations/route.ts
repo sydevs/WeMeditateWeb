@@ -13,7 +13,7 @@ import type { Hono } from 'hono'
 import { getRelatedMeditations, type SahajCloudEnv } from '@/server/sahajcloud'
 import { idSchema } from '@/server/validation'
 import { parseLocale } from '@/lib/i18n/locales'
-import { relatedCards } from '@/lib/content/related-content'
+import { relatedCards } from '@/lib/content/blocks'
 import { relatedAnswer } from '@/server/routes/api/_related'
 
 export function registerRelatedMeditations(app: Hono<SahajCloudEnv>): void {
@@ -26,13 +26,8 @@ export function registerRelatedMeditations(app: Hono<SahajCloudEnv>): void {
       return c.json({ items: [] }, 400)
     }
 
-    // Related content never 500s. Degrade to an empty section on any failure.
-    try {
-      const cards = await getRelatedMeditations({ id, locale: parseLocale(c.req.query('locale')) })
+    const cards = await getRelatedMeditations({ id, locale: parseLocale(c.req.query('locale')) })
 
-      return relatedAnswer(cards && relatedCards('meditations', cards))
-    } catch {
-      return relatedAnswer(null)
-    }
+    return relatedAnswer(cards && relatedCards('meditations', cards))
   })
 }

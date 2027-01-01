@@ -139,9 +139,6 @@ export const SITEMAP_URL_CAP = 45_000
  */
 export async function getAtlasSitemapUrls(origin: string): Promise<SitemapUrl[]> {
   const read = async () => {
-    // A 200 whose shape drifted reads exactly like a client that owns no subtree, so an answer
-    // carrying no `urls` array is a failure rather than an empty atlas half — `sahajCloudFetchList`
-    // holds that, and drops and reports a single unrenderable row.
     const rows = await sahajCloudFetchList(
       '/api/atlas/sitemap',
       'getAtlasSitemapUrls',

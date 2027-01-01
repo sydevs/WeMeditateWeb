@@ -1,7 +1,6 @@
 /**
- * What a Meditation record means, the twin of
- * [lecture.ts](lecture.ts): every rule about what a meditation record *means* is
- * answered here, and the page, the player, the `<head>` and `/oembed` read the answer.
+ * What a Meditation record means, the twin of [lecture.ts](lecture.ts). The page, the player, the
+ * `<head>` and `/oembed` read the answer.
  *
  * It runs on the server and in the browser under live preview, so it stays free of server-only
  * dependencies. The "untitled" wording is not here: it is a translation, and only a caller holds
@@ -78,8 +77,7 @@ function playerFrames(keyframes: Keyframe[]): MeditationFrame[] {
     if (!url) {
       return []
     }
-    // The query string carries a signature, so the extension is read off the path alone.
-    const isVideo = mimeType?.startsWith('video/') || url.split('?')[0].endsWith('.m3u8')
+    const isVideo = mimeType?.startsWith('video/')
 
     return [
       {
@@ -95,8 +93,11 @@ function playerFrames(keyframes: Keyframe[]): MeditationFrame[] {
   })
 }
 
-/** The fields {@link toMeditationData} reads, which `MEDITATION_SELECT` must name. */
-export type MeditationFields = Pick<Meditation, 'id' | 'title' | 'url' | 'duration' | 'frames'> & {
+/** The fields {@link toMeditationData} and the route's redirect read, which `MEDITATION_SELECT` must name. */
+export type MeditationFields = Pick<
+  Meditation,
+  'id' | 'locale' | 'title' | 'url' | 'duration' | 'frames'
+> & {
   thumbnail?: Relation<ImageFields>
 }
 

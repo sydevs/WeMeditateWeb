@@ -122,9 +122,6 @@ describe('atlasSeo', () => {
     // and its canonical is locale-free all the same.
     const root = regionSeo({
       type: 'root',
-      id: null,
-      route: '/',
-      locale: 'fr',
       title: 'Trouvez un cours de méditation',
       description: 'Des cours gratuits, partout dans le monde.',
       canonical: `${ORIGIN}/map`,
