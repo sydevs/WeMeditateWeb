@@ -17,12 +17,14 @@ import type { LocalizedQueryOptions } from './query'
  *
  * @param options.id - The lecture document ID
  * @param options.locale - The locale to retrieve the lecture in
+ * @param options.fallbackLocale - `false` leaves a `title` nobody wrote in `locale` empty
  * @param options.preview - If true, fetch draft data
  * @returns The lecture document, or null if not found
  */
 export async function getLecture(
   options: LocalizedQueryOptions & {
     id: string
+    fallbackLocale?: false
     preview?: boolean
     previewToken?: string
   },
@@ -38,9 +40,6 @@ export async function getLecture(
   // template degrades to an error state, and the gap is reported (server/AGENTS.md) so it stays
   // visible.
   if (!options.preview && resolved.type === 'clip' && !resolved.hlsUrl) {
-    console.warn(
-      `[getLecture] clip ${resolved.id} has no resolvable HLS source (unpopulated or unsynced parent lecture)`,
-    )
     // The gap stands until an editor fixes the parent, and this runs per
     // render. The locale is the first render's in this isolate, not the only one.
     warnOnce(String(resolved.id), 'Lecture clip has an unresolved parent (no HLS source)', {

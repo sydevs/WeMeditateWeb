@@ -21,6 +21,23 @@ refuses an `@/server/*` import anywhere a browser can load; only `pages/**/+data
 `+onBeforeRender.ts` and the `_` loaders they call may reach in. The SahajCloud read rules are in
 [sahajcloud/AGENTS.md](sahajcloud/AGENTS.md).
 
+## An address with no translation redirects
+
+A locale prefix the site offers is not a promise the document exists in that language, so each
+content route picks the language to send the visitor to in its `+data.ts`, and `redirectToLocale`
+([locale-redirect.ts](locale-redirect.ts)) owns the rest.
+
+- **A page** goes to English where English is published.
+- **A meditation** goes to its recording's language, or to English where the site does not offer it.
+- **A lecture** has no language, only a localized `title`: one nobody wrote goes to English.
+
+The embed routes never redirect, and keep Payload's fallback: they are framed on other sites.
+
+One chain stays by design: an old address's 301 to `/it/<slug>` from the redirect list, then the
+302 to `/<slug>`. Collapsing it would cache a language choice that must change with the
+translation. The two that stay for want of a read are in the `shortcut:` comment in
+`pages/[slug]/+data.ts`.
+
 ## The one write: a public submission, proxied same-origin
 
 Every contact and subscribe form posts to `POST /api/submissions`

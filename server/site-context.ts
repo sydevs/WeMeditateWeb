@@ -68,9 +68,6 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
       .then((translations) => {
         if (!isEmpty(translations)) return translations
 
-        console.warn(
-          `[loadTranslations] "${locale}" returned no strings; using the declared English`,
-        )
         warnOnce(locale, 'Translations global is empty; rendering the declared English', {
           source: 'loadTranslations',
           extra: { locale },
@@ -79,10 +76,10 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
         return EN_TRANSLATIONS
       })
       .catch((error: unknown) => {
-        console.warn(`[loadTranslations] read failed for "${locale}":`, error)
         warnOnce(locale, 'Translations read failed; rendering the declared English', {
           source: 'loadTranslations',
           extra: { locale },
+          error,
         })
 
         return EN_TRANSLATIONS
@@ -93,9 +90,9 @@ export function loadTranslations(pageContext: PageContextServer): Promise<WebTra
 
 /**
  * Loads the site config and the locale's UI strings, once per request. Throws Vike's 404 where the
- * URL carries a locale the site does not offer; `getWebConfig` normalises an unconfigured
- * `availableLocales` to `['en']`, so English always resolves. A failed config read propagates —
- * without it there is no navigation and no home page, so the error page is the honest answer.
+ * URL carries a locale the site does not offer; `getWebConfig` always offers English, so English
+ * always resolves. A failed config read propagates — without it there is no navigation and no home
+ * page, so the error page is the honest answer.
  *
  * `everyLocale` lifts the 404 for a route that answers in every locale SahajCloud defines, offered
  * here or not: the atlas, whose other language pages SahajCloud links to `/{locale}/map`

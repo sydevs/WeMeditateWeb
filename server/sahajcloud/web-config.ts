@@ -3,7 +3,7 @@
 import { createPayloadClient } from './payload-client'
 import { warnOnce } from '@/server/error-utils'
 import type { Locale, NavPage, WebConfig } from '@/types/sahajcloud'
-import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales'
+import { offeredLocales } from '@/lib/i18n/locales'
 import { withRetryUnlessPreview } from './query'
 import { WEB_CONFIG_POPULATE, WEB_CONFIG_SELECT } from './selects'
 
@@ -78,13 +78,9 @@ export async function getWebConfig(options: { locale?: Locale } = {}): Promise<W
     // Report the data gap to Sentry without breaking the page. A published
     // page populates. An unpublished one returns as a bare id.
     if (unresolved.length > 0) {
-      console.warn(
-        `[getWebConfig] ${unresolved.length} unpublished/unresolved page reference(s): ${unresolved.join(', ')}`,
-      )
-
       // ⚠ This is the one warning in the repo that fires on healthy traffic:
       // a standing gap would bill a Sentry event per page view, so `warnOnce`
-      // bounds the volume and `console.warn` above keeps every occurrence.
+      // reports one and logs every occurrence.
       // The locale is the render that first saw the gap, not the only one hit.
       warnOnce(unresolved.join(','), 'WebConfig references unpublished or unresolved pages', {
         source: 'getWebConfig',
@@ -92,14 +88,9 @@ export async function getWebConfig(options: { locale?: Locale } = {}): Promise<W
       })
     }
 
-    // An unconfigured global offers English only. Never return an empty
-    // set: `loadSiteContext` 404s any locale outside it, so an empty
-    // array would 404 the whole site, English included.
-    const availableLocales = (config.availableLocales ?? []).filter(isLocale)
-
     return {
       ...config,
-      availableLocales: availableLocales.length > 0 ? availableLocales : [DEFAULT_LOCALE],
+      availableLocales: offeredLocales(config.availableLocales),
       // A bare id is an unpublished home page, logged above. Passed through it
       // would render `/` blank with a 200; `null` lets the route 404.
       homePage: typeof config.homePage === 'object' ? config.homePage : null,

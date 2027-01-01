@@ -141,8 +141,9 @@ These apply whether or not the matching rule or skill is loaded.
   `absoluteHref`**, not an origin glued onto `localeHref`. A **scheme** is part of that spelling:
   any URL the site did not author itself passes one of the `isSafe*` gates there before it reaches
   an `href` or `window.location` — they are what stops a configured `javascript:` value running in
-  our origin. Each gate's header says which destination it serves. **The `Link` atom
-  applies the `href` gate itself**, so a call site adds nothing, and
+  our origin. One that reaches a CSS `url("…")` passes `cssUrl` instead. Each gate's
+  header says which destination it serves. **The `Link` atom applies the `href` gate itself**, so a
+  call site adds nothing, and
   `tests/guards/bare-anchors.test.ts` keeps every `<a>` inside the atom, its allowlist the whole
   exception list.
 
@@ -188,7 +189,8 @@ These apply whether or not the matching rule or skill is loaded.
   the newest published one.** Its semantics are the producer's rather than a standard's: it merges
   a `postMessage` SahajCloud mints, and a caret would let a fresh resolve carry the transport
   ahead of the CMS (#222 did; #248 restored the pin). Move it when SahajCloud moves, in one bump
-  with the rest of the `@payloadcms/*` family, and **move `.node-version` too where the new
+  with the rest of the `@payloadcms/*` family and `qs-esm`, which must stay the copy the SDK
+  resolves, and **move `.node-version` too where the new
   `engines` floor demands it**. `tests/guards/payload-pins.test.ts` holds the pin and the family,
   never which version, and SahajAtlasWeb's `docs/rules/data-layer.md` states the same rule for the
   other consumer.

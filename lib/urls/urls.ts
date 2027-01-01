@@ -84,6 +84,28 @@ export function isSafeHttpUrl(url: string): boolean {
 }
 
 /**
+ * The URL to put inside a CSS `url("…")`, or `null` for one that may not go there.
+ *
+ * ⚠ **A `"` closes that string and a `\` escapes the quote that would close it**, and React
+ * escapes a `style` value for HTML only, so the HTML parser hands both back to the CSS parser as
+ * themselves. `new URL` leaves a `"` in the authority and a `\` in the query and fragment, so the
+ * check reads the serialised string rather than the input. SahajCloud leaves an upload's extension
+ * unsanitised, so either really can reach an upload's `url`.
+ *
+ * It takes an absolute URL, as {@link isSafeHttpUrl} does: percent-encoding a site path that may
+ * already be encoded is how `%20` becomes `%2520`.
+ */
+export function cssUrl(url: string): string | null {
+  if (!isSafeHttpUrl(url)) {
+    return null
+  }
+
+  const href = new URL(url).href
+
+  return href.includes('"') || href.includes('\\') ? null : href
+}
+
+/**
  * True if the URL is safe to navigate the browser to: an http(s) URL, or a root-relative path on
  * this site — wider than {@link isSafeHttpUrl} by exactly the editor's most likely case, since
  * `new URL` alone cannot parse `/thank-you`.
@@ -244,6 +266,25 @@ export function localePath(locale: Locale, path: string): string {
  */
 export function localeUrl(origin: string, locale: Locale, path: string): string {
   return encodeUrl(`${origin}${localePath(locale, path)}`)
+}
+
+/**
+ * `href` with its path swapped for `path` in `locale`, for a redirect: the query string and the
+ * hash ride along, so a `?utm_source` survives the hop, and live preview's credential too. `path`
+ * arrives as Vike's `urlPathname` has it: `/index` for the front page, and decoded, which a
+ * `Location` header cannot carry, so the platform `URL` encodes it.
+ *
+ * ⚠ Always a path, never an absolute URL: Vike's client router makes a full page load of a target
+ * that does not start `/`. Nor does it ever start `//`, which would name a host.
+ */
+export function localeRedirectUrl(href: string, locale: Locale, path: string): string {
+  // The base only lets the bare path Vike's client router sends parse. Its host never reaches the
+  // answer.
+  const url = new URL(href, 'http://localhost')
+
+  url.pathname = localePath(locale, normalizeContentPath(path))
+
+  return `${url.pathname.replace(/^\/{2,}/, '/')}${url.search}${url.hash}`
 }
 
 /**

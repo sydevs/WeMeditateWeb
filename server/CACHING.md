@@ -46,8 +46,14 @@ section, with nothing in the output to say so. [sahajcloud/atlas.ts](sahajcloud/
 [routes/sitemap.xml/route.ts](routes/sitemap.xml/route.ts) call `withRetry` directly for that reason, and their
 tests pin the call.
 
-`content-index.ts` needs no wrapper. `fetchContentIndexDocs` degrades to `[]` and reports to
-Sentry, so nothing throws past it.
+## Page HTML is not cached, so a render may be per visitor
+
+This Worker stamps `Cache-Control` on its own JSON answers and root files alone
+([cache-headers.ts](cache-headers.ts)); a rendered page carries none, so every request renders.
+
+⚠ **Revisit `resolveContentIndexBlocks` ([sahajcloud/content-index.ts](sahajcloud/content-index.ts)) before caching
+HTML.** It reads the visitor's time zone, so a cached page would serve one visitor's time of day to
+the next.
 
 ## The KV layer that used to sit here
 

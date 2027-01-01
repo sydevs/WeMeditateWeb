@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   absoluteHref,
+  cssUrl,
   encodeUrl,
   isSafeHttpUrl,
   isSafeLinkHref,
@@ -8,6 +9,7 @@ import {
   isSitePath,
   localeFromPath,
   localePath,
+  localeRedirectUrl,
   localeUrl,
   normalizeContentPath,
   localeHref,
@@ -123,6 +125,37 @@ describe('localeUrl', () => {
   it('renders the home page as a bare prefix, which the router resolves', () => {
     expect(localeUrl(ORIGIN, 'en', '/')).toBe('https://wemeditate.com/')
     expect(localeUrl(ORIGIN, 'fr', '/')).toBe('https://wemeditate.com/fr')
+  })
+})
+
+describe('localeRedirectUrl', () => {
+  it('spells the path in the locale and keeps the whole query string', () => {
+    expect(localeRedirectUrl(`${ORIGIN}/about?utm_source=x&a=b`, 'it', '/about')).toBe(
+      '/it/about?utm_source=x&a=b',
+    )
+    expect(localeRedirectUrl(`${ORIGIN}/it/about?a=b`, 'en', '/about')).toBe('/about?a=b')
+  })
+
+  it('encodes a native-letter path for a Location header, and leaves the query and hash alone', () => {
+    // `urlPathname` arrives decoded, and a raw Cyrillic path makes `Headers` throw.
+    const target = localeRedirectUrl(`${ORIGIN}/bg/x?a=%D1%81&b=1#top`, 'en', '/софия/a b')
+
+    expect(target).toBe('/%D1%81%D0%BE%D1%84%D0%B8%D1%8F/a%20b?a=%D1%81&b=1#top')
+    expect(() => new Headers({ location: target })).not.toThrow()
+  })
+
+  it('reads an href with no origin too, as Vike’s client router has it', () => {
+    expect(localeRedirectUrl('/en/about?a=b#c', 'en', '/about')).toBe('/about?a=b#c')
+    expect(localeRedirectUrl('/about?a=b', 'fr', '/about')).toBe('/fr/about?a=b')
+  })
+
+  it('sends the front page to `/`, not to the `/index` only the router spells', () => {
+    expect(localeRedirectUrl(`${ORIGIN}/index?a=b`, 'en', '/index')).toBe('/?a=b')
+    expect(localeRedirectUrl(`${ORIGIN}/index`, 'fr', '/index')).toBe('/fr')
+  })
+
+  it.each(['//evil.com/x', '/\\evil.com/x'])('never names a host, asked for %s', (path) => {
+    expect(localeRedirectUrl(`${ORIGIN}/en${path}?a=1`, 'en', path)).toBe('/evil.com/x?a=1')
   })
 })
 
@@ -248,6 +281,43 @@ describe('isSafeHttpUrl', () => {
   it('refuses what does not parse', () => {
     expect(isSafeHttpUrl('not a url')).toBe(false)
     expect(isSafeHttpUrl('')).toBe(false)
+  })
+})
+
+describe('cssUrl', () => {
+  it('returns the serialised URL for an http(s) upload', () => {
+    expect(cssUrl('https://assets.sydevelopers.com/mood.svg')).toBe(
+      'https://assets.sydevelopers.com/mood.svg',
+    )
+  })
+
+  it('refuses a scheme that is not http(s), a site path, and what does not parse', () => {
+    expect(cssUrl('javascript:alert(1)')).toBeNull()
+    expect(cssUrl('data:image/svg+xml,<svg/>')).toBeNull()
+    expect(cssUrl('/uploads/mood.svg')).toBeNull()
+    expect(cssUrl('')).toBeNull()
+  })
+
+  it('refuses a quote the authority keeps, which would close the CSS string', () => {
+    // `"`, `)` and `;` are not forbidden domain code points, so this host
+    // round-trips through `new URL` intact: inside `url("…")` the quote closes
+    // the string, the paren closes the function, and `;` opens a declaration.
+    expect(cssUrl('https://h");x')).toBeNull()
+  })
+
+  it('refuses a backslash the query or fragment keeps, which escapes the closing quote', () => {
+    expect(cssUrl('https://assets.sydevelopers.com/mood.svg?v=\\')).toBeNull()
+    expect(cssUrl('https://assets.sydevelopers.com/mood.svg#\\')).toBeNull()
+    // The path converts one to a slash, so that spelling still draws.
+    expect(cssUrl('https://assets.sydevelopers.com/a\\b.svg')).toBe(
+      'https://assets.sydevelopers.com/a/b.svg',
+    )
+  })
+
+  it('keeps a quote the path encodes, so a legitimate filename still draws', () => {
+    expect(cssUrl('https://assets.sydevelopers.com/a"b.svg')).toBe(
+      'https://assets.sydevelopers.com/a%22b.svg',
+    )
   })
 })
 

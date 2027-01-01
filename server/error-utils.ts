@@ -155,25 +155,35 @@ const reportedWarnings = new Map<string, Set<string>>()
 const MAX_REPORTED_WARNINGS = 128
 
 /**
- * Sends a Sentry warning once per isolate for each distinct `signature` of
- * one source's `message`.
+ * Logs a gap on every occurrence, and sends a Sentry warning once per isolate for each distinct
+ * `signature` of one source's `message`.
  *
- * For a gap met on every render that stands until someone fixes it: a bare
- * `captureMessage` there bills one event per page view (server/AGENTS.md).
- * It bounds the volume, never the level — so log every occurrence yourself.
- * `source` names the reader, and a signature comes from a small set (an id,
- * an origin, a locale), never from the visitor's URL.
+ * For a gap met on every render that stands until someone fixes it: a bare `captureMessage` there
+ * bills one event per page view (server/AGENTS.md). The log sits above the bound rather than
+ * beside it, so no caller can lower the level while lowering the volume. `source` names the
+ * reader, and a signature comes from a small set (an id, an origin, a locale), never from the
+ * visitor's URL. An occurrence's own detail belongs in `extra`: `message` is the Sentry group key.
+ * An `error` is logged whole, for its stack, and reported as its message.
  */
 export function warnOnce(
   signature: string,
   message: string,
-  context: { source: string; tags?: Record<string, string>; extra?: Record<string, unknown> },
+  context: {
+    source: string
+    tags?: Record<string, string>
+    extra?: Record<string, unknown>
+    error?: unknown
+  },
 ): void {
-  let reported = reportedWarnings.get(context.source)
+  const { source, tags, extra, error } = context
+
+  console.warn(`[${source}] ${message}`, extra ?? {}, ...(error === undefined ? [] : [error]))
+
+  let reported = reportedWarnings.get(source)
 
   if (!reported) {
     reported = new Set()
-    reportedWarnings.set(context.source, reported)
+    reportedWarnings.set(source, reported)
   }
 
   const key = JSON.stringify([message, signature])
@@ -185,8 +195,8 @@ export function warnOnce(
   reported.add(key)
   Sentry.captureMessage(message, {
     level: 'warning',
-    tags: { ...context.tags, source: context.source },
-    extra: context.extra,
+    tags: { ...tags, source },
+    extra: error === undefined ? extra : { ...extra, error: errorText(error) },
   })
 }
 
@@ -208,11 +218,12 @@ export interface Degradation<F> {
    * visitor's route: each kind of failure is then one event for the source.
    */
   key?: string
-  /** What the log line names, where that is not `key`. */
-  subject?: string
   /** What the caller renders without the data. */
   fallback: F
-  /** Context for the event. Only the first call per key reaches Sentry. */
+  /**
+   * Context for the event, and what names the failure in every log line — so a read keyed on
+   * nothing still says which route or slug failed. Only the first call per key reaches Sentry.
+   */
   extra?: Record<string, unknown>
 }
 
@@ -221,7 +232,7 @@ export interface Degradation<F> {
  *
  * Background music, related content, the atlas body, a sitemap half: none may
  * fail what it decorates, and each failure must stay visible. Every failure is
- * logged, and reported through {@link warnOnce}, because these reads run per
+ * logged and reported through {@link warnOnce}, because these reads run per
  * render and nothing caches them.
  *
  * Hand it the read already in `withRetry` with `reportFailure: false`: the
@@ -234,15 +245,15 @@ export async function degrade<T, F>(
   try {
     return await read()
   } catch (error) {
-    const { source, message, key = '', subject = key, extra } = degradation
+    const { source, message, key = '', extra } = degradation
     const errorType = detectErrorType(error)
     const status = readStatus(error) ?? null
 
-    console.warn(subject ? `${message} (${subject}):` : `${message}:`, error)
     warnOnce(`${key} ${errorType} ${status}`, message, {
       source,
       tags: { error_type: errorType },
-      extra: { ...extra, status, error: errorText(error) },
+      extra: { ...extra, status },
+      error,
     })
 
     return degradation.fallback
