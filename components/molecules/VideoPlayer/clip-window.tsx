@@ -13,13 +13,8 @@ import { useTranslator } from '@videojs/react/i18n'
 import { seekText } from '@videojs/react/i18n/text/slider'
 import { currentText, durationText } from '@videojs/react/i18n/text/time'
 import { usePlayer } from '@videojs/react/video'
-import {
-  bufferedPercent,
-  formatClock,
-  percentSeek,
-  secondsToIsoDuration,
-  type ClipWindow,
-} from './clip'
+import { formatDuration } from '@/lib/media/duration'
+import { bufferedPercent, percentSeek, secondsToIsoDuration, type ClipWindow } from './clip'
 
 /**
  * The control-bar row the packaged skin lays its three time controls out in, and the attribute
@@ -83,7 +78,7 @@ function ClipTime({ type, window }: ClipTimeProps & { type: keyof typeof TIME_RE
       dateTime={secondsToIsoDuration(seconds)}
       {...CLIP_CONTROL}
     >
-      {formatClock(seconds, length)}
+      {formatDuration(seconds, length)}
     </time>
   )
 }

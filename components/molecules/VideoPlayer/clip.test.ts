@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
   bufferedPercent,
-  formatClock,
   holdInWindow,
   percentSeek,
   replayFrom,
@@ -40,35 +39,6 @@ describe('resolveClipWindow', () => {
 
   it('ignores a stop on a video with no start', () => {
     expect(resolveClipWindow(null, 30)).toEqual({ start: 0, end: 30 })
-  })
-})
-
-describe('formatClock', () => {
-  it.each([
-    [0, 0, '0:00'],
-    [5, 0, '0:05'],
-    [90, 0, '1:30'],
-    [3599, 0, '59:59'],
-    [3661, 0, '1:01:01'],
-  ])('formats %i seconds as %s', (seconds, guide, expected) => {
-    expect(formatClock(seconds, guide)).toBe(expected)
-  })
-
-  // The guide is the window's own duration, so a short position inside a long window still
-  // carries the hour field and the control row does not reflow when the hour digit arrives.
-  it('shows the hour field when the guide passes an hour', () => {
-    expect(formatClock(35, 3600)).toBe('0:00:35')
-    expect(formatClock(35, 3599)).toBe('0:35')
-  })
-
-  // `length` is 0 until the media reports a duration, and `currentTime` can read NaN while the
-  // engine is attaching. Neither may put `NaN:aN` in the control bar.
-  it.each([
-    [-1, '0:00'],
-    [Number.NaN, '0:00'],
-    [Number.POSITIVE_INFINITY, '0:00'],
-  ])('answers 0:00 for %s', (seconds, expected) => {
-    expect(formatClock(seconds)).toBe(expected)
   })
 })
 
