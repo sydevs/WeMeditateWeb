@@ -112,8 +112,9 @@ read that sends `all`, and its doc owns why that is a second read, not a replace
 one locale rather than localizing its fields, so `?locale=fr&where[id][in]=…` answers
 `totalDocs: 0` and a list of meditations renders empty on a 200 page in every non-English locale.
 `locale=all` is exempt from that filter, so it is the only spelling that finds every row;
-`locale=en` finds only the English ones. `getMeditationsByIds` in [meditations.ts](meditations.ts) is
-the reader, and it selects only unlocalized fields, so nothing it reads comes back as a map.
+`locale=en` finds only the English ones, so **every read that must see a meditation in any language
+sends `all`** — `getMeditationsByIds` in [meditations.ts](meditations.ts) is the worked example. Each
+selects only unlocalized fields, so nothing comes back as a map.
 
 To ask whether one localized field is written in the requested locale, do not read twice: pass
 `fallbackLocale: false` to `getDocumentById` / `getLecture`. Only for a route that redirects on the

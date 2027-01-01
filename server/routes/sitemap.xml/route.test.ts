@@ -127,7 +127,7 @@ describe('/sitemap.xml', () => {
         { id: 1, slug: 'about', path: 'about', updatedAt: '2026-08-01T00:00:00.000Z' },
         { id: 4, slug: 'kundalini', path: 'subtle-system/kundalini' },
       ],
-      meditations: [{ id: 142, updatedAt: '2026-08-02T00:00:00.000Z' }],
+      meditations: [{ id: 142, locale: 'en', updatedAt: '2026-08-02T00:00:00.000Z' }],
       lectures: [{ id: 163, updatedAt: null }],
     })
 
@@ -282,7 +282,7 @@ describe('/sitemap.xml', () => {
       // neither has a per-document translation claim to make.
       stubConfig({ availableLocales: ['en', 'fr'] })
       stubCollections({
-        meditations: [{ id: 142, updatedAt: null }],
+        meditations: [{ id: 142, locale: 'en', updatedAt: null }],
         lectures: [{ id: 163, updatedAt: null }],
       })
 
@@ -313,6 +313,60 @@ describe('/sitemap.xml', () => {
       const xml = await (await get('/sitemap.xml')).text()
 
       expect(xml).toContain('<url><loc>https://wemeditate.com/</loc></url>')
+    })
+  })
+
+  describe("a meditation's language", () => {
+    // A meditation is recorded in one language rather than translated, so its row must name the
+    // address that language answers 200 at. Listing the bare English one for a French recording
+    // hands a crawler a 302, and listing `/it/…` for a language the site does not offer hands it
+    // a 404 (`server/site-context.ts`).
+    it("lists a recording in an offered language at that language's address", async () => {
+      stubConfig({ availableLocales: ['en', 'fr'] })
+      stubCollections({ meditations: [{ id: 142, locale: 'fr', updatedAt: null }] })
+
+      const xml = await (await get('/sitemap.xml')).text()
+
+      expect(xml).toContain('<url><loc>https://wemeditate.com/fr/meditations/142</loc></url>')
+      expect(xml).not.toContain('<loc>https://wemeditate.com/meditations/142</loc>')
+    })
+
+    it('lists a recording in a language the site does not offer at its English address', async () => {
+      stubConfig({ availableLocales: ['en', 'fr'] })
+      stubCollections({ meditations: [{ id: 142, locale: 'it', updatedAt: null }] })
+
+      const xml = await (await get('/sitemap.xml')).text()
+
+      expect(xml).toContain('<url><loc>https://wemeditate.com/meditations/142</loc></url>')
+      expect(xml).not.toContain('/it/meditations/142')
+    })
+
+    it('reads the collection at locale=all, the one spelling that finds every row', async () => {
+      // `filterMeditationsByLocale` narrows every other `find` on the collection to the requested
+      // language, so `locale: 'en'` answers with the English recordings alone.
+      stubCollections({ meditations: [{ id: 142, locale: 'en', updatedAt: null }] })
+
+      await (await get('/sitemap.xml')).text()
+
+      const reads = find.mock.calls.filter(([args]) => args.collection === 'meditations')
+
+      expect(reads).toHaveLength(1)
+      expect(reads[0][0]).toMatchObject({ locale: 'all' })
+      expect(reads[0][0].select).toMatchObject({ locale: true })
+      // The row's language rides on the list read: no meditation adds a second one.
+      expect(find).toHaveBeenCalledTimes(3)
+    })
+
+    it('lists a recording in an unoffered language in English when the config read fails', async () => {
+      // `getSiteAnnotation` degrades to English-only, so a French recording is listed bare and
+      // the live route then 302s it. A partial sitemap beats a 500, and the next read fixes it.
+      findGlobal.mockRejectedValue(new Error('SahajCloud unavailable'))
+      stubCollections({ meditations: [{ id: 142, locale: 'fr', updatedAt: null }] })
+
+      const xml = await (await get('/sitemap.xml')).text()
+
+      expect(xml).toContain('<url><loc>https://wemeditate.com/meditations/142</loc></url>')
+      expect(xml).not.toContain('/fr/meditations/142')
     })
   })
 
@@ -435,7 +489,7 @@ describe('/sitemap.xml', () => {
 
   describe('the content walk', () => {
     /** A `find` answering `pages[n]` for page n + 1 of one collection, and nothing for the rest. */
-    function stubPages(collection: string, pages: { id: number }[][]) {
+    function stubPages(collection: string, pages: { id: number; locale?: string }[][]) {
       find.mockImplementation(async (args: { collection: string; page?: number }) => {
         const index = (args.page ?? 1) - 1
 
@@ -465,7 +519,7 @@ describe('/sitemap.xml', () => {
     it('stops at its ceiling and reports the truncation rather than hiding it', async () => {
       stubPages(
         'meditations',
-        Array.from({ length: 5 }, (_, index) => [{ id: index + 1 }]),
+        Array.from({ length: 5 }, (_, index) => [{ id: index + 1, locale: 'en' }]),
       )
 
       const xml = await (await get('/sitemap.xml')).text()
