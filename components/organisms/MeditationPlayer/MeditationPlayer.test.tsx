@@ -62,6 +62,13 @@ describe('MeditationPlayer frame variant', () => {
     expect(html).not.toContain('/public')
   })
 
+  it("draws the design's gradient, and no broken picture, for a meditation with no frames", () => {
+    const html = renderToStaticMarkup(<MeditationPlayer frames={[]} track={track} />)
+
+    expect(html).toContain('bg-radial from-light-green to-teal')
+    expect(html).not.toContain('fetchPriority="high"')
+  })
+
   // The video branch is an HLS or MP4 source, not an image.
   it('leaves a video frame and its MP4 fallback untouched', () => {
     const html = renderToStaticMarkup(

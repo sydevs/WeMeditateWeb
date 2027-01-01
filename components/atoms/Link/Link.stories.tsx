@@ -25,12 +25,17 @@ export const External: Story = {
   },
 }
 
-/** A call to action that navigates, drawn as a Button: the error page's way back home. */
+/** A page's main action when it leads to another page. */
 export const AsButton: Story = {
-  args: { href: '/', variant: 'flat', children: 'Back to Home' },
+  args: { color: 'primary', size: 'lg', variant: 'floating', children: 'Find a class' },
 }
 
-const colors = ['primary', 'secondary', 'neutral'] as const
+/** The quieter action beside it, and the error page's way back home. */
+export const Quiet: Story = {
+  args: { color: 'primary', variant: 'link', children: 'Explore other meditations' },
+}
+
+const colors = ['primary', 'coral', 'neutral'] as const
 const variants = ['solid', 'flat', 'bordered', 'floating', 'ghost', 'link'] as const
 // A link left without a `variant` reads as text, which the sheet draws as its own column.
 const looks = ['text', ...variants] as const

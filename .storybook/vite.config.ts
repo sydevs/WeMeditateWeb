@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
+import svgr from 'vite-plugin-svgr'
 
 import { type DeclaredProps, declaredProps, parseSource } from './prop-table'
 
@@ -68,7 +69,8 @@ function propControls(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [tailwindcss(), propControls()],
+  // `*.svg?react` is an icon component, as in vite.config.ts.
+  plugins: [tailwindcss(), svgr(), propControls()],
   // Kept apart from `pnpm dev`'s optimizer cache: two servers with different `configHash`es
   // rewriting one `node_modules/.vite` mix react chunks from two passes in the browser.
   cacheDir: 'node_modules/.vite-storybook',

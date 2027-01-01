@@ -20,7 +20,7 @@ const INDEX = join(HERE, '..', 'build', 'index.json')
 
 /** The one vocabulary of looks: `ColorRole` in `components/atoms/props.ts`, and the sizes. */
 const SHARED_VALUES = {
-  color: ['primary', 'secondary', 'neutral'],
+  color: ['primary', 'coral', 'neutral'],
   size: ['sm', 'md', 'lg'],
 }
 

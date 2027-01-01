@@ -73,12 +73,12 @@ export function Select({
         <span className="min-w-0 truncate">
           <RadixSelect.Value placeholder={placeholder} />
         </span>
-        <ChevronDown className="size-4 shrink-0 text-gray-700" />
+        <ChevronDown className="size-4 shrink-0 text-soft" />
       </RadixSelect.Trigger>
 
       <RadixSelect.Portal>
         <RadixSelect.Content
-          className="z-50 flex max-h-72 w-(--radix-select-trigger-width) flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl"
+          className="z-50 flex max-h-72 w-(--radix-select-trigger-width) flex-col overflow-hidden rounded-card border border-soft bg-surface-main shadow-button"
           collisionPadding={8}
           position="popper"
           sideOffset={4}
@@ -87,7 +87,7 @@ export function Select({
             {options.map((option) => (
               <RadixSelect.Item
                 key={option.value}
-                className="flex min-h-11 cursor-pointer items-center rounded-md px-3 py-2 text-base text-gray-800 outline-none select-none data-[highlighted]:bg-teal-50 data-[state=checked]:font-semibold"
+                className="flex min-h-11 cursor-pointer items-center rounded-control px-3 py-2 text-body text-strong outline-none select-none data-[highlighted]:bg-teal-tint-20 data-[state=checked]:font-semibold"
                 value={option.value}
               >
                 <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>

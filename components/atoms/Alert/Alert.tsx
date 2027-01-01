@@ -3,14 +3,16 @@ import { CircleAlert, CircleCheck, Info } from 'lucide-react'
 import { Glyph } from '@/components/atoms/Icons'
 import { tv } from '@/lib/styles/tv'
 
-// It paints its own light fill, so it sets the surface for what sits on it.
+// The tints are see-through, so the text keeps the colours of the surface behind them.
 const alert = tv({
-  base: 'surface-light flex items-center gap-3 rounded-lg p-4 text-start text-sm',
+  base: 'flex items-center gap-items rounded-card p-4 text-start text-small text-strong',
   variants: {
+    // `icon:` reaches the `Glyph`'s own `data-icon`, so the recipe paints it: `notice` takes the
+    // base's `text-strong` by inheritance.
     status: {
-      success: 'bg-teal-50 text-teal-800',
-      notice: 'bg-gray-100 text-gray-800',
-      failure: 'bg-error-tint text-error-dark',
+      success: 'bg-teal-tint-20 icon:text-brand',
+      notice: 'bg-surface-soft',
+      failure: 'bg-coral/20 icon:text-error',
     },
   },
 })
@@ -50,9 +52,9 @@ export function Alert({
 
   return (
     <div className={alert({ status, className })} role={status === 'failure' ? 'alert' : 'status'}>
-      <Glyph className="text-xl" icon={ICON[status]} />
+      <Glyph className="text-[1.25rem]" icon={ICON[status]} />
       <div className="min-w-0 flex-1">
-        {title && <Title className="text-base font-semibold">{title}</Title>}
+        {title && <Title className="mb-1 text-body-strong">{title}</Title>}
         {description && <p>{description}</p>}
         {children}
       </div>

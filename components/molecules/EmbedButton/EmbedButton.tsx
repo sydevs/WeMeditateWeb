@@ -56,11 +56,11 @@ export function EmbedButton({ embedPath, locale, title }: EmbedButtonProps) {
       </Popover.Trigger>
       <Popover.Content align="end" aria-label={heading} className="min-w-72">
         <div className="flex flex-col gap-3 p-4">
-          <p className="text-sm font-medium text-gray-700">{heading}</p>
+          <p className="text-small-strong text-strong">{heading}</p>
           <textarea
             readOnly
             aria-label={t('media.a11y.embed_code')}
-            className="w-full resize-none border border-gray-200 bg-gray-100 p-2 font-mono text-xs text-gray-700 focus-ring"
+            className="w-full resize-none rounded-control border border-control bg-surface-soft p-2 font-mono text-caption text-strong focus-ring"
             rows={3}
             value={snippet}
             onFocus={(event) => event.currentTarget.select()}

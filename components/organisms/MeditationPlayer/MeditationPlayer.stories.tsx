@@ -100,6 +100,9 @@ export const VoiceOnly: Story = {
   },
 }
 
+/** A meditation with no pictures or videos yet: the frame holds the brand's colours. */
+export const NoFrames: Story = { args: { frames: [] } }
+
 /**
  * The guided voice did not load, or its connection dropped: the player says so, and Try Again or
  * the play button loads it again, from where it had got to.

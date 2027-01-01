@@ -87,8 +87,8 @@ describe('<Image> blank src', () => {
   it('still shows the placeholder overlay so layout is preserved', () => {
     const html = renderToStaticMarkup(<Image alt="test" sizes="100vw" src="" />)
 
-    // The placeholder's gradient, filling the container in the absence of an image.
-    expect(html).toContain('bg-linear-to-br')
+    // The placeholder's fill, over the whole container in the absence of an image.
+    expect(html).toContain('bg-surface-placeholder')
     expect(html).toContain('absolute inset-0')
   })
 })

@@ -24,10 +24,10 @@ export const APP_STORE_ID = '6465684494'
 /**
  * The browser-chrome colour.
  *
- * ⚠ Restates `--color-teal-600` in `layouts/tailwind.css`, because a meta tag
+ * ⚠ Restates `--teal` in `layouts/tokens.css`, because a meta tag
  * cannot read a CSS custom property. `site-identity.test.ts` keeps them equal.
  */
-export const THEME_COLOR = '#427b73'
+export const THEME_COLOR = '#1e6c71'
 
 /**
  * The home-screen icon: the lotus mark alone, inside the maskable safe zone,

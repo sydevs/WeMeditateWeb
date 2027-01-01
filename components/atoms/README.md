@@ -43,16 +43,16 @@ Those relative paths work inside `components/atoms/`, where `.` is the barrel an
 fits, take a shared shape from [props.ts](props.ts), and use a discriminated union for mutually
 exclusive props.
 
-**Styling**: use Tailwind utility classes directly, following the tokens in
-`layouts/tailwind.css`. Accept a `className` prop for the caller to extend styling. Draw the
+**Styling**: use Tailwind utility classes directly, from the tokens in
+[design-tokens.md](../../docs/design-tokens.md). Accept a `className` prop for the caller to extend styling. Draw the
 keyboard focus state with the `focus-ring` utility, never with a hand-written ring. Colour
-anything that should change on a dark background with a surface token (`text-fg`,
-`text-primary`, `border-line`, …), never a `theme` prop.
+anything that should change on a dark background by its job (`text-soft`,
+`text-brand`, `border-control`, …), never a `theme` prop.
 
 **Accessibility**: use semantic HTML, add ARIA attributes where semantic HTML falls short, and
 support keyboard navigation and screen readers.
 
-For token values, the full component architecture, and worked examples, see
+For the full component architecture, and worked examples, see
 [DESIGN_SYSTEM.md](../../docs/DESIGN_SYSTEM.md).
 
 ## Related documentation
