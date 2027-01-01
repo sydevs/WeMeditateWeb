@@ -11,8 +11,8 @@ import {
   getWebTranslations,
   type SahajCloudEnv,
 } from '@/server/sahajcloud'
-import { resolveLecture } from '@/lib/content/lecture-shape'
-import { resolveMeditation } from '@/lib/content/meditation-shape'
+import { toLectureData } from '@/lib/content/lecture-data'
+import { toMeditationData } from '@/lib/content/meditation-data'
 import { absoluteHref } from '@/lib/urls/urls'
 import { getT } from '@/lib/i18n/i18n'
 import { withA11yFor } from '@/lib/i18n/a11y/catalog'
@@ -36,7 +36,7 @@ async function readMedia(
     const lecture = await getLecture({ id, locale })
 
     // A clip reads its title and poster from its parent, as the page does.
-    return lecture && resolveLecture(lecture)
+    return lecture && toLectureData(lecture)
   }
 
   const meditation = await getDocumentById({ collection: 'meditations', id, locale })
@@ -44,7 +44,7 @@ async function readMedia(
   if (!meditation) {
     return null
   }
-  const { title, thumbnail } = resolveMeditation(meditation)
+  const { title, thumbnail } = toMeditationData(meditation)
 
   return { title, thumbnailUrl: thumbnail?.url ?? null }
 }

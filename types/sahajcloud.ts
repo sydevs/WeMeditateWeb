@@ -46,10 +46,7 @@ export type EmbeddedForm = Pick<
 /** The `select` shape that returns exactly an {@link EmbeddedForm}. `id` always comes back. */
 export type EmbeddedFormSelect = { [K in Exclude<keyof EmbeddedForm, 'id'>]: true }
 
-// Re-exports the normalized Lecture view model. This pure module is shared
-// by the server fetcher and the client live preview.
-// See lib/content/lecture-shape.ts.
-export type { ResolvedLecture } from '@/lib/content/lecture-shape'
+export type { LectureData } from '@/lib/content/lecture-data'
 
 /**
  * A page as the site config populates it: a nav link's label and target, plus the `meta` an

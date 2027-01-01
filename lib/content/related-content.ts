@@ -1,5 +1,5 @@
 /**
- * Maps the shaped related-content endpoint cards (SahajCloud #523) to the `ResolvedCardItem` grid
+ * Maps the shaped related-content endpoint cards (SahajCloud #523) to the `CardItem` grid
  * shape `RelatedContent` and `ContentGrid` render. These take the endpoints' wire shapes rather
  * than a collection record, and the schemas in [responses.ts](responses.ts) have already dropped
  * any row missing a field a card renders, so this only translates shape.
@@ -9,7 +9,7 @@
  */
 
 import type { RelatedCard } from './responses'
-import type { ResolvedCardItem } from './blocks'
+import type { CardItem } from './blocks'
 import { documentHref } from '@/lib/urls/document-routes'
 
 /**
@@ -23,7 +23,7 @@ import { documentHref } from '@/lib/urls/document-routes'
 export function relatedCards(
   collection: 'meditations' | 'lectures',
   cards: RelatedCard[],
-): ResolvedCardItem[] {
+): CardItem[] {
   return cards.flatMap((card) => {
     const href = documentHref(collection, card.id)
 

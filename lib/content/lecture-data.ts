@@ -1,44 +1,29 @@
 /**
- * Pure, framework-agnostic normalization for the Lecture content type. A Lecture is either a
+ * What a Lecture record means, for every surface that shows one. A Lecture is either a
  * `full` lecture carrying its own `metadata`, or a `clip` with `metadata = null` that must read
  * its playback source from the parent through `fullLecture`.
  *
- * `resolveLecture` collapses both into one `ResolvedLecture`, so the template and player never
+ * `toLectureData` turns both into one `LectureData`, so the template and player never
  * branch on full versus clip. It runs on the server and on the client under live preview, so it
  * must stay free of server-only dependencies.
  *
  * Mirrors the SahajCloud reference `SahajCloud/src/lib/lectures/lectureShape.ts`.
  */
 
-import type { Lecture } from '@/types/payload/payload-types'
+import type { Lecture, LectureMetadata } from '@/types/payload/payload-types'
 import { isPopulated, populatedImageUrl } from './payload-relationships'
 
-/** A resolved subtitle track: a locale code and an external WebVTT URL. */
+/** A subtitle track: a locale code and an external WebVTT URL. */
 export interface LectureSubtitleTrack {
   locale: string
   url: string
 }
 
 /**
- * The JSON `metadata` populated from the Nirmala Vidya API. Stored untyped on
- * SahajCloud (`metadata` is a generic json field), so it is parsed defensively.
+ * One lecture as its template, player and head read it: a full lecture's own metadata, or a clip's
+ * parent metadata with the clip's overrides.
  */
-export interface LectureMetadata {
-  title?: string
-  thumbnailUrl?: string
-  hlsUrl?: string
-  /** Total source duration, in seconds. */
-  duration?: number
-  /** Maps a locale code to a WebVTT URL. */
-  subtitles?: Record<string, string>
-  lastSyncedAt?: string
-}
-
-/**
- * Flat view model the Lecture template and player consume. Derived from a full
- * lecture's own metadata, or a clip's parent metadata, plus the clip's overrides.
- */
-export interface ResolvedLecture {
+export interface LectureData {
   id: number
   type: 'full' | 'clip'
   title: string | null
@@ -54,48 +39,6 @@ export interface ResolvedLecture {
   subtitles: LectureSubtitleTrack[]
 }
 
-/** True for a non-empty string, the shape every URL or text field must have. */
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0
-}
-
-function asString(value: unknown): string | undefined {
-  return isNonEmptyString(value) ? value : undefined
-}
-
-function asFiniteNumber(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
-}
-
-/** Reads the untyped SahajCloud `metadata` json defensively into a `LectureMetadata`. */
-export function parseLectureMetadata(value: unknown): LectureMetadata | null {
-  if (!isPopulated<Record<string, unknown>>(value) || Array.isArray(value)) {
-    return null
-  }
-
-  const subtitles: Record<string, string> = {}
-  const rawSubtitles = value.subtitles
-
-  if (isPopulated<Record<string, unknown>>(rawSubtitles) && !Array.isArray(rawSubtitles)) {
-    for (const [locale, url] of Object.entries(rawSubtitles)) {
-      const vttUrl = asString(url)
-
-      if (vttUrl) {
-        subtitles[locale] = vttUrl
-      }
-    }
-  }
-
-  return {
-    title: asString(value.title),
-    thumbnailUrl: asString(value.thumbnailUrl),
-    hlsUrl: asString(value.hlsUrl),
-    duration: asFiniteNumber(value.duration),
-    subtitles,
-    lastSyncedAt: asString(value.lastSyncedAt),
-  }
-}
-
 /**
  * Merges subtitle sources. Starts from the parent's API subtitle map,
  * then applies per-locale clip overrides: a clip track replaces the
@@ -104,19 +47,20 @@ export function parseLectureMetadata(value: unknown): LectureMetadata | null {
  * reference `mergeSubtitles`.
  */
 export function mergeSubtitles(
-  parentSubtitles: Record<string, string> | undefined,
+  parentSubtitles: LectureMetadata['subtitles'],
   clipOverrides: Lecture['subtitles'],
 ): LectureSubtitleTrack[] {
   const byLocale = new Map<string, string>()
 
   for (const [locale, url] of Object.entries(parentSubtitles ?? {})) {
-    if (isNonEmptyString(url)) {
+    if (url) {
       byLocale.set(locale, url)
     }
   }
 
   for (const override of clipOverrides ?? []) {
-    if (override && isNonEmptyString(override.url)) {
+    // Live preview streams a row the editor has not filled in yet.
+    if (override.url) {
       byLocale.set(override.locale, override.url)
     }
   }
@@ -127,30 +71,30 @@ export function mergeSubtitles(
 }
 
 /**
- * Collapses a raw Lecture into a flat `ResolvedLecture`. For a clip the playback source comes from
+ * The {@link LectureData} of a Lecture record. For a clip the playback source comes from
  * the populated `fullLecture` parent, and the clip contributes its window, its thumbnail override
  * and its subtitle overrides. An unpopulated `fullLecture` — a bare id, at an insufficient
  * live-preview depth — leaves `hlsUrl` null, and the template degrades to a "no video" state.
  */
-export function resolveLecture(lecture: Lecture): ResolvedLecture {
+export function toLectureData(lecture: Lecture): LectureData {
   const isClip = lecture.type === 'clip'
   const parent = isClip && isPopulated<Lecture>(lecture.fullLecture) ? lecture.fullLecture : null
 
   // Source metadata: the parent's for a clip, the lecture's own for a full lecture.
-  const sourceMeta = parseLectureMetadata(isClip ? parent?.metadata : lecture.metadata)
+  const sourceMeta = isClip ? parent?.metadata : lecture.metadata
 
   // Thumbnail: the lecture's own Image override wins, else the API thumbnail.
-  const thumbnailUrl = populatedImageUrl(lecture.thumbnail) ?? sourceMeta?.thumbnailUrl ?? null
+  const thumbnailUrl = populatedImageUrl(lecture.thumbnail) || sourceMeta?.thumbnailUrl || null
 
   return {
     id: lecture.id,
     type: lecture.type,
-    title: lecture.title ?? sourceMeta?.title ?? null,
-    hlsUrl: sourceMeta?.hlsUrl ?? null,
+    title: lecture.title ?? (sourceMeta?.title || null),
+    hlsUrl: sourceMeta?.hlsUrl || null,
     thumbnailUrl,
     duration: sourceMeta?.duration ?? null,
-    startTime: typeof lecture.startTime === 'number' ? lecture.startTime : null,
-    stopTime: typeof lecture.stopTime === 'number' ? lecture.stopTime : null,
+    startTime: lecture.startTime ?? null,
+    stopTime: lecture.stopTime ?? null,
     subtitles: mergeSubtitles(sourceMeta?.subtitles, lecture.subtitles),
   }
 }
@@ -162,7 +106,7 @@ export function resolveLecture(lecture: Lecture): ResolvedLecture {
  * the duration badge the template draws and the `VideoObject` duration the
  * head publishes answer the same question, so they ask it once.
  */
-export function lecturePlaybackSeconds(lecture: ResolvedLecture): number | null {
+export function lecturePlaybackSeconds(lecture: LectureData): number | null {
   const { startTime, stopTime } = lecture
 
   if (startTime != null && stopTime != null && stopTime > startTime) {

@@ -12,12 +12,12 @@
 
 import logoUrl from '@/assets/logo.svg'
 import type { UseSeoMetaInput } from 'unhead/types'
-import type { Locale, Meditation, Page, ResolvedLecture, WebConfig } from '@/types/sahajcloud'
+import type { Locale, Meditation, Page, LectureData, WebConfig } from '@/types/sahajcloud'
 import type { SeoDocument } from './head'
 import type { TFunction } from '@/lib/i18n/i18n'
 import { buildAlternates } from './hreflang'
 import { isKnowledgePage } from '@/lib/content/featured-nav'
-import { contentIndexBlocks, type ResolvedCardItem } from '@/lib/content/blocks'
+import { contentIndexBlocks, type CardItem } from '@/lib/content/blocks'
 import type { Track } from '@/lib/media/audio'
 import { getImageURL, getVariantName, getVariantWidth } from '@/lib/media/cloudflare-images'
 import { isPopulated, populatedImageUrl } from '@/lib/content/payload-relationships'
@@ -30,8 +30,8 @@ import {
 } from '@/lib/urls/urls'
 import { documentEmbedHref } from '@/lib/urls/document-routes'
 import type { SeoAuthor, SeoImage, SeoNode, SeoTrack } from './schema'
-import { lecturePlaybackSeconds } from '@/lib/content/lecture-shape'
-import { resolveMeditation } from '@/lib/content/meditation-shape'
+import { lecturePlaybackSeconds } from '@/lib/content/lecture-data'
+import { toMeditationData } from '@/lib/content/meditation-data'
 import { SOCIAL_PROFILES } from './site-identity'
 import { PLAYER_HEIGHT, PLAYER_WIDTH } from '@/lib/media/embed-player'
 
@@ -233,7 +233,7 @@ function composeTitle(name: string | null | undefined, siteName: string): string
 }
 
 /** Absolute URLs for the cards a content-index block server-rendered. */
-function listEntries(items: readonly ResolvedCardItem[], route: SeoRoute) {
+function listEntries(items: readonly CardItem[], route: SeoRoute) {
   const { origin, locale } = route
 
   return origin
@@ -362,11 +362,11 @@ function playerUrl(route: SeoRoute, collection: 'meditations' | 'lectures', id: 
 export function meditationSeo(options: { meditation: Meditation; route: SeoRoute }): SeoDocument {
   const { route } = options
   const { t } = route
-  const meditation = resolveMeditation(options.meditation)
+  const meditation = toMeditationData(options.meditation)
   const name = meditation.title ?? t('meditation.general.untitled')
   const title = composeTitle(name, t('common.general.site_title'))
   const description = t('common.general.site_description')
-  // The resolver hands back the populated image, so the share render still knows its geometry.
+  // The populated image rather than its URL, so the share render still knows its geometry.
   const thumbnail = resolveSeoImage(route.origin, meditation.thumbnail)
   const player = playerUrl(route, 'meditations', meditation.id)
 
@@ -397,10 +397,10 @@ export function meditationSeo(options: { meditation: Meditation; route: SeoRoute
  *
  * `lectures` omits `_status` upstream, so the URL claims no translations.
  */
-export function lectureSeo(options: { lecture: ResolvedLecture; route: SeoRoute }): SeoDocument {
+export function lectureSeo(options: { lecture: LectureData; route: SeoRoute }): SeoDocument {
   const { lecture, route } = options
   const { t } = route
-  // `resolveLecture` hands back a URL, not a relationship, so no geometry is known.
+  // `toLectureData` hands back a URL, not a relationship, so no geometry is known.
   const poster = lecture.thumbnailUrl
     ? absoluteImage(route.origin, shareVariant(lecture.thumbnailUrl))
     : undefined

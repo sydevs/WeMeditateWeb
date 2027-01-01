@@ -3,11 +3,11 @@ import type { WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
 import { redirectToLocale } from '@/server/locale-redirect'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
-import { loadMeditation, type MeditationData } from '@/pages/meditations/[id]/_meditation'
+import { loadMeditation, type LoadedMeditation } from '@/pages/meditations/[id]/_meditation'
 import { meditationSeo, seoRoute } from '@/lib/seo/content-seo'
 import type { SeoDocument } from '@/lib/seo/head'
 
-export interface MeditationPageData extends MeditationData {
+export interface MeditationPageData extends LoadedMeditation {
   settings: WebConfig
   /**
    * Everything the `<head>` publishes for this URL. The embed route builds

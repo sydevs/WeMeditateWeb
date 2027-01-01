@@ -6,7 +6,7 @@
  * meditations are read by id at `locale: 'all'`: `getMeditationsByIds` says why.
  */
 
-import { contentIndexCard, type ResolvedCardItem, type ResolvedChoice } from '@/lib/content/blocks'
+import { contentIndexCard, type CardItem, type ChoiceItem } from '@/lib/content/blocks'
 import type { UserChoice } from '@/types/payload/payload-types'
 import { ALL_TIMES_OF_DAY, type TimeOfDay } from '@/lib/content/time-of-day'
 import { documentHref, refId } from '@/lib/urls/document-routes'
@@ -93,11 +93,11 @@ async function readChoiceMeditations(docs: IndexedChoice[]): Promise<ChoiceMedit
 }
 
 /** The choices a `user-choices` block lists, each with its meditation link per time of day. */
-export async function resolveChoices(docs: IndexedChoice[]): Promise<ResolvedChoice[]> {
+export async function resolveChoices(docs: IndexedChoice[]): Promise<ChoiceItem[]> {
   const choices = await readChoiceMeditations(docs)
 
   return choices.map(({ doc, id, title, meditations }) => {
-    const slots: ResolvedChoice['slots'] = {}
+    const slots: ChoiceItem['slots'] = {}
 
     for (const slot of ALL_TIMES_OF_DAY) {
       const href = documentHref('meditations', meditations[slot])
@@ -119,8 +119,8 @@ export async function resolveChoices(docs: IndexedChoice[]): Promise<ResolvedCho
  * The cards a `meditations` block lists: one per meditation its choices name, tagged with every
  * choice that names it.
  */
-export async function resolveMeditationCards(docs: IndexedChoice[]): Promise<ResolvedCardItem[]> {
-  const cards = new Map<string, ResolvedCardItem>()
+export async function resolveMeditationCards(docs: IndexedChoice[]): Promise<CardItem[]> {
+  const cards = new Map<string, CardItem>()
 
   for (const { id, title, meditations } of await readChoiceMeditations(docs)) {
     // A Set, because one choice may name the same meditation at two times of day.

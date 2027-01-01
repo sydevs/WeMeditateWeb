@@ -38,17 +38,20 @@ again.
 
 A read hands back what SahajCloud sent. **What a record *means* — the title where one field is
 blank, the poster, the length, the frames — is answered once, in that collection's module under
-`lib/content/`**: `resolveLecture` ([lecture-shape.ts](../../lib/content/lecture-shape.ts)) and
-`resolveMeditation` ([meditation-shape.ts](../../lib/content/meditation-shape.ts)) are the two.
+`lib/content/`**: `toLectureData` ([lecture-data.ts](../../lib/content/lecture-data.ts)) and
+`toMeditationData` ([meditation-data.ts](../../lib/content/meditation-data.ts)) are the two.
 `docs/stack.md` carries the row.
 
-Three rules hold it there:
+Four rules hold it there:
 
-- **The resolver is a pure function in `lib/`, never in `server/`.** Live preview resolves the
-  record again in the browser on every unsaved edit, and ESLint refuses an `@/server/*` import
+- **Each is a pure function in `lib/`, never in `server/`.** Live preview runs it again in the
+  browser on every unsaved edit, and ESLint refuses an `@/server/*` import
   where a browser can load it.
 - **The read keeps returning the raw record.** Live preview lays unsaved raw fields over it, so a
-  resolved record cannot take its place.
+  converted one cannot take its place.
+- **Neither checks a field's type.** SahajCloud validates a json field on save and publishes its
+  type (`LectureMetadata`, `MeditationFrames`), so the code reads that type. Zod is for a custom
+  endpoint, which has none, and must not reach the browser.
 - **A second read and a `warnOnce` report stay here**, as in [user-choices.ts](user-choices.ts)
   and `getLecture`.
 

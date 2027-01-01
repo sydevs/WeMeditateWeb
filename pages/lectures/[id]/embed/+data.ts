@@ -1,7 +1,7 @@
 import type { PageContextServer } from 'vike/types'
-import { loadLecture, type LectureData } from '@/pages/lectures/[id]/_lecture'
+import { loadLecture, type LoadedLecture } from '@/pages/lectures/[id]/_lecture'
 
-export type LectureEmbedPageData = LectureData
+export type LectureEmbedPageData = LoadedLecture
 
 /**
  * Lecture embed route (/lectures/:id/embed). It inherits only the global

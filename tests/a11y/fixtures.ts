@@ -164,7 +164,7 @@ export const meditation = {
  *
  * **Pre-mortem.** Checked against `LECTURE_SELECT` in
  * `server/sahajcloud/` and `parseLectureMetadata` in
- * `lib/content/lecture-shape.ts`.
+ * `lib/content/lecture-data.ts`.
  */
 export const lecture = {
   id: 42,

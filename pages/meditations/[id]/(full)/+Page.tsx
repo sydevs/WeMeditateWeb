@@ -1,7 +1,7 @@
 import { useData } from 'vike-react/useData'
 import type { MeditationPageData } from './+data'
 import { MeditationTemplate } from '@/components/templates'
-import { resolveMeditation } from '@/lib/content/meditation-shape'
+import { toMeditationData } from '@/lib/content/meditation-data'
 import { useT } from '@/hooks/useT'
 
 /**
@@ -14,7 +14,7 @@ import { useT } from '@/hooks/useT'
  */
 export function Page() {
   const { meditation: record, musicTracks } = useData<MeditationPageData>()
-  const meditation = resolveMeditation(record)
+  const meditation = toMeditationData(record)
   const t = useT()
 
   return (

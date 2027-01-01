@@ -3,12 +3,12 @@ import type { WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
 import { redirectToLocale } from '@/server/locale-redirect'
 import { DEFAULT_LOCALE } from '@/lib/i18n/locales'
-import { loadLecture, type LectureData } from '@/pages/lectures/[id]/_lecture'
+import { loadLecture, type LoadedLecture } from '@/pages/lectures/[id]/_lecture'
 import { lectureSeo, seoRoute } from '@/lib/seo/content-seo'
-import { resolveLecture } from '@/lib/content/lecture-shape'
+import { toLectureData } from '@/lib/content/lecture-data'
 import type { SeoDocument } from '@/lib/seo/head'
 
-export interface LecturePageData extends LectureData {
+export interface LecturePageData extends LoadedLecture {
   settings: WebConfig
   /**
    * Everything the `<head>` publishes for this URL. The embed route builds
@@ -42,7 +42,7 @@ export async function data(pageContext: PageContextServer): Promise<LecturePageD
     // The head publishes the flat view model, as the page renders it: a clip's
     // player source and poster live on its parent, not on the clip document.
     seo: lectureSeo({
-      lecture: resolveLecture(base.lecture),
+      lecture: toLectureData(base.lecture),
       route: seoRoute(pageContext, site.t),
     }),
   }

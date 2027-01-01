@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type { Meditation } from '@/types/payload/payload-types'
-import { resolveMeditation } from './meditation-shape'
+import { toMeditationData } from './meditation-data'
 
-// Minimal Meditation factory. Only the fields resolveMeditation reads matter; the
+// Minimal Meditation factory. Only the fields toMeditationData reads matter; the
 // rest are stubbed to satisfy the generated type. `frames` is widened because that
 // type leaves out the `Frame` fields a read spreads over each keyframe.
 function makeMeditation(
@@ -34,9 +34,9 @@ afterEach(() => {
 
 /** The player's frames for these keyframes, as SahajCloud answers them. */
 const framesOf = (...frames: Record<string, unknown>[]) =>
-  resolveMeditation(makeMeditation({ frames })).frames
+  toMeditationData(makeMeditation({ frames })).frames
 
-describe('the frames of a resolved meditation', () => {
+describe('the frames of a meditation', () => {
   it('leaves out a frame with no url, as one SahajCloud could not read', () => {
     expect(
       framesOf(
@@ -103,10 +103,10 @@ describe('the frames of a resolved meditation', () => {
   })
 })
 
-describe('resolveMeditation', () => {
+describe('toMeditationData', () => {
   it('answers the fields every surface reads', () => {
     expect(
-      resolveMeditation(
+      toMeditationData(
         makeMeditation({
           title: 'Meditation for Anahat',
           url: 'https://cloud.test/audio.mp3',
@@ -132,33 +132,33 @@ describe('resolveMeditation', () => {
   })
 
   it('answers a null title for a blank one, and never the internal label', () => {
-    expect(resolveMeditation(makeMeditation({ title: '' })).title).toBeNull()
-    expect(resolveMeditation(makeMeditation({ title: null })).title).toBeNull()
-    expect(resolveMeditation(makeMeditation({})).title).toBeNull()
+    expect(toMeditationData(makeMeditation({ title: '' })).title).toBeNull()
+    expect(toMeditationData(makeMeditation({ title: null })).title).toBeNull()
+    expect(toMeditationData(makeMeditation({})).title).toBeNull()
   })
 
   it('answers a null thumbnail for a missing or unpublished one', () => {
-    expect(resolveMeditation(makeMeditation({})).thumbnail).toBeNull()
-    expect(resolveMeditation(makeMeditation({ thumbnail: 9 })).thumbnail).toBeNull()
+    expect(toMeditationData(makeMeditation({})).thumbnail).toBeNull()
+    expect(toMeditationData(makeMeditation({ thumbnail: 9 })).thumbnail).toBeNull()
   })
 
   it('answers a null duration where SahajCloud has not measured one', () => {
-    expect(resolveMeditation(makeMeditation({ duration: 0 })).durationSeconds).toBeNull()
-    expect(resolveMeditation(makeMeditation({ duration: null })).durationSeconds).toBeNull()
+    expect(toMeditationData(makeMeditation({ duration: 0 })).durationSeconds).toBeNull()
+    expect(toMeditationData(makeMeditation({ duration: null })).durationSeconds).toBeNull()
   })
 
   it('answers a null audio url for a meditation with no recording', () => {
-    expect(resolveMeditation(makeMeditation({ url: null })).audioUrl).toBeNull()
+    expect(toMeditationData(makeMeditation({ url: null })).audioUrl).toBeNull()
   })
 
   it('falls back to the thumbnail as the only frame, and never over real frames', () => {
     const withThumbnail = { thumbnail: THUMBNAIL as Meditation['thumbnail'] }
 
-    expect(resolveMeditation(makeMeditation(withThumbnail)).frames).toEqual([
+    expect(toMeditationData(makeMeditation(withThumbnail)).frames).toEqual([
       { timestamp: 0, media: { type: 'image', src: THUMBNAIL.url } },
     ])
     expect(
-      resolveMeditation(
+      toMeditationData(
         makeMeditation({
           ...withThumbnail,
           frames: [{ id: 1, timestamp: 4, url: 'https://cdn/a.jpg' }],
@@ -168,6 +168,6 @@ describe('resolveMeditation', () => {
   })
 
   it('answers no frames where there is neither a frame nor a thumbnail', () => {
-    expect(resolveMeditation(makeMeditation({})).frames).toEqual([])
+    expect(toMeditationData(makeMeditation({})).frames).toEqual([])
   })
 })

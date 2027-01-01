@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RelatedContent } from './RelatedContent'
-import type { ResolvedCardItem } from '@/lib/content/blocks'
+import type { CardItem } from '@/lib/content/blocks'
 
-const item = (id: number, title: string): ResolvedCardItem => ({
+const item = (id: number, title: string): CardItem => ({
   id,
   title,
   href: `/meditations/${id}`,

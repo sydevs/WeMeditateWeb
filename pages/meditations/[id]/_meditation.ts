@@ -6,7 +6,7 @@ import { getDocumentById, getMeditationSongs } from '@/server/sahajcloud'
 import { idSchema } from '@/server/validation'
 import { loadLivePreview, previewArgs } from '@/server/live-preview'
 
-export interface MeditationData {
+export interface LoadedMeditation {
   meditation: Meditation
   /**
    * Background-music tracks layered under the guided voice in the player. Empty
@@ -22,7 +22,7 @@ export interface MeditationData {
  * (/meditations/:id) and embed (/meditations/:id/embed) routes so the two stay in
  * lockstep. Throws a 404 for an invalid id or a missing meditation.
  */
-export async function loadMeditation(pageContext: PageContextServer): Promise<MeditationData> {
+export async function loadMeditation(pageContext: PageContextServer): Promise<LoadedMeditation> {
   const { locale, routeParams } = pageContext
 
   let id: string

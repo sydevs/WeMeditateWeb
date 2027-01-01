@@ -1,7 +1,7 @@
 /**
- * ## The fixture is a raw Lecture, not a ResolvedLecture
+ * ## The fixture is a raw Lecture, not a LectureData
  *
- * A fixture in the resolved shape would pass against the bug this pins. `LECTURE_SELECT` and
+ * A `LectureData` fixture would pass against the bug this pins. `LECTURE_SELECT` and
  * `LECTURE_POPULATE` (`server/sahajcloud/`) are what the server render and the populate round
  * trip both ask for, so a clip's `fullLecture` arrives as a populated document carrying the
  * parent's `metadata`. The clip below is that shape.

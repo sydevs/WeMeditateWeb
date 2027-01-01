@@ -1,7 +1,7 @@
 import type { PageContextServer } from 'vike/types'
-import { loadMeditation, type MeditationData } from '@/pages/meditations/[id]/_meditation'
+import { loadMeditation, type LoadedMeditation } from '@/pages/meditations/[id]/_meditation'
 
-export type MeditationEmbedPageData = MeditationData
+export type MeditationEmbedPageData = LoadedMeditation
 
 /**
  * Meditation embed route (/meditations/:id/embed). It inherits only the

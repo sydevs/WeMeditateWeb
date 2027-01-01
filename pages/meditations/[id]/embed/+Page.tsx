@@ -2,7 +2,7 @@ import { useData } from 'vike-react/useData'
 
 import type { MeditationEmbedPageData } from './+data'
 import { MeditationTemplate } from '@/components/templates'
-import { resolveMeditation } from '@/lib/content/meditation-shape'
+import { toMeditationData } from '@/lib/content/meditation-data'
 import { LivePreviewDocument } from '@/lib/live-preview/document'
 import { useFrameEditorChannel } from '@/lib/live-preview/frame-editor'
 import { sahajCloudOrigin, useDocumentPreviewActive } from '@/lib/live-preview/session'
@@ -35,7 +35,7 @@ export function Page() {
       {(meditation) => (
         <MeditationTemplate
           embedded
-          meditation={resolveMeditation(meditation)}
+          meditation={toMeditationData(meditation)}
           musicTracks={musicTracks}
           seekTo={seekTo}
           timeDisplay={previewingThisMeditation ? 'elapsed' : undefined}

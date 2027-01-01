@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import type { Lecture } from '@/types/payload/payload-types'
-import { mergeSubtitles, parseLectureMetadata, resolveLecture } from './lecture-shape'
+import type { Lecture, LectureMetadata } from '@/types/payload/payload-types'
+import { mergeSubtitles, toLectureData } from './lecture-data'
 
-// Minimal Lecture factory. Only the fields resolveLecture reads matter.
+// Minimal Lecture factory. Only the fields toLectureData reads matter.
 // The rest are stubbed to satisfy the generated type.
 function makeLecture(overrides: Partial<Lecture>): Lecture {
   return {
@@ -14,9 +14,7 @@ function makeLecture(overrides: Partial<Lecture>): Lecture {
   } as Lecture
 }
 
-// Typed as the SahajCloud `metadata` json (a string-keyed record), so it slots into
-// `Lecture['metadata']` without a cast.
-const FULL_METADATA: Record<string, unknown> = {
+const FULL_METADATA: LectureMetadata = {
   title: 'The Subtle System',
   thumbnailUrl: 'https://cdn.nv/thumb.jpg',
   hlsUrl: 'https://cdn.nv/full.m3u8',
@@ -27,45 +25,6 @@ const FULL_METADATA: Record<string, unknown> = {
   },
   lastSyncedAt: '2026-01-01T00:00:00.000Z',
 }
-
-describe('parseLectureMetadata', () => {
-  it('returns null for non-object metadata (null, primitive, array)', () => {
-    expect(parseLectureMetadata(null)).toBeNull()
-    expect(parseLectureMetadata('a string')).toBeNull()
-    expect(parseLectureMetadata(42)).toBeNull()
-    expect(parseLectureMetadata([1, 2, 3])).toBeNull()
-  })
-
-  it('extracts known fields and a locale→url subtitle map', () => {
-    const parsed = parseLectureMetadata({
-      title: 'Talk',
-      thumbnailUrl: 'https://cdn/thumb.jpg',
-      hlsUrl: 'https://cdn/v.m3u8',
-      duration: 1800,
-      subtitles: { en: 'https://cdn/en.vtt', de: 'https://cdn/de.vtt' },
-      lastSyncedAt: '2026-01-01T00:00:00.000Z',
-    })
-
-    expect(parsed).toEqual({
-      title: 'Talk',
-      thumbnailUrl: 'https://cdn/thumb.jpg',
-      hlsUrl: 'https://cdn/v.m3u8',
-      duration: 1800,
-      subtitles: { en: 'https://cdn/en.vtt', de: 'https://cdn/de.vtt' },
-      lastSyncedAt: '2026-01-01T00:00:00.000Z',
-    })
-  })
-
-  it('drops empty/non-string subtitle urls and non-finite durations', () => {
-    const parsed = parseLectureMetadata({
-      duration: Number.NaN,
-      subtitles: { en: 'https://cdn/en.vtt', fr: '', ru: 123 },
-    })
-
-    expect(parsed?.duration).toBeUndefined()
-    expect(parsed?.subtitles).toEqual({ en: 'https://cdn/en.vtt' })
-  })
-})
 
 describe('mergeSubtitles', () => {
   it('returns parent tracks alone when there are no overrides', () => {
@@ -95,9 +54,9 @@ describe('mergeSubtitles', () => {
   })
 })
 
-describe('resolveLecture', () => {
+describe('toLectureData', () => {
   it('resolves a full lecture from its own metadata', () => {
-    const resolved = resolveLecture(makeLecture({ type: 'full', metadata: FULL_METADATA }))
+    const resolved = toLectureData(makeLecture({ type: 'full', metadata: FULL_METADATA }))
 
     expect(resolved).toEqual({
       id: 1,
@@ -116,7 +75,7 @@ describe('resolveLecture', () => {
   })
 
   it('prefers the editor-set title over the metadata title', () => {
-    const resolved = resolveLecture(
+    const resolved = toLectureData(
       makeLecture({ type: 'full', title: 'Custom Title', metadata: FULL_METADATA }),
     )
 
@@ -134,7 +93,7 @@ describe('resolveLecture', () => {
       fullLecture: makeLecture({ id: 1, type: 'full', metadata: FULL_METADATA }),
     })
 
-    const resolved = resolveLecture(clip)
+    const resolved = toLectureData(clip)
 
     expect(resolved.id).toBe(2)
     expect(resolved.type).toBe('clip')
@@ -157,7 +116,7 @@ describe('resolveLecture', () => {
       fullLecture: makeLecture({ id: 1, type: 'full', metadata: FULL_METADATA }),
     })
 
-    expect(resolveLecture(clip).subtitles).toEqual([
+    expect(toLectureData(clip).subtitles).toEqual([
       { locale: 'en', url: 'https://cdn.nv/en.vtt' },
       { locale: 'fr', url: 'https://clip/fr.vtt' }, // clip override
     ])
@@ -171,7 +130,7 @@ describe('resolveLecture', () => {
       fullLecture: 99, // bare id (e.g. preview at insufficient depth)
     })
 
-    const resolved = resolveLecture(clip)
+    const resolved = toLectureData(clip)
 
     expect(resolved.hlsUrl).toBeNull()
     expect(resolved.thumbnailUrl).toBeNull()
@@ -179,7 +138,7 @@ describe('resolveLecture', () => {
   })
 
   it('prefers a lecture thumbnail override over the metadata thumbnailUrl', () => {
-    const resolved = resolveLecture(
+    const resolved = toLectureData(
       makeLecture({
         type: 'full',
         metadata: FULL_METADATA,

@@ -1,5 +1,5 @@
 /**
- * Draws a resolved meditation, for the full page and the embed alike: the player, or an alert where
+ * Draws a meditation, for the full page and the embed alike: the player, or an alert where
  * there is no audio to play.
  */
 
@@ -11,12 +11,11 @@ import {
   RelatedContentLoader,
 } from '@/components/organisms'
 import { EmbedButton } from '@/components/molecules'
-import type { ResolvedMeditation } from '@/lib/content/meditation-shape'
+import type { MeditationData } from '@/lib/content/meditation-data'
 import { useT } from '@/hooks/useT'
 
 export interface MeditationTemplateProps {
-  /** The meditation, resolved by its caller as a lecture is. */
-  meditation: ResolvedMeditation
+  meditation: MeditationData
   /**
    * Background-music tracks for this meditation (from the `/songs` endpoint),
    * layered under the guided voice inside the player. Empty/omitted ⇒ voice-only.

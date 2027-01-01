@@ -1,6 +1,6 @@
 /**
- * Pure normalization for the Meditation content type, the twin of
- * [lecture-shape.ts](lecture-shape.ts): every rule about what a meditation record *means* is
+ * What a Meditation record means, the twin of
+ * [lecture-data.ts](lecture-data.ts): every rule about what a meditation record *means* is
  * answered here, and the page, the player, the `<head>` and `/oembed` read the answer.
  *
  * It runs on the server and in the browser under live preview, so it stays free of server-only
@@ -28,8 +28,8 @@ export interface MeditationFrame {
   }
 }
 
-/** Flat view model every meditation surface consumes. */
-export interface ResolvedMeditation {
+/** One meditation as the page, the player, the `<head>` and `/oembed` read it. */
+export interface MeditationData {
   id: number
   /** `null` when SahajCloud holds no public title — never the internal `label`. */
   title: string | null
@@ -94,8 +94,8 @@ function playerFrames(keyframes: Keyframe[]): MeditationFrame[] {
   })
 }
 
-/** Collapses a raw Meditation into a flat {@link ResolvedMeditation}. */
-export function resolveMeditation(meditation: Meditation): ResolvedMeditation {
+/** The {@link MeditationData} of a Meditation record. */
+export function toMeditationData(meditation: Meditation): MeditationData {
   const thumbnail = populatedImage(meditation.thumbnail)
   const frames = playerFrames((meditation.frames ?? []) as Keyframe[])
   const poster: MeditationFrame[] = thumbnail

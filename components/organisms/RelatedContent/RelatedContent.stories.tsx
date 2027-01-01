@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import type { ResolvedCardItem } from '@/lib/content/blocks'
+import type { CardItem } from '@/lib/content/blocks'
 
 // Not in the organisms barrel: the app draws it through `RelatedContentLoader`, which fetches the
 // items.
 import { RelatedContent } from '@/components/organisms/RelatedContent/RelatedContent'
 
-const lecture = (id: number, title: string): ResolvedCardItem => ({
+const lecture = (id: number, title: string): CardItem => ({
   id,
   title,
   href: `/lectures/${id}`,

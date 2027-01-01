@@ -2,23 +2,23 @@
  * Renders a lecture. Both lecture routes render it, and /lectures/:id renders it under the preview
  * panel too, so an editor sees the page.
  *
- * It consumes a normalized `ResolvedLecture` (lib/content/lecture-shape.ts), so it never branches
+ * It consumes a normalized `LectureData` (lib/content/lecture-data.ts), so it never branches
  * on full or clip: a clip already carries its inherited HLS source and its
  * `[startTime, stopTime]` playback window.
  */
 
-import type { Locale, ResolvedLecture } from '@/types/sahajcloud'
+import type { Locale, LectureData } from '@/types/sahajcloud'
 import { Alert } from '@/components/atoms'
 import { EmbedButton, VideoPlayer } from '@/components/molecules'
 import { RelatedContentLoader } from '@/components/organisms'
 import { useT } from '@/hooks/useT'
 import type { TFunction } from '@/lib/i18n/i18n'
-import { lecturePlaybackSeconds } from '@/lib/content/lecture-shape'
+import { lecturePlaybackSeconds } from '@/lib/content/lecture-data'
 import { documentEmbedHref } from '@/lib/urls/document-routes'
 
 export interface LecturePlayerProps {
   /** Normalized lecture view model (full or clip). */
-  lecture: ResolvedLecture
+  lecture: LectureData
   /** Current locale. Selects the default subtitle track, and the player controls' language. */
   locale?: Locale
   /** `sizes` for the server-rendered poster, where no layout bounds the player. */
@@ -27,7 +27,7 @@ export interface LecturePlayerProps {
 }
 
 /**
- * The bare lecture video player. It maps a `ResolvedLecture` to the shared
+ * The bare lecture video player. It maps a `LectureData` to the shared
  * VideoPlayer (HLS, clip window, per-locale subtitles, poster), and it
  * degrades to a short message when no HLS source resolves. The embed route
  * (`/lectures/:id/embed`) renders it standalone, and LectureTemplate wraps
@@ -59,7 +59,7 @@ export function LecturePlayer({ lecture, locale, posterSizes, className }: Lectu
 
 export interface LectureTemplateProps {
   /** Normalized lecture view model (full or clip). */
-  lecture: ResolvedLecture
+  lecture: LectureData
   /** Current locale. Selects the default subtitle track, and the player controls' language. */
   locale?: Locale
 }

@@ -5,9 +5,9 @@ import { getLecture } from '@/server/sahajcloud'
 import { idSchema } from '@/server/validation'
 import { loadLivePreview, previewArgs } from '@/server/live-preview'
 
-export interface LectureData {
+export interface LoadedLecture {
   /**
-   * The collection's own shape, as both sibling preview routes carry theirs. `resolveLecture`
+   * The collection's own shape, as both sibling preview routes carry theirs. `toLectureData`
    * flattens it at render, which is where a streamed message has to be flattened too: `mergeData`
    * lays unsaved fields over the document, so a view model here would take raw fields on top of
    * itself.
@@ -25,7 +25,7 @@ export interface LectureData {
 export async function loadLecture(
   pageContext: PageContextServer,
   options: { fallbackLocale?: false } = {},
-): Promise<LectureData> {
+): Promise<LoadedLecture> {
   const { locale, routeParams } = pageContext
 
   let id: string

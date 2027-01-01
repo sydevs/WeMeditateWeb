@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { renderSeoHead } from './head-html'
 import type { SeoDocument } from './head'
 import type { SeoNode } from './schema'
-import type { Image, Meditation, Page, ResolvedLecture } from '@/types/sahajcloud'
+import type { Image, Meditation, Page, LectureData } from '@/types/sahajcloud'
 import { lectureSeo, meditationSeo, pageSeo, resolveSeoImage, type SeoRoute } from './content-seo'
 import { enT } from '@/lib/i18n/i18n'
 import type { Track } from '@/lib/media/audio'
@@ -581,7 +581,7 @@ describe('the robots meta every published URL carries', () => {
 })
 
 describe('lectureSeo', () => {
-  const lecture = (overrides: Partial<ResolvedLecture> = {}): ResolvedLecture => ({
+  const lecture = (overrides: Partial<LectureData> = {}): LectureData => ({
     id: 1,
     type: 'full',
     title: 'The subtle system',
@@ -594,7 +594,7 @@ describe('lectureSeo', () => {
     ...overrides,
   })
 
-  const seoFor = (overrides: Partial<ResolvedLecture> = {}) =>
+  const seoFor = (overrides: Partial<LectureData> = {}) =>
     lectureSeo({ lecture: lecture(overrides), route: route({ path: '/lectures/1' }) })
 
   /** The lecture's own media descriptor, which Unhead renders (lib/seo/head-html.ts). */
@@ -610,7 +610,7 @@ describe('lectureSeo', () => {
   })
 
   it('shares its poster, and names the same render in the video node', () => {
-    // `resolveLecture` hands back a URL, so the share variant is taken here.
+    // `toLectureData` hands back a URL, so the share variant is taken here.
     // A non-Cloudflare poster passes through untouched.
     const seo = seoFor()
 

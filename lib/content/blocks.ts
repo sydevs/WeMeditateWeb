@@ -51,11 +51,11 @@ export interface ContentIndexBlockFields extends Omit<
   'id' | 'blockName' | 'blockType'
 > {
   /** Cards for pages, lectures, and meditations (attached in +data). */
-  resolvedItems?: ResolvedCardItem[] | null
+  resolvedItems?: CardItem[] | null
   /** Playable tracks for the songs type (attached in +data). */
   resolvedTracks?: Track[] | null
   /** Choices for the user-choices type (attached in +data). */
-  resolvedChoices?: ResolvedChoice[] | null
+  resolvedChoices?: ChoiceItem[] | null
   /** The visitor's time of day, or `null` where Cloudflare gave no usable time zone. */
   resolvedSlot?: TimeOfDay | null
 }
@@ -64,7 +64,7 @@ export interface ContentIndexBlockFields extends Omit<
  * One user choice a `user-choices` block lists. The block's own filters decide which kinds (mood,
  * goal, duration) it holds, and whether they are featured.
  */
-export interface ResolvedChoice {
+export interface ChoiceItem {
   id: string
   title: string
   /** A hex colour, which SahajCloud validates on save. */
@@ -118,7 +118,7 @@ export function contentIndexBlocks(content: unknown): ContentIndexBlockFields[] 
  * `tags` are the item's own facets (page-tag enum, or lecture user-choices),
  * used by `ContentIndex` for client-side filter pills. Strip `tags` before
  * spreading onto `ContentCard`, which forwards unknown props to the DOM. */
-export interface ResolvedCardItem {
+export interface CardItem {
   id: string | number
   title: string
   href: string
@@ -176,7 +176,7 @@ function asText(value: unknown): string {
 export function pageTagFacets(
   doc: Record<string, unknown>,
   pageTagLabels: PageTagLabels = {},
-): ResolvedCardItem['tags'] {
+): CardItem['tags'] {
   const raw = Array.isArray(doc.tags) ? doc.tags : []
   const facets = raw
     .filter((t): t is PageTag => typeof t === 'string' && Object.hasOwn(PAGE_TAG_KEYS, t))
@@ -194,7 +194,7 @@ export function pageTagFacets(
  */
 export function lectureChoiceFacets({
   userChoices,
-}: Pick<LectureFeedCard, 'userChoices'>): ResolvedCardItem['tags'] {
+}: Pick<LectureFeedCard, 'userChoices'>): CardItem['tags'] {
   const facets = userChoices.flatMap(({ id, title }) =>
     title ? [{ id: String(id), label: title }] : [],
   )
@@ -218,9 +218,9 @@ export function contentIndexCard(
     href: string | null
     image?: (Pick<PopulatedImage, 'url'> & Partial<PopulatedImage>) | null
     playButton?: boolean
-    tags?: ResolvedCardItem['tags']
+    tags?: CardItem['tags']
   },
-): ResolvedCardItem | null {
+): CardItem | null {
   const { id, title } = doc
 
   if (!card.href || !title) {
