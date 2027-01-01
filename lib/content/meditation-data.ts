@@ -94,8 +94,14 @@ function playerFrames(keyframes: Keyframe[]): MeditationFrame[] {
   })
 }
 
+/** The fields {@link toMeditationData} reads, which `MEDITATION_SELECT` must name. */
+export type MeditationFields = Pick<
+  Meditation,
+  'id' | 'title' | 'url' | 'thumbnail' | 'duration' | 'frames'
+>
+
 /** The {@link MeditationData} of a Meditation record. */
-export function toMeditationData(meditation: Meditation): MeditationData {
+export function toMeditationData(meditation: MeditationFields): MeditationData {
   const thumbnail = populatedImage(meditation.thumbnail)
   const frames = playerFrames((meditation.frames ?? []) as Keyframe[])
   const poster: MeditationFrame[] = thumbnail

@@ -70,13 +70,27 @@ export function mergeSubtitles(
     .sort((a, b) => a.locale.localeCompare(b.locale))
 }
 
+/** The fields {@link toLectureData} reads, which `LECTURE_SELECT` must name. */
+export type LectureFields = Pick<
+  Lecture,
+  | 'id'
+  | 'type'
+  | 'title'
+  | 'thumbnail'
+  | 'startTime'
+  | 'stopTime'
+  | 'subtitles'
+  | 'metadata'
+  | 'fullLecture'
+>
+
 /**
  * The {@link LectureData} of a Lecture record. For a clip the playback source comes from
  * the populated `fullLecture` parent, and the clip contributes its window, its thumbnail override
  * and its subtitle overrides. An unpopulated `fullLecture` — a bare id, at an insufficient
  * live-preview depth — leaves `hlsUrl` null, and the template degrades to a "no video" state.
  */
-export function toLectureData(lecture: Lecture): LectureData {
+export function toLectureData(lecture: LectureFields): LectureData {
   const isClip = lecture.type === 'clip'
   const parent = isClip && isPopulated<Lecture>(lecture.fullLecture) ? lecture.fullLecture : null
 

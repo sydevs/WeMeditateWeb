@@ -2,8 +2,7 @@
 
 import { toLectureData } from '@/lib/content/lecture-data'
 import { warnOnce } from '@/server/error-utils'
-import type { Lecture } from '@/types/sahajcloud'
-import { getDocumentById } from './documents'
+import { getDocumentById, type SelectedDocument } from './documents'
 import type { LocalizedQueryOptions } from './query'
 
 /**
@@ -28,7 +27,7 @@ export async function getLecture(
     preview?: boolean
     previewToken?: string
   },
-): Promise<Lecture | null> {
+): Promise<SelectedDocument<'lectures'> | null> {
   const lecture = await getDocumentById({ collection: 'lectures', ...options })
 
   if (!lecture) return null

@@ -1,3 +1,5 @@
+import type { LectureFields } from '@/lib/content/lecture-data'
+import type { MeditationFields } from '@/lib/content/meditation-data'
 import type {
   PagesSelect,
   MeditationsSelect,
@@ -19,6 +21,9 @@ import type { EmbeddedFormSelect, NavPageSelect } from '@/types/sahajcloud'
 // The backend rejects a read omitting `select`, and depth > 1 without `populate`. Each constant is
 // typed against a generated *Select interface, so a SahajCloud schema change is a compile error
 // here rather than a silent 400. ⚠ An upload's `url` needs `filename` selected too, or it is null.
+
+/** A `select` naming every field of `T`, so dropping one that its reader needs cannot compile. */
+type SelectOf<T> = Record<Exclude<keyof T, 'id'>, true>
 
 /** Image fields needed wherever an Image relationship/upload is populated. */
 export const IMAGE_POPULATE = {
@@ -254,7 +259,7 @@ export const MEDITATION_SELECT = {
   frames: true,
   thumbnail: true,
   _status: true,
-} satisfies MeditationsSelect<true>
+} satisfies MeditationsSelect<true> & SelectOf<MeditationFields>
 
 /**
  * Fields for a Lecture. `fullLecture` is selected so a clip can reach its
@@ -269,7 +274,7 @@ export const LECTURE_SELECT = {
   subtitles: true,
   metadata: true,
   fullLecture: true,
-} satisfies LecturesSelect<true>
+} satisfies LecturesSelect<true> & SelectOf<LectureFields>
 
 /**
  * Populate map for a Lecture read at depth 2. `lectures: LECTURE_SELECT`

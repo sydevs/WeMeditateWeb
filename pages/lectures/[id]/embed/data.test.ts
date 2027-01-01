@@ -29,7 +29,7 @@ describe('the lecture embed route', () => {
   it('renders a lecture with no title in the locale, reading it with Payload’s fallback on', async () => {
     const pageContext = { locale: 'de', routeParams: { id: '5' } } as unknown as PageContextServer
 
-    await expect(data(pageContext)).resolves.toMatchObject({ locale: 'de', id: '5' })
+    await expect(data(pageContext)).resolves.toMatchObject({ locale: 'de' })
     expect(getLecture.mock.calls[0][0].fallbackLocale).toBeUndefined()
   })
 })

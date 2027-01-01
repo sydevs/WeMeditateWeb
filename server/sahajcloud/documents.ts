@@ -39,6 +39,18 @@ const COLLECTION_BY_ID_CONFIG = {
 type FindByIdCollection = keyof typeof COLLECTION_BY_ID_CONFIG
 
 /**
+ * A document holding only the fields its `select` asked for, `id` included. Derived from both, so
+ * reading a field the `select` leaves out is a compile error rather than `undefined` at runtime.
+ */
+export type SelectedDocument<C extends FindByIdCollection> = Pick<
+  Config['collections'][C],
+  Extract<
+    keyof Config['collections'][C],
+    'id' | keyof (typeof COLLECTION_BY_ID_CONFIG)[C]['select']
+  >
+>
+
+/**
  * The depth every single-document read asks for, and the one live preview's
  * populate proxy has to repeat.
  *
@@ -104,7 +116,7 @@ export async function getDocumentById<C extends FindByIdCollection>(
     preview?: boolean
     previewToken?: string
   },
-): Promise<Config['collections'][C] | null> {
+): Promise<SelectedDocument<C> | null> {
   const config = COLLECTION_BY_ID_CONFIG[options.collection]
   const isPreview = options.preview === true
 
@@ -141,7 +153,7 @@ export async function getDocumentById<C extends FindByIdCollection>(
         throw error
       }
 
-      const result = found as Config['collections'][C] | null
+      const result = found as SelectedDocument<C> | null
 
       if (!result) return null
       // Public requests must never render a draft. A collection with no

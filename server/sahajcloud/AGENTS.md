@@ -18,7 +18,8 @@ the rules each follows.
 - ⚠ **Return the shape the `select` asked for, never the generated document.** A read narrowed
   to four fields that hands back a `Page` lets consumers typecheck `page.content` and read
   `undefined` at runtime. Pair the narrow type with a select type derived from it, so neither can
-  drift — [types/sahajcloud.ts](../../types/sahajcloud.ts) has the pattern.
+  drift — [types/sahajcloud.ts](../../types/sahajcloud.ts) has the pattern. A by-id or by-slug read
+  answers `SelectedDocument`, which does this for you.
 
 ## Treat a bare id as unpublished — degrade, do not break
 

@@ -12,7 +12,7 @@
 
 import logoUrl from '@/assets/logo.svg'
 import type { UseSeoMetaInput } from 'unhead/types'
-import type { Locale, Meditation, Page, LectureData, WebConfig } from '@/types/sahajcloud'
+import type { Locale, Page, LectureData, WebConfig } from '@/types/sahajcloud'
 import type { SeoDocument } from './head'
 import type { TFunction } from '@/lib/i18n/i18n'
 import { buildAlternates } from './hreflang'
@@ -31,7 +31,7 @@ import {
 import { documentEmbedHref } from '@/lib/urls/document-routes'
 import type { SeoAuthor, SeoImage, SeoNode, SeoTrack } from './schema'
 import { lecturePlaybackSeconds } from '@/lib/content/lecture-data'
-import { toMeditationData } from '@/lib/content/meditation-data'
+import { toMeditationData, type MeditationFields } from '@/lib/content/meditation-data'
 import { SOCIAL_PROFILES } from './site-identity'
 import { PLAYER_HEIGHT, PLAYER_WIDTH } from '@/lib/media/embed-player'
 
@@ -359,7 +359,10 @@ function playerUrl(route: SeoRoute, collection: 'meditations' | 'lectures', id: 
  * `meditations` carries no per-locale publish state upstream, so the URL
  * claims no translations (lib/seo/hreflang.ts).
  */
-export function meditationSeo(options: { meditation: Meditation; route: SeoRoute }): SeoDocument {
+export function meditationSeo(options: {
+  meditation: MeditationFields
+  route: SeoRoute
+}): SeoDocument {
   const { route } = options
   const { t } = route
   const meditation = toMeditationData(options.meditation)
