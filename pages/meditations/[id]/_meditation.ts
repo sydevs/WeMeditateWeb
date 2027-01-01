@@ -1,6 +1,7 @@
 import type { PageContextServer } from 'vike/types'
 import { render } from 'vike/abort'
-import type { Locale, Meditation, MeditationSong } from '@/types/sahajcloud'
+import type { Locale, Meditation } from '@/types/sahajcloud'
+import type { MeditationSong } from '@/lib/content/responses'
 import { getDocumentById, getMeditationSongs } from '@/server/sahajcloud'
 import { idSchema } from '@/server/validation'
 import { loadLivePreview, previewArgs } from '@/server/live-preview'

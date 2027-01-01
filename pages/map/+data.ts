@@ -1,6 +1,6 @@
 import type { PageContextServer } from 'vike/types'
 import type { WebConfig } from '@/types/sahajcloud'
-import type { AtlasSeoResponse } from '@/types/atlas'
+import type { AtlasSeoResponse } from '@/lib/atlas/responses'
 import { loadSiteContext } from '@/server/site-context'
 import { getAtlasSeo } from '@/server/sahajcloud'
 import { atlasSeo } from '@/lib/atlas/seo'

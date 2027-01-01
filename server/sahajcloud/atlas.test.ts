@@ -48,18 +48,45 @@ function fetchResponse(status: number, body: unknown) {
   return { ...response, clone: () => response }
 }
 
-const regionAnswer = { type: 'region', id: 5, route: '/gb/london', title: 'London' }
+/** Every field `atlasSeoSchema` fills for an answer that carries only the required ones. */
+const FILLED_IN = {
+  description: null,
+  canonical: null,
+  alternates: [],
+  openGraph: {},
+  jsonLd: '',
+  breadcrumbs: [],
+}
 
-/**
- * The root variant, mirrored from SahajCloud's `src/endpoints/responseTypes.ts`:
- * `id` is `null` on this member alone, and its content carries only paragraphs.
- */
+// `id`, `route` and `locale` ride along upstream and nothing here reads them, so the schema
+// strips them. `lib/atlas/responses.test.ts` owns what it keeps and what it fills.
+const regionAnswer = {
+  type: 'region',
+  id: 5,
+  route: '/gb/london',
+  title: 'London',
+  content: { name: 'London' },
+}
+const regionChecked = {
+  ...FILLED_IN,
+  type: 'region',
+  title: 'London',
+  content: { name: 'London', subtitle: null, events: [], eventCount: 0 },
+}
+
+/** The root variant: its content carries only paragraphs. */
 const rootAnswer = {
   type: 'root',
   id: null,
   route: '/',
   title: 'Find a meditation class near you',
   content: { paragraphs: ['Free weekly classes, run by volunteers.'] },
+}
+const rootChecked = {
+  ...FILLED_IN,
+  type: 'root',
+  title: rootAnswer.title,
+  content: rootAnswer.content,
 }
 
 beforeEach(() => {
@@ -81,14 +108,14 @@ afterEach(() => {
 })
 
 describe('getAtlasSeo', () => {
-  it('asks the endpoint for the route and returns the answer verbatim', async () => {
+  it('asks the endpoint for the route and returns the checked answer', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(fetchResponse(200, regionAnswer) as unknown as Response)
 
     const result = await getAtlasSeo({ route: '/gb/london', locale: 'en' })
 
-    expect(result).toEqual(regionAnswer)
+    expect(result).toEqual(regionChecked)
 
     const [url, init] = fetchSpy.mock.calls[0]
 
@@ -201,7 +228,7 @@ describe('getAtlasSeo', () => {
         fetchResponse(200, rootAnswer) as unknown as Response,
       )
 
-      expect(await getAtlasSeo({ route: '/', locale: 'en' })).toEqual(rootAnswer)
+      expect(await getAtlasSeo({ route: '/', locale: 'en' })).toEqual(rootChecked)
       expect(Sentry.captureMessage).not.toHaveBeenCalled()
     })
 

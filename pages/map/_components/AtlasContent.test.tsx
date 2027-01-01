@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { AtlasContent, atlasHref } from './AtlasContent'
-import type { AtlasSeoResponse } from '@/types/atlas'
+import type { AtlasSeoResponse } from '@/lib/atlas/responses'
 import { anchorFor } from '@/tests/_helpers/markup'
 
 const breadcrumbs = [
@@ -12,9 +12,6 @@ const breadcrumbs = [
 function regionSeo(content: Partial<AtlasSeoResponse['content']> = {}): AtlasSeoResponse {
   return {
     type: 'region',
-    id: 5,
-    route: '/gb/london',
-    locale: 'en',
     title: 'London, United Kingdom',
     description: null,
     canonical: 'https://wemeditate.com/map/gb/london',
@@ -25,7 +22,6 @@ function regionSeo(content: Partial<AtlasSeoResponse['content']> = {}): AtlasSeo
     content: {
       name: 'London',
       subtitle: 'Greater London',
-      level: 'city',
       events: [
         {
           id: 1204,
@@ -46,9 +42,6 @@ function regionSeo(content: Partial<AtlasSeoResponse['content']> = {}): AtlasSeo
 function eventSeo(content: Partial<AtlasSeoResponse['content']> = {}): AtlasSeoResponse {
   return {
     type: 'event',
-    id: 1204,
-    route: '/gb/london/1204',
-    locale: 'en',
     title: 'Saturday morning meditation',
     description: 'Every week on Saturday',
     canonical: 'https://wemeditate.com/map/gb/london/1204',
@@ -59,28 +52,8 @@ function eventSeo(content: Partial<AtlasSeoResponse['content']> = {}): AtlasSeoR
     content: {
       title: 'Saturday morning meditation',
       languages: ['en'],
-      schedule: {
-        oneLine: 'Every week on Saturday at 9:30 AM',
-        startDate: null,
-        endDate: null,
-        timezone: null,
-        recurrence: 'WEEKLY',
-        weekdays: ['SA'],
-        endTime: null,
-        inactive: false,
-      },
-      address: {
-        venueName: 'Community Hall',
-        street: '12 Beethoven Street',
-        room: null,
-        city: 'London',
-        region: null,
-        postCode: 'W10',
-        country: 'GB',
-        latitude: 51.5,
-        longitude: -0.2,
-        oneLine: '12 Beethoven Street, London, GB W10',
-      },
+      schedule: { oneLine: 'Every week on Saturday at 9:30 AM' },
+      address: { oneLine: '12 Beethoven Street, London, GB W10' },
       onlineUrl: null,
       website: null,
       paragraphs: ['A weekly class for beginners.'],
@@ -91,16 +64,12 @@ function eventSeo(content: Partial<AtlasSeoResponse['content']> = {}): AtlasSeoR
 }
 
 /**
- * The atlas root's answer, mirrored from SahajCloud's
- * `src/endpoints/responseTypes.ts`: `id` is `null` on this member alone, and
- * its content carries only paragraphs — no name, level or listing.
+ * The atlas root's answer: its content carries only paragraphs — no name, level or listing,
+ * because upstream builds it from a global rather than a document.
  */
 function rootSeo(content: Partial<AtlasSeoResponse['content']> = {}): AtlasSeoResponse {
   return {
     type: 'root',
-    id: null,
-    route: '/',
-    locale: 'en',
     title: 'Find a meditation class near you',
     description: 'Free weekly classes, run by volunteers.',
     canonical: 'https://wemeditate.com/map',
@@ -208,17 +177,15 @@ describe('a region page', () => {
     expect(html).toContain('aria-current="page"')
   })
 
-  it('renders the region without classes, rather than throwing, when the listing goes missing', () => {
-    // `AtlasSeoResponse` is mirrored from upstream by hand, so a field that
-    // stops being sent compiles here and must not turn the page into a 500.
-    const html = render(regionSeo({ events: undefined, eventCount: undefined }))
+  it('renders the region without classes when its listing is empty', () => {
+    const html = render(regionSeo({ events: [], eventCount: 0 }))
 
     expect(html).toContain('Greater London')
     expect(html).toContain('No meditation classes are listed here yet.')
   })
 
-  it('renders the page without a breadcrumb, rather than throwing, when the trail goes missing', () => {
-    const html = render({ ...regionSeo(), breadcrumbs: undefined } as unknown as AtlasSeoResponse)
+  it('draws no breadcrumb for an empty trail', () => {
+    const html = render({ ...regionSeo(), breadcrumbs: [] })
 
     expect(html).toContain('Greater London')
     expect(html).not.toContain('aria-label="Breadcrumb"')
@@ -290,12 +257,8 @@ describe('a class page', () => {
     expect(html).not.toContain('href=""')
   })
 
-  it('degrades rather than throwing when a hand-mirrored field goes missing', () => {
-    // `AtlasSeoResponse` is mirrored from upstream by hand. A field that
-    // stops being sent must not turn the page into a 500.
-    const html = render(
-      eventSeo({ images: undefined, languages: undefined, paragraphs: undefined }),
-    )
+  it('renders the class with only its title where everything optional is empty', () => {
+    const html = render(eventSeo({ images: [], languages: [], paragraphs: [] }))
 
     expect(html).toContain('Saturday morning meditation')
   })
@@ -387,22 +350,19 @@ describe('the atlas landing page', () => {
     expect(render(rootSeo())).toContain('Every class is free.')
   })
 
-  it('renders the heading alone, rather than throwing, when the copy is missing', () => {
-    // Upstream sends an empty array when the landing page has no copy, and
-    // `AtlasSeoResponse` is hand-mirrored, so the field could stop arriving.
-    const html = render(rootSeo({ paragraphs: undefined }))
+  it('renders the heading alone when the landing page has no copy', () => {
+    const html = render(rootSeo({ paragraphs: [] }))
 
     expect(html).toContain('Find a meditation class near you')
     expect(html).not.toContain('<p')
   })
 })
 
-describe('an answer this build has never heard of', () => {
+describe('an answer this build cannot draw', () => {
   it('renders nothing instead of 500ing the route', () => {
-    // The read casts, so a fourth upstream variant arrives here at runtime
-    // before `tsc` ever sees it. Returning the narrowed value would hand
-    // React an object and throw.
-    const future = { ...rootSeo(), type: 'collection' } as unknown as AtlasSeoResponse
+    // `atlasSeoSchema` keeps a variant this build does not know, so the page still publishes its
+    // head. Returning the narrowed value would hand React an object and throw.
+    const future: AtlasSeoResponse = { ...rootSeo(), type: 'unknown', content: null }
 
     expect(() => render(future)).not.toThrow()
     expect(render(future)).toBe('')

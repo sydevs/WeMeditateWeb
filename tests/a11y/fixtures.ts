@@ -10,7 +10,7 @@
  * `components/organisms/RichText/RichText.tsx` reads.
  */
 
-import type { AtlasSeoResponse } from '@/types/atlas'
+import type { AtlasSeoResponse } from '@/lib/atlas/responses'
 import type { Lecture, Meditation, Page, WebConfig } from '@/types/sahajcloud'
 
 const IMAGE = {
@@ -180,23 +180,19 @@ export const lecture = {
 /**
  * `/map`'s landing document — the body a crawler reads before the widget mounts.
  *
- * **Pre-mortem.** `AtlasContent` dispatches on `type`, not on a `kind` field,
- * and the `root` variant carries `id: null` and a `content.paragraphs` list.
- * Checked against the `AtlasSeoResponse` union in `types/atlas.ts` and
- * the switch in `pages/map/_components/AtlasContent.tsx` — an unrecognised
- * discriminator renders nothing at all, which is how this fixture first served
- * a `/map` with no heading.
+ * **Pre-mortem.** `AtlasContent` dispatches on `type`, not on a `kind` field, and the `root`
+ * variant carries a `content.paragraphs` list. Checked against the `atlasSeoSchema` union in
+ * `lib/atlas/responses.ts` and the switch in `pages/map/_components/AtlasContent.tsx` — an
+ * unrecognised discriminator renders nothing at all, which is how this fixture first served a
+ * `/map` with no heading.
  */
 export const atlasSeo: AtlasSeoResponse = {
   type: 'root',
-  id: null,
-  route: '/',
-  locale: 'en',
   title: 'Find a free meditation class near you',
   description: 'Classes run by volunteers, everywhere.',
   canonical: 'https://wemeditate.com/map',
   alternates: [],
-  openGraph: { 'og:image': IMAGE.url } as AtlasSeoResponse['openGraph'],
+  openGraph: { 'og:image': IMAGE.url },
   jsonLd: '{}',
   breadcrumbs: [],
   content: {

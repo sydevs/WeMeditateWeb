@@ -3,6 +3,9 @@ paths:
   - "server/validation.ts"
   - "server/routes/api/**/schema.ts"
   - "server/sahajcloud/context.ts"
+  - "server/sahajcloud/fetch.ts"
+  - "lib/atlas/responses.ts"
+  - "lib/content/responses.ts"
   - "pages/**/+data.ts"
   - "components/organisms/FormBuilder/**"
 ---
@@ -25,6 +28,9 @@ The project uses Zod 4 for runtime schema validation at critical data boundaries
 
 **API configuration** ([server/sahajcloud/context.ts](../../server/sahajcloud/context.ts)):
 - `sahajCloudContextSchema` — validates the API key and base URL before any SahajCloud read
+
+**A custom endpoint's answer** ([lib/atlas/responses.ts](../../lib/atlas/responses.ts),
+[lib/content/responses.ts](../../lib/content/responses.ts)) — see the boundary below.
 
 ## Use a validation schema
 
@@ -61,6 +67,33 @@ a validation error — an invalid slug or id means the resource does not exist.
      throw render(404, error instanceof Error ? error.message : 'Invalid input')
    }
    ```
+
+## A custom SahajCloud endpoint is a boundary; a collection read is not
+
+`pnpm types:cms` generates the collection, global and block schema, so **a collection or global
+read needs no schema**: one would be a second copy of a generated type, and a strict one would
+turn a gap in the content into a broken page. A custom root endpoint is not in that schema, so
+its answer is checked instead of typed by hand.
+
+Every `sahajCloudFetch*` takes one, so no call site can skip the check
+([server/sahajcloud/AGENTS.md](../../server/sahajcloud/AGENTS.md) picks the reader). Five rules
+hold:
+
+- **The type comes from the schema**, through `z.output`. Nothing mirrors a response by hand.
+- **Describe only the fields this site reads.** Unknown keys are stripped, so a field SahajCloud
+  adds changes nothing here.
+- **A list is checked row by row.** One row the schema refuses is dropped and reported once per
+  endpoint; the rest render. A body carrying no list at all is a failure, because an empty list is
+  an answer a caller must be able to trust (#123).
+- **A field that is not required falls back**, with `.catch()`, to empty or `null`. One missing
+  field costs that field and not the page.
+- **A failure is a `SchemaMismatchError`**, classified CLIENT, so `withRetry` never re-fetches the
+  same bytes and the caller's `degrade` answers its usual fallback.
+
+⚠ **Zod must not reach the browser.** The schemas live in `lib/` so both sides can name their
+types, and a component imports only the type, with `import type`, which is erased. Nothing in a
+`responses.ts` may be read as a value outside `server/`. `pnpm build` then leaves no `ZodError` in
+`dist/client`.
 
 ## An authored form is not validated with Zod here
 

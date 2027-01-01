@@ -1,0 +1,137 @@
+import { describe, it, expect } from 'vitest'
+import { atlasSeoSchema, atlasSitemapUrlSchema } from './responses'
+
+/** A region answer with every field populated, as SahajCloud sends one. */
+const REGION = {
+  type: 'region',
+  title: 'London, United Kingdom',
+  description: 'Free weekly classes in London.',
+  canonical: 'https://wemeditate.com/map/gb/london',
+  alternates: [{ hreflang: 'en', href: 'https://wemeditate.com/map/gb/london' }],
+  openGraph: { 'og:title': 'London' },
+  jsonLd: '{"@context":"https://schema.org"}',
+  breadcrumbs: [{ name: 'United Kingdom', route: '/gb', url: 'https://wemeditate.com/map/gb' }],
+  content: {
+    name: 'London',
+    subtitle: 'Greater London',
+    events: [
+      {
+        id: 1204,
+        title: 'Saturday morning meditation',
+        route: '/gb/london/1204',
+        url: 'https://wemeditate.com/map/gb/london/1204',
+        schedule: 'Every week on Saturday at 9:30 AM',
+        address: '12 Beethoven Street, London',
+        online: false,
+      },
+    ],
+    eventCount: 1,
+  },
+}
+
+const parse = (answer: unknown) => atlasSeoSchema.parse(answer)
+
+describe('atlasSeoSchema', () => {
+  it('keeps every field this site reads, and drops the ones it does not', () => {
+    // `route`, `locale` and `id` are upstream's and nothing here reads them.
+    const seo = parse({ ...REGION, route: '/gb/london', locale: 'en', id: 5 })
+
+    expect(seo).toEqual(REGION)
+  })
+
+  it.each([
+    'description',
+    'canonical',
+    'alternates',
+    'openGraph',
+    'jsonLd',
+    'breadcrumbs',
+  ] as const)('costs only the %s field when that field does not arrive', (field) => {
+    const partial: Record<string, unknown> = { ...REGION }
+
+    delete partial[field]
+    const seo = parse(partial)
+
+    expect(seo.title).toBe('London, United Kingdom')
+    expect(seo.type).toBe('region')
+    // An empty or null fallback, never a missing key: the consumers read it straight.
+    expect(seo).toHaveProperty(field)
+  })
+
+  it('fills a region listing that does not arrive, keeping the region itself', () => {
+    const seo = parse({ ...REGION, content: { name: 'London' } })
+
+    expect(seo).toMatchObject({
+      type: 'region',
+      content: { name: 'London', subtitle: null, events: [], eventCount: 0 },
+    })
+  })
+
+  it('fills every optional field of a class, keeping its title', () => {
+    const seo = parse({ ...REGION, type: 'event', content: { title: 'Saturday meditation' } })
+
+    expect(seo).toMatchObject({
+      type: 'event',
+      content: {
+        title: 'Saturday meditation',
+        languages: [],
+        schedule: { oneLine: '' },
+        address: null,
+        onlineUrl: null,
+        website: null,
+        paragraphs: [],
+        images: [],
+      },
+    })
+  })
+
+  it('fills the landing page copy that does not arrive', () => {
+    expect(parse({ ...REGION, type: 'root', content: {} })).toMatchObject({
+      type: 'root',
+      content: { paragraphs: [] },
+    })
+  })
+
+  it('keeps the head of a variant this build cannot draw, and answers no content', () => {
+    const seo = parse({ ...REGION, type: 'collection' })
+
+    expect(seo).toMatchObject({ type: 'unknown', content: null, title: 'London, United Kingdom' })
+    expect(seo.canonical).toBe(REGION.canonical)
+  })
+
+  it('keeps the head of a known variant whose required content did not arrive', () => {
+    // Better a described page with no body than a failed read, which publishes no head at all.
+    expect(parse({ ...REGION, content: {} })).toMatchObject({ type: 'unknown', content: null })
+  })
+
+  it('refuses an answer with no title, because there is then nothing to describe', () => {
+    const untitled: Record<string, unknown> = { ...REGION }
+
+    delete untitled.title
+    expect(() => parse(untitled)).toThrow()
+  })
+})
+
+describe('atlasSitemapUrlSchema', () => {
+  it('keeps the two fields a `<url>` row publishes, and drops the rest', () => {
+    expect(
+      atlasSitemapUrlSchema.parse({
+        loc: 'https://wemeditate.com/map/gb/london',
+        lastmod: '2026-12-01T00:00:00.000Z',
+        route: '/gb/london',
+      }),
+    ).toEqual({ loc: 'https://wemeditate.com/map/gb/london', lastmod: '2026-12-01T00:00:00.000Z' })
+  })
+
+  it('keeps a row whose lastmod is absent, which publishes no <lastmod>', () => {
+    expect(atlasSitemapUrlSchema.parse({ loc: 'https://wemeditate.com/map' })).toEqual({
+      loc: 'https://wemeditate.com/map',
+      lastmod: null,
+    })
+  })
+
+  it('refuses a row with no URL to publish', () => {
+    expect(() => atlasSitemapUrlSchema.parse({ loc: '' })).toThrow()
+    expect(() => atlasSitemapUrlSchema.parse({ lastmod: '2026-12-01T00:00:00.000Z' })).toThrow()
+  })
+})

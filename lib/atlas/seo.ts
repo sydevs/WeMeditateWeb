@@ -10,7 +10,7 @@
  * generator renders every head (`lib/seo/head-html.ts`).
  */
 
-import type { AtlasSeoResponse } from '@/types/atlas'
+import type { AtlasSeoResponse } from '@/lib/atlas/responses'
 import type { SeoDocument } from '@/lib/seo/head'
 import { encodeUrl } from '@/lib/urls/urls'
 

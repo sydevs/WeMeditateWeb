@@ -34,13 +34,49 @@ nothing caches them, so every warning goes through `warnOnce`
 level — a warning nobody can afford to leave on gets turned off, and the gap goes invisible
 again.
 
+## A read returns the raw record; `lib/content/` says what it means
+
+A read hands back what SahajCloud sent. **What a record *means* — the title where one field is
+blank, the poster, the length, the frames — is answered once, in that collection's module under
+`lib/content/`**: `resolveLecture` ([lecture-shape.ts](../../lib/content/lecture-shape.ts)) and
+`resolveMeditation` ([meditation-shape.ts](../../lib/content/meditation-shape.ts)) are the two.
+`docs/stack.md` carries the row.
+
+Three rules hold it there:
+
+- **The resolver is a pure function in `lib/`, never in `server/`.** Live preview resolves the
+  record again in the browser on every unsaved edit, and ESLint refuses an `@/server/*` import
+  where a browser can load it.
+- **The read keeps returning the raw record.** Live preview lays unsaved raw fields over it, so a
+  resolved record cannot take its place.
+- **A second read and a `warnOnce` report stay here**, as in [user-choices.ts](user-choices.ts)
+  and `getLecture`.
+
+A collection earns a module once two or more surfaces interpret its records. Pages and songs have
+none: only the content-index card builder reads them, and that builder is already one function
+([lib/content/blocks.ts](../../lib/content/blocks.ts)), handed the link and the facets by the
+caller rather than branching on the collection itself.
+
 ## Custom root endpoints are not collection reads
 
 The atlas endpoints, the `related-*` endpoints, a meditation's `/songs` and the lectures
 `/for-audience` feed belong to no collection, so the SDK cannot express them. Every one reads
-through `sahajCloudFetch` ([fetch.ts](fetch.ts)), handed a path and never a URL: it refuses
-anything not site-relative, so a path SahajCloud computed cannot move the request off its origin.
-Type the body yourself; `select` and `populate` do not apply.
+through [fetch.ts](fetch.ts), handed a path and never a URL: it refuses anything not
+site-relative, so a path SahajCloud computed cannot move the request off its origin. `select` and
+`populate` do not apply.
+
+⚠ **Every one is handed a Zod schema, and the body's type is inferred from it.** Never write the
+response type by hand: a hand-mirrored type is what `pnpm types:cms` cannot catch drifting. The
+schemas live in [lib/atlas/responses.ts](../../lib/atlas/responses.ts) and
+[lib/content/responses.ts](../../lib/content/responses.ts), where both sides can name their types;
+[docs/rules/zod-validation.md](../../docs/rules/zod-validation.md) owns the boundary.
+
+Pick the reader by the answer's shape:
+
+| The answer | Read it with |
+| --- | --- |
+| One document | `sahajCloudFetch`, or `sahajCloudFetchOptional` where a 404 is an answer |
+| A list of rows | `sahajCloudFetchList`, which drops and reports a row the schema refuses, and fails on a body carrying no list at all |
 
 A `content-index` block's `apiEndpoint` names a collection read for every type but lectures, so the
 SDK makes it: [content-index.ts](content-index.ts) takes the filters and the sort from the endpoint
@@ -63,7 +99,7 @@ where the build has none (#443). That is the whole of `sahajCloudFetch`'s option
 Every other read omits it and signs with `SAHAJCLOUD_API_KEY`: the atlas key is printed in the map
 page's HTML, so a content read that accepted it would be a read anyone could make.
 [tests/guards/atlas-key-scope.test.ts](../../tests/guards/atlas-key-scope.test.ts) holds that,
-because `tsc` accepts a third argument at every call site.
+because `tsc` accepts a key at every call site.
 
 Three rules still apply:
 
@@ -76,14 +112,12 @@ Three rules still apply:
   ladder, reaches Sentry, or dumps a body. A data-gap 404 takes `sahajCloudFetch` instead. The SDK
   has no such pair, so `getDocumentById` reads the status through
   `readStatus`, the one place a status is read off an error.
-  `SahajCloudResponseError`'s doc says why it has to ride there.
+  `SahajCloudResponseError`'s doc says why it has to ride there. **A 200 whose body fails its
+  schema is a `SchemaMismatchError`**, classified CLIENT so the ladder never spends a retry
+  fetching the same bytes, and answered by the caller's own `degrade` fallback.
 - **Role gating is real**: the atlas endpoints 403 locally, lacking the `sahaj-atlas-client` role
   ([local-environment](../../docs/local-environment.md)). A refusal means render without the data,
   never a 500.
-
-A response type hand-mirrored from SahajCloud, such as `types/atlas.ts`, is outside
-`pnpm types:cms`, which generates only the collection, global and block schema. Render those
-fields defensively: a missing one degrades, it does not throw.
 
 ## `locale=all` returns a per-locale map, not a value
 

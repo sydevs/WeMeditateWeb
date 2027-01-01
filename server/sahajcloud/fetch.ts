@@ -9,6 +9,9 @@
  * module wholesale, so anything exported from it is `undefined` in both suites.
  */
 
+import { z } from 'zod'
+import { SchemaMismatchError } from '@/lib/errors/error-type'
+import { warnOnce } from '@/server/error-utils'
 import { getSahajCloudContext } from './context'
 
 /**
@@ -134,22 +137,54 @@ function throwIfNotOk(response: Response, label: string): void {
 }
 
 /**
- * Reads a SahajCloud endpoint the SDK cannot express, and returns its parsed body.
+ * The answer, checked against the schema the read was given.
+ *
+ * ⚠ The failure is a {@link SchemaMismatchError}, which `detectErrorType` classifies CLIENT, so
+ * `withRetry` refuses it: a second request fetches the same bytes. The caller's `degrade` turns it
+ * into the fallback that read already has.
+ */
+function checked<S extends z.ZodType>(schema: S, body: unknown, label: string): z.output<S> {
+  const parsed = schema.safeParse(body)
+
+  if (!parsed.success) {
+    throw new SchemaMismatchError(label, failingPaths(parsed.error))
+  }
+
+  return parsed.data
+}
+
+/** The paths a failed parse named, deduplicated and bounded: a message, not a dump. */
+function failingPaths(error: z.ZodError): string[] {
+  const paths = error.issues.map((issue) => issue.path.join('.') || '(root)')
+
+  return [...new Set(paths)].slice(0, MOST_REPORTED_PATHS)
+}
+
+const MOST_REPORTED_PATHS = 5
+
+/**
+ * Reads a SahajCloud endpoint the SDK cannot express, and returns its checked body.
  *
  * Every non-OK response throws, so a caller never branches on a status. Wrap
  * the call in the read's retry policy and catch there.
  *
  * @param path - Path and query from the leading slash, e.g. `/api/atlas/seo?route=…`
  * @param label - What failed, e.g. `getAtlasSeo(/gb/london)`
+ * @param schema - What the answer must be. No call site may skip it.
  * @param apiKey - Which service to ask as, where that is not this site. Only the atlas reads send
  *   one, which `tests/guards/atlas-key-scope.test.ts` holds; `AGENTS.md` beside this file owns why.
  */
-export async function sahajCloudFetch<T>(path: string, label: string, apiKey?: string): Promise<T> {
+export async function sahajCloudFetch<S extends z.ZodType>(
+  path: string,
+  label: string,
+  schema: S,
+  apiKey?: string,
+): Promise<z.output<S>> {
   const response = await requestSahajCloud(path, [], apiKey)
 
   throwIfNotOk(response, label)
 
-  return (await response.json()) as T
+  return checked(schema, await response.json(), label)
 }
 
 /**
@@ -163,11 +198,12 @@ export async function sahajCloudFetch<T>(path: string, label: string, apiKey?: s
  *
  * @param apiKey - As in {@link sahajCloudFetch}.
  */
-export async function sahajCloudFetchOptional<T>(
+export async function sahajCloudFetchOptional<S extends z.ZodType>(
   path: string,
   label: string,
+  schema: S,
   apiKey?: string,
-): Promise<T | null> {
+): Promise<z.output<S> | null> {
   const response = await requestSahajCloud(path, [404], apiKey)
 
   if (response.status === 404) {
@@ -176,5 +212,61 @@ export async function sahajCloudFetchOptional<T>(
 
   throwIfNotOk(response, label)
 
-  return (await response.json()) as T
+  return checked(schema, await response.json(), label)
+}
+
+/** How a list endpoint answers, and what to do with the cases a row schema cannot. */
+interface ListRead {
+  /** The body property holding the rows. */
+  rows?: string
+  /**
+   * Whether a 404 is an answer of no rows — an unknown anchor id, or no route for this
+   * document — rather than a fault. Off by default, as in {@link sahajCloudFetch}.
+   */
+  emptyOn404?: boolean
+  /** As in {@link sahajCloudFetch}. */
+  apiKey?: string
+}
+
+/**
+ * Reads a list endpoint, keeping the rows that match `row`.
+ *
+ * A row that does not is left out and reported once per endpoint, so one bad row costs that row
+ * and the rest still render. **A body carrying no array at all is a failure, not an empty list**:
+ * every caller degrades an empty answer to "nothing here", and an answer whose shape drifted must
+ * not read that way (#123).
+ */
+export async function sahajCloudFetchList<Row>(
+  path: string,
+  label: string,
+  row: z.ZodType<Row>,
+  { rows = 'docs', emptyOn404 = false, apiKey }: ListRead = {},
+): Promise<Row[]> {
+  const envelope = z.record(z.string(), z.unknown())
+  const body = emptyOn404
+    ? await sahajCloudFetchOptional(path, label, envelope, apiKey)
+    : await sahajCloudFetch(path, label, envelope, apiKey)
+
+  if (!body) {
+    return []
+  }
+  const found = body[rows]
+
+  if (!Array.isArray(found)) {
+    throw new SchemaMismatchError(label, [rows])
+  }
+  const kept = found.flatMap((entry) => {
+    const parsed = row.safeParse(entry)
+
+    return parsed.success ? [parsed.data] : []
+  })
+
+  if (kept.length < found.length) {
+    warnOnce(label, 'A SahajCloud list answer carried rows this site cannot render', {
+      source: 'sahajCloudFetchList',
+      extra: { label, path, returned: found.length, dropped: found.length - kept.length },
+    })
+  }
+
+  return kept
 }

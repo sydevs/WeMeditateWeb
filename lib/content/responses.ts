@@ -85,5 +85,3 @@ export const lectureFeedCardSchema = z.object({
   thumbnailUrl: z.string().catch(''),
   userChoices: z.array(z.unknown()).catch([]),
 })
-
-export type LectureFeedCard = z.output<typeof lectureFeedCardSchema>

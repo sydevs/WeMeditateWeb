@@ -42,6 +42,8 @@ except where the row names a guard.
 | Retrying a read, or degrading one | `withRetry`, `degrade` | a hand-written loop or fallback | `server/sahajcloud/related.ts` |
 | A URL on this site | `lib/urls/urls.ts`, `lib/urls/document-routes.ts` | a path or an origin joined at the call site | `lib/urls/urls.ts` |
 | A slug or an anchor id | `slugify` | a second slugifier | `lib/urls/slugify.ts` |
+| What a SahajCloud record means — a blank title, a poster, a length, frames | that collection's `resolve*` in `lib/content/` | the same rule decided again at a page, a template or a `<head>` builder | `lib/content/lecture-shape.ts` |
+| What a custom SahajCloud endpoint answers | a Zod schema in `lib/atlas/responses.ts` or `lib/content/responses.ts`, passed to `sahajCloudFetch*` | a response type written by hand, or a `typeof` guard per field at the read | `lib/content/responses.ts` |
 | A track's length as text | `formatDuration` | `padStart` at the call site | `lib/media/duration/index.ts` |
 
 ## A guide owns these

@@ -23,7 +23,8 @@ import {
   type PageTagLabels,
 } from '@/lib/content/blocks'
 import { documentHref } from '@/lib/urls/document-routes'
-import { sahajCloudFetch } from './fetch'
+import { lectureFeedCardSchema } from '@/lib/content/responses'
+import { sahajCloudFetchList } from './fetch'
 import { createPayloadClient } from './payload-client'
 import type { LocalizedQueryOptions } from './query'
 import { audienceIdList } from './related'
@@ -59,9 +60,9 @@ type ResolvedFields = Pick<
 /** One block's documents, or `[]` with a report where the read failed. */
 function readDocs<T>(
   type: ContentIndexBlockFields['type'],
-  read: () => Promise<{ docs?: T[] }>,
+  read: () => Promise<T[]>,
 ): Promise<T[]> {
-  return degrade(() => withRetry(async () => (await read()).docs ?? [], { reportFailure: false }), {
+  return degrade(() => withRetry(read, { reportFailure: false }), {
     source: 'resolveContentIndexBlocks',
     message: 'content-index read failed; rendering the list empty',
     // The block type, not the page: every page with this type shares one event per kind of failure.
@@ -85,13 +86,17 @@ async function resolveList(
 
   switch (type) {
     case 'pages': {
-      const docs = await readDocs(type, () =>
-        createPayloadClient().find({
-          collection: 'pages',
-          ...list,
-          depth: 1,
-          select: PAGE_INDEX_SELECT,
-        }),
+      const docs = await readDocs(
+        type,
+        async () =>
+          (
+            await createPayloadClient().find({
+              collection: 'pages',
+              ...list,
+              depth: 1,
+              select: PAGE_INDEX_SELECT,
+            })
+          ).docs ?? [],
       )
 
       return {
@@ -111,11 +116,13 @@ async function resolveList(
       // The feed refuses a request naming no audience, so with none configured there is no list.
       if (audienceIds.length === 0) return {}
 
-      // `/for-audience` is a custom endpoint answering a fixed shape: it takes no `select`.
+      // `/for-audience` is a custom endpoint answering a fixed shape: it takes no `select`, so
+      // its rows are checked row by row instead.
       const docs = await readDocs(type, () =>
-        sahajCloudFetch<{ docs?: Record<string, unknown>[] }>(
+        sahajCloudFetchList(
           `${apiEndpoint}&audiences=${audienceIds.join(',')}&locale=${locale}`,
           'resolveContentIndexBlocks(lectures)',
+          lectureFeedCardSchema,
         ),
       )
 
@@ -131,15 +138,19 @@ async function resolveList(
     }
 
     case 'songs': {
-      const docs = await readDocs(type, () =>
-        createPayloadClient().find({
-          collection: 'songs',
-          ...list,
-          // Song to album to artwork.
-          depth: 2,
-          select: SONG_INDEX_SELECT,
-          populate: SONG_INDEX_POPULATE,
-        }),
+      const docs = await readDocs(
+        type,
+        async () =>
+          (
+            await createPayloadClient().find({
+              collection: 'songs',
+              ...list,
+              // Song to album to artwork.
+              depth: 2,
+              select: SONG_INDEX_SELECT,
+              populate: SONG_INDEX_POPULATE,
+            })
+          ).docs ?? [],
       )
 
       return { resolvedTracks: docs.flatMap((doc) => contentIndexTrack(doc) ?? []) }
@@ -149,13 +160,17 @@ async function resolveList(
     // page's locale they come back empty outside English (AGENTS.md).
     case 'meditations':
     case 'user-choices': {
-      const docs = await readDocs(type, () =>
-        createPayloadClient().find({
-          collection: 'user-choices',
-          ...list,
-          depth: 0,
-          select: USER_CHOICE_INDEX_SELECT,
-        }),
+      const docs = await readDocs(
+        type,
+        async () =>
+          (
+            await createPayloadClient().find({
+              collection: 'user-choices',
+              ...list,
+              depth: 0,
+              select: USER_CHOICE_INDEX_SELECT,
+            })
+          ).docs ?? [],
       )
 
       return type === 'meditations'

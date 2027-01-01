@@ -14,10 +14,10 @@
  * home view, so `.env.example` carries what to confirm before the key changes.
  */
 
-import { sahajCloudFetch, sahajCloudFetchOptional } from './fetch'
+import { sahajCloudFetchList, sahajCloudFetchOptional } from './fetch'
 import { degrade, warnOnce, withRetry } from '@/server/error-utils'
 import type { Locale } from '@/types/sahajcloud'
-import type { AtlasSeoResponse, AtlasSitemapResponse } from '@/types/atlas'
+import { atlasSeoSchema, atlasSitemapUrlSchema, type AtlasSeoResponse } from '@/lib/atlas/responses'
 import type { SitemapUrl } from '@/server/routes/sitemap.xml/sitemap'
 import { parseAtlasRoute } from '@/lib/atlas/route'
 import { encodeUrl } from '@/lib/urls/urls'
@@ -62,11 +62,12 @@ export async function getAtlasSeo(options: {
     // with `null`, which reads the same as the no-target case above.
     const answer = await withRetry(
       () =>
-        sahajCloudFetchOptional<AtlasSeoResponse>(
+        sahajCloudFetchOptional(
           `/api/atlas/seo?route=${encodeURIComponent(upstreamRoute)}` +
             `&locale=${encodeURIComponent(options.locale)}` +
             (options.page ? `&page=${encodeURIComponent(options.page)}` : ''),
           `getAtlasSeo(${upstreamRoute})`,
+          atlasSeoSchema,
           import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY,
         ),
       { reportFailure: false },
@@ -130,24 +131,19 @@ export const SITEMAP_URL_CAP = 45_000
  */
 export async function getAtlasSitemapUrls(origin: string): Promise<SitemapUrl[]> {
   const read = async () => {
-    const body = await sahajCloudFetch<AtlasSitemapResponse>(
+    // A 200 whose shape drifted reads exactly like a client that owns no subtree, so an answer
+    // carrying no `urls` array is a failure rather than an empty atlas half — `sahajCloudFetchList`
+    // holds that, and drops and reports a single unrenderable row.
+    const rows = await sahajCloudFetchList(
       '/api/atlas/sitemap',
       'getAtlasSitemapUrls',
-      import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY,
+      atlasSitemapUrlSchema,
+      {
+        rows: 'urls',
+        apiKey: import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY,
+      },
     )
-
-    // A 200 whose shape drifted reads exactly like a client that owns no
-    // subtree, so it would empty the atlas half with nothing logged. These
-    // types are hand-mirrored, which is precisely what `pnpm types:cms`
-    // cannot catch.
-    if (!Array.isArray(body?.urls)) {
-      throw new Error('getAtlasSitemapUrls: the response carried no urls array')
-    }
-
-    const rows = body.urls
-    const owned = rows.filter(
-      (row) => typeof row?.loc === 'string' && row.loc.startsWith(`${origin}/`),
-    )
+    const owned = rows.filter((row) => row.loc.startsWith(`${origin}/`))
 
     // Upstream named URLs and the guard rejected every one: this key's
     // client canonicalizes to some other host. Left silent it is an empty
@@ -166,13 +162,12 @@ export async function getAtlasSitemapUrls(origin: string): Promise<SitemapUrl[]>
       })
     }
 
-    // Upstream composes `webUrl` as `base + encodeURI(webPath)`, so these
-    // arrive encoded. `encodeUrl` is the one spelling a `<loc>` of ours may
-    // carry, and it leaves an already-encoded URL alone — so a hand-mirrored
-    // field that ever arrives raw cannot reach the sitemap that way.
+    // Upstream composes `webUrl` as `base + encodeURI(webPath)`, so these arrive encoded.
+    // `encodeUrl` is the one spelling a `<loc>` of ours may carry, and it leaves an
+    // already-encoded URL alone — so a field that ever arrives raw cannot reach the sitemap.
     return owned
       .slice(0, SITEMAP_URL_CAP)
-      .map((row) => ({ loc: encodeUrl(row.loc), lastmod: row.lastmod ?? null }))
+      .map((row) => ({ loc: encodeUrl(row.loc), lastmod: row.lastmod }))
   }
 
   return degrade(() => withRetry(read, { reportFailure: false }), {
