@@ -6,20 +6,7 @@
  */
 
 import { z } from 'zod'
-
-/**
- * A list that keeps the rows it can read: one row the schema refuses costs that row alone, and a
- * field that is not a list at all falls back to empty.
- *
- * ⚠ The `.catch` spelling every other field here uses is all-or-nothing on an array — one bad row
- * would replace a region's whole listing with "no classes", on a page that has them.
- */
-function rowsOf<S extends z.ZodType>(row: S) {
-  return z
-    .array(row.nullable().catch(null))
-    .transform((rows) => rows.filter((kept): kept is z.output<S> => kept !== null))
-    .catch([])
-}
+import { requiredRows, rowsOf } from '@/lib/readable-rows'
 
 /** An atlas route and the canonical URL of it — either `null` where none can be published. */
 const atlasLink = {
@@ -80,8 +67,11 @@ const regionContentSchema = z.object({
   /**
    * Classes in this region and every region beneath it, so a city's page includes classes held at
    * its shared venues. Capped upstream at 50.
+   *
+   * ⚠ The one body field with no fallback: an empty list renders "no classes are listed here",
+   * which is false of a region whose list did not arrive.
    */
-  events: rowsOf(eventCardSchema),
+  events: requiredRows(eventCardSchema),
   /** How many such classes exist in total. `events` may be capped below this. */
   eventCount: z.number().catch(0),
 })
@@ -119,8 +109,7 @@ const atlasSeoBase = z.object({
   /**
    * Open Graph properties keyed by their `property` attribute, so a caller can emit them in a loop
    * without knowing any by name. `og:site_name` is deliberately absent upstream — the host page
-   * already knows what site it is. A number or a boolean is rendered as its text, so an added
-   * numeric property costs nothing; every value reaches an attribute, which React escapes.
+   * already knows what site it is. A number or a boolean becomes its text.
    *
    * ⚠ Per value, as `rowsOf` is per row: a single property of some other shape would otherwise
    * drop every tag, `og:image` included.
@@ -159,10 +148,9 @@ export const atlasSeoSchema = z
     atlasSeoBase.extend({ type: z.literal('event'), content: eventContentSchema }),
   ])
   .or(
-    // ⚠ A variant this build cannot draw keeps every field the `<head>` is built from, so such a
-    // page is still described rather than losing its metadata to a failed read. `unknown` keeps
-    // the renderer's switch exhaustive. A known `type` arrives here only with no content object
-    // at all: every field of one falls back.
+    // ⚠ An answer whose body cannot be drawn keeps its `<head>` rather than losing it to a failed
+    // read. Three arrive here: a `type` this build does not know, a body that is not an object, and
+    // a region with no readable class list. `getAtlasSeo` reports each.
     atlasSeoBase
       .extend({ type: z.string() })
       .transform((seo) => ({ ...seo, type: 'unknown' as const, content: null })),

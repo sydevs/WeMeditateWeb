@@ -65,7 +65,7 @@ const regionAnswer = {
   id: 5,
   route: '/gb/london',
   title: 'London',
-  content: { name: 'London' },
+  content: { name: 'London', events: [] },
 }
 const regionChecked = {
   ...FILLED_IN,
@@ -148,6 +148,20 @@ describe('getAtlasSeo', () => {
 
     expect(vi.mocked(globalThis.fetch).mock.calls[0][0]).toBe(
       `https://sahajcloud.test/api/atlas/seo?route=${encoded}&locale=en`,
+    )
+  })
+
+  it('reports a region whose class list did not arrive, and still answers its head', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      fetchResponse(200, { ...regionAnswer, content: { name: 'London' } }) as unknown as Response,
+    )
+
+    const result = await getAtlasSeo({ route: '/gb/london', locale: 'en' })
+
+    expect(result).toMatchObject({ type: 'unknown', title: 'London', content: null })
+    expect(Sentry.captureMessage).toHaveBeenCalledExactlyOnceWith(
+      'getAtlasSeo got a body it cannot draw; publishing the head alone',
+      expect.objectContaining({ extra: expect.objectContaining({ route: '/gb/london' }) }),
     )
   })
 

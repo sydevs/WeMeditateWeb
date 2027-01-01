@@ -6,6 +6,7 @@ paths:
   - "server/sahajcloud/fetch.ts"
   - "lib/atlas/responses.ts"
   - "lib/content/responses.ts"
+  - "lib/readable-rows.ts"
   - "pages/**/+data.ts"
   - "components/organisms/FormBuilder/**"
 ---
@@ -75,22 +76,23 @@ read needs no schema**: one would be a second copy of a generated type, and a st
 turn a gap in the content into a broken page. A custom root endpoint is not in that schema, so
 its answer is checked instead of typed by hand.
 
-Every `sahajCloudFetch*` takes one, so no call site can skip the check
-([server/sahajcloud/AGENTS.md](../../server/sahajcloud/AGENTS.md) picks the reader). Five rules
+Every `sahajCloudFetch*` takes a schema, so no call site can skip the check
+([server/sahajcloud/AGENTS.md](../../server/sahajcloud/AGENTS.md) picks the reader). Six rules
 hold:
 
 - **The type comes from the schema**, through `z.output`. Nothing mirrors a response by hand.
 - **Describe only the fields this site reads.** Unknown keys are stripped, so a field SahajCloud
   adds changes nothing here.
-- **A list is checked row by row**, at the read and inside a schema alike (`rowsOf`), and a
-  `z.record`'s values the same way. One row the
-  schema refuses is dropped — reported once per endpoint where the reader drops it — and the rest
-  render. ⚠ A bare `z.array(row).catch([])` or `z.record(key, value).catch({})` is all-or-nothing:
-  one bad row would replace a region's whole listing, and one bad property every Open Graph tag. A
-  body carrying no list at all is a failure, because an empty list is an answer a caller must be
-  able to trust (#123).
-- **A field that is not required falls back**, with `.catch()`, to empty or `null`. One missing
-  field costs that field and not the page.
+- **A list is checked row by row**, and so are a `z.record`'s values. A row the schema refuses is
+  dropped and the rest render. `sahajCloudFetchList` does this for an endpoint that answers a list,
+  and reports what it dropped. Inside a schema, [lib/readable-rows.ts](../../lib/readable-rows.ts)
+  does it, unreported. ⚠ A bare `z.array(row).catch([])` or `z.record(key, value).catch({})` is
+  all-or-nothing: one bad row would replace the whole list.
+- **A list whose emptiness says something is required** (`requiredRows`, not `rowsOf`): "no classes
+  are listed here" must never be how a missing list reads. An endpoint that answers a list follows
+  the same rule, so a body carrying none is a failure (#123).
+- **Any other field the page can do without falls back**, with `.catch()`, to empty or `null`. One
+  missing field costs that field and not the page.
 - **A failure is a `SchemaMismatchError`**, classified CLIENT, so `withRetry` never re-fetches the
   same bytes and the caller's `degrade` answers its usual fallback.
 

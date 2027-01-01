@@ -267,8 +267,7 @@ export function AtlasContent({ seo }: { seo: AtlasSeoResponse }) {
       return <RegionContent breadcrumbs={seo.breadcrumbs} content={seo.content} />
     case 'event':
       return <EventContent breadcrumbs={seo.breadcrumbs} content={seo.content} />
-    // A variant this build cannot draw, which the schema keeps rather than refuses: the head
-    // still describes the page, and there is nothing here to render.
+    // `atlasSeoSchema` keeps the head of an answer whose body cannot be drawn.
     case 'unknown':
       return null
     default: {

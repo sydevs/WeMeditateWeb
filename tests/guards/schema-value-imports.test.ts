@@ -13,7 +13,11 @@ import { relative } from 'node:path'
 import { readSource, repoRoot, resolveModule, sourceFiles, specifiers } from './_source-scan'
 
 /** The schema modules a browser-loadable file may name, and only as a type. */
-const SCHEMA_MODULES = ['lib/atlas/responses.ts', 'lib/content/responses.ts']
+const SCHEMA_MODULES = [
+  'lib/atlas/responses.ts',
+  'lib/content/responses.ts',
+  'lib/readable-rows.ts',
+]
 
 /**
  * Whether a specifier names a schema module, by where it resolves rather than how it is spelled.
@@ -50,7 +54,8 @@ function valueImports(): string[] {
   for (const file of sourceFiles(CLIENT_FILES)) {
     const path = relative(repoRoot, file)
 
-    if (isUnshipped(path)) continue
+    // A schema module may import another: neither is loaded by a browser.
+    if (isUnshipped(path) || SCHEMA_MODULES.includes(path)) continue
     const source = readSource(file)
 
     for (const { text, typeOnly } of specifiers(source)) {

@@ -84,6 +84,14 @@ export async function getAtlasSeo(options: {
       })
     }
 
+    // The widget reads its own data and draws regardless, so nothing on the page shows this gap.
+    if (answer?.type === 'unknown') {
+      warnOnce(target.kind, 'getAtlasSeo got a body it cannot draw; publishing the head alone', {
+        source: 'getAtlasSeo',
+        extra: { route: upstreamRoute, askedFor: options.route, locale: options.locale },
+      })
+    }
+
     return answer
   }
 

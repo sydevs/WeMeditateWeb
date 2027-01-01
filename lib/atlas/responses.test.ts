@@ -58,12 +58,12 @@ describe('atlasSeoSchema', () => {
     expect(seo).toHaveProperty(field)
   })
 
-  it('fills a region listing that does not arrive, keeping the region itself', () => {
-    const seo = parse({ ...REGION, content: { name: 'London' } })
+  it('fills every other field of a region, keeping its listing', () => {
+    const seo = parse({ ...REGION, content: { events: [] } })
 
     expect(seo).toMatchObject({
       type: 'region',
-      content: { name: 'London', subtitle: null, events: [], eventCount: 0 },
+      content: { name: '', subtitle: null, events: [], eventCount: 0 },
     })
   })
 
@@ -101,15 +101,21 @@ describe('atlasSeoSchema', () => {
 
   it('keeps the head of a known variant carrying no content object at all', () => {
     // Better a described page with no body than a failed read, which publishes no head at all.
-    // A content object that merely lost a field still draws: every field of one falls back.
     const bodyless: Record<string, unknown> = { ...REGION }
 
     delete bodyless.content
     expect(parse(bodyless)).toMatchObject({ type: 'unknown', content: null })
-    expect(parse({ ...REGION, content: {} })).toMatchObject({
-      type: 'region',
-      content: { name: '' },
-    })
+  })
+
+  it.each([
+    ['is missing', undefined],
+    ['is not a list', { docs: [] }],
+    ['holds no row it can read', [{ id: 'not a number' }]],
+  ])('keeps only the head of a region whose class list %s', (_case, events) => {
+    // An empty list would render "no classes are listed here" for a region that has some.
+    const seo = parse({ ...REGION, content: { ...REGION.content, events } })
+
+    expect(seo).toMatchObject({ type: 'unknown', content: null, title: REGION.title })
   })
 
   it('keeps every Open Graph tag but the one property it cannot read', () => {
