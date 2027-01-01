@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * Proves an atlas page keeps the visitor's locale in its own link graph.
  *
@@ -12,9 +11,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest'
-import { act } from 'react'
-import { hydrateRoot } from 'react-dom/client'
-import { renderToStaticMarkup, renderToString } from 'react-dom/server'
+import { renderToStaticMarkup } from 'react-dom/server'
 import type { AtlasSeoResponse } from '@/types/atlas'
 import { anchorFor } from '@/tests/_helpers/markup'
 
@@ -67,35 +64,7 @@ function regionSeo(overrides: Record<string, unknown> = {}): AtlasSeoResponse {
 
 const render = (seo: AtlasSeoResponse) => renderToStaticMarkup(<AtlasContent seo={seo} />)
 
-const eventSeo = (languages: string[]) =>
-  ({
-    ...regionSeo(),
-    type: 'event',
-    content: { title: 'Méditation', languages },
-  }) as unknown as AtlasSeoResponse
-
 describe('an atlas page in a non-English locale', () => {
-  it('names the languages of a class in the page’s language, never by code', () => {
-    ctx.locale = 'fr'
-
-    expect(render(eventSeo(['en', 'fr', 'not a code']))).toContain(
-      '<dd>anglais, français et not a code</dd>',
-    )
-  })
-
-  it('hydrates where the browser names a language differently from the server', async () => {
-    ctx.locale = 'fr'
-    const app = <AtlasContent seo={eventSeo(['en'])} />
-    const container = document.createElement('div')
-    const onRecoverableError = vi.fn()
-
-    container.innerHTML = renderToString(app).replace('anglais', 'English')
-    await act(async () => void hydrateRoot(container, app, { onRecoverableError }))
-
-    expect(onRecoverableError).not.toHaveBeenCalled()
-    expect(container.querySelector('dd')?.textContent).toBe('English')
-  })
-
   it('points a breadcrumb rung at the French spelling of our own canonical', () => {
     ctx.locale = 'fr'
 

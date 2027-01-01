@@ -2,7 +2,7 @@ import type { PageContextServer } from 'vike/types'
 import type { WebConfig } from '@/types/sahajcloud'
 import { loadSiteContext } from '@/server/site-context'
 import { redirectToLocale } from '@/server/locale-redirect'
-import { offeredOrDefault } from '@/lib/i18n/locales'
+import { parseLocale } from '@/lib/i18n/locales'
 import { loadMeditation, type MeditationData } from '@/pages/meditations/[id]/_meditation'
 import { meditationSeo, seoRoute } from '@/lib/seo/content-seo'
 import type { SeoDocument } from '@/lib/seo/head'
@@ -39,7 +39,7 @@ export async function data(pageContext: PageContextServer): Promise<MeditationPa
   // sites.
   await redirectToLocale(
     pageContext,
-    offeredOrDefault(base.meditation.locale, site.settings.availableLocales),
+    parseLocale(base.meditation.locale, site.settings.availableLocales),
   )
 
   return {

@@ -56,14 +56,12 @@ export function offeredLocales(stored: readonly string[] | null | undefined): Lo
   return known.includes(DEFAULT_LOCALE) ? known : [DEFAULT_LOCALE, ...known]
 }
 
-/** `locale` where the site offers it, otherwise {@link DEFAULT_LOCALE}, which it always does. */
-export function offeredOrDefault(locale: Locale, offered: readonly Locale[]): Locale {
-  return offered.includes(locale) ? locale : DEFAULT_LOCALE
-}
-
-/** Accepts only a locale SahajCloud defines. Anything else reads as {@link DEFAULT_LOCALE}. */
-export function parseLocale(raw: string | undefined): Locale {
-  return raw && isLocale(raw) ? raw : DEFAULT_LOCALE
+/**
+ * Accepts only a locale in `allowed`: every one SahajCloud defines, or those the site offers where
+ * a caller passes them. Anything else reads as {@link DEFAULT_LOCALE}.
+ */
+export function parseLocale(raw: string | undefined, allowed: readonly Locale[] = LOCALES): Locale {
+  return allowed.find((locale) => locale === raw) ?? DEFAULT_LOCALE
 }
 
 /**
