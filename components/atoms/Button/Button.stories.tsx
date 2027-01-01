@@ -42,7 +42,7 @@ export const Hint: Story = {
   },
 }
 
-/** While a form sends: the label stays, so the button keeps its width, and it takes no press. */
+/** While a form sends: the label stays beside a spinner, and the button takes no press. */
 export const Loading: Story = { args: { children: 'Submit', loading: true, size: 'lg' } }
 
 /** A choice that is on or off, one of a row: the music library's filters. */
