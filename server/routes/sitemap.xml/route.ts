@@ -64,10 +64,9 @@ function lastmodOf(doc: { updatedAt?: string | null }): string | null {
 
 /**
  * What the sitemap needs from the site config: the locales it offers, and which page `/` serves.
- * The one read the annotation adds, and cheap — the rendered sitemap carries an hour of
- * `max-age`, and the config read behind it is edge-cached and shared with every page render. A
- * failure degrades the cluster to English-only, leaves `/` unannotated, and lists a non-English
- * recording at its English address, which redirects.
+ * The one read the annotation adds, and cheap: it is edge-cached and shared with every page
+ * render. A failure degrades the cluster to English, `/` to unannotated, and a recording to its
+ * redirecting English address.
  */
 async function getSiteAnnotation(): Promise<{ offered: Locale[]; homeSlug: string | null }> {
   try {
