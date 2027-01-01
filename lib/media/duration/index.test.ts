@@ -20,15 +20,12 @@ describe('formatDuration', () => {
     expect(formatDuration(89.9)).toBe('1:29')
   })
 
-  // The guide is a clip window's own duration, so a short position inside a long window still
-  // carries the hour field and the control row does not reflow when the hour digit arrives.
   it('shows the hour field when the guide reaches an hour', () => {
     expect(formatDuration(35, 3600)).toBe('0:00:35')
     expect(formatDuration(35, 3599)).toBe('0:35')
   })
 
-  // `currentTime` can read NaN while the engine is attaching, and a source of indeterminate
-  // length reports Infinity. Neither may put `NaN:aN` on a clock.
+  // A media element's duration is NaN until its metadata loads, and would print `NaN:NaN`.
   it.each([
     [-1, '0:00'],
     [Number.NaN, '0:00'],
