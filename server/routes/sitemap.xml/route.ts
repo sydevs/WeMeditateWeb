@@ -22,7 +22,7 @@ import { buildSitemapXml, type SitemapUrl } from './sitemap'
 import { isCanonicalOrigin } from '@/lib/seo/canonical-origin'
 import { buildAlternates, advertisedLocales } from '@/lib/seo/hreflang'
 import { type Locale } from '@/types/sahajcloud'
-import { DEFAULT_LOCALE, servedLocale } from '@/lib/i18n/locales'
+import { DEFAULT_LOCALE, parseLocale } from '@/lib/i18n/locales'
 import { localeUrl } from '@/lib/urls/urls'
 import { documentHref } from '@/lib/urls/document-routes'
 import type { PagesSelect, MeditationsSelect, LecturesSelect } from '@/types/payload/payload-types'
@@ -209,7 +209,7 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
       // A meditation is recorded in one language and carries no translation, so its row names
       // that language's address rather than the bare English one every other row takes.
       ...docs.meditations.map((doc) => ({
-        loc: url(`/meditations/${doc.id}`, servedLocale(doc.locale, offered)),
+        loc: url(`/meditations/${doc.id}`, parseLocale(doc.locale, offered)),
         lastmod: lastmodOf(doc),
       })),
       ...docs.lectures.map((doc) => ({

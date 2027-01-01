@@ -5,7 +5,7 @@
  * members contradict each other is one Google discards.
  *
  * Nothing here does I/O — the caller brings the `_status` map and the site's locale set — and how
- * a URL is spelled is `lib/urls/urls.ts`'s business, because the language dropdown and the
+ * a URL is spelled is `lib/urls/urls.ts`'s business, because the language links and the
  * canonical need the same rule.
  */
 

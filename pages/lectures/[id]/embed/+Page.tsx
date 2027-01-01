@@ -14,7 +14,7 @@ import { resolveLecture } from '@/lib/content/lecture-shape'
  * this one route.
  */
 export function Page() {
-  const { lecture, locale } = useData<LectureEmbedPageData>()
+  const { lecture } = useData<LectureEmbedPageData>()
 
-  return <LecturePlayer lecture={resolveLecture(lecture)} locale={locale} posterSizes="100vw" />
+  return <LecturePlayer lecture={resolveLecture(lecture)} posterSizes="100vw" />
 }

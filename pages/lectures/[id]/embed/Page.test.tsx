@@ -41,7 +41,6 @@ describe('lecture embed page', () => {
           duration: 600,
         },
       },
-      locale: 'en',
     } as unknown as LectureEmbedPageData
 
     const html = renderToStaticMarkup(<Page />)

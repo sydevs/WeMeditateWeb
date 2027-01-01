@@ -92,7 +92,7 @@ export interface WebConfig extends Omit<
 > {
   /**
    * The locales the site offers, never empty: `getWebConfig` normalises an
-   * unconfigured SahajCloud row to `['en']`. A locale prefix outside this set 404s.
+   * unconfigured SahajCloud row to `['en']`.
    */
   availableLocales: Locale[]
   /**

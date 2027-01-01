@@ -1,13 +1,21 @@
-import { describe, it, expect } from 'vitest'
-import { servedLocale, DEFAULT_LOCALE } from './locales'
+import { describe, expect, it } from 'vitest'
+import { LOCALES, localeDirection, parseLocale } from './locales'
 
-describe('servedLocale', () => {
-  it('keeps a locale the site offers', () => {
-    expect(servedLocale('fr', ['en', 'fr'])).toBe('fr')
+describe('localeDirection', () => {
+  it('reads Persian right-to-left, and every other locale left-to-right', () => {
+    expect(LOCALES.filter((locale) => localeDirection(locale) === 'rtl')).toEqual(['fa'])
+  })
+})
+
+describe('parseLocale', () => {
+  it('keeps a locale SahajCloud defines, and answers English for anything else', () => {
+    expect(parseLocale('de')).toBe('de')
+    expect(parseLocale('xx')).toBe('en')
+    expect(parseLocale(undefined)).toBe('en')
   })
 
-  it('falls back to English for a locale the site does not offer', () => {
-    // Every route but `/{locale}/map` 404s one, so the address is a dead end.
-    expect(servedLocale('it', ['en', 'fr'])).toBe(DEFAULT_LOCALE)
+  it('narrows to the offered locales where it is given them', () => {
+    expect(parseLocale('fr', ['en', 'fr'])).toBe('fr')
+    expect(parseLocale('de', ['en', 'fr'])).toBe('en')
   })
 })

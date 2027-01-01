@@ -14,8 +14,8 @@ import { withRetryUnlessPreview } from './query'
  * its committed machine translation, then English — so the site does no merge of its own and a
  * locale nobody published still serves machine text rather than `{}`.
  *
- * Errors propagate; `loadSiteContext` degrades to the declared English. The result holds no
- * screen-reader strings: SahajCloud declares none, and `loadTranslations` mounts them from
+ * Errors propagate; `readTranslations` degrades to the declared English. The result holds no
+ * screen-reader strings: SahajCloud declares none, and `readTranslations` mounts them from
  * `lib/i18n/a11y/`.
  *
  * @param options.locale - The locale to retrieve strings in
@@ -53,6 +53,9 @@ export async function getWebTranslations(options: {
       // optional leaves are what leave this cast checked for everything else.
       return translations as SahajCloudWebTranslations
     },
-    { preview: isPreview },
+    // `readTranslations` wraps this in `degrade`, which is the one report of a
+    // failure met on every render. Reporting here too would bill an event per
+    // page view for the same standing gap.
+    { preview: isPreview, reportFailure: false },
   )
 }

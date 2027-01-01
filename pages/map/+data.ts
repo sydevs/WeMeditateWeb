@@ -4,6 +4,7 @@ import type { AtlasSeoResponse } from '@/types/atlas'
 import { loadSiteContext } from '@/server/site-context'
 import { getAtlasSeo } from '@/server/sahajcloud'
 import { atlasSeo } from '@/lib/atlas/seo'
+import { formatList, languageName } from '@/lib/i18n/locale-names'
 import { MAP_PREFIX } from '@/lib/atlas/route'
 import { localePath, localeUrl } from '@/lib/urls/urls'
 import type { SeoDocument } from '@/lib/seo/head'
@@ -22,6 +23,12 @@ export interface MapPageData {
    * worse than none.
    */
   seo: SeoDocument | null
+  /**
+   * The languages a class is held in, named in the page's own; empty for any other document.
+   * ⚠ Worded here and not in the component: a browser's `Intl` can name a language differently from
+   * the server's (Safari has Armenian data, Workers has none), which fails hydration.
+   */
+  languages: string
   settings: WebConfig
   /** The page the atlas lives on in this locale, which the widget routes under (`base`). */
   base: string
@@ -53,8 +60,15 @@ export async function data(pageContext: PageContextServer): Promise<MapPageData>
     loadSiteContext(pageContext, { everyLocale: true }),
   ])
 
+  // `?? []`: the type is hand-mirrored, and a field that stops arriving must not 500 the page.
+  const codes = atlas?.type === 'event' ? (atlas.content.languages ?? []) : []
+
   return {
     atlas,
+    languages: formatList(
+      codes.map((code) => languageName(code, pageContext.locale)),
+      pageContext.locale,
+    ),
     seo: atlas ? atlasSeo(atlas) : null,
     settings: site.settings,
     base,

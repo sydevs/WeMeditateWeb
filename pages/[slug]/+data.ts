@@ -1,7 +1,7 @@
 /** Data for a CMS page, in the requested locale. */
 
 import type { PageContextServer } from 'vike/types'
-import type { Locale, Page, WebConfig } from '@/types/sahajcloud'
+import type { Page, WebConfig } from '@/types/sahajcloud'
 import { getPageBySlug, getPageLocaleStatus, resolveContentIndexBlocks } from '@/server/sahajcloud'
 import { loadLivePreview, previewArgs } from '@/server/live-preview'
 import { loadSiteContext } from '@/server/site-context'
@@ -19,8 +19,6 @@ import { redirect, render } from 'vike/abort'
 export interface PageData {
   page: Page
   settings: WebConfig
-  locale: Locale
-  slug: string
   /**
    * Everything the `<head>` publishes for this URL, rendered by `lib/seo/head-html.ts`.
    *
@@ -138,8 +136,6 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
 
   return {
     page: resolved,
-    locale,
-    slug,
     settings,
     seo: pageSeo({
       page: resolved,

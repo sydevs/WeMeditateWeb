@@ -29,7 +29,7 @@ content route picks the language to send the visitor to in its `+data.ts`, and `
 
 - **A page** goes to English where English is published.
 - **A meditation** goes to its recording's language, or to English where the site does not offer
-  it. `servedLocale` ([lib/i18n/locales.ts](../lib/i18n/locales.ts)) owns that choice, because
+  it. `parseLocale` ([lib/i18n/locales.ts](../lib/i18n/locales.ts)) owns that choice, because
   `/sitemap.xml` names the same address and a row that disagrees advertises a redirect.
 - **A lecture** has no language, only a localized `title`: one nobody wrote goes to English.
 

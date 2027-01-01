@@ -48,7 +48,7 @@ export const DEFAULT_LOCALE: Locale = 'en'
 /**
  * The locales the site offers, from the list `wm-web-config` stores. English is always one, which
  * SahajCloud requires of any list it saves; only an unconfigured global lacks it. An address with
- * no translation redirects there, and `loadSiteContext` 404s any locale outside this set.
+ * no translation redirects there.
  */
 export function offeredLocales(stored: readonly string[] | null | undefined): Locale[] {
   const known = (stored ?? []).filter(isLocale)
@@ -57,23 +57,25 @@ export function offeredLocales(stored: readonly string[] | null | undefined): Lo
 }
 
 /**
- * The locale the site can serve `wanted` in: `wanted` itself where `offered` holds it, else
- * {@link DEFAULT_LOCALE}. `/{locale}/map` is the one route that answers outside the offered set,
- * so every other address in an unoffered locale is a dead end rather than a language choice.
+ * Accepts only a locale in `allowed`: every one SahajCloud defines, or those the site offers where
+ * a caller passes them. Anything else reads as {@link DEFAULT_LOCALE}.
  */
-export function servedLocale(wanted: Locale, offered: readonly Locale[]): Locale {
-  return offered.includes(wanted) ? wanted : DEFAULT_LOCALE
+export function parseLocale(raw: string | undefined, allowed: readonly Locale[] = LOCALES): Locale {
+  return allowed.find((locale) => locale === raw) ?? DEFAULT_LOCALE
 }
 
-/** Accepts only a locale SahajCloud defines. Anything else reads as {@link DEFAULT_LOCALE}. */
-export function parseLocale(raw: string | undefined): Locale {
-  return raw && isLocale(raw) ? raw : DEFAULT_LOCALE
-}
-
-/** Locales that read right-to-left. Drives `<html dir>`. */
-const RTL_LOCALES: ReadonlySet<string> = new Set(['fa'])
-
-/** Text direction for a locale, for `<html dir>`. */
+/**
+ * Text direction for a locale, for `<html dir>`. ⚠ Server only: not every browser's `Intl` answers
+ * this, and one answering neither spelling reads as `ltr`.
+ */
 export function localeDirection(locale: Locale): 'ltr' | 'rtl' {
-  return RTL_LOCALES.has(locale) ? 'rtl' : 'ltr'
+  // TC39 renamed the `textInfo` getter to `getTextInfo()` while Intl Locale Info was standardising,
+  // so a runtime ships one or the other: Node 22 the getter, workerd the method. `+htmlAttributes`
+  // calls this on every render, and nothing in the build pins a floor that would catch the gap.
+  const info: { getTextInfo?: () => Intl.TextInfo; textInfo?: Intl.TextInfo } = new Intl.Locale(
+    locale,
+  )
+  const { direction } = info.getTextInfo?.() ?? info.textInfo ?? {}
+
+  return direction === 'rtl' ? 'rtl' : 'ltr'
 }

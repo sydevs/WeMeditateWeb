@@ -19,8 +19,7 @@ import type {
 } from '@/types/atlas'
 import { MAP_PREFIX } from '@/lib/atlas/route'
 import { useT } from '@/hooks/useT'
-import { useLocale, useOrigin } from '@/hooks/usePageContext'
-import { formatList } from '@/lib/i18n/locale-names'
+import { useOrigin } from '@/hooks/usePageContext'
 import { isSafeHttpUrl, isSitePath, sitePathFromUrl } from '@/lib/urls/urls'
 import { Image, Link } from '@/components/atoms'
 
@@ -172,17 +171,17 @@ function RegionContent({
 function EventContent({
   content,
   breadcrumbs,
+  languages,
 }: {
   content: AtlasSeoEventContent
   breadcrumbs: AtlasSeoBreadcrumb[]
+  languages: string
 }) {
   const t = useT()
-  const locale = useLocale()
   // Defensive reads throughout this component. `AtlasSeoResponse` is
   // hand-mirrored from upstream (see types/atlas.ts). If a field
   // silently stops arriving, this avoids a 500 on the page. It falls
   // back to the degraded render the rest of the feature is built for.
-  const languages = content.languages ?? []
   const lead = content.images?.[0]
 
   const joinUrl = upstreamUrl(content.onlineUrl)
@@ -208,10 +207,10 @@ function EventContent({
             <dd>{content.address.oneLine}</dd>
           </div>
         )}
-        {languages.length > 0 && (
+        {languages && (
           <div>
             <dt className="sr-only">{t('map.a11y.languages')}</dt>
-            <dd>{formatList(languages, locale)}</dd>
+            <dd>{languages}</dd>
           </div>
         )}
       </dl>
@@ -274,14 +273,23 @@ function RootContent({ title, content }: { title: string; content: AtlasSeoRootC
  * variant reaches this switch at runtime before it reaches `tsc`. Render nothing and keep the
  * head — returning the narrowed value hands React an object, which throws in SSR.
  */
-export function AtlasContent({ seo }: { seo: AtlasSeoResponse }) {
+export function AtlasContent({
+  seo,
+  languages = '',
+}: {
+  seo: AtlasSeoResponse
+  /** {@link MapPageData.languages}. */
+  languages?: string
+}) {
   switch (seo.type) {
     case 'root':
       return <RootContent content={seo.content} title={seo.title} />
     case 'region':
       return <RegionContent breadcrumbs={seo.breadcrumbs} content={seo.content} />
     case 'event':
-      return <EventContent breadcrumbs={seo.breadcrumbs} content={seo.content} />
+      return (
+        <EventContent breadcrumbs={seo.breadcrumbs} content={seo.content} languages={languages} />
+      )
     default: {
       const unhandled: never = seo
 

@@ -54,4 +54,18 @@ describe('the atlas data hook', () => {
 
     expect(getAtlasSeo.mock.calls[0][0].page).toBeUndefined()
   })
+  it.each([
+    [['en', 'fr', 'not a code'], 'anglais, français et not a code'],
+    [undefined, ''],
+  ])('words the class languages %j in the page’s language', async (languages, worded) => {
+    getAtlasSeo.mockResolvedValue({
+      type: 'event',
+      content: { languages },
+      alternates: [],
+      openGraph: {},
+      jsonLd: '{}',
+    })
+
+    expect((await data(request('fr'))).languages).toBe(worded)
+  })
 })

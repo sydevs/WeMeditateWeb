@@ -1,6 +1,6 @@
 import type { PageContextServer } from 'vike/types'
 import { render } from 'vike/abort'
-import type { Lecture, Locale } from '@/types/sahajcloud'
+import type { Lecture } from '@/types/sahajcloud'
 import { getLecture } from '@/server/sahajcloud'
 import { idSchema } from '@/server/validation'
 import { loadLivePreview, previewArgs } from '@/server/live-preview'
@@ -13,8 +13,6 @@ export interface LectureData {
    * itself.
    */
   lecture: Lecture
-  locale: Locale
-  id: string
 }
 
 /**
@@ -52,5 +50,5 @@ export async function loadLecture(
     throw render(404, `Lecture with ID "${id}" not found.`)
   }
 
-  return { lecture, locale, id }
+  return { lecture }
 }

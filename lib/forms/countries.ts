@@ -1,3 +1,5 @@
+import type { Locale } from '@/types/sahajcloud'
+
 /** Every ISO 3166-1 alpha-2 code. `Intl` names a region but cannot list them. */
 const CODES = (
   'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ ' +
@@ -19,7 +21,7 @@ export interface CountryOption {
 }
 
 /** Every country, named and sorted in `locale`. */
-export function countryOptions(locale: string): CountryOption[] {
+export function countryOptions(locale: Locale): CountryOption[] {
   const names = new Intl.DisplayNames(locale, { type: 'region' })
   const { compare } = new Intl.Collator(locale)
 
