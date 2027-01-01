@@ -19,7 +19,6 @@ import { redirect, render } from 'vike/abort'
 export interface PageData {
   page: Page
   settings: WebConfig
-  slug: string
   /**
    * Everything the `<head>` publishes for this URL, rendered by `lib/seo/head-html.ts`.
    *
@@ -137,7 +136,6 @@ export async function data(pageContext: PageContextServer): Promise<PageData> {
 
   return {
     page: resolved,
-    slug,
     settings,
     seo: pageSeo({
       page: resolved,

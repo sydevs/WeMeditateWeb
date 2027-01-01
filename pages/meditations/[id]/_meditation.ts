@@ -12,7 +12,6 @@ export interface MeditationData {
    * when the meditation has no eligible songs (the player renders voice-only).
    */
   musicTracks: MeditationSong[]
-  id: string
 }
 
 /**
@@ -45,5 +44,5 @@ export async function loadMeditation(pageContext: PageContextServer): Promise<Me
     throw render(404, `Meditation with ID "${id}" not found.`)
   }
 
-  return { meditation, musicTracks, id }
+  return { meditation, musicTracks }
 }

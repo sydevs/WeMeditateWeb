@@ -4,7 +4,7 @@
  * ⚠ **Server only.** This imports every locale's file, and a browser import would
  * ship all of them in the client bundle. The browser never needs this: the
  * strings reach it inside `pageContext.translations`, already mounted for the
- * request's locale by `loadTranslations` (`server/site-context.ts`).
+ * request's locale by `readTranslations` (`server/site-context.ts`).
  */
 
 import type { Locale } from '@/types/sahajcloud'

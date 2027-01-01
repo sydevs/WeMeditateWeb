@@ -14,8 +14,8 @@ const LANGUAGE_NAMES = new Map<Locale, Intl.DisplayNames>()
 
 /**
  * A language's name in `locale`, lower-case where that language writes it so, as it reads inside a
- * sentence or a list. Falls back to the raw code, where the runtime has no name for it or an
- * upstream code is malformed.
+ * sentence or a list. Falls back to the raw code where it is malformed or has no name. ⚠ A runtime
+ * with no data for `locale` answers in its own language instead, as Chrome does for Armenian.
  */
 export function languageName(code: string, locale: Locale): string {
   try {

@@ -86,7 +86,6 @@ describe('loadMeditation', () => {
     expect(result).toMatchObject({
       meditation: MEDITATION,
       musicTracks: tracks,
-      id: '17',
     })
   })
 

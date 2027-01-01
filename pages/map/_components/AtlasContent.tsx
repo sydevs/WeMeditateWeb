@@ -211,7 +211,9 @@ function EventContent({
         {languages.length > 0 && (
           <div>
             <dt className="sr-only">{t('map.a11y.languages')}</dt>
-            <dd>{formatList(languages, locale)}</dd>
+            {/* Chrome and Workers have no Armenian `Intl` data and Safari has, so the two sides can
+                name a language differently. Without this, React rebuilds the whole page. */}
+            <dd suppressHydrationWarning>{formatList(languages, locale)}</dd>
           </div>
         )}
       </dl>

@@ -11,7 +11,6 @@ import type { ResolvedLecture } from '@/types/sahajcloud'
 import { Alert } from '@/components/atoms'
 import { EmbedButton, VideoPlayer } from '@/components/molecules'
 import { RelatedContentLoader } from '@/components/organisms'
-import { useLocale } from '@/hooks/usePageContext'
 import { useT } from '@/hooks/useT'
 import type { TFunction } from '@/lib/i18n/i18n'
 import { lecturePlaybackSeconds } from '@/lib/content/lecture-shape'
@@ -34,7 +33,6 @@ export interface LecturePlayerProps {
  */
 export function LecturePlayer({ lecture, posterSizes, className }: LecturePlayerProps) {
   const t = useT()
-  const locale = useLocale()
 
   if (!lecture.hlsUrl) {
     return <Alert description={t('lecture.general.missing_video')} status="failure" />
@@ -44,7 +42,6 @@ export function LecturePlayer({ lecture, posterSizes, className }: LecturePlayer
     <VideoPlayer
       autoLoad
       className={className}
-      defaultSubtitleLang={locale}
       hlsUrl={lecture.hlsUrl}
       poster={lecture.thumbnailUrl ?? undefined}
       posterSizes={posterSizes}

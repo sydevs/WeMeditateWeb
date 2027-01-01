@@ -51,8 +51,7 @@ const pageData: { current: LecturePageData } = {
 function serverRendered(document: Lecture): void {
   pageData.current = {
     lecture: document,
-    id: String(document.id),
-  } as unknown as LecturePageData
+  } as LecturePageData
 }
 
 /** What the panel streams next, or `null` to replay `initialData`. */

@@ -11,10 +11,10 @@
 import { render } from 'vike/abort'
 import type { PageContextServer } from 'vike/types'
 import { getWebConfig, getWebTranslations } from './sahajcloud'
-import { warnOnce } from './error-utils'
+import { degrade, warnOnce } from './error-utils'
 import { loadLivePreview, previewArgs } from './live-preview'
 import { perRequest } from './request-memo'
-import type { Locale, WebConfig } from '@/types/sahajcloud'
+import type { WebConfig } from '@/types/sahajcloud'
 import type { SahajCloudWebTranslations, WebTranslations } from '@/lib/i18n/web-translations'
 import { EN_TRANSLATIONS, getT, type TFunction } from '@/lib/i18n/i18n'
 import { withA11yFor } from '@/lib/i18n/a11y/catalog'
@@ -22,7 +22,6 @@ import { withA11yFor } from '@/lib/i18n/a11y/catalog'
 export interface SiteContext {
   settings: WebConfig
   translations: WebTranslations
-  locale: Locale
   /** The accessor bound to this request's locale and strings. */
   t: TFunction
 }
@@ -58,26 +57,24 @@ export async function readTranslations(
   options: Parameters<typeof getWebTranslations>[0],
 ): Promise<WebTranslations> {
   const { locale } = options
+  const source = 'readTranslations'
 
-  const degrade = (message: string, error?: unknown) => {
-    warnOnce(locale, message, {
-      source: 'readTranslations',
-      extra: { locale },
-      ...(error !== undefined && { error }),
-    })
+  const read = await degrade(() => getWebTranslations(options), {
+    source,
+    message: 'Translations read failed; rendering the declared English',
+    key: locale,
+    fallback: EN_TRANSLATIONS,
+    extra: { locale },
+  })
 
-    return EN_TRANSLATIONS
-  }
+  if (!isEmpty(read)) return withA11yFor(read, locale)
 
-  const translations = await getWebTranslations(options).then(
-    (read) =>
-      isEmpty(read)
-        ? degrade('Translations global is empty; rendering the declared English')
-        : read,
-    (error: unknown) => degrade('Translations read failed; rendering the declared English', error),
-  )
+  warnOnce(locale, 'Translations global is empty; rendering the declared English', {
+    source,
+    extra: { locale },
+  })
 
-  return withA11yFor(translations, locale)
+  return withA11yFor(EN_TRANSLATIONS, locale)
 }
 
 /** {@link readTranslations} for a page, once per request. */
@@ -134,6 +131,6 @@ export function loadSiteContext(
 
     // `getT`, not `createT`: `useT()` builds the component tree's accessor the
     // same way, so both sides of a render share one closure pair per request.
-    return { settings, translations, locale, t: getT(translations, locale) }
+    return { settings, translations, t: getT(translations, locale) }
   })
 }

@@ -48,13 +48,12 @@ export interface VideoPlayerProps {
   subtitles?: VideoSubtitleCue[]
   /**
    * Per-locale external WebVTT subtitle tracks (Lecture shape), as an
-   * alternative to the inline-cue `subtitles` adapter above.
+   * alternative to the inline-cue `subtitles` adapter above. The page's
+   * own locale shows by default.
    */
   subtitleTracks?: { locale: string; url: string }[]
   /** The video's title. The skin draws it across the top of the player, and names it. */
   title?: string
-  /** Which `subtitleTracks` locale to mark as the default, active track. */
-  defaultSubtitleLang?: string
   /** Loads the stream once the player is on screen, not when the viewer presses play. */
   autoLoad?: boolean
   className?: string
@@ -128,7 +127,6 @@ export function VideoPlayer({
   stopTime,
   subtitles,
   subtitleTracks,
-  defaultSubtitleLang,
   title,
   autoLoad = false,
   className,
@@ -230,7 +228,7 @@ export function VideoPlayer({
             ))}
             <SubtitlePreference
               expected={tracks.map((track) => track.language)}
-              lang={subtitles?.length ? CUE_LANGUAGE : defaultSubtitleLang}
+              lang={subtitles?.length ? CUE_LANGUAGE : subtitleTracks && locale}
             />
             {clip ? <ClipTimeline window={clip} /> : null}
           </VideoSkin>

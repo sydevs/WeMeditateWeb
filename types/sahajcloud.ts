@@ -92,8 +92,8 @@ export interface WebConfig extends Omit<
 > {
   /**
    * The locales the site offers, never empty: `getWebConfig` normalises an
-   * unconfigured SahajCloud row to `['en']`. A locale prefix outside this set 404s,
-   * on every route but the atlas.
+   * unconfigured SahajCloud row to `['en']`. `loadSiteContext` 404s a locale
+   * outside it, unless the route passes `everyLocale`.
    */
   availableLocales: Locale[]
   /**

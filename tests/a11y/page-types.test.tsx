@@ -81,7 +81,7 @@ const pageTarget = (name: string, page: Page) => ({
   name,
   chrome: true,
   render: () => {
-    routeData.current = { settings: webConfig, page, slug: page.slug }
+    routeData.current = { settings: webConfig, page }
 
     return (
       <LayoutChrome>
