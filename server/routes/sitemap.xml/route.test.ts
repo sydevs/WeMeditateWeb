@@ -368,8 +368,8 @@ describe('/sitemap.xml', () => {
     })
 
     it('lists a recording in an unoffered language in English when the config read fails', async () => {
-      // `getSiteAnnotation` degrades to English-only, so every recording is listed at the
-      // address that answers 200 regardless of language. Same shape as the page rows' fallback.
+      // `getSiteAnnotation` degrades to English-only, so a French recording is listed bare and
+      // the live route then 302s it. A partial sitemap beats a 500, and the next read fixes it.
       findGlobal.mockRejectedValue(new Error('SahajCloud unavailable'))
       stubCollections({ meditations: [{ id: 142, locale: 'fr', updatedAt: null }] })
 

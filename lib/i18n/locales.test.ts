@@ -10,9 +10,4 @@ describe('servedLocale', () => {
     // Every route but `/{locale}/map` 404s one, so the address is a dead end.
     expect(servedLocale('it', ['en', 'fr'])).toBe(DEFAULT_LOCALE)
   })
-
-  it('keeps the locale where the offered set is unknown', () => {
-    // A route whose data carries no settings, and a bare unit render of `Link`.
-    expect(servedLocale('it', undefined)).toBe('it')
-  })
 })

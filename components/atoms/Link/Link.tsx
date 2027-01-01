@@ -76,9 +76,9 @@ export function Link({
   const t = useT()
 
   // `/{locale}/map` answers in every locale SahajCloud defines, so a page in one the site does not
-  // offer is reachable, and a link off it must leave it rather than lead to a dead end. A route
-  // whose data carries no settings keeps the page's locale.
-  const linkLocale = locale ?? servedLocale(pageLocale, offered)
+  // offer is reachable, and a link off it must leave it. A route whose data carries no settings
+  // offers no set to check against.
+  const linkLocale = locale ?? (offered ? servedLocale(pageLocale, offered) : pageLocale)
 
   const safe = isSafeLinkHref(href)
 

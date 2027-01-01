@@ -51,7 +51,6 @@ const PAGE_SITEMAP_SELECT = {
   updatedAt: true,
   _status: true,
 } satisfies PagesSelect<true>
-// `locale` is the language the recording was made in, which decides the address its row carries.
 const MEDITATION_SITEMAP_SELECT = {
   locale: true,
   updatedAt: true,
@@ -67,7 +66,8 @@ function lastmodOf(doc: { updatedAt?: string | null }): string | null {
  * What the sitemap needs from the site config: the locales it offers, and which page `/` serves.
  * The one read the annotation adds, and cheap — the rendered sitemap carries an hour of
  * `max-age`, and the config read behind it is edge-cached and shared with every page render. A
- * failure degrades to an English-only cluster and an unannotated `/`, never to a wrong one.
+ * failure degrades the cluster to English-only, leaves `/` unannotated, and lists a non-English
+ * recording at its English address, which redirects.
  */
 async function getSiteAnnotation(): Promise<{ offered: Locale[]; homeSlug: string | null }> {
   try {
@@ -109,8 +109,8 @@ async function readEvery<T>(
 async function readContentDocs() {
   const client = createPayloadClient()
   // Sorted by id so a document created mid-walk lands on the last page, rather than shifting
-  // every later page by one. Each read spells its own `locale`: a shared default that two of the
-  // three override is what left the meditation list narrowed to English.
+  // every later page by one. Each read spells its own `locale`, because two of the three need
+  // `all`.
   const read = { limit: CONTENT_READ_LIMIT, depth: 0, sort: 'id' }
 
   const [pages, meditations, lectures] = await Promise.all([
@@ -163,7 +163,7 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
   // How a URL of ours is spelled is `lib/urls/urls.ts`'s answer, never a
   // consumer's: a native-letter slug reaches `<loc>` percent-encoded because
   // this is `localeUrl`, and the sitemap builder encodes nothing.
-  const url = (path: string) => localeUrl(origin, DEFAULT_LOCALE, path)
+  const url = (path: string, locale: Locale = DEFAULT_LOCALE) => localeUrl(origin, locale, path)
 
   // A sitemap that lists less than everything still helps. One that 500s
   // does not — and the home page is listable without reading anything.
@@ -207,11 +207,10 @@ async function getContentSitemapUrls(origin: string): Promise<SitemapUrl[]> {
             ? [{ loc: url(path), lastmod: lastmodOf(doc), alternates: cluster(path, doc._status) }]
             : []
         }),
-      // A meditation is recorded in one language and carries no translation, so its row is
-      // spelled in the language its own page answers 200 in, rather than at the bare English
-      // address every other row takes.
+      // A meditation is recorded in one language and carries no translation, so its row names
+      // that language's address rather than the bare English one every other row takes.
       ...docs.meditations.map((doc) => ({
-        loc: localeUrl(origin, servedLocale(doc.locale, offered), `/meditations/${doc.id}`),
+        loc: url(`/meditations/${doc.id}`, servedLocale(doc.locale, offered)),
         lastmod: lastmodOf(doc),
       })),
       ...docs.lectures.map((doc) => ({
