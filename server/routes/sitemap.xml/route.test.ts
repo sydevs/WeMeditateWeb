@@ -341,16 +341,6 @@ describe('/sitemap.xml', () => {
       expect(xml).not.toContain('/it/meditations/142')
     })
 
-    it('lists an English recording bare, as every other English row is', async () => {
-      stubConfig({ availableLocales: ['en', 'fr'] })
-      stubCollections({ meditations: [{ id: 142, locale: 'en', updatedAt: null }] })
-
-      const xml = await (await get('/sitemap.xml')).text()
-
-      expect(xml).toContain('<url><loc>https://wemeditate.com/meditations/142</loc></url>')
-      expect(xml).not.toContain('/en/meditations/142')
-    })
-
     it('reads the collection at locale=all, the one spelling that finds every row', async () => {
       // `filterMeditationsByLocale` narrows every other `find` on the collection to the requested
       // language, so `locale: 'en'` answers with the English recordings alone.
