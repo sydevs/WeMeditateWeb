@@ -82,11 +82,13 @@ hold:
 - **The type comes from the schema**, through `z.output`. Nothing mirrors a response by hand.
 - **Describe only the fields this site reads.** Unknown keys are stripped, so a field SahajCloud
   adds changes nothing here.
-- **A list is checked row by row**, at the read and inside a schema alike (`rowsOf`). One row the
+- **A list is checked row by row**, at the read and inside a schema alike (`rowsOf`), and a
+  `z.record`'s values the same way. One row the
   schema refuses is dropped — reported once per endpoint where the reader drops it — and the rest
-  render. ⚠ A bare `z.array(row).catch([])` is all-or-nothing: one bad row would replace a
-  region's whole listing. A body carrying no list at all is a failure, because an empty list is an
-  answer a caller must be able to trust (#123).
+  render. ⚠ A bare `z.array(row).catch([])` or `z.record(key, value).catch({})` is all-or-nothing:
+  one bad row would replace a region's whole listing, and one bad property every Open Graph tag. A
+  body carrying no list at all is a failure, because an empty list is an answer a caller must be
+  able to trust (#123).
 - **A field that is not required falls back**, with `.catch()`, to empty or `null`. One missing
   field costs that field and not the page.
 - **A failure is a `SchemaMismatchError`**, classified CLIENT, so `withRetry` never re-fetches the
