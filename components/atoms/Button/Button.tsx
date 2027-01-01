@@ -5,21 +5,16 @@ import type { ColorRole, ControlVariant, IconType } from '@/components/atoms/pro
 import { tv, type VariantProps } from '@/lib/styles/tv'
 
 /**
- * The two looks that lead somewhere rather than act here, so each draws its glyph after the label.
- * `Link` renders its chevron from this list as well, which is what keeps the pair in one place.
- */
-export const TRAILING_GLYPH: readonly ControlVariant[] = ['floating', 'link']
-
-/**
  * The shared control surface: the colour and variant matrix, the size scale and the corners. It
  * is exported because it skins two components, `Button`'s own root and a `Link` that looks like a
  * button, so `color` and `variant` mean the same on both. The names match SahajAtlasWeb's
  * Button; the colours are this site's own.
  *
- * A control that paints its own ground names a base colour (`grey-900`), because it looks the same
- * everywhere. The rest name a job (`text-soft`), which turns white on a dark surface.
+ * A control with a background of its own names a base colour (`grey-900`), because it looks the
+ * same everywhere. The rest name a job (`text-soft`), which turns white on a dark surface.
  *
- * `floating` and `link` are the design's own two actions, a white block and a line of text.
+ * `floating` and `link` are the design's own two actions, a white block and a line of text, and
+ * both draw their glyph after the label.
  */
 export const controlSurface = tv({
   base: 'relative inline-flex cursor-pointer items-center justify-center gap-inline font-sans whitespace-nowrap transition-[color,background-color,border-color,scale] duration-200 focus-ring touch-target-overlay',
@@ -28,34 +23,31 @@ export const controlSurface = tv({
     variant: {
       solid: 'active:scale-98',
       flat: 'active:scale-98',
-      /**
-       * With `aria-pressed`, a choice that is on or off. It paints its own ground, so a row of
-       * them reads as chips over a wash; `surface-main` is see-through on a dark surface.
-       */
+      /** With `aria-pressed`, a choice that is on or off. White, or see-through on a dark surface. */
       bordered:
         'border bg-surface-main active:scale-98 aria-pressed:border-brand aria-pressed:bg-teal-tint-20 aria-pressed:text-strong',
       /** The design's main action: white, and lifted off the page or picture behind it. */
       floating:
-        'border border-grey-300 bg-white text-grey-800 shadow-tile transition-[box-shadow,scale] hover:shadow-button active:scale-98',
+        'border border-grey-300 bg-white text-grey-800 shadow-tile transition-[box-shadow,scale] hover:shadow-button active:scale-98 icon:order-last',
       /** No fill until hovered, for a control in a row of them. */
       ghost: 'bg-transparent',
       /** Text that reads as a link. */
-      link: 'bg-transparent hover:underline icon:text-[1rem]',
+      link: 'bg-transparent hover:underline icon:order-last',
     },
     // `touch-target-overlay` gives a short or narrow button its 44px, but two
     // overlays that meet take each other's clicks, so a labelled button is
-    // also drawn at 44px on a touch screen.
+    // also drawn at 44px on a touch screen. `icon:text-*` is the edge of the
+    // glyph, and of the spinner that takes its place.
     size: {
-      sm: 'h-8 px-3 text-small-strong pointer-coarse:h-11',
-      md: 'h-10 px-inset-control text-body-strong pointer-coarse:h-11',
-      lg: 'h-14 px-6 text-body-strong',
+      sm: 'h-8 px-3 text-small-strong pointer-coarse:h-11 icon:text-[1rem]',
+      md: 'h-10 px-inset-control text-body-strong pointer-coarse:h-11 icon:text-[1.25rem]',
+      lg: 'h-14 px-6 text-body-strong icon:text-[1.5rem]',
     },
     radius: { sm: 'rounded-control', full: 'rounded-full' },
-    // It draws no text, so its weight must not download a font file.
+    // Regular weight, so a button that draws no text loads no other font file.
     iconOnly: { true: 'shrink-0 px-0 font-regular', false: '' },
   },
   compoundVariants: [
-    { variant: [...TRAILING_GLYPH], class: 'icon:order-last' },
     {
       color: 'primary',
       variant: 'solid',
@@ -110,7 +102,7 @@ export const controlSurface = tv({
     // under a mouse it would cover whatever sits stacked under the link.
     {
       variant: 'link',
-      class: 'h-auto px-0 pointer-coarse:h-auto pointer-fine:before:content-none',
+      class: 'h-auto px-0 pointer-coarse:h-auto pointer-fine:before:content-none icon:text-[1rem]',
     },
     // Media controls are laid out around the drawn square, so it keeps its
     // size on a touch screen and the overlay takes the clicks.
@@ -157,18 +149,9 @@ export type ButtonProps = ButtonLook &
     loading?: boolean
   } & Omit<ComponentProps<'button'>, 'color' | 'children'>
 
-// The glyph's font size, which is its edge: one per `size`. A call site changes one glyph with
-// `icon:text-[1rem]` on the control's `className`.
-const GLYPH_SIZE = { sm: 'text-[1rem]', md: 'text-[1.25rem]', lg: 'text-[1.5rem]' } as const
-// Beside a label the spinner is a step smaller than the button; alone, it fills the glyph's place.
-const SPINNER_SIZE = {
-  labelled: { sm: 'text-[1rem]', md: 'text-[1rem]', lg: 'text-[1.5rem]' },
-  only: { sm: 'text-[1rem]', md: 'text-[1.5rem]', lg: 'text-[2rem]' },
-} as const
-
 /**
- * The site's one control, a `<button>`: it runs an action. `floating` is a page's main action and
- * `link` the quieter one beside it. `solid` sends a form, `bordered` with `aria-pressed` is a
+ * The site's one control, a `<button>`: it runs an action. `floating` at `lg` is a page's main
+ * action, and `link` the quieter one beside it. `solid` sends a form, `bordered` with `aria-pressed` is a
  * choice, `ghost` sits in a row of controls. For anything that navigates, use `Link`, which takes the
  * same looks.
  */
@@ -186,29 +169,21 @@ export function Button({
   className,
   ...props
 }: ButtonProps) {
-  // The design draws its main action at one size, so `floating` picks it rather than let the
-  // recipe override whatever a caller passed.
-  const drawn = variant === 'floating' && !iconOnly ? 'lg' : size
-
   // Alone, the glyph is named by the label it does not draw. The cast restores what destructuring
   // a union drops: on the `iconOnly` arm the label is a string, so the name is never missing.
   const name = iconOnly ? (children as string) : undefined
-  const glyph = loading ? (
-    <Glyph className={SPINNER_SIZE[iconOnly ? 'only' : 'labelled'][drawn]} icon={SpinnerGlyph} />
-  ) : (
-    icon && <Glyph className={GLYPH_SIZE[drawn]} icon={icon} />
-  )
+  const drawnIcon = loading ? SpinnerGlyph : icon
 
   const control = (
     <button
       aria-busy={loading || undefined}
       aria-label={name}
-      className={button({ color, variant, size: drawn, radius, iconOnly, className })}
+      className={button({ color, variant, size, radius, iconOnly, className })}
       disabled={disabled || loading}
       type={type}
       {...props}
     >
-      {glyph}
+      {drawnIcon && <Glyph icon={drawnIcon} />}
       {iconOnly ? null : children}
     </button>
   )

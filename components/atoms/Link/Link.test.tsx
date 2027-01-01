@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { TRAILING_GLYPH } from '@/components/atoms/Button'
 import type { ControlVariant } from '@/components/atoms/props'
 import { Link } from './Link'
 
@@ -207,7 +206,7 @@ describe('<Link> arrow', () => {
       ).includes('<svg')
 
     for (const variant of VARIANTS) {
-      expect(arrow(variant), variant).toBe(TRAILING_GLYPH.includes(variant))
+      expect(arrow(variant), variant).toBe(variant === 'floating' || variant === 'link')
     }
     expect(arrow()).toBe(false)
   })

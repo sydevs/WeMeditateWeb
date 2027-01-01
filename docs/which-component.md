@@ -8,7 +8,7 @@ a `Link` can look like a button, and a `Button` can look like a link.
 | The job | Use | Not |
 | --- | --- | --- |
 | Go to a page, a site, a phone number | `Link` (`external` for a new tab) | `Button`, a bare `<a>` |
-| A page's main action | `floating`, on a `Button` or, when it leads to a page, a `Link` | `solid`, which is for a form's Submit |
+| A page's main action | `floating` with `size="lg"`, on a `Button` or, when it leads to a page, a `Link` | `solid`, which is for a form's Submit |
 | The quieter action beside it | `link`, on either | A second `floating` |
 | Do something on this page | `Button` | `Link` with an `onClick` |
 | An action shown only as an icon, with a hint | `Button` with `iconOnly` | A tooltip of your own |

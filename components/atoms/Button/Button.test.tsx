@@ -22,6 +22,25 @@ describe('Button element', () => {
   })
 })
 
+describe('Button size', () => {
+  it('is the one a caller asks for, in every look but `link`', () => {
+    const HEIGHT = { sm: 'h-8', md: 'h-10', lg: 'h-14' }
+
+    for (const variant of VARIANTS.filter((each) => each !== 'link')) {
+      for (const size of SIZES) {
+        expect(
+          classes(
+            <Button size={size} variant={variant}>
+              Go
+            </Button>,
+          ),
+          `${variant} ${size}`,
+        ).toContain(HEIGHT[size])
+      }
+    }
+  })
+})
+
 // Geometry needs a browser, so these pin the classes that draw it.
 describe('Button touch target (44x44 minimum)', () => {
   it.each(SIZES)('gives the %s button a 44px hit area', (size) => {
@@ -156,6 +175,25 @@ describe('Button loading', () => {
     for (const html of [only, labelled]) {
       expect(html).toContain('animate-spin')
       expect(html).not.toContain('<svg')
+    }
+  })
+
+  // The recipe sizes whichever of the two is drawn, so the label does not move when loading starts.
+  it('draws the spinner at the size of the icon it replaces', () => {
+    for (const size of SIZES) {
+      const idle = classes(
+        <Button icon={Play} size={size}>
+          Listen
+        </Button>,
+      )
+      const busy = classes(
+        <Button loading icon={Play} size={size}>
+          Listen
+        </Button>,
+      )
+
+      expect(idle.filter((name) => name.startsWith('icon:text-'))).toHaveLength(1)
+      expect(busy).toEqual(idle)
     }
   })
 })

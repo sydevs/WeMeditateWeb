@@ -16,7 +16,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /** A page's main action, on white or over a painting. */
-export const Default: Story = { args: { icon: Play, variant: 'floating' } }
+export const Default: Story = { args: { icon: Play, size: 'lg', variant: 'floating' } }
 
 /** A form's one main action, filled so that it is easy to find below the fields. */
 export const Submit: Story = { args: { children: 'Submit', size: 'lg' } }

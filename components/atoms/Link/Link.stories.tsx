@@ -27,7 +27,7 @@ export const External: Story = {
 
 /** A page's main action when it leads to another page. */
 export const AsButton: Story = {
-  args: { color: 'primary', variant: 'floating', children: 'Find a class' },
+  args: { color: 'primary', size: 'lg', variant: 'floating', children: 'Find a class' },
 }
 
 /** The quieter action beside it, and the error page's way back home. */

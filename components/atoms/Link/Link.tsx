@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 import { ChevronRight } from 'lucide-react'
-import { controlSurface, TRAILING_GLYPH } from '@/components/atoms/Button'
+import { controlSurface } from '@/components/atoms/Button'
 import { Glyph } from '@/components/atoms/Icons'
 import type { ColorRole, ControlVariant } from '@/components/atoms/props'
 import { useLocale, useOptionalPageContext } from '@/hooks/usePageContext'
@@ -90,13 +90,7 @@ export function Link({
 
   // A control's surface draws its own focus ring; text takes the ring alone.
   const classes = variant
-    ? controlSurface({
-        color,
-        variant,
-        size: variant === 'floating' ? 'lg' : size,
-        radius: 'sm',
-        className,
-      })
+    ? controlSurface({ color, variant, size, radius: 'sm', className })
     : `focus-ring ${TEXT_COLOR[color]} ${className}`
 
   // A refused href opens nothing, so it announces nothing and opens no tab.
@@ -122,7 +116,7 @@ export function Link({
       {...props}
     >
       {children}
-      {variant && TRAILING_GLYPH.includes(variant) && (
+      {(variant === 'floating' || variant === 'link') && (
         <Glyph className="rtl:-scale-x-100" icon={ChevronRight} />
       )}
       {suffix && !ariaLabel && <span className="sr-only">{suffix}</span>}

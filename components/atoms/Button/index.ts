@@ -1,1 +1,1 @@
-export { Button, controlSurface, TRAILING_GLYPH, type ButtonProps } from './Button'
+export { Button, controlSurface, type ButtonProps } from './Button'
