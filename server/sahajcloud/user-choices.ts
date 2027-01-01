@@ -126,7 +126,12 @@ export async function resolveMeditationCards(docs: IndexedChoice[]): Promise<Res
     // A Set, because one choice may name the same meditation at two times of day.
     for (const meditation of new Set(Object.values(meditations))) {
       const meditationId = String(meditation.id)
-      const card = cards.get(meditationId) ?? contentIndexCard(meditation, 'meditations')
+      const card =
+        cards.get(meditationId) ??
+        contentIndexCard(meditation, {
+          href: documentHref('meditations', meditation),
+          playButton: true,
+        })
 
       if (card === null) {
         warnOnce(meditationId, 'Meditation has no public title, so it is not listed', {

@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { contentIndexCard, contentIndexTrack, populatedImage } from './blocks'
+import {
+  contentIndexCard,
+  contentIndexTrack,
+  lectureChoiceFacets,
+  pageTagFacets,
+  populatedImage,
+} from './blocks'
+import { documentHref } from '@/lib/urls/document-routes'
 
 /** A populated Cloudflare image (1600×900, about 16:9, maps to `video`). */
 const cfImage = (over: Record<string, unknown> = {}) => ({
@@ -38,36 +45,39 @@ describe('populatedImage', () => {
 })
 
 describe('contentIndexCard', () => {
+  /** A card as `resolveList` builds one: the collection decides the link. */
+  const cardFor = (
+    doc: Record<string, unknown>,
+    collection: 'pages' | 'meditations' | 'lectures',
+    card: { playButton?: boolean; tags?: { id: string; label: string }[] } = {},
+  ) => contentIndexCard(doc, { href: documentHref(collection, doc), ...card })
+
   it('routes pages by their nested path and meditations by id', () => {
     expect(
-      contentIndexCard(
-        { id: 2, slug: 'guide', path: 'learn/guide', title: 'Guide', meta: { image: cfImage() } },
-        'pages',
-      ),
+      cardFor({ id: 2, slug: 'guide', path: 'learn/guide', title: 'Guide' }, 'pages'),
     ).toMatchObject({ href: '/learn/guide', playButton: false })
 
     expect(
-      contentIndexCard({ id: 5, title: 'Med', thumbnail: cfImage() }, 'meditations'),
+      cardFor({ id: 5, title: 'Med', thumbnail: cfImage() }, 'meditations', { playButton: true }),
     ).toMatchObject({ href: '/meditations/5', playButton: true })
   })
 
   it('drops a document with no title, which would render a link with no words', () => {
     // WCAG 2.1 SC 2.4.4: a link nothing can announce. `Meditations.title` is a virtual upstream
     // fallback that can be null, and `pages.title` is an editor's field.
-    expect(
-      contentIndexCard({ id: 5, title: null, label: 'morning-med-5' }, 'meditations'),
-    ).toBeNull()
-    expect(contentIndexCard({ id: 2, slug: 'x', path: 'x', title: '' }, 'pages')).toBeNull()
+    expect(cardFor({ id: 5, title: null, label: 'morning-med-5' }, 'meditations')).toBeNull()
+    expect(cardFor({ id: 2, slug: 'x', path: 'x', title: '' }, 'pages')).toBeNull()
   })
 
   it('routes lectures by id (/lectures/:id)', () => {
-    expect(
-      contentIndexCard({ id: 7, title: 'Lecture', thumbnail: cfImage() }, 'lectures'),
-    ).toMatchObject({ href: '/lectures/7', playButton: false })
+    expect(cardFor({ id: 7, title: 'Lecture', thumbnail: cfImage() }, 'lectures')).toMatchObject({
+      href: '/lectures/7',
+      playButton: false,
+    })
   })
 
   it('uses the /for-audience feed thumbnailUrl string when there is no thumbnail relationship', () => {
-    const card = contentIndexCard(
+    const card = cardFor(
       { id: 7, title: 'Lecture', thumbnailUrl: 'https://img.example/mq.jpg' },
       'lectures',
     )
@@ -79,67 +89,46 @@ describe('contentIndexCard', () => {
   })
 
   it('returns null when the doc has no id', () => {
-    expect(contentIndexCard({ title: 'x' }, 'pages')).toBeNull()
+    expect(cardFor({ title: 'x' }, 'pages')).toBeNull()
   })
 
-  it('attaches page-tag facets with display labels, omitting unknown tags', () => {
-    const card = contentIndexCard(
-      {
-        id: 2,
-        slug: 'guide',
-        path: 'guide',
-        title: 'Guide',
-        tags: ['wisdom', 'technique', 'bogus'],
-      },
-      'pages',
-      { wisdom: 'Wisdom', technique: 'Technique' },
-    )
+  it('carries the facets and play button its caller supplies, and omits absent tags', () => {
+    const doc = { id: 2, slug: 'guide', path: 'guide', title: 'Guide' }
 
-    expect(card?.tags).toEqual([
-      { id: 'wisdom', label: 'Wisdom' },
-      { id: 'technique', label: 'Technique' },
+    expect(
+      contentIndexCard(doc, { href: '/guide', tags: [{ id: 'wisdom', label: 'Wisdom' }] })?.tags,
+    ).toEqual([{ id: 'wisdom', label: 'Wisdom' }])
+    expect(contentIndexCard(doc, { href: '/guide' })?.tags).toBeUndefined()
+  })
+})
+
+describe('pageTagFacets', () => {
+  it('labels each known page tag from SahajCloud, omitting a tag this build has no key for', () => {
+    expect(
+      pageTagFacets({ tags: ['wisdom', 'technique', 'bogus'] }, { wisdom: 'Sagesse' }),
+    ).toEqual([
+      { id: 'wisdom', label: 'Sagesse' },
+      // A label the caller did not supply shows the identifier, not an empty pill.
+      { id: 'technique', label: 'technique' },
     ])
   })
 
-  it('falls back to the enum value when a page-tag label is missing', () => {
-    // A SahajCloud gap must show the identifier, not an empty pill.
-    const card = contentIndexCard(
-      { id: 2, slug: 'guide', path: 'guide', title: 'Guide', tags: ['wisdom'] },
-      'pages',
-    )
+  it('omits the field entirely when the page carries no tag', () => {
+    expect(pageTagFacets({})).toBeUndefined()
+    expect(pageTagFacets({ tags: ['bogus'] })).toBeUndefined()
+  })
+})
 
-    expect(card?.tags).toEqual([{ id: 'wisdom', label: 'wisdom' }])
+describe('lectureChoiceFacets', () => {
+  it('keeps a populated choice with a title, dropping a bare id and an empty title', () => {
+    expect(
+      lectureChoiceFacets({ userChoices: [{ id: 3, title: 'Calm' }, 99, { id: 4, title: '' }] }),
+    ).toEqual([{ id: '3', label: 'Calm' }])
   })
 
-  it('labels page-tag facets from SahajCloud, in the page locale', () => {
-    const card = contentIndexCard(
-      { id: 2, slug: 'guide', path: 'guide', title: 'Guide', tags: ['wisdom'] },
-      'pages',
-      {
-        wisdom: 'Sagesse',
-      },
-    )
-
-    expect(card?.tags).toEqual([{ id: 'wisdom', label: 'Sagesse' }])
-  })
-
-  it('attaches lecture facets from populated user-choices (dropping bare ids / empty titles)', () => {
-    const card = contentIndexCard(
-      {
-        id: 7,
-        title: 'Lecture',
-        userChoices: [{ id: 3, title: 'Calm' }, 99, { id: 4, title: '' }],
-      },
-      'lectures',
-    )
-
-    expect(card?.tags).toEqual([{ id: '3', label: 'Calm' }])
-  })
-
-  it('omits tags entirely when none resolve', () => {
-    const card = contentIndexCard({ id: 2, slug: 'guide', path: 'guide', title: 'Guide' }, 'pages')
-
-    expect(card?.tags).toBeUndefined()
+  it('omits the field entirely when no choice resolves', () => {
+    expect(lectureChoiceFacets({})).toBeUndefined()
+    expect(lectureChoiceFacets({ userChoices: [99] })).toBeUndefined()
   })
 })
 

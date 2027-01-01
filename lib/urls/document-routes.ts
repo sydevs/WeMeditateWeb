@@ -21,8 +21,13 @@ type RelationTo = 'pages' | 'meditations' | 'lectures' | 'albums' | 'app-cards' 
  */
 export type RelationValue = number | string | { id?: number | string; path?: string | null }
 
-/** Extract a document id from a relationship value (populated object or bare id). */
-export function refId(value: RelationValue | null | undefined): string | null {
+/**
+ * Extract a document id from a relationship value (populated object or bare id).
+ *
+ * `unknown`, not `RelationValue`: it also reads the refs a page's lexical tree holds, which are
+ * typed no more tightly than the json they came from (`server/dropped-images.ts`).
+ */
+export function refId(value: unknown): string | null {
   if (typeof value === 'number' || typeof value === 'string') {
     return String(value)
   }

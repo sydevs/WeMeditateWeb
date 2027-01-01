@@ -71,7 +71,12 @@ function asFiniteNumber(value: unknown): number | undefined {
 function resolveMediaUrl(url: string): string {
   const base = import.meta.env.PUBLIC__SAHAJCLOUD_URL
 
-  if (!base || /^(?:[a-z]+:)?\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) {
+  if (
+    !base ||
+    /^(?:[a-z]+:)?\/\//i.test(url) ||
+    url.startsWith('data:') ||
+    url.startsWith('blob:')
+  ) {
     return url
   }
 

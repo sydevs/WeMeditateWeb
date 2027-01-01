@@ -21,7 +21,6 @@ import type { Page } from '@/types/sahajcloud'
 // songs content-index feeds MusicLibrary without a parallel type.
 import type { Track } from '@/lib/media/audio'
 import type { TimeOfDay } from './time-of-day'
-import { documentHref, type RelationValue } from '@/lib/urls/document-routes'
 import type { TranslationKey } from '@/lib/i18n/i18n'
 import { isPopulated } from './payload-relationships'
 import { nearestAspectRatio, type AspectRatio } from '@/lib/media/cloudflare-images'
@@ -186,45 +185,49 @@ function cardImage(doc: Record<string, unknown>): PopulatedImage | null {
 }
 
 /**
- * Filter facets for a content-index card: page-tag enum labels
- * (`pages`), or populated user-choice titles (`lectures`). Other types
- * carry no card-level facets. Returns `undefined`, not `[]`, when empty,
- * so the field is omitted.
+ * Page-tag facets for a `pages` card, as the enum value and its visible label.
+ *
+ * Returns `undefined`, not `[]`, when empty, so the field is omitted.
  */
-function contentIndexCardTags(
+export function pageTagFacets(
   doc: Record<string, unknown>,
-  type: ContentIndexBlockFields['type'],
   pageTagLabels: PageTagLabels = {},
 ): ResolvedCardItem['tags'] {
-  if (type === 'pages') {
-    const raw = Array.isArray(doc.tags) ? doc.tags : []
-    const facets = raw
-      .filter((t): t is PageTag => typeof t === 'string' && Object.hasOwn(PAGE_TAG_KEYS, t))
-      // A label the caller did not supply falls back to the enum value, so
-      // a SahajCloud gap shows the identifier instead of an empty pill.
-      .map((t) => ({ id: t, label: pageTagLabels[t] ?? t }))
+  const raw = Array.isArray(doc.tags) ? doc.tags : []
+  const facets = raw
+    .filter((t): t is PageTag => typeof t === 'string' && Object.hasOwn(PAGE_TAG_KEYS, t))
+    // A label the caller did not supply falls back to the enum value, so
+    // a SahajCloud gap shows the identifier instead of an empty pill.
+    .map((t) => ({ id: t, label: pageTagLabels[t] ?? t }))
 
-    return facets.length > 0 ? facets : undefined
-  }
-
-  if (type === 'lectures') {
-    const raw = Array.isArray(doc.userChoices) ? doc.userChoices : []
-    const facets = raw
-      .map((uc) =>
-        isPopulated<UserChoice>(uc) && typeof uc.title === 'string' && uc.title.length > 0
-          ? { id: String(uc.id), label: uc.title }
-          : null,
-      )
-      .filter((f): f is { id: string; label: string } => f !== null)
-
-    return facets.length > 0 ? facets : undefined
-  }
-
-  return undefined
+  return facets.length > 0 ? facets : undefined
 }
 
 /**
- * Maps a content-index API document to a card for the given content type.
+ * User-choice facets for a `lectures` card, from the feed's `userChoices`.
+ *
+ * The feed answers either a populated choice or a bare id, and a bare one names no label, so it
+ * carries no facet. As above, empty is `undefined`.
+ */
+export function lectureChoiceFacets(doc: Record<string, unknown>): ResolvedCardItem['tags'] {
+  const raw = Array.isArray(doc.userChoices) ? doc.userChoices : []
+  const facets = raw
+    .map((uc) =>
+      isPopulated<UserChoice>(uc) && typeof uc.title === 'string' && uc.title.length > 0
+        ? { id: String(uc.id), label: uc.title }
+        : null,
+    )
+    .filter((f): f is { id: string; label: string } => f !== null)
+
+  return facets.length > 0 ? facets : undefined
+}
+
+/**
+ * Maps a content-index API document to a card.
+ *
+ * It knows nothing about which collection the document came from: the caller already has one case
+ * per type (`resolveList` in `server/sahajcloud/content-index.ts`) and hands over the parts only
+ * that type can answer — the link, from `documentHref`, and the facets and play button it carries.
  *
  * A document with no title is dropped, like one with no route: a card is a link, and a link with
  * no words is one nothing can announce and nobody can see (WCAG 2.1 SC 2.4.4). Never a fallback to
@@ -232,8 +235,11 @@ function contentIndexCardTags(
  */
 export function contentIndexCard(
   doc: Record<string, unknown>,
-  type: ContentIndexBlockFields['type'],
-  pageTagLabels: PageTagLabels = {},
+  card: {
+    href: string | null
+    playButton?: boolean
+    tags?: ResolvedCardItem['tags']
+  },
 ): ResolvedCardItem | null {
   const id = doc.id as string | number | undefined
 
@@ -241,9 +247,8 @@ export function contentIndexCard(
     return null
   }
   const title = asText(doc.title)
-  const href = documentHref(type, doc as RelationValue)
 
-  if (!href || title.length === 0) {
+  if (!card.href || title.length === 0) {
     return null
   }
   const img = cardImage(doc)
@@ -254,12 +259,12 @@ export function contentIndexCard(
   return {
     id,
     title,
-    href,
+    href: card.href,
     thumbnailSrc: img?.url ?? thumbnailUrl,
     thumbnailAlt: img?.alt ?? title,
     aspectRatio: img?.aspectRatio,
-    playButton: type === 'meditations',
-    tags: contentIndexCardTags(doc, type, pageTagLabels),
+    playButton: card.playButton ?? false,
+    tags: card.tags,
   }
 }
 

@@ -51,11 +51,7 @@ describe('parseMeditationFrames', () => {
 
   it('leaves out a frame with no url, and defaults a missing timestamp to 0', () => {
     expect(
-      parseMeditationFrames([
-        { id: 1, url: '' },
-        { id: 2 },
-        { id: 3, url: 'https://cdn/c.jpg' },
-      ]),
+      parseMeditationFrames([{ id: 1, url: '' }, { id: 2 }, { id: 3, url: 'https://cdn/c.jpg' }]),
     ).toEqual([{ timestamp: 0, media: { type: 'image', src: 'https://cdn/c.jpg' } }])
   })
 
@@ -73,7 +69,13 @@ describe('parseMeditationFrames', () => {
   it('carries a download fallback and a clip duration only when the frame states one', () => {
     expect(
       parseMeditationFrames([
-        { id: 1, timestamp: 0, url: 'https://cdn/v.m3u8', downloadUrl: 'https://cdn/v.mp4', duration: 8 },
+        {
+          id: 1,
+          timestamp: 0,
+          url: 'https://cdn/v.m3u8',
+          downloadUrl: 'https://cdn/v.mp4',
+          duration: 8,
+        },
         { id: 2, timestamp: 9, url: 'https://cdn/i.jpg' },
       ]),
     ).toEqual([
@@ -109,9 +111,9 @@ describe('parseMeditationFrames', () => {
   })
 
   it('leaves a relative url alone where the build names no SahajCloud', () => {
-    expect(parseMeditationFrames([{ id: 1, timestamp: 0, url: '/api/frames/1/file.jpg' }])).toEqual([
-      { timestamp: 0, media: { type: 'image', src: '/api/frames/1/file.jpg' } },
-    ])
+    expect(parseMeditationFrames([{ id: 1, timestamp: 0, url: '/api/frames/1/file.jpg' }])).toEqual(
+      [{ timestamp: 0, media: { type: 'image', src: '/api/frames/1/file.jpg' } }],
+    )
   })
 })
 
@@ -170,11 +172,15 @@ describe('resolveMeditation', () => {
     expect(resolveMeditation(makeMeditation(withThumbnail)).frames).toEqual([
       { timestamp: 0, media: { type: 'image', src: THUMBNAIL.url } },
     ])
-    expect(resolveMeditation(makeMeditation({ ...withThumbnail, frames: '{not json' })).frames)
-      .toEqual([{ timestamp: 0, media: { type: 'image', src: THUMBNAIL.url } }])
+    expect(
+      resolveMeditation(makeMeditation({ ...withThumbnail, frames: '{not json' })).frames,
+    ).toEqual([{ timestamp: 0, media: { type: 'image', src: THUMBNAIL.url } }])
     expect(
       resolveMeditation(
-        makeMeditation({ ...withThumbnail, frames: [{ id: 1, timestamp: 4, url: 'https://cdn/a.jpg' }] }),
+        makeMeditation({
+          ...withThumbnail,
+          frames: [{ id: 1, timestamp: 4, url: 'https://cdn/a.jpg' }],
+        }),
       ).frames,
     ).toEqual([{ timestamp: 4, media: { type: 'image', src: 'https://cdn/a.jpg' } }])
   })

@@ -17,9 +17,12 @@ import {
   contentIndexBlocks,
   contentIndexCard,
   contentIndexTrack,
+  lectureChoiceFacets,
+  pageTagFacets,
   type ContentIndexBlockFields,
   type PageTagLabels,
 } from '@/lib/content/blocks'
+import { documentHref } from '@/lib/urls/document-routes'
 import { sahajCloudFetch } from './fetch'
 import { createPayloadClient } from './payload-client'
 import type { LocalizedQueryOptions } from './query'
@@ -92,7 +95,13 @@ async function resolveList(
       )
 
       return {
-        resolvedItems: docs.flatMap((doc) => contentIndexCard(doc, type, pageTagLabels) ?? []),
+        resolvedItems: docs.flatMap(
+          (doc) =>
+            contentIndexCard(doc, {
+              href: documentHref('pages', doc),
+              tags: pageTagFacets(doc, pageTagLabels),
+            }) ?? [],
+        ),
       }
     }
 
@@ -110,7 +119,15 @@ async function resolveList(
         ),
       )
 
-      return { resolvedItems: docs.flatMap((doc) => contentIndexCard(doc, type) ?? []) }
+      return {
+        resolvedItems: docs.flatMap(
+          (doc) =>
+            contentIndexCard(doc, {
+              href: documentHref('lectures', doc),
+              tags: lectureChoiceFacets(doc),
+            }) ?? [],
+        ),
+      }
     }
 
     case 'songs': {
