@@ -80,11 +80,6 @@ function resolveMediaUrl(url: string, base: string | undefined): string {
   }
 }
 
-/** The public title SahajCloud holds, or `null` — never the internal `label`. */
-export function meditationTitle(meditation: Meditation): string | null {
-  return meditation.title || null
-}
-
 /**
  * The frames a meditation draws, from the untyped `frames` json.
  *
@@ -145,7 +140,7 @@ export function resolveMeditation(meditation: Meditation): ResolvedMeditation {
 
   return {
     id: meditation.id,
-    title: meditationTitle(meditation),
+    title: meditation.title || null,
     audioUrl: meditation.url || null,
     thumbnail,
     durationSeconds: minutes > 0 ? minutes * 60 : null,
