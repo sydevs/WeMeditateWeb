@@ -11,7 +11,7 @@
  * empty result, `getDocumentById` reading a 404 as one of those.
  */
 
-import { withRetry } from '@/server/error-utils'
+import { withRetry, type RetryConfig } from '@/server/error-utils'
 import type { Locale } from '@/types/sahajcloud'
 
 export interface LocalizedQueryOptions {
@@ -20,11 +20,12 @@ export interface LocalizedQueryOptions {
 
 /**
  * A preview read skips the retry on purpose. An editor watching their own
- * edit needs the error now, not after about 7s of backoff.
+ * edit needs the error now, not after about 7s of backoff. Every other
+ * option is `withRetry`'s own.
  */
 export function withRetryUnlessPreview<T>(
   fetchFn: () => Promise<T>,
-  options: { preview?: boolean } = {},
+  { preview, ...retry }: { preview?: boolean } & RetryConfig = {},
 ): Promise<T> {
-  return options.preview === true ? fetchFn() : withRetry(fetchFn)
+  return preview === true ? fetchFn() : withRetry(fetchFn, retry)
 }

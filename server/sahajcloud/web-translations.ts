@@ -53,6 +53,9 @@ export async function getWebTranslations(options: {
       // optional leaves are what leave this cast checked for everything else.
       return translations as SahajCloudWebTranslations
     },
-    { preview: isPreview },
+    // `readTranslations` wraps this in `degrade`, which is the one report of a
+    // failure met on every render. Reporting here too would bill an event per
+    // page view for the same standing gap.
+    { preview: isPreview, reportFailure: false },
   )
 }
