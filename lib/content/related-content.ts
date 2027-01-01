@@ -18,8 +18,7 @@ import { documentHref } from '@/lib/urls/document-routes'
  * Both endpoints answer a bare id, so only `documentHref` knows where that id lives, and a
  * collection it cannot route drops the card rather than render a dead link.
  *
- * The minutes badge is rounded and omitted below one minute: a "0 min" badge is meaningless, and
- * both endpoints answer 0 for a length nobody measured.
+ * The minutes badge is left out below one minute, because "0 min" says nothing.
  */
 export function relatedCards(
   collection: 'meditations' | 'lectures',
@@ -27,7 +26,6 @@ export function relatedCards(
 ): ResolvedCardItem[] {
   return cards.flatMap((card) => {
     const href = documentHref(collection, card.id)
-    const minutes = Math.round(card.durationSeconds / 60)
 
     return href
       ? [
@@ -39,7 +37,7 @@ export function relatedCards(
             thumbnailAlt: card.title,
             aspectRatio: 'video' as const,
             playButton: true,
-            durationMinutes: minutes >= 1 ? minutes : undefined,
+            durationMinutes: card.durationMinutes >= 1 ? card.durationMinutes : undefined,
           },
         ]
       : []

@@ -47,7 +47,7 @@ describe('populatedImage', () => {
 describe('contentIndexCard', () => {
   /** A card as `resolveList` builds one: the collection decides the link. */
   const cardFor = (
-    doc: Record<string, unknown>,
+    doc: Parameters<typeof contentIndexCard>[0] & Record<string, unknown>,
     collection: 'pages' | 'meditations' | 'lectures',
     card: { playButton?: boolean; tags?: { id: string; label: string }[] } = {},
   ) => contentIndexCard(doc, { href: documentHref(collection, doc), ...card })
@@ -57,9 +57,10 @@ describe('contentIndexCard', () => {
       cardFor({ id: 2, slug: 'guide', path: 'learn/guide', title: 'Guide' }, 'pages'),
     ).toMatchObject({ href: '/learn/guide', playButton: false })
 
-    expect(
-      cardFor({ id: 5, title: 'Med', thumbnail: cfImage() }, 'meditations', { playButton: true }),
-    ).toMatchObject({ href: '/meditations/5', playButton: true })
+    expect(cardFor({ id: 5, title: 'Med' }, 'meditations', { playButton: true })).toMatchObject({
+      href: '/meditations/5',
+      playButton: true,
+    })
   })
 
   it('drops a document with no title, which would render a link with no words', () => {
@@ -70,26 +71,26 @@ describe('contentIndexCard', () => {
   })
 
   it('routes lectures by id (/lectures/:id)', () => {
-    expect(cardFor({ id: 7, title: 'Lecture', thumbnail: cfImage() }, 'lectures')).toMatchObject({
+    expect(cardFor({ id: 7, title: 'Lecture' }, 'lectures')).toMatchObject({
       href: '/lectures/7',
       playButton: false,
     })
   })
 
-  it('uses the /for-audience feed thumbnailUrl string when there is no thumbnail relationship', () => {
-    const card = cardFor(
-      { id: 7, title: 'Lecture', thumbnailUrl: 'https://img.example/mq.jpg' },
-      'lectures',
-    )
+  it('draws the image its caller supplies, falling back to the title for its words', () => {
+    const doc = { id: 7, title: 'Lecture' }
 
-    expect(card).toMatchObject({
-      href: '/lectures/7',
-      thumbnailSrc: 'https://img.example/mq.jpg',
+    expect(
+      contentIndexCard(doc, { href: '/lectures/7', image: populatedImage(cfImage()) }),
+    ).toMatchObject({
+      thumbnailSrc: 'https://imagedelivery.net/acct/img/',
+      thumbnailAlt: 'Alt text',
+      aspectRatio: 'video',
     })
-  })
-
-  it('returns null when the doc has no id', () => {
-    expect(cardFor({ title: 'x' }, 'pages')).toBeNull()
+    expect(
+      contentIndexCard(doc, { href: '/lectures/7', image: { url: 'https://img.example/mq.jpg' } }),
+    ).toMatchObject({ thumbnailSrc: 'https://img.example/mq.jpg', thumbnailAlt: 'Lecture' })
+    expect(contentIndexCard(doc, { href: '/lectures/7', image: null })?.thumbnailSrc).toBe('')
   })
 
   it('carries the facets and play button its caller supplies, and omits absent tags', () => {
@@ -120,15 +121,21 @@ describe('pageTagFacets', () => {
 })
 
 describe('lectureChoiceFacets', () => {
-  it('keeps a populated choice with a title, dropping a bare id and an empty title', () => {
+  it('keeps a choice with a title, and drops one without', () => {
     expect(
-      lectureChoiceFacets({ userChoices: [{ id: 3, title: 'Calm' }, 99, { id: 4, title: '' }] }),
+      lectureChoiceFacets({
+        userChoices: [
+          { id: 3, title: 'Calm' },
+          { id: 99, title: null },
+          { id: 4, title: '' },
+        ],
+      }),
     ).toEqual([{ id: '3', label: 'Calm' }])
   })
 
-  it('omits the field entirely when no choice resolves', () => {
+  it('omits the field entirely when no choice has a title', () => {
     expect(lectureChoiceFacets({ userChoices: [] })).toBeUndefined()
-    expect(lectureChoiceFacets({ userChoices: [99] })).toBeUndefined()
+    expect(lectureChoiceFacets({ userChoices: [{ id: 99, title: null }] })).toBeUndefined()
   })
 })
 

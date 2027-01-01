@@ -19,6 +19,7 @@ import {
   contentIndexTrack,
   lectureChoiceFacets,
   pageTagFacets,
+  populatedImage,
   type ContentIndexBlockFields,
   type PageTagLabels,
 } from '@/lib/content/blocks'
@@ -100,6 +101,7 @@ async function resolveList(
           (doc) =>
             contentIndexCard(doc, {
               href: documentHref('pages', doc),
+              image: populatedImage(doc.meta?.image),
               tags: pageTagFacets(doc, pageTagLabels),
             }) ?? [],
         ),
@@ -127,6 +129,8 @@ async function resolveList(
           (doc) =>
             contentIndexCard(doc, {
               href: documentHref('lectures', doc),
+              // A plain URL, where the other collections populate an image.
+              image: { url: doc.thumbnailUrl },
               tags: lectureChoiceFacets(doc),
             }) ?? [],
         ),

@@ -7,7 +7,7 @@ describe('relatedCards for meditations', () => {
       {
         id: 141,
         title: 'Meditation for Vishuddhi',
-        durationSeconds: 19 * 60,
+        durationMinutes: 19,
         thumbnailUrl: 'https://imagedelivery.net/acct/abc/public',
       },
     ])
@@ -28,7 +28,7 @@ describe('relatedCards for meditations', () => {
 
   it('omits a sub-1-minute duration badge (no "0 min")', () => {
     const [card] = relatedCards('meditations', [
-      { id: 1, title: 'T', durationSeconds: 0, thumbnailUrl: 'https://x/y/public' },
+      { id: 1, title: 'T', durationMinutes: 0, thumbnailUrl: 'https://x/y/public' },
     ])
 
     expect(card.durationMinutes).toBeUndefined()
@@ -36,12 +36,12 @@ describe('relatedCards for meditations', () => {
 })
 
 describe('relatedCards for lectures', () => {
-  it('maps to grid cards linking to the full lecture route, seconds → minutes', () => {
+  it('maps to grid cards linking to the full lecture route', () => {
     const cards = relatedCards('lectures', [
       {
         id: 150,
         title: 'Truth Has to Be Experienced',
-        durationSeconds: 952,
+        durationMinutes: 16,
         thumbnailUrl: 'https://img.youtube.com/vi/abc/mqdefault.jpg',
       },
     ])
@@ -55,14 +55,14 @@ describe('relatedCards for lectures', () => {
         thumbnailAlt: 'Truth Has to Be Experienced',
         aspectRatio: 'video',
         playButton: true,
-        durationMinutes: 16, // round(952 / 60)
+        durationMinutes: 16,
       },
     ])
   })
 
-  it('omits the duration badge when the clip length is unknown (0s)', () => {
+  it('omits the duration badge when the clip length is unknown (0)', () => {
     const [card] = relatedCards('lectures', [
-      { id: 2, title: 'L', durationSeconds: 0, thumbnailUrl: 'https://img/y.jpg' },
+      { id: 2, title: 'L', durationMinutes: 0, thumbnailUrl: 'https://img/y.jpg' },
     ])
 
     expect(card.durationMinutes).toBeUndefined()

@@ -35,7 +35,7 @@ describe('relatedMeditationCardSchema', () => {
     durationMinutes: 19,
   }
 
-  it('answers the length in seconds, as the lecture card does, and drops what no card reads', () => {
+  it('keeps the whole minutes a card shows, and drops what no card reads', () => {
     expect(
       relatedMeditationCardSchema.parse({
         ...card,
@@ -46,13 +46,13 @@ describe('relatedMeditationCardSchema', () => {
       id: 141,
       title: card.title,
       thumbnailUrl: card.thumbnailUrl,
-      durationSeconds: 19 * 60,
+      durationMinutes: 19,
     })
   })
 
   it('keeps a card whose length did not arrive', () => {
     expect(
-      relatedMeditationCardSchema.parse({ ...card, durationMinutes: null }).durationSeconds,
+      relatedMeditationCardSchema.parse({ ...card, durationMinutes: null }).durationMinutes,
     ).toBe(0)
   })
 
@@ -72,17 +72,17 @@ describe('relatedLectureCardSchema', () => {
     duration: 952,
   }
 
-  it('renames the playable length to say which unit it is in', () => {
+  it('rounds the playable seconds to the whole minutes a card shows', () => {
     expect(relatedLectureCardSchema.parse({ ...card, hlsUrl: 'https://cdn/v.m3u8' })).toEqual({
       id: 150,
       title: card.title,
       thumbnailUrl: card.thumbnailUrl,
-      durationSeconds: 952,
+      durationMinutes: 16,
     })
   })
 
   it('keeps a card whose length did not arrive', () => {
-    expect(relatedLectureCardSchema.parse({ ...card, duration: null }).durationSeconds).toBe(0)
+    expect(relatedLectureCardSchema.parse({ ...card, duration: null }).durationMinutes).toBe(0)
   })
 
   it.each(['title', 'thumbnailUrl'] as const)('refuses a card with no %s', (field) => {
@@ -91,7 +91,12 @@ describe('relatedLectureCardSchema', () => {
 })
 
 describe('lectureFeedCardSchema', () => {
-  const row = { id: 7, title: 'Lecture', thumbnailUrl: 'https://img/mq.jpg', userChoices: [3] }
+  const row = {
+    id: 7,
+    title: 'Lecture',
+    thumbnailUrl: 'https://img/mq.jpg',
+    userChoices: [{ id: 3, title: 'Calm' }],
+  }
 
   it('keeps the card fields and the facets, and drops the rest of the projection', () => {
     expect(lectureFeedCardSchema.parse({ ...row, metadata: { hlsUrl: 'https://cdn/v' } })).toEqual(
@@ -106,6 +111,15 @@ describe('lectureFeedCardSchema', () => {
       thumbnailUrl: '',
       userChoices: [],
     })
+  })
+
+  it('drops a choice it cannot read, keeping the others', () => {
+    const userChoices = [7, { id: 3, title: 'Calm' }, { id: 4, title: null }]
+
+    expect(lectureFeedCardSchema.parse({ ...row, userChoices }).userChoices).toEqual([
+      { id: 3, title: 'Calm' },
+      { id: 4, title: null },
+    ])
   })
 
   it('refuses a row with no title, which would render a link with no words', () => {

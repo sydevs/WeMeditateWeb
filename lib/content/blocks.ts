@@ -9,14 +9,9 @@
  * they stay unit-testable without rendering.
  */
 
-import type {
-  Album,
-  ContentIndexBlock,
-  Image,
-  SongTag,
-  UserChoice,
-} from '@/types/payload/payload-types'
+import type { Album, ContentIndexBlock, Image, SongTag } from '@/types/payload/payload-types'
 import type { Page } from '@/types/sahajcloud'
+import type { LectureFeedCard } from './responses'
 // Type-only import (erased at build): reuse the audio player's Track shape so the
 // songs content-index feeds MusicLibrary without a parallel type.
 import type { Track } from '@/lib/media/audio'
@@ -173,17 +168,6 @@ function asText(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
-/** First available card thumbnail across the collections' image fields:
- * `thumbnail` (meditations, lectures), `meta.image` (pages), `album.artwork` (songs). */
-function cardImage(doc: Record<string, unknown>): PopulatedImage | null {
-  const meta = doc.meta as { image?: unknown } | null | undefined
-  const album = doc.album as { artwork?: unknown } | null | undefined
-
-  return (
-    populatedImage(doc.thumbnail) ?? populatedImage(meta?.image) ?? populatedImage(album?.artwork)
-  )
-}
-
 /**
  * Page-tag facets for a `pages` card, as the enum value and its visible label.
  *
@@ -206,20 +190,14 @@ export function pageTagFacets(
 /**
  * User-choice facets for a `lectures` card, from the feed's `userChoices`.
  *
- * The feed answers either a populated choice or a bare id, and a bare one names no label, so it
- * carries no facet. As above, empty is `undefined`.
- *
- * `lectureFeedCardSchema` is the only producer and has already made the field a list, so the
- * parameter says so rather than checking it again.
+ * A choice with no title has no label to show, so it is no facet. As above, empty is `undefined`.
  */
-export function lectureChoiceFacets(doc: { userChoices: unknown[] }): ResolvedCardItem['tags'] {
-  const facets = doc.userChoices
-    .map((uc) =>
-      isPopulated<UserChoice>(uc) && typeof uc.title === 'string' && uc.title.length > 0
-        ? { id: String(uc.id), label: uc.title }
-        : null,
-    )
-    .filter((f): f is { id: string; label: string } => f !== null)
+export function lectureChoiceFacets({
+  userChoices,
+}: Pick<LectureFeedCard, 'userChoices'>): ResolvedCardItem['tags'] {
+  const facets = userChoices.flatMap(({ id, title }) =>
+    title ? [{ id: String(id), label: title }] : [],
+  )
 
   return facets.length > 0 ? facets : undefined
 }
@@ -227,44 +205,35 @@ export function lectureChoiceFacets(doc: { userChoices: unknown[] }): ResolvedCa
 /**
  * Maps a content-index API document to a card.
  *
- * It knows nothing about which collection the document came from: the caller already has one case
- * per type (`resolveList` in `server/sahajcloud/content-index.ts`) and hands over the parts only
- * that type can answer — the link, from `documentHref`, and the facets and play button it carries.
+ * It does not know which collection the document came from. The caller does, and passes what only
+ * that collection can answer: the link, the image, the facets and the play button.
  *
  * A document with no title is dropped, like one with no route: a card is a link, and a link with
  * no words is one nothing can announce and nobody can see (WCAG 2.1 SC 2.4.4). Never a fallback to
  * another field — `Meditations.label` is SahajCloud's internal name.
  */
 export function contentIndexCard(
-  doc: Record<string, unknown>,
+  doc: { id: string | number; title?: string | null },
   card: {
     href: string | null
+    image?: (Pick<PopulatedImage, 'url'> & Partial<PopulatedImage>) | null
     playButton?: boolean
     tags?: ResolvedCardItem['tags']
   },
 ): ResolvedCardItem | null {
-  const id = doc.id as string | number | undefined
+  const { id, title } = doc
 
-  if (id == null) {
+  if (!card.href || !title) {
     return null
   }
-  const title = asText(doc.title)
-
-  if (!card.href || title.length === 0) {
-    return null
-  }
-  const img = cardImage(doc)
-  // The lectures /for-audience feed returns a plain `thumbnailUrl` string (not a
-  // populated `thumbnail` relationship), so fall back to it for the card image.
-  const thumbnailUrl = typeof doc.thumbnailUrl === 'string' ? doc.thumbnailUrl : ''
 
   return {
     id,
     title,
     href: card.href,
-    thumbnailSrc: img?.url ?? thumbnailUrl,
-    thumbnailAlt: img?.alt ?? title,
-    aspectRatio: img?.aspectRatio,
+    thumbnailSrc: card.image?.url ?? '',
+    thumbnailAlt: card.image?.alt ?? title,
+    aspectRatio: card.image?.aspectRatio,
     playButton: card.playButton ?? false,
     tags: card.tags,
   }

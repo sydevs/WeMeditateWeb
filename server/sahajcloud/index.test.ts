@@ -439,8 +439,8 @@ describe('getRelatedMeditations', () => {
       {
         id: 141,
         title: 'Meditation for Vishuddhi',
-        // Seconds, as the related-lectures card answers: `narratorName` no surface reads.
-        durationSeconds: 19 * 60,
+        // `narratorName` is dropped: no surface reads it.
+        durationMinutes: 19,
         thumbnailUrl: 'https://imagedelivery.net/acct/abc/public',
       },
     ])
@@ -468,7 +468,7 @@ describe('getRelatedMeditations', () => {
     const cards = await getRelatedMeditations({ id: '163', locale: 'en' })
 
     expect(cards?.map((c) => c.id)).toEqual([3])
-    expect(cards?.[0].durationSeconds).toBe(12 * 60)
+    expect(cards?.[0].durationMinutes).toBe(12)
   })
 
   it('answers [] for an unknown lecture id (404), which is an answer', async () => {
@@ -506,7 +506,7 @@ describe('getRelatedLectures', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('sends audiences (bare ids + populated objects) and maps duration seconds', async () => {
+  it('sends audiences (bare ids + populated objects) and rounds seconds to minutes', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       fetchResponse(200, {
         docs: [
@@ -536,7 +536,7 @@ describe('getRelatedLectures', () => {
       {
         id: 150,
         title: 'Truth Has to Be Experienced',
-        durationSeconds: 952,
+        durationMinutes: 16,
         thumbnailUrl: 'https://img.youtube.com/vi/abc/mqdefault.jpg',
       },
     ])
