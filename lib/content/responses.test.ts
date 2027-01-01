@@ -33,17 +33,27 @@ describe('relatedMeditationCardSchema', () => {
     title: 'Meditation for Vishuddhi',
     thumbnailUrl: 'https://imagedelivery.net/acct/abc/public',
     durationMinutes: 19,
-    narratorName: 'Sidd',
   }
 
-  it('keeps a renderable card, and drops the keys no card reads', () => {
-    expect(relatedMeditationCardSchema.parse({ ...card, label: 'morning-med-141' })).toEqual(card)
+  it('answers the length in seconds, as the lecture card does, and drops what no card reads', () => {
+    expect(
+      relatedMeditationCardSchema.parse({
+        ...card,
+        label: 'morning-med-141',
+        narratorName: 'Sidd',
+      }),
+    ).toEqual({
+      id: 141,
+      title: card.title,
+      thumbnailUrl: card.thumbnailUrl,
+      durationSeconds: 19 * 60,
+    })
   })
 
-  it('keeps a card whose length or narrator did not arrive', () => {
+  it('keeps a card whose length did not arrive', () => {
     expect(
-      relatedMeditationCardSchema.parse({ ...card, durationMinutes: null, narratorName: null }),
-    ).toMatchObject({ durationMinutes: 0, narratorName: '' })
+      relatedMeditationCardSchema.parse({ ...card, durationMinutes: null }).durationSeconds,
+    ).toBe(0)
   })
 
   it.each(['title', 'thumbnailUrl'] as const)(

@@ -11,7 +11,7 @@ import type { Hono } from 'hono'
 import { getRelatedLectures, getWebConfig, type SahajCloudEnv } from '@/server/sahajcloud'
 import { idSchema } from '@/server/validation'
 import { parseLocale } from '@/lib/i18n/locales'
-import { relatedLecturesToCards } from '@/lib/content/related-content'
+import { relatedCards } from '@/lib/content/related-content'
 import { relatedAnswer } from '@/server/routes/api/_related'
 
 export function registerRelatedLectures(app: Hono<SahajCloudEnv>): void {
@@ -32,7 +32,7 @@ export function registerRelatedLectures(app: Hono<SahajCloudEnv>): void {
       const settings = await getWebConfig({ locale })
       const cards = await getRelatedLectures({ id, locale, audiences: settings.audiences })
 
-      return relatedAnswer(cards && relatedLecturesToCards(cards))
+      return relatedAnswer(cards && relatedCards('lectures', cards))
     } catch {
       return relatedAnswer(null)
     }

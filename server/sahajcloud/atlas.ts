@@ -68,7 +68,7 @@ export async function getAtlasSeo(options: {
             (options.page ? `&page=${encodeURIComponent(options.page)}` : ''),
           `getAtlasSeo(${upstreamRoute})`,
           atlasSeoSchema,
-          import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY,
+          { apiKey: import.meta.env.PUBLIC__SAHAJ_ATLAS_KEY },
         ),
       { reportFailure: false },
     )

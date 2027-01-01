@@ -1,10 +1,9 @@
 /**
  * Only the atlas reads ask SahajCloud as another service.
  *
- * Every `sahajCloudFetch*` takes an optional `apiKey` naming the key that signs the read — the
- * fourth argument of the two single-document readers, and the `apiKey` option of the list one.
- * `PUBLIC__SAHAJ_ATLAS_KEY` is the only value anyone passes, and it ships in the map page's HTML —
- * so a content read that accepted it would be a read anyone could make. The restriction is
+ * Every `sahajCloudFetch*` takes its options last, and `apiKey` there names the key that signs the
+ * read. `PUBLIC__SAHAJ_ATLAS_KEY` is the only value anyone passes, and it ships in the map page's
+ * HTML — so a content read that accepted it would be a read anyone could make. The restriction is
  * otherwise invisible: `tsc` accepts a key at every call site.
  */
 import { describe, it, expect } from 'vitest'
@@ -31,19 +30,14 @@ function calleeName(expression: ts.Expression): string {
   return ''
 }
 
-/**
- * Whether this call names a key. The list reader's fourth argument is its options object, which
- * carries the key under `apiKey`; on the other two the fourth argument is the key itself.
- */
-function passesAKey(name: string, node: ts.CallExpression): boolean {
-  const fourth = node.arguments[3]
-
-  if (!fourth) return false
-  if (name !== 'sahajCloudFetchList') return true
+/** Whether this call names a key: an `apiKey` in the options object every reader takes last. */
+function passesAKey(node: ts.CallExpression): boolean {
+  const options = node.arguments[3]
 
   return (
-    ts.isObjectLiteralExpression(fourth) &&
-    fourth.properties.some((property) => property.name?.getText() === 'apiKey')
+    !!options &&
+    ts.isObjectLiteralExpression(options) &&
+    options.properties.some((property) => property.name?.getText() === 'apiKey')
   )
 }
 
@@ -61,11 +55,9 @@ function callsPassingAKey(): string[] {
 
     walk(tree, (node) => {
       if (!ts.isCallExpression(node)) return
-      const name = calleeName(node.expression)
-
-      if (!SIGNED_READS.has(name)) return
+      if (!SIGNED_READS.has(calleeName(node.expression))) return
       // `(path, label, schema)` is this site's own key. A named one is another service's.
-      if (!passesAKey(name, node)) return
+      if (!passesAKey(node)) return
 
       found.push(`${relative(repoRoot, file)}:${lineAt(source, node.getStart(tree))}`)
     })

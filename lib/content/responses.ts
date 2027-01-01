@@ -1,24 +1,11 @@
 /**
- * What SahajCloud's custom content endpoints answer, as schemas.
- *
- * A collection read is typed by `pnpm types:cms`; a custom root endpoint belongs to no collection
- * and is not in that schema, so these are the contract. Each one is checked where the answer
- * arrives (`server/sahajcloud/fetch.ts`), and the types every consumer reads are inferred from it
- * — so no shape here can be mirrored by hand and then drift.
- *
- * **Only the fields this site reads are declared.** Unknown keys are stripped, so a field
- * SahajCloud adds changes nothing here. Each schema's required fields are the ones a row must
- * carry to render at all: a row missing one is dropped and reported, and the rest still render.
- *
- * ⚠ **This module holds Zod, so a component imports only its types, with `import type`.** That
- * import is erased, which is what keeps Zod out of the browser bundle. Nothing here may be read as
- * a value outside `server/`.
+ * What SahajCloud's custom content endpoints answer, as schemas. The atlas pair is in
+ * [../atlas/responses.ts](../atlas/responses.ts), and
+ * [docs/rules/zod-validation.md](../../docs/rules/zod-validation.md) owns the boundary both sit
+ * on — including why a component may import only the types from here.
  */
 
 import { z } from 'zod'
-
-/** A row must carry words to be a link, and a picture to be a card. */
-const cardText = z.string().min(1)
 
 /**
  * A background-music track, from `GET /api/meditations/:id/songs`.
@@ -30,7 +17,7 @@ const cardText = z.string().min(1)
 export const meditationSongSchema = z.object({
   id: z.number(),
   title: z.string().catch(''),
-  url: cardText,
+  url: z.string().min(1),
 })
 
 export type MeditationSong = z.output<typeof meditationSongSchema>
@@ -42,14 +29,18 @@ export type MeditationSong = z.output<typeof meditationSongSchema>
  * The endpoint ranks by subtle-system-node overlap and answers a fixed card projection, dropping
  * any card with no public title — so the internal `label` never leaks. Meditation titles are not
  * localized, so a non-English locale gets an empty list: a hidden section, not an error.
+ *
+ * `narratorName` rides along and is not declared: no surface names the narrator.
  */
-export const relatedMeditationCardSchema = z.object({
-  id: z.number(),
-  title: cardText,
-  thumbnailUrl: cardText,
-  durationMinutes: z.number().catch(0),
-  narratorName: z.string().catch(''),
-})
+export const relatedMeditationCardSchema = z
+  .object({
+    id: z.number(),
+    title: z.string().min(1),
+    thumbnailUrl: z.string().min(1),
+    durationMinutes: z.number().catch(0),
+  })
+  // Seconds, as the lecture card answers, so one mapper draws both.
+  .transform(({ durationMinutes, ...card }) => ({ ...card, durationSeconds: durationMinutes * 60 }))
 
 export type RelatedMeditationCard = z.output<typeof relatedMeditationCardSchema>
 
@@ -63,8 +54,8 @@ export type RelatedMeditationCard = z.output<typeof relatedMeditationCardSchema>
 export const relatedLectureCardSchema = z
   .object({
     id: z.number(),
-    title: cardText,
-    thumbnailUrl: cardText,
+    title: z.string().min(1),
+    thumbnailUrl: z.string().min(1),
     duration: z.number().catch(0),
   })
   .transform(({ duration, ...card }) => ({ ...card, durationSeconds: duration }))
@@ -81,7 +72,7 @@ export type RelatedLectureCard = z.output<typeof relatedLectureCardSchema>
  */
 export const lectureFeedCardSchema = z.object({
   id: z.number(),
-  title: cardText,
+  title: z.string().min(1),
   thumbnailUrl: z.string().catch(''),
   userChoices: z.array(z.unknown()).catch([]),
 })

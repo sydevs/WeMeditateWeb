@@ -78,6 +78,10 @@ Pick the reader by the answer's shape:
 | One document | `sahajCloudFetch`, or `sahajCloudFetchOptional` where a 404 is an answer |
 | A list of rows | `sahajCloudFetchList`, which drops and reports a row the schema refuses, and fails on a body carrying no list at all |
 
+`sahajCloudFetch` has no caller of its own today: every custom endpoint either answers a list or
+treats a 404 as an answer. It stays because it is the reader a one-document read with no 404 case
+takes, and because the list reader is built on it.
+
 A `content-index` block's `apiEndpoint` names a collection read for every type but lectures, so the
 SDK makes it: [content-index.ts](content-index.ts) takes the filters and the sort from the endpoint
 and adds this site's own `select`.
@@ -95,9 +99,10 @@ nothing to list.
 ⚠ **Only the two atlas reads send a key of their own, and nothing else may.** Because both
 `/api/atlas/*` endpoints answer for the calling key's client, they ask as the service that owns the
 atlas subtree — `PUBLIC__SAHAJ_ATLAS_KEY`, the widget's own key, falling back to the server key
-where the build has none (#443). That is the whole of `sahajCloudFetch`'s optional third argument.
+where the build has none (#443).
 Every other read omits it and signs with `SAHAJCLOUD_API_KEY`: the atlas key is printed in the map
-page's HTML, so a content read that accepted it would be a read anyone could make.
+page's HTML, so a content read that accepted it would be a read anyone could make. It is the
+`apiKey` of the options every reader takes last, and the whole of that option's use.
 [tests/guards/atlas-key-scope.test.ts](../../tests/guards/atlas-key-scope.test.ts) holds that,
 because `tsc` accepts a key at every call site.
 

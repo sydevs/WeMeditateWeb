@@ -439,9 +439,9 @@ describe('getRelatedMeditations', () => {
       {
         id: 141,
         title: 'Meditation for Vishuddhi',
-        durationMinutes: 19,
+        // Seconds, as the related-lectures card answers: `narratorName` no surface reads.
+        durationSeconds: 19 * 60,
         thumbnailUrl: 'https://imagedelivery.net/acct/abc/public',
-        narratorName: 'Sidd',
       },
     ])
     const url = fetchMock.mock.calls[0][0] as string
@@ -468,8 +468,7 @@ describe('getRelatedMeditations', () => {
     const cards = await getRelatedMeditations({ id: '163', locale: 'en' })
 
     expect(cards?.map((c) => c.id)).toEqual([3])
-    // narratorName is optional in the payload. It defaults to '', so the card type holds.
-    expect(cards?.[0].narratorName).toBe('')
+    expect(cards?.[0].durationSeconds).toBe(12 * 60)
   })
 
   it('answers [] for an unknown lecture id (404), which is an answer', async () => {

@@ -137,9 +137,6 @@ function throwIfNotOk(response: Response, label: string): void {
   }
 }
 
-/** The most failing paths a {@link SchemaMismatchError} names: a message, not a dump. */
-const MOST_REPORTED_PATHS = 5
-
 /**
  * The answer, checked against the schema the read was given.
  *
@@ -151,17 +148,22 @@ function checked<S extends z.ZodType>(schema: S, body: unknown, label: string): 
   const parsed = schema.safeParse(body)
 
   if (!parsed.success) {
-    throw new SchemaMismatchError(label, failingPaths(parsed.error))
+    throw new SchemaMismatchError(
+      label,
+      parsed.error.issues.map((issue) => issue.path.join('.') || '(root)'),
+    )
   }
 
   return parsed.data
 }
 
-/** The distinct paths a failed parse named. */
-function failingPaths(error: z.ZodError): string[] {
-  const paths = error.issues.map((issue) => issue.path.join('.') || '(root)')
-
-  return [...new Set(paths)].slice(0, MOST_REPORTED_PATHS)
+/** What every reader takes beyond the read itself. */
+interface SignedRead {
+  /**
+   * Which service to ask as, where that is not this site. Only the atlas reads send one, which
+   * `tests/guards/atlas-key-scope.test.ts` holds; `AGENTS.md` beside this file owns why.
+   */
+  apiKey?: string
 }
 
 /**
@@ -173,14 +175,12 @@ function failingPaths(error: z.ZodError): string[] {
  * @param path - Path and query from the leading slash, e.g. `/api/atlas/seo?route=…`
  * @param label - What failed, e.g. `getAtlasSeo(/gb/london)`
  * @param schema - What the answer must be. No call site may skip it.
- * @param apiKey - Which service to ask as, where that is not this site. Only the atlas reads send
- *   one, which `tests/guards/atlas-key-scope.test.ts` holds; `AGENTS.md` beside this file owns why.
  */
 export async function sahajCloudFetch<S extends z.ZodType>(
   path: string,
   label: string,
   schema: S,
-  apiKey?: string,
+  { apiKey }: SignedRead = {},
 ): Promise<z.output<S>> {
   const response = await requestSahajCloud(path, [], apiKey)
 
@@ -197,14 +197,12 @@ export async function sahajCloudFetch<S extends z.ZodType>(
  * ladder and never reaches Sentry as an exception. Its body is logged without
  * a dump for the same reason — it carries none of the field-level detail the
  * dump exists for, and the request line still records it.
- *
- * @param apiKey - As in {@link sahajCloudFetch}.
  */
 export async function sahajCloudFetchOptional<S extends z.ZodType>(
   path: string,
   label: string,
   schema: S,
-  apiKey?: string,
+  { apiKey }: SignedRead = {},
 ): Promise<z.output<S> | null> {
   const response = await requestSahajCloud(path, [404], apiKey)
 
@@ -218,7 +216,7 @@ export async function sahajCloudFetchOptional<S extends z.ZodType>(
 }
 
 /** How a list endpoint answers, and what to do with the cases a row schema cannot. */
-interface ListRead {
+interface ListRead extends SignedRead {
   /** The body property holding the rows. */
   rows?: string
   /**
@@ -226,9 +224,13 @@ interface ListRead {
    * document — rather than a fault. Off by default, as in {@link sahajCloudFetch}.
    */
   emptyOn404?: boolean
-  /** As in {@link sahajCloudFetch}. */
-  apiKey?: string
 }
+
+/**
+ * A list body, as far as finding the rows goes. Built once: a schema is a parser, and rebuilding
+ * this one per read would build a parser per page view.
+ */
+const LIST_BODY = z.record(z.string(), z.unknown())
 
 /**
  * Reads a list endpoint, keeping the rows that match `row`.
@@ -244,10 +246,10 @@ export async function sahajCloudFetchList<Row>(
   row: z.ZodType<Row>,
   { rows = 'docs', emptyOn404 = false, apiKey }: ListRead = {},
 ): Promise<Row[]> {
-  const envelope = z.record(z.string(), z.unknown())
+  const signed = { apiKey }
   const body = emptyOn404
-    ? await sahajCloudFetchOptional(path, label, envelope, apiKey)
-    : await sahajCloudFetch(path, label, envelope, apiKey)
+    ? await sahajCloudFetchOptional(path, label, LIST_BODY, signed)
+    : await sahajCloudFetch(path, label, LIST_BODY, signed)
 
   if (!body) {
     return []
@@ -257,18 +259,27 @@ export async function sahajCloudFetchList<Row>(
   if (!Array.isArray(found)) {
     throw new SchemaMismatchError(label, [rows])
   }
-  const kept = found.flatMap((entry) => {
+  const kept: Row[] = []
+
+  for (const entry of found) {
     const parsed = row.safeParse(entry)
 
-    return parsed.success ? [parsed.data] : []
-  })
+    if (parsed.success) kept.push(parsed.data)
+  }
 
   if (kept.length < found.length) {
-    warnOnce(label, 'A SahajCloud list answer carried rows this site cannot render', {
+    // The endpoint, never the label: that names the document, and `warnOnce` takes a signature
+    // from a small set (server/error-utils.ts).
+    warnOnce(endpointOf(path), 'A SahajCloud list answer carried rows this site cannot render', {
       source: 'sahajCloudFetchList',
       extra: { label, path, returned: found.length, dropped: found.length - kept.length },
     })
   }
 
   return kept
+}
+
+/** A path with its query and its document ids removed, so one endpoint is one signature. */
+function endpointOf(path: string): string {
+  return path.replace(/\?.*$/, '').replace(/\/\d+(?=\/|$)/g, '/:id')
 }

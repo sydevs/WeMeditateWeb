@@ -13,6 +13,7 @@
 
 import type { Meditation } from '@/types/payload/payload-types'
 import { populatedImage, type PopulatedImage } from './blocks'
+import { asFiniteNumber } from './payload-relationships'
 
 /** One picture or video in the player's round frame, shown from its timestamp onward. */
 export interface MeditationFrame {
@@ -29,7 +30,7 @@ export interface MeditationFrame {
 }
 
 /** Flat view model every meditation surface consumes. */
-export interface ResolvedMeditation {
+interface ResolvedMeditation {
   id: number
   /** `null` when SahajCloud holds no public title — never the internal `label`. */
   title: string | null
@@ -58,25 +59,17 @@ interface RawFrame {
   duration?: unknown
 }
 
-function asFiniteNumber(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
-}
+/** A URL that already says where it points: it carries a scheme, or it is protocol-relative. */
+const ABSOLUTE_URL = /^[a-z][a-z0-9+.-]*:|^\/\//i
 
 /**
  * A frame URL made absolute against SahajCloud.
  *
- * A data, blob or already-qualified URL is left alone; so is a relative one where the build
- * names no SahajCloud, which is the state a unit run and a misconfigured deploy share.
+ * An absolute URL is left alone; so is a relative one where the build names no SahajCloud, which
+ * is the state a unit run and a misconfigured deploy share.
  */
-function resolveMediaUrl(url: string): string {
-  const base = import.meta.env.PUBLIC__SAHAJCLOUD_URL
-
-  if (
-    !base ||
-    /^(?:[a-z]+:)?\/\//i.test(url) ||
-    url.startsWith('data:') ||
-    url.startsWith('blob:')
-  ) {
+function resolveMediaUrl(url: string, base: string | undefined): string {
+  if (!base || ABSOLUTE_URL.test(url)) {
     return url
   }
 
@@ -85,6 +78,11 @@ function resolveMediaUrl(url: string): string {
   } catch {
     return url
   }
+}
+
+/** The public title SahajCloud holds, or `null` — never the internal `label`. */
+export function meditationTitle(meditation: Meditation): string | null {
+  return meditation.title || null
 }
 
 /**
@@ -109,6 +107,8 @@ export function parseMeditationFrames(value: unknown): MeditationFrame[] {
   if (!Array.isArray(raw)) {
     return []
   }
+  // Read once for the whole list rather than per frame.
+  const base = import.meta.env.PUBLIC__SAHAJCLOUD_URL
 
   return raw.flatMap((entry: RawFrame) => {
     if (typeof entry?.url !== 'string' || entry.url.length === 0) {
@@ -125,8 +125,8 @@ export function parseMeditationFrames(value: unknown): MeditationFrame[] {
         timestamp: asFiniteNumber(entry.timestamp) ?? 0,
         media: {
           type: mimeType?.startsWith('video/') || isHls ? ('video' as const) : ('image' as const),
-          src: resolveMediaUrl(entry.url),
-          ...(fallbackSrc && { fallbackSrc: resolveMediaUrl(fallbackSrc) }),
+          src: resolveMediaUrl(entry.url, base),
+          ...(fallbackSrc && { fallbackSrc: resolveMediaUrl(fallbackSrc, base) }),
           ...(duration !== undefined && { duration }),
         },
       },
@@ -138,17 +138,17 @@ export function parseMeditationFrames(value: unknown): MeditationFrame[] {
 export function resolveMeditation(meditation: Meditation): ResolvedMeditation {
   const thumbnail = populatedImage(meditation.thumbnail)
   const frames = parseMeditationFrames(meditation.frames)
-  const minutes = asFiniteNumber(meditation.durationMinutes)
+  const minutes = asFiniteNumber(meditation.durationMinutes) ?? 0
+  const poster: MeditationFrame[] = thumbnail
+    ? [{ timestamp: 0, media: { type: 'image', src: thumbnail.url } }]
+    : []
 
   return {
     id: meditation.id,
-    title: meditation.title || null,
+    title: meditationTitle(meditation),
     audioUrl: meditation.url || null,
     thumbnail,
-    durationSeconds: minutes !== undefined && minutes > 0 ? minutes * 60 : null,
-    frames:
-      frames.length > 0 || !thumbnail
-        ? frames
-        : [{ timestamp: 0, media: { type: 'image', src: thumbnail.url } }],
+    durationSeconds: minutes > 0 ? minutes * 60 : null,
+    frames: frames.length > 0 ? frames : poster,
   }
 }

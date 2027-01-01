@@ -99,9 +99,29 @@ describe('atlasSeoSchema', () => {
     expect(seo.canonical).toBe(REGION.canonical)
   })
 
-  it('keeps the head of a known variant whose required content did not arrive', () => {
+  it('keeps the head of a known variant carrying no content object at all', () => {
     // Better a described page with no body than a failed read, which publishes no head at all.
-    expect(parse({ ...REGION, content: {} })).toMatchObject({ type: 'unknown', content: null })
+    // A content object that merely lost a field still draws: every field of one falls back.
+    const bodyless: Record<string, unknown> = { ...REGION }
+
+    delete bodyless.content
+    expect(parse(bodyless)).toMatchObject({ type: 'unknown', content: null })
+    expect(parse({ ...REGION, content: {} })).toMatchObject({
+      type: 'region',
+      content: { name: '' },
+    })
+  })
+
+  it('keeps every row a list can read when one of them cannot be', () => {
+    const events = [
+      REGION.content.events[0],
+      { id: 'not a number' },
+      { ...REGION.content.events[0], id: 2 },
+    ]
+
+    expect(parse({ ...REGION, content: { ...REGION.content, events } })).toMatchObject({
+      content: { events: [{ id: 1204 }, { id: 2 }] },
+    })
   })
 
   it('refuses an answer with no title, because there is then nothing to describe', () => {

@@ -1,53 +1,42 @@
 /**
- * What the atlas endpoints answer, as schemas (SahajCloud #645/#646, stage C3).
- *
- * `types/payload/payload-types.ts` is generated from the collection, global and block schema; a
- * custom root endpoint's answer is not in it. These schemas are the contract instead of a
- * hand-mirrored type, so every consumer's type is inferred from the check the answer actually
- * passes.
- *
- * **Only the fields this site reads are declared**, and unknown keys are stripped, so a field
- * SahajCloud adds changes nothing here. Of each answer, `type`, `title` and a drawable `content`
- * are required; every other field falls back to empty or `null`, so one missing field costs that
- * field and not the page.
- *
- * ⚠ **This module holds Zod, so a component imports only its types, with `import type`.** That
- * import is erased, which is what keeps Zod out of the browser bundle.
+ * What the atlas endpoints answer, as schemas (SahajCloud #645/#646, stage C3), replacing the
+ * response types this repo used to mirror by hand.
+ * [docs/rules/zod-validation.md](../../docs/rules/zod-validation.md) owns the boundary these sit
+ * on — including why a component may import only the types from here.
  */
 
 import { z } from 'zod'
 
-/** One `<link rel="alternate" hreflang>` row. */
-const alternateSchema = z.object({
-  hreflang: z.string(),
-  href: z.string(),
-})
+/**
+ * A list that keeps the rows it can read: one row the schema refuses costs that row alone, and a
+ * field that is not a list at all falls back to empty.
+ *
+ * ⚠ The `.catch` spelling every other field here uses is all-or-nothing on an array — one bad row
+ * would replace a region's whole listing with "no classes", on a page that has them.
+ */
+function rowsOf<S extends z.ZodType>(row: S) {
+  return z
+    .array(row.nullable().catch(null))
+    .transform((rows) => rows.filter((kept): kept is z.output<S> => kept !== null))
+    .catch([])
+}
+
+/** An atlas route and the canonical URL of it — either `null` where none can be published. */
+const atlasLink = {
+  route: z.string().nullable().catch(null),
+  url: z.string().nullable().catch(null),
+}
 
 /** One rung of the region ancestry, root first, ending at the page itself. */
-const breadcrumbSchema = z.object({
-  name: z.string(),
-  /** Atlas route, or `null` when a region in the chain has a blank slug. */
-  route: z.string().nullable().catch(null),
-  /** Canonical URL for that route, or `null` when one cannot be published. */
-  url: z.string().nullable().catch(null),
-})
+const breadcrumbSchema = z.object({ name: z.string(), ...atlasLink })
 
 export type AtlasSeoBreadcrumb = z.output<typeof breadcrumbSchema>
-
-/** An image, ready for `og:image` or an `<img>`. */
-const imageSchema = z.object({
-  url: z.string(),
-  alt: z.string().nullable().catch(null),
-})
 
 /** One class in a region's listing. */
 const eventCardSchema = z.object({
   id: z.number(),
   title: z.string(),
-  /** Atlas route for this class, e.g. `/gb/london/1204`. */
-  route: z.string().nullable().catch(null),
-  /** Canonical URL for that route, or `null` when one cannot be published. */
-  url: z.string().nullable().catch(null),
+  ...atlasLink,
   /** One-line schedule. Empty where the class declares none. */
   schedule: z.string().catch(''),
   /** One-line address. Empty for an online class. */
@@ -59,9 +48,9 @@ export type AtlasSeoEventCard = z.output<typeof eventCardSchema>
 
 /** The body content of a class page. */
 const eventContentSchema = z.object({
-  title: z.string(),
+  title: z.string().catch(''),
   /** ISO 639-1 codes the class is conducted in. */
-  languages: z.array(z.string()).catch([]),
+  languages: rowsOf(z.string()),
   /** `oneLine` is e.g. `Every week on Saturday at 9:26 AM`, empty for a dormant class. */
   schedule: z.object({ oneLine: z.string().catch('') }).catch({ oneLine: '' }),
   /** `null` for an online class. `oneLine` drops the blank parts of the address. */
@@ -77,21 +66,22 @@ const eventContentSchema = z.object({
    * ⚠ No HTML crosses this wire. Upstream converts Lexical to plain text, so no consumer has to
    * sanitize it. Render these as text. Never render them with `dangerouslySetInnerHTML`.
    */
-  paragraphs: z.array(z.string()).catch([]),
-  images: z.array(imageSchema).catch([]),
+  paragraphs: rowsOf(z.string()),
+  /** Images ready for `og:image` or an `<img>`. */
+  images: rowsOf(z.object({ url: z.string(), alt: z.string().nullable().catch(null) })),
 })
 
 export type AtlasSeoEventContent = z.output<typeof eventContentSchema>
 
 /** The body content of a region page. */
 const regionContentSchema = z.object({
-  name: z.string(),
+  name: z.string().catch(''),
   subtitle: z.string().nullable().catch(null),
   /**
    * Classes in this region and every region beneath it, so a city's page includes classes held at
    * its shared venues. Capped upstream at 50.
    */
-  events: z.array(eventCardSchema).catch([]),
+  events: rowsOf(eventCardSchema),
   /** How many such classes exist in total. `events` may be capped below this. */
   eventCount: z.number().catch(0),
 })
@@ -106,7 +96,7 @@ export type AtlasSeoRegionContent = z.output<typeof regionContentSchema>
  * renders both, and is empty when there is no copy.
  */
 const rootContentSchema = z.object({
-  paragraphs: z.array(z.string()).catch([]),
+  paragraphs: rowsOf(z.string()),
 })
 
 export type AtlasSeoRootContent = z.output<typeof rootContentSchema>
@@ -124,15 +114,17 @@ const atlasSeoBase = z.object({
    * free to disagree with the first.
    */
   canonical: z.string().nullable().catch(null),
-  /** hreflang rows: the enabled atlas locales plus `x-default`. Empty if no canonical. */
-  alternates: z.array(alternateSchema).catch([]),
+  /** `<link rel="alternate" hreflang>` rows: the enabled atlas locales plus `x-default`. */
+  alternates: rowsOf(z.object({ hreflang: z.string(), href: z.string() })),
   /**
    * Open Graph properties keyed by their `property` attribute, so a caller can emit them in a loop
    * without knowing any by name. `og:site_name` is deliberately absent upstream — the host page
-   * already knows what site it is. Every value is plain text, so React's attribute escaping is all
-   * it needs.
+   * already knows what site it is. A number or a boolean is rendered as its text, so an added
+   * numeric property costs nothing; every value reaches an attribute, which React escapes.
    */
-  openGraph: z.record(z.string(), z.string()).catch({}),
+  openGraph: z
+    .record(z.string(), z.union([z.string(), z.number(), z.boolean()]).transform(String))
+    .catch({}),
   /**
    * A complete JSON-LD document, serialized and escaped for `<script type="application/ld+json">`.
    *
@@ -142,29 +134,28 @@ const atlasSeoBase = z.object({
    */
   jsonLd: z.string().catch(''),
   /** Region ancestry, root first, ending at this page. */
-  breadcrumbs: z.array(breadcrumbSchema).catch([]),
+  breadcrumbs: rowsOf(breadcrumbSchema),
 })
 
 /**
- * `GET /api/atlas/seo` success body.
- *
- * A union discriminated on `type`: narrowing once yields the content shape for that variant,
- * instead of an object where half the fields are `null`.
- *
- * ⚠ **The last member is the answer this build cannot draw** — a variant SahajCloud added, or a
- * known one whose required content did not arrive. It keeps every field the `<head>` is built
- * from and answers `content: null`, so such a page is still described rather than losing its
- * metadata to a failed read. It is spelled `unknown` so the renderer's switch stays exhaustive,
- * and a new *known* variant is still a compile error there.
+ * `GET /api/atlas/seo` success body, discriminated on `type`: narrowing once yields that
+ * variant's content shape, and a body is parsed against its own variant alone.
  */
-export const atlasSeoSchema = z.union([
-  atlasSeoBase.extend({ type: z.literal('root'), content: rootContentSchema }),
-  atlasSeoBase.extend({ type: z.literal('region'), content: regionContentSchema }),
-  atlasSeoBase.extend({ type: z.literal('event'), content: eventContentSchema }),
-  atlasSeoBase
-    .extend({ type: z.string() })
-    .transform((seo) => ({ ...seo, type: 'unknown' as const, content: null })),
-])
+export const atlasSeoSchema = z
+  .discriminatedUnion('type', [
+    atlasSeoBase.extend({ type: z.literal('root'), content: rootContentSchema }),
+    atlasSeoBase.extend({ type: z.literal('region'), content: regionContentSchema }),
+    atlasSeoBase.extend({ type: z.literal('event'), content: eventContentSchema }),
+  ])
+  .or(
+    // ⚠ A variant this build cannot draw keeps every field the `<head>` is built from, so such a
+    // page is still described rather than losing its metadata to a failed read. `unknown` keeps
+    // the renderer's switch exhaustive. A known `type` arrives here only with no content object
+    // at all: every field of one falls back.
+    atlasSeoBase
+      .extend({ type: z.string() })
+      .transform((seo) => ({ ...seo, type: 'unknown' as const, content: null })),
+  )
 
 export type AtlasSeoResponse = z.output<typeof atlasSeoSchema>
 

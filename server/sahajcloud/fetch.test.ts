@@ -156,7 +156,9 @@ describe('sahajCloudFetchOptional', () => {
       .spyOn(globalThis, 'fetch')
       .mockImplementation(async () => new Response('{}', { status: 200 }))
 
-    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', ANY, 'atlas-key')
+    await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', ANY, {
+      apiKey: 'atlas-key',
+    })
     await sahajCloudFetchOptional('/api/atlas/seo', 'getAtlasSeo(/gb)', ANY)
 
     expect(fetchSpy.mock.calls.map(([, init]) => (init as RequestInit).headers)).toEqual([

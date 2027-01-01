@@ -82,18 +82,20 @@ hold:
 - **The type comes from the schema**, through `z.output`. Nothing mirrors a response by hand.
 - **Describe only the fields this site reads.** Unknown keys are stripped, so a field SahajCloud
   adds changes nothing here.
-- **A list is checked row by row.** One row the schema refuses is dropped and reported once per
-  endpoint; the rest render. A body carrying no list at all is a failure, because an empty list is
-  an answer a caller must be able to trust (#123).
+- **A list is checked row by row**, at the read and inside a schema alike (`rowsOf`). One row the
+  schema refuses is dropped — reported once per endpoint where the reader drops it — and the rest
+  render. ⚠ A bare `z.array(row).catch([])` is all-or-nothing: one bad row would replace a
+  region's whole listing. A body carrying no list at all is a failure, because an empty list is an
+  answer a caller must be able to trust (#123).
 - **A field that is not required falls back**, with `.catch()`, to empty or `null`. One missing
   field costs that field and not the page.
 - **A failure is a `SchemaMismatchError`**, classified CLIENT, so `withRetry` never re-fetches the
   same bytes and the caller's `degrade` answers its usual fallback.
 
 ⚠ **Zod must not reach the browser.** The schemas live in `lib/` so both sides can name their
-types, and a component imports only the type, with `import type`, which is erased. Nothing in a
-`responses.ts` may be read as a value outside `server/`. `pnpm build` then leaves no `ZodError` in
-`dist/client`.
+types, and a browser-loadable file imports only the type, with `import type`, which is erased.
+`tests/guards/schema-value-imports.test.ts` holds that — `tsc` and ESLint both accept a value
+import, and its only other evidence is a bundle nobody weighs.
 
 ## An authored form is not validated with Zod here
 

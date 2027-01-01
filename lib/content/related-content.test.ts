@@ -1,15 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import { relatedMeditationsToCards, relatedLecturesToCards } from './related-content'
+import { relatedCards } from './related-content'
 
-describe('relatedMeditationsToCards', () => {
+describe('relatedCards for meditations', () => {
   it('maps to grid cards linking to the full meditation route with a play button', () => {
-    const cards = relatedMeditationsToCards([
+    const cards = relatedCards('meditations', [
       {
         id: 141,
         title: 'Meditation for Vishuddhi',
-        durationMinutes: 19,
+        durationSeconds: 19 * 60,
         thumbnailUrl: 'https://imagedelivery.net/acct/abc/public',
-        narratorName: 'Sidd',
       },
     ])
 
@@ -28,23 +27,17 @@ describe('relatedMeditationsToCards', () => {
   })
 
   it('omits a sub-1-minute duration badge (no "0 min")', () => {
-    const [card] = relatedMeditationsToCards([
-      {
-        id: 1,
-        title: 'T',
-        durationMinutes: 0,
-        thumbnailUrl: 'https://x/y/public',
-        narratorName: '',
-      },
+    const [card] = relatedCards('meditations', [
+      { id: 1, title: 'T', durationSeconds: 0, thumbnailUrl: 'https://x/y/public' },
     ])
 
     expect(card.durationMinutes).toBeUndefined()
   })
 })
 
-describe('relatedLecturesToCards', () => {
+describe('relatedCards for lectures', () => {
   it('maps to grid cards linking to the full lecture route, seconds → minutes', () => {
-    const cards = relatedLecturesToCards([
+    const cards = relatedCards('lectures', [
       {
         id: 150,
         title: 'Truth Has to Be Experienced',
@@ -68,7 +61,7 @@ describe('relatedLecturesToCards', () => {
   })
 
   it('omits the duration badge when the clip length is unknown (0s)', () => {
-    const [card] = relatedLecturesToCards([
+    const [card] = relatedCards('lectures', [
       { id: 2, title: 'L', durationSeconds: 0, thumbnailUrl: 'https://img/y.jpg' },
     ])
 
